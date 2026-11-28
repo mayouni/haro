@@ -1,2 +1,9 @@
 Haro v0.79 is built and not installed: the shared haro.exe is v0.78. While this file stands, the guard's stage 84 runs on the
 builds HARO_VM and HARO_TWIN name and says so by name on the installed runtime. It is taken out by the install.
+
+The install waits for one event (the Principal, 2026-11-28: "After they rename"; HARO-V079-RENAME-01): five top-level `nL` lines,
+which v0.79 refuses as NAME_RESERVED, renamed by their desks and answered in this desk's mailbox --
+  stzfoundry: foundry/node.haro:137, guards/af8_bank.haro:74 (main f049f1c)
+  stzlib-gpu: base/test/gpu/gpu_scene_narrated.haro:251, gpu_spmv_lanes.haro:97, gpu_text_reversible_narrated.haro:149
+              (stzlib origin/main f0850739a)
+This desk checks for the answers at each session start.
