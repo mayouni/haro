@@ -686,7 +686,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   declared command's child the file at a place as its standard input (RUN_INPUT, INPUT_NOT_READ; HARO-INVOCATION-STDIN-01).
   **A refusal is counted with `haro check` on every repository of this machine that tracks `.haro` files, and a notice is
   written into each such desk's mailbox** (HARO-CMDLINE-SIBLINGS-01: v0.77 was counted on stzlib alone).
-  **v0.79 is built, not installed** (D96, HF-186, stage 84): `rpp_http_reply` refuses a type holding CR or LF, or over
+  **v0.79 is built and installed** (D96, HF-186, stage 84; the shared haro.exe since 2026-11-30 23:59:22, after two desks
+  renamed five top-level `nL` lines, on the Principal's "After they rename"): `rpp_http_reply` refuses a type holding CR or LF, or over
   200 bytes (HEADER_VALUE); `haro check` knows every name haro.exe answers and names text + a number, a mixed float, an
   inexact quotient, a quotient given to an `i` name and a decimal index where the file shows both sides; `check <file>`
   reports the named file's folder (`--all` every file) and stands on a kept library; in a `.haro` file a top-level
