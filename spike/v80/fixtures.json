@@ -1,0 +1,245 @@
+{
+ "rung": "v0.80",
+ "written": "before any code",
+ "declaration": "dose.haro",
+ "comment": "HARO-RANGE-FRACTION-01: a RANGE compares exactly, as decimals; where both bounds are whole a value is written whole; a condition compares a value with a point; the forged grammar writes a RANGE with a point in a bound as a decimal. Each case runs on haro and on its checked build, and the two must print the same bytes.",
+ "cases": [
+  {
+   "id": "M01",
+   "kind": "meta",
+   "what": "a RANGE with a point in one bound and a whole other bound is declared",
+   "source": "DEFINE LANGUAGE dose AS (\n  VERSION \"0.80\", GRAMMAR \"0.80\",\n  COURT \"fixtures.json\",\n  EXTENSION \".dose\"\n) RATIONALE \"A rate given for a time: the court of v0.80's cases\"\n\nDEFINE RANGE rate AS (\n  MIN 0.5, MAX 10,\n  MESSAGE \"rate is 0.5 to 10, and {value} is outside that\",\n  CODE \"RATE_OUT_OF_RANGE\"\n) RATIONALE \"A bounded rate\"\n\nDEFINE RANGE seconds AS (\n  MIN 1, MAX 999,\n  MESSAGE \"seconds is 1 to 999, and {value} is outside that\",\n  CODE \"SECONDS_OUT_OF_RANGE\"\n) RATIONALE \"A bounded seconds\"\n\nDEFINE DECLARATION give AS (\n  VERB \"GIVE\",\n  SEATS [rate: rate, seconds: seconds]\n) RATIONALE \"A rate, for a time\"\n\n",
+   "was": "Error (NUMBER_MIX) : float > integer"
+  },
+  {
+   "id": "M02",
+   "kind": "meta",
+   "what": "a RANGE with a point in both bounds is declared",
+   "source": "DEFINE LANGUAGE dose AS (\n  VERSION \"0.80\", GRAMMAR \"0.80\",\n  COURT \"fixtures.json\",\n  EXTENSION \".dose\"\n) RATIONALE \"A rate given for a time: the court of v0.80's cases\"\n\nDEFINE RANGE rate AS (\n  MIN 0.5, MAX 2.5,\n  MESSAGE \"rate is 0.5 to 2.5, and {value} is outside that\",\n  CODE \"RATE_OUT_OF_RANGE\"\n) RATIONALE \"A bounded rate\"\n\nDEFINE RANGE seconds AS (\n  MIN 1, MAX 999,\n  MESSAGE \"seconds is 1 to 999, and {value} is outside that\",\n  CODE \"SECONDS_OUT_OF_RANGE\"\n) RATIONALE \"A bounded seconds\"\n\nDEFINE DECLARATION give AS (\n  VERB \"GIVE\",\n  SEATS [rate: rate, seconds: seconds]\n) RATIONALE \"A rate, for a time\"\n\n"
+  },
+  {
+   "id": "M03",
+   "kind": "meta",
+   "what": "MIN above MAX, both with a point, is refused by name",
+   "source": "DEFINE LANGUAGE dose AS (\n  VERSION \"0.80\", GRAMMAR \"0.80\",\n  COURT \"fixtures.json\",\n  EXTENSION \".dose\"\n) RATIONALE \"A rate given for a time: the court of v0.80's cases\"\n\nDEFINE RANGE rate AS (\n  MIN 2.5, MAX 1.5,\n  MESSAGE \"rate is 2.5 to 1.5, and {value} is outside that\",\n  CODE \"RATE_OUT_OF_RANGE\"\n) RATIONALE \"A bounded rate\"\n\nDEFINE RANGE seconds AS (\n  MIN 1, MAX 999,\n  MESSAGE \"seconds is 1 to 999, and {value} is outside that\",\n  CODE \"SECONDS_OUT_OF_RANGE\"\n) RATIONALE \"A bounded seconds\"\n\nDEFINE DECLARATION give AS (\n  VERB \"GIVE\",\n  SEATS [rate: rate, seconds: seconds]\n) RATIONALE \"A rate, for a time\"\n\n",
+   "refusal": "has MIN above MAX (2.5 > 1.5)"
+  },
+  {
+   "id": "M04",
+   "kind": "meta",
+   "what": "MIN above MAX, a whole MIN over a MAX with a point, is refused by name",
+   "source": "DEFINE LANGUAGE dose AS (\n  VERSION \"0.80\", GRAMMAR \"0.80\",\n  COURT \"fixtures.json\",\n  EXTENSION \".dose\"\n) RATIONALE \"A rate given for a time: the court of v0.80's cases\"\n\nDEFINE RANGE rate AS (\n  MIN 10, MAX 2.5,\n  MESSAGE \"rate is 10 to 2.5, and {value} is outside that\",\n  CODE \"RATE_OUT_OF_RANGE\"\n) RATIONALE \"A bounded rate\"\n\nDEFINE RANGE seconds AS (\n  MIN 1, MAX 999,\n  MESSAGE \"seconds is 1 to 999, and {value} is outside that\",\n  CODE \"SECONDS_OUT_OF_RANGE\"\n) RATIONALE \"A bounded seconds\"\n\nDEFINE DECLARATION give AS (\n  VERB \"GIVE\",\n  SEATS [rate: rate, seconds: seconds]\n) RATIONALE \"A rate, for a time\"\n\n",
+   "refusal": "has MIN above MAX (10 > 2.5)",
+   "was": "Error (NUMBER_MIX) : integer > float"
+  },
+  {
+   "id": "M05",
+   "kind": "meta",
+   "what": "the bounds are compared exactly: 0.30000000000000001 is above 0.3, where a float reads the two as one",
+   "source": "DEFINE LANGUAGE dose AS (\n  VERSION \"0.80\", GRAMMAR \"0.80\",\n  COURT \"fixtures.json\",\n  EXTENSION \".dose\"\n) RATIONALE \"A rate given for a time: the court of v0.80's cases\"\n\nDEFINE RANGE rate AS (\n  MIN 0.30000000000000001, MAX 0.3,\n  MESSAGE \"rate is 0.30000000000000001 to 0.3, and {value} is outside that\",\n  CODE \"RATE_OUT_OF_RANGE\"\n) RATIONALE \"A bounded rate\"\n\nDEFINE RANGE seconds AS (\n  MIN 1, MAX 999,\n  MESSAGE \"seconds is 1 to 999, and {value} is outside that\",\n  CODE \"SECONDS_OUT_OF_RANGE\"\n) RATIONALE \"A bounded seconds\"\n\nDEFINE DECLARATION give AS (\n  VERB \"GIVE\",\n  SEATS [rate: rate, seconds: seconds]\n) RATIONALE \"A rate, for a time\"\n\n",
+   "refusal": "has MIN above MAX (0.30000000000000001 > 0.3)",
+   "was": "ok"
+  },
+  {
+   "id": "M06",
+   "kind": "meta",
+   "what": "equal bounds, one written with a point, are declared",
+   "source": "DEFINE LANGUAGE dose AS (\n  VERSION \"0.80\", GRAMMAR \"0.80\",\n  COURT \"fixtures.json\",\n  EXTENSION \".dose\"\n) RATIONALE \"A rate given for a time: the court of v0.80's cases\"\n\nDEFINE RANGE rate AS (\n  MIN 1, MAX 1.0,\n  MESSAGE \"rate is 1 to 1.0, and {value} is outside that\",\n  CODE \"RATE_OUT_OF_RANGE\"\n) RATIONALE \"A bounded rate\"\n\nDEFINE RANGE seconds AS (\n  MIN 1, MAX 999,\n  MESSAGE \"seconds is 1 to 999, and {value} is outside that\",\n  CODE \"SECONDS_OUT_OF_RANGE\"\n) RATIONALE \"A bounded seconds\"\n\nDEFINE DECLARATION give AS (\n  VERB \"GIVE\",\n  SEATS [rate: rate, seconds: seconds]\n) RATIONALE \"A rate, for a time\"\n\n"
+  },
+  {
+   "id": "C01",
+   "kind": "court",
+   "what": "a whole rate inside bounds written with a point is admitted",
+   "file": "cases/c01.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 1, SECONDS 30) RATIONALE \"A dose\"\n",
+   "was": "PARSE: NUMBER_MIX"
+  },
+  {
+   "id": "C02",
+   "kind": "court",
+   "what": "both lower bounds are admitted",
+   "file": "cases/c02.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 0.5, SECONDS 1) RATIONALE \"A dose\"\n"
+  },
+  {
+   "id": "C03",
+   "kind": "court",
+   "what": "both upper bounds are admitted",
+   "file": "cases/c03.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.5, SECONDS 60) RATIONALE \"A dose\"\n"
+  },
+  {
+   "id": "C04",
+   "kind": "court",
+   "what": "a bound written with more places is the same number: 2.50 is admitted",
+   "file": "cases/c04.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.50, SECONDS 60) RATIONALE \"A dose\"\n"
+  },
+  {
+   "id": "C05",
+   "kind": "court",
+   "what": "a rate above its bound is refused in the RANGE's own words",
+   "file": "cases/c05.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.51, SECONDS 30) RATIONALE \"A dose\"\n",
+   "code": "RATE_OUT_OF_RANGE",
+   "says": [
+    "rate is 0.5 to 2.5, and 2.51 is outside that"
+   ]
+  },
+  {
+   "id": "C06",
+   "kind": "court",
+   "what": "a rate below its bound is refused in the RANGE's own words",
+   "file": "cases/c06.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 0.49, SECONDS 30) RATIONALE \"A dose\"\n",
+   "code": "RATE_OUT_OF_RANGE",
+   "says": [
+    "and 0.49 is outside that"
+   ]
+  },
+  {
+   "id": "C07",
+   "kind": "court",
+   "what": "a whole rate above bounds written with a point is refused in the RANGE's words",
+   "file": "cases/c07.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 3, SECONDS 30) RATIONALE \"A dose\"\n",
+   "code": "RATE_OUT_OF_RANGE",
+   "says": [
+    "and 3 is outside that"
+   ],
+   "was": "PARSE: NUMBER_MIX"
+  },
+  {
+   "id": "C08",
+   "kind": "court",
+   "what": "a fraction where both bounds are whole is refused in the RANGE's words (iris's case)",
+   "file": "cases/c08.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 1, SECONDS 1.5) RATIONALE \"A dose\"\n",
+   "code": "SECONDS_OUT_OF_RANGE",
+   "says": [
+    "seconds is 1 to 999, and 1.5 is outside that"
+   ],
+   "was": "PARSE: NUMBER_MIX"
+  },
+  {
+   "id": "C09",
+   "kind": "court",
+   "what": "where both bounds are whole a value is written whole: 30.0 is refused",
+   "file": "cases/c09.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 1, SECONDS 30.0) RATIONALE \"A dose\"\n",
+   "code": "SECONDS_OUT_OF_RANGE",
+   "says": [
+    "and 30.0 is outside that"
+   ],
+   "was": "PARSE: NUMBER_MIX"
+  },
+  {
+   "id": "C10",
+   "kind": "court",
+   "what": "a whole value above whole bounds is refused, as before",
+   "file": "cases/c10.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 1, SECONDS 1000) RATIONALE \"A dose\"\n",
+   "code": "SECONDS_OUT_OF_RANGE",
+   "says": [
+    "and 1000 is outside that"
+   ]
+  },
+  {
+   "id": "C11",
+   "kind": "court",
+   "what": "a whole value below whole bounds is refused, as before",
+   "file": "cases/c11.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 1, SECONDS 0) RATIONALE \"A dose\"\n",
+   "code": "SECONDS_OUT_OF_RANGE",
+   "says": [
+    "and 0 is outside that"
+   ]
+  },
+  {
+   "id": "C12",
+   "kind": "court",
+   "what": "exactly: 2.5000000000000001 is above 2.5, where a float reads the two as one",
+   "file": "cases/c12.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.5000000000000001, SECONDS 30) RATIONALE \"A dose\"\n",
+   "code": "RATE_OUT_OF_RANGE",
+   "says": [
+    "and 2.5000000000000001 is outside that"
+   ]
+  },
+  {
+   "id": "C13",
+   "kind": "court",
+   "what": "a condition compares a value with a point: rate 2.25 is above 2, so the constraint refuses",
+   "file": "cases/c13.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.25, SECONDS 120) RATIONALE \"A dose\"\n",
+   "code": "HIGH_RATE_LONG",
+   "says": [
+    "GIVE morning gives more than 2 for more than a minute"
+   ],
+   "was": "ok: a value with a point compared as no number, the condition false"
+  },
+  {
+   "id": "C14",
+   "kind": "court",
+   "what": "a condition compares exactly: rate 2 is not above 2",
+   "file": "cases/c14.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2, SECONDS 120) RATIONALE \"A dose\"\n"
+  },
+  {
+   "id": "C15",
+   "kind": "court",
+   "what": "a condition compares exactly: rate 2.0000000000000001 is above 2",
+   "file": "cases/c15.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.0000000000000001, SECONDS 120) RATIONALE \"A dose\"\n",
+   "code": "HIGH_RATE_LONG",
+   "says": [
+    "gives more than 2"
+   ],
+   "was": "ok"
+  },
+  {
+   "id": "C16",
+   "kind": "court",
+   "what": "the condition false on its other half: rate 2.25 for a minute is admitted",
+   "file": "cases/c16.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.25, SECONDS 60) RATIONALE \"A dose\"\n"
+  },
+  {
+   "id": "G01",
+   "kind": "gbnf",
+   "what": "the forged grammar writes a RANGE with a point in a bound as a decimal, and one with whole bounds as a whole number",
+   "has": [
+    "clause_GIVE ::= \"RATE\" sp decimal | \"SECONDS\" sp number",
+    "decimal ::= [0-9]+ (\".\" [0-9]+)?",
+    "number ::= [0-9]+"
+   ],
+   "lacks": [],
+   "was": "RATE sp number"
+  },
+  {
+   "id": "G02",
+   "kind": "gbnf-other",
+   "what": "a language with no RANGE written with a point forges its grammar as before: no decimal rule",
+   "declaration": "../notice_v28.haro",
+   "lacks": [
+    "decimal ::="
+   ]
+  },
+  {
+   "id": "E01",
+   "kind": "engine",
+   "what": "the engine's decoder, given the forged grammar, takes a rate with a point",
+   "file": "cases/e01.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 2.5, SECONDS 30) RATIONALE \"A dose\"",
+   "accepts": 1
+  },
+  {
+   "id": "E02",
+   "kind": "engine",
+   "what": "and refuses a time with a point, which no whole RANGE admits",
+   "file": "cases/e02.dose",
+   "sentence": "DEFINE GIVE morning AS (RATE 1, SECONDS 1.5) RATIONALE \"A dose\"",
+   "accepts": 0
+  }
+ ]
+}

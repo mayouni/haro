@@ -1,0 +1,28 @@
+DEFINE LANGUAGE dose AS (
+  VERSION "0.80", GRAMMAR "0.80",
+  COURT "fixtures.json",
+  EXTENSION ".dose"
+) RATIONALE "A rate given for a time: the court of v0.80's cases"
+
+DEFINE RANGE rate AS (
+  MIN 0.5, MAX 2.5,
+  MESSAGE "rate is 0.5 to 2.5, and {value} is outside that",
+  CODE "RATE_OUT_OF_RANGE"
+) RATIONALE "A bounded rate"
+
+DEFINE RANGE seconds AS (
+  MIN 1, MAX 999,
+  MESSAGE "seconds is 1 to 999, and {value} is outside that",
+  CODE "SECONDS_OUT_OF_RANGE"
+) RATIONALE "A bounded seconds"
+
+DEFINE DECLARATION give AS (
+  VERB "GIVE",
+  SEATS [rate: rate, seconds: seconds]
+) RATIONALE "A rate, for a time"
+
+DEFINE CONSTRAINT high_rate_is_short AS (
+  ON give, WHEN "rate > 2 and seconds > 60",
+  MESSAGE "GIVE {name} gives more than 2 for more than a minute",
+  CODE "HIGH_RATE_LONG"
+) RATIONALE "A high rate is given briefly"

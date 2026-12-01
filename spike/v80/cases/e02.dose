@@ -1,0 +1,1 @@
+DEFINE GIVE morning AS (RATE 1, SECONDS 1.5) RATIONALE "A dose"
