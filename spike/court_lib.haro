@@ -794,6 +794,11 @@ func CtMenuByName(tName)
 	end
 	return ""
 end
+# v0.80: a RANGE's bound as it was written -- the forged court holds it as a number literal (an integer, or an exact decimal)
+func CtBoundText(xB)
+	if IsString(xB) return xB end
+	return String(xB)
+end
 func CtRangeByName(tName)
 	for i = 1 to Len($xCourtRanges)
 		if $xCourtRanges[i][1] = tName return $xCourtRanges[i] end
@@ -1512,10 +1517,18 @@ func CtCheckScalar(xDecl, xSeat, tValue)
 	elseif tK = "range"
 		xR = CtRangeByName(xSeat[2])
 		if IsEmpty(xR) return "" end
-		nN = Number(tValue)
-		if nN >= Number(xR[2]) and nN <= Number(xR[3]) return "" end
+		# v0.80: compared exactly, as decimals; where both bounds are written whole, a value is written whole
+		# (HARO-RANGE-FRACTION-01). The value is a number: the clause refused any other
+		tLo = CtBoundText(xR[2])
+		tHi = CtBoundText(xR[3])
+		bIn = true
+		if SubStr(tLo + tHi, ".") = 0 and SubStr(tValue, ".") > 0 bIn = false end
+		if bIn
+			dN = Decimal(tValue)
+			if dN >= Decimal(tLo) and dN <= Decimal(tHi) return "" end
+		end
 		tMsg = xR[4]
-		if tMsg = "" tMsg = tClause + " {value} is out of range (" + xR[2] + ".." + xR[3] + ")" end
+		if tMsg = "" tMsg = tClause + " {value} is out of range (" + tLo + ".." + tHi + ")" end
 		tOwn = ""
 		if Len(xR) >= 5 tOwn = xR[5] end
 		xCC = CtElementCites(tOwn, "RANGE", xR[1], xR, 6)

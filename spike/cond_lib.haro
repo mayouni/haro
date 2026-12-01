@@ -314,6 +314,20 @@ func CondIsNumberText(xV)
 	end
 	return true
 end
+# v0.80: a number written with digits and at most one point between digits -- what a RANGE seat holds
+func CondIsDecimalText(xV)
+	if not IsString(xV) return false end
+	nPoint = 0
+	for i = 1 to Len(xV)
+		if xV[i] = "."
+			if i = 1 or i = Len(xV) or nPoint > 0 return false end
+			nPoint += 1
+		elseif not CondIsDigit(xV[i])
+			return false
+		end
+	end
+	return Len(xV) > 0
+end
 func CondPathText(xP)
 	tOut = ""
 	for i = 1 to Len(xP[2])
@@ -1039,9 +1053,10 @@ func CondEvalIn(xAst, xOuter, xInner)
 		if IsEmpty(tW) return false end
 		if xOp = "="  return CondSameText(xV, tW) end
 		if xOp = "!=" return not CondSameText(xV, tW) end
-		if not CondIsNumberText(xV) return false end
-		if xOp = ">" return Number(xV) > Number(tW) end
-		return Number(xV) < Number(tW)
+		# v0.80: compared exactly, as decimals -- a value with a point is a number (HARO-RANGE-FRACTION-01)
+		if not CondIsDecimalText(xV) return false end
+		if xOp = ">" return Decimal(xV) > Decimal(tW) end
+		return Decimal(xV) < Decimal(tW)
 	elseif tK = "contains"
 		xL = CondPathList(xAst[2], xOuter, xInner)
 		if IsEmpty(xL) return false end

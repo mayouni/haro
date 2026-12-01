@@ -4347,6 +4347,26 @@ def stage84():
     return 0
 
 
+V80_COURT = os.path.join(HERE, 'v80', 'court.py')
+
+
+def stage85():
+    """Haro v0.80 (D97; v80/GRAMMAR.md; HARO-RANGE-FRACTION-01): a RANGE compares exactly. The meta-court compares MIN and MAX as
+    decimals; the forged court compares a value with its bounds as decimals, and where both bounds are written whole a value with
+    a point is refused in the RANGE's own words; a condition compares a value with a point; the forged grammar writes a RANGE with
+    a point in a bound as a decimal. v80/court.py on haro and its checked build (the engine's two cases need STZ_ENGINE_DIR)."""
+    print('stage 85 -- a RANGE compares exactly: v80/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V80_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.80:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.80 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 PORT_COURT = os.path.join(os.path.dirname(HERE), 'port', 'port_court.py')
 
 
@@ -4628,5 +4648,7 @@ if __name__ == '__main__':
         failures += stage83()
     if stage in (None, 84) and os.path.exists(V79_COURT):
         failures += stage84()
+    if stage in (None, 85) and os.path.exists(V80_COURT):
+        failures += stage85()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

@@ -879,6 +879,16 @@ end
 # seat absent are the court's, not the grammar's (a context-free grammar
 # cannot say "at most once" without enumerating orders).
 
+# v0.80: whether a RANGE of the language writes a point in a bound (tName "" asks it of every RANGE)
+func RangeHasPoint(xLang, tName)
+	xRg = LangGet(xLang, "ranges")
+	for i = 1 to Len(xRg)
+		if tName = "" or xRg[i][1] = tName
+			if SubStr(xRg[i][2] + xRg[i][3], ".") > 0 return true end
+		end
+	end
+	return false
+end
 func GbnfShape(xSeat, xLang)
 	tOf = xSeat[2]
 	tK = TypeKindOf(xLang, tOf)
@@ -907,6 +917,8 @@ func GbnfShape(xSeat, xLang)
 		return "namelist"
 	end
 	if tOf = "text" or tK = "format" or tK = "sentence" or tK = "expr" return "string" end
+	# v0.80: a RANGE with a point in a bound is written as a decimal; with whole bounds, a whole number (HARO-RANGE-FRACTION-01)
+	if tK = "range" and RangeHasPoint(xLang, tOf) return "decimal" end
 	if tOf = "number" or tK = "range" return "number" end
 	return "ident"   # a name, a flag, a MENU word, a reference, a SYMBOL
 end
@@ -955,6 +967,7 @@ func ForgeGbnf(xLang)
 	tG += 'ident ::= [a-z_] [a-z0-9_]*' + tNl
 	tG += "string ::= " + tQ + tBs + tQ + tQ + " [^" + tQ + "]* " + tQ + tBs + tQ + tQ + tNl
 	tG += 'number ::= [0-9]+' + tNl
+	if RangeHasPoint(xLang, "") tG += 'decimal ::= [0-9]+ ("." [0-9]+)?' + tNl end
 	tG += 'namelist ::= "[" ws (ident (ws "," ws ident)* (ws ",")?)? ws "]"' + tNl
 	tG += 'stringlist ::= "[" ws (string (ws "," ws string)* (ws ",")?)? ws "]"' + tNl
 	# v0.6: a pair list, emitted when a kind writes one

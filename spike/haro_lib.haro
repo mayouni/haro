@@ -1368,9 +1368,10 @@ func StzuDeclare(tSrc)
 					if HasClause(xClauses, "MESSAGE") tMsg = ClauseValue(xClauses, "MESSAGE") end
 					vMenus + [tName, xWords, tMsg, nLine, StzuCodeOf(xClauses, nLine, tName), StzuCitesOf(xClauses, nLine, tName)]
 				elseif tKind = "RANGE"
-					nMin = Number(ClauseValue(xClauses, "MIN"))
-					nMax = Number(ClauseValue(xClauses, "MAX"))
-					if nMin > nMax
+					# v0.80: the bounds compared exactly, as decimals (HARO-RANGE-FRACTION-01)
+					dMin = Decimal(ClauseValue(xClauses, "MIN"))
+					dMax = Decimal(ClauseValue(xClauses, "MAX"))
+					if dMin > dMax
 						StzuFail(nLine, "RANGE " + tName + " has MIN above MAX (" + ClauseValue(xClauses, "MIN") + " > " + ClauseValue(xClauses, "MAX") + ")")
 					end
 					tMsg = ""
