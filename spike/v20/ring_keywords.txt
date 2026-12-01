@@ -1,0 +1,9 @@
+# Ring 1.27's keywords, lower case, in the order of RING_KEYWORDS[] in its scanner (include/scanner.h): what refine.py's
+# not_a_name() asks. Recorded 2026-12-01 because the copy refine.py read (Ring++'s vendor/ring-vm/include/scanner.h) left this
+# machine with Ring++ on 2026-11-29. Taken from the four copies of scanner.h still on this machine (harobanda's ringserv build,
+# microring, ringscript, ringserv): all four give these 75 words, sha256 289940a6c9df of the words joined by one space.
+if to or and not for foreach new func from next load else see while ok class return but end give bye exit try catch done switch on
+other off in loop package import private step do again call elseif put get case def endfunc endclass endpackage endif endfor endwhile
+endswitch endtry function endfunction break continue this self super main init operator bracestart braceexpreval braceerror
+bracenewline braceend ringvm_see ringvm_give ringvm_errorhandler changeringkeyword changeringoperator loadsyntax enablehashcomments
+disablehashcomments

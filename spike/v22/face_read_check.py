@@ -365,7 +365,10 @@ def main():
     else:
         print('  SKIP K the Softanza tree is not at %s' % STZ)
 
-    if os.path.exists(TWIN) and not QUICK:
+    if not os.path.isdir(os.path.join(ROOT, 'bench', 'exec')):
+        print('  --   S RETIRED: its corpus was Ring++\'s runnable probes (bench/exec), and %s. K and R above read the face back '
+              'on Softanza and on its own fixtures' % paths.RINGPP_RETIRED)
+    elif os.path.exists(TWIN) and not QUICK:
         s = probes()
         for p, r in s['bad'][:8]:
             print('  FAIL S %s: %s' % (p, r))

@@ -13,15 +13,17 @@ refinement, the timing, the fleet court, W forged whole, Z forged whole)
 are added below as they are built.
 
 Usage: python spike/haro_forge.py [--stage N] [--plant]
-Ring++ (rnxc, the oracle, its runtime/ and bench/) is found through paths.py: a checkout beside this repository, or $RINGPP.
+Every stage runs on haro.exe and its checked build; the engine's grammar questions are asked on haro.exe too (gbnf_engine.haro, with
+STZ_ENGINE_DIR). Ring and Ring++ left this machine on 2026-11-29 (the Principal: "remove anything related to Ring and Ring++"): a check
+that read one of Ring++'s files says by name what it no longer reads.
   --plant   plants a known-wrong verdict to prove the guard can fail.
 """
 import json, os, re, shutil, subprocess, sys, tempfile, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-import paths                                   # one place for where Ring++ is (since 2026-11-02, Haro's own repository)
-ROOT = paths.need_ringpp()                     # Ring++'s checkout: its runtime/ and bench/
+import paths                                   # one place for where things are (since 2026-11-02, Haro's own repository)
+ROOT = paths.HARO                              # the folder each sub-check runs in (it was Ring++'s checkout until 2026-11-29)
 HARO_VM, TWIN = paths.need_bins()
 TWIN_OUT = paths.TWIN_OUT                  # the oracle forges here, by a relative name (stage 2's note)
 TWIN_OUT_REL = paths.rel(TWIN_OUT, HERE)
@@ -410,8 +412,7 @@ def stage3(lang, court=None, floor=0, fixtures=MACHINE_FIXTURES, verb='check', c
 
 import random, re
 
-PACKAGE_RNXC = os.path.join(ROOT, 'runtime', 'package', 'ringpp-win64', 'bin', 'rnxc.exe')
-GBNF_PROBE = os.path.join(HERE, 'gbnf_probe.ring')
+GBNF_ENGINE = paths.GBNF_ENGINE               # the engine's decoder, asked on haro.exe (it was gbnf_probe.ring on Ring++'s package)
 
 
 class Gbnf:
@@ -558,17 +559,23 @@ def stage4(lang, court=None, n=200):
     # (b) the engine: the grammar is held, and a sentence the forged court
     # ACCEPTS is accepted under it (qemu_hello.machine under the pinned
     # declaration; makeen_box.machine needs the clauses it lacks, HF-31)
-    if not os.path.exists(PACKAGE_RNXC):
-        print('  SKIP the engine probe: no package at runtime/package/ringpp-win64 (bench/package.py builds it)')
+    if not paths.engine_present():
+        failures += 1
+        print('  FAIL the engine probe was not asked: STZ_ENGINE_DIR names no engine with its neural domain (engine/build_engine.py builds it)')
         return failures
     sentence = r'D:\GitHub\harobanda\machines\qemu_hello.machine'
     ok_c, _ = court_verdict(HARO_VM, court, sentence)
     if not ok_c:
         sentence = MAKEEN
-    out = run_args(PACKAGE_RNXC, [GBNF_PROBE, gbnf_path, sentence], os.path.dirname(PACKAGE_RNXC))
+    outs = [run_args(exe, [GBNF_ENGINE, 'probe', os.path.abspath(gbnf_path), sentence], HERE) for exe in (HARO_VM, TWIN)]
+    out = outs[0]
     lines = {l.split(':')[0]: l.split(': ', 1)[-1] for l in out.splitlines() if ': ' in l}
-    if lines.get('refusal') == '[]' and lines.get('accepts') == '1' and lines.get('supported') == '1':
-        print(f'  ok   the engine\'s decoder (gbnf_machine.zig) holds the grammar and accepts {os.path.basename(sentence)} under it')
+    if outs[0] != outs[1]:
+        failures += 1
+        print(f'  FAIL the engine probe printed other bytes on the checked build: {outs[1].strip()[:200]}')
+    elif lines.get('refusal') == '[]' and lines.get('accepts') == '1' and lines.get('supported') == '1':
+        print(f'  ok   the engine\'s decoder (gbnf_machine.zig), asked on haro and its checked build, holds the grammar and accepts '
+              f'{os.path.basename(sentence)} under it')
     else:
         failures += 1
         print(f'  FAIL the engine said: {out.strip()[:300]}')

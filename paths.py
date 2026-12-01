@@ -9,10 +9,12 @@ runs in a court.
     HARO_VM       $HARO_VM, else vm\\zig-out\\bin\\haro.exe                       the VM a court is judged on
     TWIN          $HARO_TWIN, else vm\\zig-out-safe\\bin\\haro.exe                 its checked build: the second judge
     OUT           runtime\\ (gitignored): what a run writes; TWIN_OUT, the second judge's forge folder
-    RINGPP        $RINGPP, else a Ring++ checkout beside this one (<parent>\\ringpp): Ring++ is the bridge that keeps Softanza's legacy
-                  code running, so what drives Softanza (its library, its engine, the local models) runs on Ring++'s package from there
-    RING_ORACLE   Ring 1.27's VM as Ring++ builds it: ONLY for the studies and probes OF Ring's behaviour, which name it as their
-                  subject; never a judge of a Haro court
+    ENGINE_DIR    $STZ_ENGINE_DIR: Softanza's engine as Haro builds it (engine/build_engine.py); haro.exe loads its domains from there
+    STZLIB        $STZLIB, else a Softanza checkout beside this one (<parent>\\stzlib): what loads Softanza's library on haro.exe
+    RINGPP        $RINGPP, else <parent>\\ringpp -- RETIRED: Ring and Ring++ left this machine on 2026-11-29, on the Principal's word
+                  ("remove anything related to Ring and Ring++"). Kept only so the studies OF Ring's behaviour can name what they
+                  were taken on; the guard needs none of it, and what judged with Ring++'s package now judges on haro.exe
+    RING_ORACLE   Ring 1.27's VM as Ring++ built it: RETIRED with it
 
     python paths.py              what this checkout runs on
 
@@ -29,7 +31,52 @@ HARO_VM = os.environ.get('HARO_VM') or os.path.join(VM_DIR, 'zig-out', 'bin', 'h
 TWIN = os.environ.get('HARO_TWIN') or os.path.join(VM_DIR, 'zig-out-safe', 'bin', 'haro.exe')
 OUT = os.path.join(HARO, 'runtime')
 TWIN_OUT = os.path.join(OUT, 'haro-forge-twin')
+ENGINE_DIR = os.environ.get('STZ_ENGINE_DIR') or ''
+STZLIB = os.path.abspath(os.environ.get('STZLIB') or os.path.join(os.path.dirname(HARO), 'stzlib'))
 RINGPP = os.path.abspath(os.environ.get('RINGPP') or os.path.join(os.path.dirname(HARO), 'ringpp'))
+RINGPP_RETIRED = ('Ring++ is retired (2026-11-29, the Principal: "remove anything related to Ring and Ring++"); '
+                  'no checkout at %s' % RINGPP)
+GBNF_ENGINE = os.path.join(SPIKE, 'gbnf_engine.haro')    # the engine's grammar questions, asked on haro.exe
+
+
+def ringpp_present():
+    """Whether a Ring++ checkout is on this machine: a check reading one of its files says by name what it skips when it is not."""
+    return os.path.isdir(RINGPP)
+
+
+def stzlib_main():
+    """-> (the folder of a copy of Softanza's library at the stzlib checkout's origin/main, that commit), or (None, why). The copy is
+    made with `git archive` (the library's .ring, .haro, .json and .txt files) into runtime/stzlib-main/<commit>/ once per commit, so a
+    court reads main whatever branch the checkout is on, and names the commit it read (CENTRAL-READONLYPIN-01). Nothing is written in
+    the checkout."""
+    import tarfile
+    try:
+        sha = subprocess.run(['git', '-C', STZLIB, 'rev-parse', '--short', 'origin/main'], capture_output=True, text=True,
+                             timeout=60).stdout.strip()
+    except (OSError, subprocess.SubprocessError) as e:
+        return None, 'git could not read %s: %s' % (STZLIB, e)
+    if not sha:
+        return None, 'no origin/main in %s' % STZLIB
+    dst = os.path.join(OUT, 'stzlib-main', sha)
+    done = os.path.join(dst, '.complete')
+    if not os.path.exists(done):
+        os.makedirs(dst, exist_ok=True)
+        tar = os.path.join(OUT, 'stzlib-main', sha + '.tar')
+        r = subprocess.run(['git', '-C', STZLIB, 'archive', '--format=tar', '-o', tar, 'origin/main', '--',
+                            ':(glob)libraries/**/*.ring', ':(glob)libraries/**/*.haro', ':(glob)libraries/**/*.json',
+                            ':(glob)libraries/**/*.txt'], capture_output=True, timeout=900)
+        if r.returncode != 0:
+            return None, 'git archive failed: %s' % r.stderr.decode('utf-8', 'replace')[:200]
+        with tarfile.open(tar) as t:
+            t.extractall(dst)
+        os.remove(tar)
+        open(done, 'w').write(sha + '\n')
+    return dst, sha
+
+
+def engine_present():
+    """Whether STZ_ENGINE_DIR names a folder holding the engine's neural domain, which answers the grammar questions."""
+    return bool(ENGINE_DIR) and os.path.isfile(os.path.join(ENGINE_DIR, 'zig-out', 'bin', 'stz_neural.dll'))
 RINGPP_RNXC = os.path.join(RINGPP, 'zig-out', 'bin', 'rnxc.exe')
 RING_ORACLE = os.path.join(RINGPP, 'runtime', 'win64', 'ring.exe')
 
@@ -109,7 +156,7 @@ def build_of(exe=None):
 
 if __name__ == '__main__':
     for name, p, isdir in (('HARO', HARO, True), ('HARO_VM', HARO_VM, False), ('TWIN', TWIN, False), ('OUT', OUT, None),
-                           ('RINGPP', RINGPP, True), ('RING_ORACLE', RING_ORACLE, False)):
+                           ('ENGINE_DIR', ENGINE_DIR or '(STZ_ENGINE_DIR not set)', True), ('STZLIB', STZLIB, True)):
         ok = '' if isdir is None else ('' if (os.path.isdir(p) if isdir else os.path.isfile(p)) else '  -- MISSING')
         print('%-12s %s%s' % (name, p, ok))
     print('the VM       ', build_of(HARO_VM))

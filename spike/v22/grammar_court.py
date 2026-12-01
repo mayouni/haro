@@ -1,7 +1,7 @@
 """grammar_court.py -- the court of the two write-surface grammars (face_gbnf.py, ringpp_gbnf.py): does the engine's constrained decoder HOLD each, ACCEPT what each shape's own printer prints,
 REJECT what the shape excludes, and does the court itself have teeth?
 
-    python spike/v22/grammar_court.py            ~15 s; needs the Ring++ package (runtime/package/ringpp-win64) and zig-out/bin/rnxc.exe; no model is loaded
+    python spike/v22/grammar_court.py            ~5 s; asks the engine's decoder on haro.exe (gbnf_engine.haro, STZ_ENGINE_DIR); no model is loaded
 
 It asks the decoder itself -- StzGrammarRefusal and StzGrammarAccepts, in one batch on the package (the v20 driver gbnf_batch.ring) -- so a rule count or a dialect fault is the engine's own verdict.
   held        the decoder holds the grammar (no refusal), and its rule count is under the decoder's 128
@@ -22,10 +22,11 @@ import tasks as K4TASKS
 
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, '..', '..')))   # this repository's root, for paths.py
 import paths                                   # where Ring++ is (Haro is its own repository since 2026-11-02)
-ROOT = paths.RINGPP
-PACKAGE = os.environ.get('PKG_RNXC') or os.path.join(ROOT, 'runtime', 'package', 'ringpp-win64', 'bin', 'rnxc.exe')
+ROOT = paths.HARO
+# the engine's decoder is asked on haro.exe (gbnf_engine.haro, STZ_ENGINE_DIR); it was asked on Ring++'s package until 2026-11-29
+PACKAGE = paths.HARO_VM
 HARO_VM = paths.HARO_VM
-BATCH = os.path.join(paths.SPIKE, 'v20', 'probes', 'gbnf_batch.ring')
+BATCH = paths.GBNF_ENGINE
 END = face_gbnf.END
 LIMIT = 128
 
@@ -114,7 +115,9 @@ def run_batch(jobs):
         open(os.path.join(d, 's%d.txt' % i), 'wb').write(s.encode('latin-1', 'replace'))
         man.append('%s|s%d.txt' % (gi, i))
     open(os.path.join(d, 'm.txt'), 'wb').write('\n'.join(man).encode('latin-1'))
-    r = subprocess.run([PACKAGE, BATCH, os.path.join(d, 'm.txt'), d], capture_output=True, cwd=ROOT, timeout=1800)
+    if not paths.engine_present():
+        raise SystemExit('the engine\'s decoder cannot be asked: STZ_ENGINE_DIR names no engine with its neural domain')
+    r = subprocess.run([PACKAGE, BATCH, 'batch', os.path.join(d, 'm.txt'), d], capture_output=True, cwd=ROOT, timeout=1800)
     res = {}
     for ln in r.stdout.decode('latin-1').replace('\r\n', '\n').split('\n'):
         if ln.startswith('J|'):

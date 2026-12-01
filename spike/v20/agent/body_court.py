@@ -52,7 +52,7 @@ def run_plain(jobs):
         open(os.path.join(d, 's%d.txt' % i), 'wb').write(s.encode('latin-1', 'replace'))
         man.append('%s|s%d.txt' % (gi, i))
     open(os.path.join(d, 'm.txt'), 'wb').write('\n'.join(man).encode('latin-1'))
-    r = subprocess.run([gc.PACKAGE, gc.BATCH, os.path.join(d, 'm.txt'), d], capture_output=True, cwd=gc.ROOT, timeout=1800)
+    r = subprocess.run([gc.PACKAGE, gc.BATCH, 'batch', os.path.join(d, 'm.txt'), d], capture_output=True, cwd=gc.ROOT, timeout=1800)
     out = {}
     for ln in r.stdout.decode('latin-1').replace('\r\n', '\n').split('\n'):
         if ln.startswith('J|'):

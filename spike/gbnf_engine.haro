@@ -1,0 +1,64 @@
+# gbnf_engine.haro -- asks Softanza's engine (stz_neural, its constrained decoder gbnf_machine.zig, contract C9) whether it holds a
+# grammar and accepts a sentence under it, on haro.exe. The engine is the one Haro builds (engine/build_engine.py) and haro.exe loads it
+# from STZ_ENGINE_DIR; the grammar questions need no model. It replaces the two drivers that ran on Ring++'s package (gbnf_probe.ring,
+# v20/probes/gbnf_batch.ring), retired with Ring++ on 2026-11-29.
+#
+#   haro gbnf_engine.haro probe <grammar.gbnf> <sentence file>
+#       supported: 1|0 / refusal: [the engine's refusal, empty when it holds the grammar] / accepts: 1|0 / could continue after 40 bytes: 1|0
+#   haro gbnf_engine.haro batch <manifest> <directory>
+#       the manifest holds one job a line, `grammar file|sentence file`, both relative to the directory; one line comes back for each:
+#       J|<n>|<the refusal, empty when the engine holds the grammar>|<1 when the grammar accepts the sentence>
+
+func EngineGrammarRefusal(ptGrammar)
+	if StzEngineGrammarSet(ptGrammar) = 0
+		return ""
+	end
+	return StzEngineGrammarRefusal()
+end
+
+func EngineGrammarAccepts(ptGrammar, ptText)
+	if StzEngineGrammarSet(ptGrammar) != 0
+		return "0"
+	end
+	if StzEngineGrammarAccept(ptText) = 0
+		return "0"
+	end
+	return String(StzEngineGrammarCanEnd())
+end
+
+tEngine = SysGet("STZ_ENGINE_DIR")
+if tEngine = ""
+	print "refusal: [STZ_ENGINE_DIR is not set: the engine Haro builds (engine/build_engine.py) is not reached]"
+	tVerb = ""
+else
+	hEngine = LoadLib(tEngine + "/zig-out/bin/stz_neural.dll")
+	tVerb = sysargv[3]
+end
+if tVerb = "probe"
+	tGrammar = Read(sysargv[4])
+	tSentence = Read(sysargv[5])
+	print "supported: " + String(StzEngineGbnfDecodingSupported())
+	print "refusal: [" + EngineGrammarRefusal(tGrammar) + "]"
+	print "accepts: " + EngineGrammarAccepts(tGrammar, tSentence)
+	if StzEngineGrammarSet(tGrammar) = 0
+		print "could continue after 40 bytes: " + String(StzEngineGrammarCanAccept(Left(tSentence, 40)))
+	end
+end
+if tVerb = "batch"
+	tDir = sysargv[5]
+	vJobs = Str2List(SubStr(Read(sysargv[4]), Char(13), ""))
+	for i = 1 to Len(vJobs)
+		tJob = vJobs[i]
+		if Len(tJob) > 0
+			iBar = SubStr(tJob, "|")
+			tG = Read(tDir + "/" + Left(tJob, iBar - 1))
+			tS = Read(tDir + "/" + Right(tJob, Len(tJob) - iBar))
+			tRefusal = EngineGrammarRefusal(tG)
+			if tRefusal = ""
+				print "J|" + String(i) + "||" + EngineGrammarAccepts(tG, tS)
+			else
+				print "J|" + String(i) + "|" + tRefusal + "|0"
+			end
+		end
+	end
+end

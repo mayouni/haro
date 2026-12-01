@@ -14,7 +14,7 @@
      and the rows that do not commute are shown to differ
   A  a text edit read back as the refinements it amounts to, each judged by the gate on the old program
   S  the live gate: the same proposals -- the fixtures' and a sweep of points x values x actors x postures -- put to Softanza's own
-     stzRefinableCode on the Ring++ package; the two gates must agree on admitted-or-not and on the stage that refuses. What this gate checks and
+     stzRefinableCode on haro.exe (on Ring++'s package until 2026-11-29); the two gates must agree on admitted-or-not and on the stage that refuses. What this gate checks and
      that one does not (the value parses, the sentence is well formed, the id is current) is counted apart, never folded in
   D  controls that must FAIL: a gate without its trust stage, its constraint stage, its governance stage, its derivation stage; one that edits the
      live program before it has judged; a cascade that sees nothing; an inverse that loses the ids; a revert that does not check what it restores;
@@ -32,8 +32,8 @@ import contextlib, copy, glob, json, os, re, subprocess, sys, tempfile, threadin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, '..', '..')))   # this repository's root, for paths.py
-import paths                                   # where Ring++ is (Haro is its own repository since 2026-11-02)
-ROOT = paths.RINGPP
+import paths                                   # one place for where things are (Haro is its own repository since 2026-11-02)
+ROOT = paths.HARO                              # the folder the live gate runs in (Ring++'s checkout until it left on 2026-11-29)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..', 'v19'))
 sys.path.insert(0, os.path.join(HERE, '..'))
@@ -55,7 +55,11 @@ ONLY_FX = '--fx' in sys.argv
 SCRATCH = os.path.join(HERE, 'scratch')
 HARO_VM = paths.HARO_VM
 TWIN = paths.TWIN
-PACKAGE = os.path.join(ROOT, 'runtime', 'package', 'ringpp-win64', 'bin', 'rnxc.exe')
+# the live gate is stzRefinableCode, Softanza's own, loaded on haro.exe from a copy of stzlib's origin/main (it ran on Ring++'s package
+# until 2026-11-29); the checkout itself may stand on any branch
+STZ_MAIN, STZ_SHA = paths.stzlib_main()
+STZ_ENTRY = os.path.join(STZ_MAIN, 'libraries', 'stzlib', 'stzLib.ring') if STZ_MAIN else ''
+GBNF_ENGINE = paths.GBNF_ENGINE
 FIXTURE_FLOOR, STEP_FLOOR = 55, 150
 SWEEP_FLOOR = 300
 CORPUS_FILES_FLOOR, CORPUS_CANDIDATES_FLOOR = 25, 100
@@ -474,7 +478,7 @@ def new_stats():
     return {'steps': 0, 'events': 0, 'lifts': 0, 'runs': 0, 'tx': 0, 'atomic': 0, 'ops': {}, 'pairs': {}, 'audits': 0}
 
 
-# ---- the live gate: stzRefinableCode on the Ring++ package ---------------------------------------------------------------------------------
+# ---- the live gate: stzRefinableCode on haro.exe -------------------------------------------------------------------------------------------
 
 LEVEL_SYMBOL = {'advisory': 'Advisory', 'delegated': 'Delegated', 'autonomous': 'Autonomous', 'emergencyoverride': 'EmergencyOverride'}
 
@@ -619,26 +623,27 @@ def fixture_cases(fx):
     return cases
 
 
+def live_gate_ready():
+    return bool(STZ_ENTRY) and os.path.isfile(STZ_ENTRY) and paths.engine_present()
+
+
 def compilers_note():
-    """The package carries a COPY of the compiler (bench/package.py): when it is older than the repository's, the live gate answers on a compiler without the fixes since,
-    and the first thing a report must say."""
-    if not (os.path.exists(PACKAGE) and os.path.exists(HARO_VM)):
+    """Which Softanza the live gate loads, by its checkout's branch and commit: a reading that names no ref cannot be checked
+    (CENTRAL-READONLYPIN-01). The live gate runs on haro.exe, the repository's own compiler."""
+    if not live_gate_ready():
         return None
-    a, b = os.path.getmtime(PACKAGE), os.path.getmtime(HARO_VM)
-    when = lambda t: time.strftime('%Y-%m-%d %H:%M', time.localtime(t))
-    if a + 60 < b:
-        return ('  --   THE PACKAGE\'S COMPILER (%s) IS OLDER THAN THE REPOSITORY\'S (%s): the live gate, the engine\'s decoder and the history below run Softanza on a compiler without the '
-                'fixes since; `python bench/package.py` lays out a new one' % (when(a), when(b)))
-    return '  --   the package\'s compiler (%s) is not older than the repository\'s (%s)' % (when(a), when(b))
+    return '  --   the live gate loads Softanza at stzlib origin/main %s (a copy in %s), on haro.exe; the engine from %s' % (
+        STZ_SHA, STZ_MAIN, paths.ENGINE_DIR)
 
 
 def run_live_gate(cases):
-    """-> {index: (admitted, stage, value)} read from stzRefinableCode, or None when the Ring++ package is not laid out."""
-    if not os.path.exists(PACKAGE):
+    """-> {index: (admitted, stage, value)} read from stzRefinableCode on haro.exe, or None when Softanza or its engine is not there."""
+    if not live_gate_ready():
         return None
     got = {}
+    load_line = 'load "%s"' % STZ_ENTRY.replace(os.sep, '/')
     for start in range(0, len(cases), 150):
-        body = ['load "stzlib.ring"']
+        body = [load_line]
         for i in range(start, min(len(cases), start + 150)):
             label, text, ctx, sent = cases[i]
             mm = refine.Model(text, ctx)
@@ -646,7 +651,7 @@ def run_live_gate(cases):
                 continue
             body.append(stz_case(i, refine.Model(text, ctx), ctx, sent))
         path = write('live_gate.ring', '\n'.join(body) + '\n')
-        rc, out, err = run([PACKAGE, path], timeout=900, cwd=ROOT)
+        rc, out, err = run([HARO_VM, path], timeout=900, cwd=ROOT)
         for line in out.split('\n'):
             if line.startswith('V|'):
                 _, i, adm, rest = (line.split('|', 3) + [''])[:4]
@@ -661,8 +666,8 @@ def run_live_gate(cases):
     RETRIED.extend(again)
     for i in again:
         label, text, ctx, sent = cases[i]
-        path = write('live_gate_one.ring', 'load "stzlib.ring"\n' + stz_case(i, refine.Model(text, ctx), ctx, sent) + '\n')
-        rc, out, err = run([PACKAGE, path], timeout=300, cwd=ROOT)
+        path = write('live_gate_one.ring', load_line + '\n' + stz_case(i, refine.Model(text, ctx), ctx, sent) + '\n')
+        rc, out, err = run([HARO_VM, path], timeout=300, cwd=ROOT)
         for line in out.split('\n'):
             if line.startswith('V|%d|' % i):
                 _, j, adm, rest = (line.split('|', 3) + [''])[:4]
@@ -768,7 +773,6 @@ def calls_against_graph():
 
 # ---- the write surface: the grammar scoped to a program ------------------------------------------------------------------------------------
 
-GBNF_BATCH = os.path.join(HERE, 'probes', 'gbnf_batch.ring')
 SHAPE_WORDS = ('malformed sentence', 'no refinement point', "kind '", 'stale:', 'no governance')
 STRUCTURAL_OK_UNDER_GRAMMAR = ('no function', 'argument(s)', 'distinct options', 'nothing to refine')   # what no context-free grammar says
 # ('nothing to refine', D25: a grammar would need a rule per point to say "any value but the one there"; 'is not governed' went with the branch D25 made dead)
@@ -832,8 +836,9 @@ def spelt_otherwise(m, s):
 
 
 def run_gbnf_jobs(pairs):
-    """pairs: [(grammar text, sentence)] -> [(the engine's refusal of the grammar, 1 when it accepts the sentence)], or None without the package."""
-    if not os.path.exists(PACKAGE):
+    """pairs: [(grammar text, sentence)] -> [(the engine's refusal of the grammar, 1 when it accepts the sentence)], asked on haro.exe,
+    or None without the engine."""
+    if not paths.engine_present():
         return None
     d = os.path.join(SCRATCH, 'gb')
     os.makedirs(d, exist_ok=True)
@@ -851,7 +856,7 @@ def run_gbnf_jobs(pairs):
         part = os.path.join(d, 'manifest_%d.txt' % start)
         lines = manifest[start:start + 400]
         open(part, 'wb').write('\n'.join(lines).encode('latin-1'))
-        rc_, out, err = run([PACKAGE, GBNF_BATCH, part, d], timeout=900, cwd=ROOT)
+        rc_, out, err = run([HARO_VM, GBNF_ENGINE, 'batch', part, d], timeout=900, cwd=ROOT)
         for ln in out.split('\n'):
             if ln.startswith('J|'):
                 _, j, refusal, acc = (ln.split('|', 3) + ['', ''])[:4]
@@ -1128,8 +1133,16 @@ def bump(lit):
 def corpus_files():
     files = []
     files += paths.code_files(paths.SPIKE)
-    files += sorted(glob.glob(os.path.join(ROOT, 'bench', 'exec', '*.ring')))
-    files += sorted(glob.glob(os.path.join(ROOT, 'bench', '*.ring')))
+    if not paths.ringpp_present():
+        print('  --   K reads no Ring++ probes (bench/exec, bench): %s. In their place, Softanza\'s base at stzlib origin/main %s: its '
+              'refine/ and governance/ files, and every 37th .ring file of 40 KB or less, which fills the 80 files Ring++\'s probes filled' % (paths.RINGPP_RETIRED, STZ_SHA))
+        if STZ_MAIN and not WIDE:
+            base = os.path.join(STZ_MAIN, 'libraries', 'stzlib', 'base')
+            files += sorted(glob.glob(os.path.join(base, 'refine', '*.ring'))) + sorted(glob.glob(os.path.join(base, 'governance', '*.ring')))
+            every = sorted(glob.glob(os.path.join(base, '**', '*.ring'), recursive=True))
+            files += [p for p in every[::37] if os.path.getsize(p) <= 40_000 and p not in files]
+    files += sorted(glob.glob(os.path.join(paths.RINGPP, 'bench', 'exec', '*.ring')))     # none since Ring++ left (2026-11-29)
+    files += sorted(glob.glob(os.path.join(paths.RINGPP, 'bench', '*.ring')))
     if WIDE:
         files += sorted(glob.glob(os.path.join(r'D:\GitHub\stzlib\libraries\stzlib\base', 'refine', '*.ring')))
         files += sorted(glob.glob(os.path.join(r'D:\GitHub\stzlib\libraries\stzlib\base', 'governance', '*.ring')))
@@ -1377,7 +1390,8 @@ def main():
     allc = cases + sweep
     got = run_live_gate(allc)
     if got is None:
-        print('  SKIP S the Ring++ package is not at %s (python bench/package.py lays it out): the live gate was not asked' % PACKAGE)
+        fails.append('live gate not asked')
+        print('  FAIL S the live gate was not asked: no copy of stzlib main (%s), or STZ_ENGINE_DIR names no engine' % (STZ_ENTRY or STZ_SHA))
         live_agree = None
     else:
         agree, stricter, lbad, unsayable = judge_live(allc, got)
@@ -1385,7 +1399,7 @@ def main():
             print('  FAIL S %s: %s -- %s' % (label, sent[:150], why))
         fails.extend('live gate: ' + w for _, _, w in lbad)
         check(not lbad and len(allc) >= SWEEP_FLOOR,
-              'S %d proposals (%d from the fixtures, %d swept over %d programs x points x values x actors x postures) put to stzRefinableCode on the Ring++ package: '
+              'S %d proposals (%d from the fixtures, %d swept over %d programs x points x values x actors x postures) put to stzRefinableCode on haro.exe: '
               '%d agree on admitted-or-not, on the refusing stage and on the value left; %d are refused by the language itself at a stage the live gate does not have, %d carry a value its tag form cannot hold; '
               '%d disagree (floor %d proposals)' % (len(allc), len(cases), len(sweep), len(SWEEP_PROGRAMS), agree, stricter, unsayable, len(lbad), SWEEP_FLOOR))
         live_agree = (got, allc)
@@ -1405,7 +1419,8 @@ def main():
 
     w = write_surface(fx, scoped.scoped_gbnf, 40 if QUICK else 150)
     if not w['engine']:
-        print('  SKIP W the Ring++ package is not at %s: the engine\'s decoder was not asked' % PACKAGE)
+        fails.append('engine not asked')
+        print('  FAIL W the engine\'s decoder was not asked: STZ_ENGINE_DIR names no engine with its neural domain')
     else:
         for b in w['bad'][:6]:
             print('  FAIL W ' + b)

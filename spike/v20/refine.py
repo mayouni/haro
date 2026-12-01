@@ -43,8 +43,7 @@ BODY_KINDS = ('block', 'function', 'method')    # the kinds whose value is a fun
 DECLARING = ('function', 'method')              # ...and those that DECLARE the function, which may not be there yet
 MUTATORS = ('add', 'insert', 'del', 'swap')     # the builtins that write into their first argument
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, '..', '..')))   # this repository's root, for paths.py
-import paths                                   # where Ring++ is (Haro is its own repository since 2026-11-02)
-ROOT = paths.RINGPP                            # its src/ and vendored scanner are read for the builtin and keyword lists
+import paths                                   # one place for where things are (Haro is its own repository since 2026-11-02)
 HARO_VM = paths.HARO_VM
 STAGES = ('structural', 'constraint', 'governance', 'trust', 'derivation')
 RULE_FLOOR = 'trusted'                          # the posture a refinement of a point's own RULES must come from, whatever the point's floor says
@@ -985,9 +984,10 @@ def block_digest(text):
 
 
 def builtins():
-    """Ring's builtin names, as rnxc's checker has them (src/builtins.zig)."""
+    """Ring's builtin names, as the checker has them: vm/src/builtins.zig, forked from rnxc's src/builtins.zig on 2026-11-02 (read
+    from Ring++'s checkout until it left this machine on 2026-11-29)."""
     if not _BUILTINS:
-        src = open(os.path.join(ROOT, 'src', 'builtins.zig'), encoding='utf-8').read()
+        src = open(os.path.join(paths.VM_DIR, 'src', 'builtins.zig'), encoding='utf-8').read()
         _BUILTINS.extend(re.findall(r'"([^"]+)"', src.split('pub const names', 1)[1].split('};', 1)[0]))
     return _BUILTINS
 
@@ -1026,11 +1026,10 @@ _KEYWORDS = []
 
 
 def ring_keywords():
-    """Ring's keywords, lower case, read from the vendored scanner (vendor/ring-vm/include/scanner.h)."""
+    """Ring's keywords, lower case, as its scanner has them (RING_KEYWORDS[] in include/scanner.h), recorded in v20/ring_keywords.txt."""
     if not _KEYWORDS:
-        src = open(os.path.join(ROOT, 'vendor', 'ring-vm', 'include', 'scanner.h'), encoding='utf-8', errors='replace').read()
-        block = src.split('RING_KEYWORDS[] = {', 1)[1].split('};', 1)[0]
-        _KEYWORDS.extend(w.lower() for w in re.findall(r'"([A-Za-z_]+)"', block))
+        src = open(os.path.join(HERE, 'ring_keywords.txt'), encoding='utf-8').read()
+        _KEYWORDS.extend(w for ln in src.splitlines() if not ln.startswith('#') for w in ln.split())
     return _KEYWORDS
 
 
