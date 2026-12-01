@@ -1,0 +1,157 @@
+{
+ "rung": "v0.81",
+ "subject": "HARO-COURT-CLAUSE-01: a LANGUAGE's COURT names one file, read from the declaration's folder; the forge refuses one that names no file there",
+ "cases": [
+  {
+   "id": "F01",
+   "kind": "forge",
+   "what": "a COURT naming a file beside the declaration is forged, the forge run in the declaration's folder",
+   "folder": "beside",
+   "cwd": "case",
+   "declaration": "lamp.haro"
+  },
+  {
+   "id": "F02",
+   "kind": "forge",
+   "what": "a COURT naming a file beside the declaration is forged, the forge run in its own folder",
+   "folder": "beside",
+   "cwd": "spike",
+   "declaration": "lamp.haro"
+  },
+  {
+   "id": "F03",
+   "kind": "forge",
+   "what": "a COURT naming a file beside the declaration is forged, the forge run at the repository's root",
+   "folder": "beside",
+   "cwd": "root",
+   "declaration": "lamp.haro"
+  },
+  {
+   "id": "F04",
+   "kind": "forge",
+   "what": "a COURT naming a file in a folder below the declaration's is forged",
+   "folder": "below",
+   "cwd": "spike",
+   "declaration": "lamp.haro"
+  },
+  {
+   "id": "F05",
+   "kind": "forge",
+   "what": "a COURT naming a file in the folder above the declaration's is forged",
+   "folder": "above",
+   "cwd": "spike",
+   "declaration": "inner/lamp.haro"
+  },
+  {
+   "id": "F06",
+   "kind": "forge",
+   "what": "a COURT naming no file is refused, with the path it names",
+   "folder": "none",
+   "cwd": "spike",
+   "declaration": "lamp.haro",
+   "refusal": "COURT \"cases.json\" names no file, read from the declaration's folder",
+   "was": "forged lamp"
+  },
+  {
+   "id": "F07",
+   "kind": "forge",
+   "what": "a COURT naming a folder is refused: it names no file",
+   "folder": "folder",
+   "cwd": "spike",
+   "declaration": "lamp.haro",
+   "refusal": "COURT \"court\" names no file, read from the declaration's folder",
+   "was": "forged lamp"
+  },
+  {
+   "id": "F08",
+   "kind": "forge",
+   "what": "a COURT written from the repository's root is refused, though the forge runs at the root and the file is there",
+   "folder": "root",
+   "cwd": "root",
+   "declaration": "lamp.haro",
+   "refusal": "/cases.json\" names no file, read from the declaration's folder",
+   "was": "forged lamp"
+  },
+  {
+   "id": "F09",
+   "kind": "forge",
+   "what": "a COURT naming a file of the forge's own folder is refused, though the forge runs there",
+   "folder": "cwd",
+   "cwd": "spike",
+   "declaration": "lamp.haro",
+   "refusal": "COURT \"forge.haro\" names no file, read from the declaration's folder",
+   "was": "forged lamp"
+  },
+  {
+   "id": "F10",
+   "kind": "forge",
+   "what": "a COURT naming two files is refused: it names one file",
+   "folder": "two",
+   "cwd": "spike",
+   "declaration": "lamp.haro",
+   "refusal": "COURT \"a.json, b.json\" names no file, read from the declaration's folder",
+   "was": "forged lamp"
+  },
+  {
+   "id": "F11",
+   "kind": "forge",
+   "what": "an empty COURT is refused: it names no file",
+   "folder": "empty",
+   "cwd": "spike",
+   "declaration": "lamp.haro",
+   "refusal": "COURT \"\" names no file, read from the declaration's folder",
+   "was": "forged lamp"
+  },
+  {
+   "id": "F12",
+   "kind": "forge",
+   "what": "an absolute COURT is refused, though the file it names is there",
+   "folder": "abs",
+   "cwd": "spike",
+   "declaration": "lamp.haro",
+   "refusal": "is an absolute path: COURT is written from the declaration's folder",
+   "was": "forged lamp"
+  },
+  {
+   "id": "F13",
+   "kind": "line",
+   "what": "the refusal stands at the COURT clause's own line",
+   "folder": "none",
+   "cwd": "case",
+   "declaration": "lamp.haro",
+   "starts": "haro (line 5): COURT \"cases.json\"",
+   "was": "forged lamp"
+  },
+  {
+   "id": "M01",
+   "kind": "meta",
+   "what": "the meta-court judges a declaration whose COURT names no file: its form is whole",
+   "folder": "none",
+   "declaration": "lamp.haro"
+  },
+  {
+   "id": "M02",
+   "kind": "meta",
+   "what": "the meta-court judges a declaration whose COURT names a file",
+   "folder": "beside",
+   "declaration": "lamp.haro"
+  },
+  {
+   "id": "L01",
+   "kind": "load",
+   "what": "a program loads a declaration whose COURT names a file beside it, and judges",
+   "folder": "beside",
+   "program": "program.haro",
+   "prints": "DEFINE SHOW hall AS (LEVEL 4) RATIONALE \"evening\"\n"
+  },
+  {
+   "id": "L02",
+   "kind": "load",
+   "what": "a program that loads a declaration whose COURT names no file is refused, in the forge's words",
+   "folder": "none",
+   "program": "program.haro",
+   "refusal": "COURT \"cases.json\" names no file, read from the declaration's folder",
+   "was": "DEFINE SHOW hall AS (LEVEL 4) RATIONALE \"evening\""
+  }
+ ]
+}

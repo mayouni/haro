@@ -1,0 +1,3 @@
+load "lamp.haro"
+sLamp = lamp.Judge('DEFINE SHOW hall AS (LEVEL 4) RATIONALE "evening"')
+print sLamp

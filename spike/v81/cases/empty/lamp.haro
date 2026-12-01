@@ -1,0 +1,18 @@
+-- lamp.haro -- a small language for v0.81's cases: a lamp shows a level from 1 to 9
+
+DEFINE LANGUAGE lamp AS (
+  VERSION "0.81", GRAMMAR "0.81",
+  COURT "",
+  EXTENSION ".lamp"
+) RATIONALE "A lamp and its level: the court of v0.81's cases"
+
+DEFINE RANGE level AS (
+  MIN 1, MAX 9,
+  MESSAGE "A level is 1 to 9, and {value} is outside that",
+  CODE "LEVEL_OUT_OF_RANGE"
+) RATIONALE "A lamp has nine levels"
+
+DEFINE DECLARATION show AS (
+  VERB "SHOW",
+  SEATS [level: level]
+) RATIONALE "A lamp shows a level"
