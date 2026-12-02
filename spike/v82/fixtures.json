@@ -1,0 +1,73 @@
+{
+  "rung": "v0.82",
+  "rows": ["HARO-IMAGE-DOTDOT-01", "HARO-IMAGE-DUPLOAD-01"],
+  "about": "A kept image (.haroi) records each source file it was compiled from (a stamp: path, length, hash) and is used only when every file is still the same. Every case runs in a folder of its own, copied from `tree`, with HARO_IMAGE=1 and HARO_CACHE set to that folder's _cache. A step runs haro.exe on `args` in `cwd` (a folder of the case), after writing `edit` if it has one. `image` is a text one of the step's `image:` lines must hold; `prints` is the program's output, every line not starting `image:` or `path:`. `haroi` checks the bytes of the case's one .haroi file after the last step: `absolute` -- every file is named by its absolute path (the case folder's, in forward or back slashes) and no stamp holds a `..` part. `was` says what v0.79 answered where it differs.",
+  "tree": {
+    "lib/base.haro": "func Lib\n\treturn \"lib\"\nend\n",
+    "foundry/pack.haro": "func Pack\n\treturn \"pack\"\nend\n",
+    "foundry/node.haro": "load \"../foundry/pack.haro\"\nfunc Node\n\treturn \"node \" + Pack()\nend\n",
+    "probes/one.haro": "load \"../foundry/pack.haro\"\nprint Pack()\n",
+    "probes/dup.haro": "load \"../foundry/pack.haro\"\nload \"../foundry/node.haro\"\nprint Node()\n",
+    "probes/onlibone.haro": "load \"../lib/base.haro\"\nload \"../foundry/pack.haro\"\nprint Lib() + \" \" + Pack()\n",
+    "probes/onlib.haro": "load \"../lib/base.haro\"\nload \"../foundry/pack.haro\"\nload \"../foundry/node.haro\"\nprint Lib() + \" \" + Node()\n"
+  },
+  "cases": [
+    {"id": "K01", "what": "on a kept library, a root that loads one more file is used from its image on the second run",
+     "prefix": "lib/base.haro",
+     "steps": [
+       {"args": ["probes/onlibone.haro"], "cwd": ".", "image": "on top of the prefix: 2 file(s)", "prints": "lib pack\n"},
+       {"args": ["probes/onlibone.haro"], "cwd": ".", "image": "used, 3 file(s)", "prints": "lib pack\n"}],
+     "was": "step 2: `image: a source file changed` -- the root was stamped with the last file's bytes, and the file on top was not stamped"},
+    {"id": "K02", "what": "on a kept library, one file loaded by the same literal from two folders (stzfoundry's pack.haro): the image is used",
+     "prefix": "lib/base.haro",
+     "steps": [
+       {"args": ["probes/onlib.haro"], "cwd": ".", "prints": "lib node pack\n"},
+       {"args": ["probes/onlib.haro"], "cwd": ".", "image": "used, 4 file(s)", "prints": "lib node pack\n"},
+       {"args": ["probes/onlib.haro"], "cwd": ".", "image": "used, 4 file(s)", "prints": "lib node pack\n"}],
+     "was": "steps 2 and 3: `image: a source file changed`, on every run, with no file changed"},
+    {"id": "K03", "what": "on a kept library, a file on top changed after the image was used: the image is refused and the new text runs",
+     "prefix": "lib/base.haro",
+     "steps": [
+       {"args": ["probes/onlib.haro"], "cwd": ".", "prints": "lib node pack\n"},
+       {"args": ["probes/onlib.haro"], "cwd": ".", "image": "used, 4 file(s)", "prints": "lib node pack\n"},
+       {"edit": {"foundry/pack.haro": "func Pack\n\treturn \"PACK\"\nend\n"},
+        "args": ["probes/onlib.haro"], "cwd": ".", "image": "a source file changed", "prints": "lib node PACK\n"}],
+     "was": "step 2: `image: a source file changed` (the image was never used)"},
+    {"id": "K04", "what": "on a kept library, the root changed: the image is refused and the new text runs",
+     "prefix": "lib/base.haro",
+     "steps": [
+       {"args": ["probes/onlibone.haro"], "cwd": ".", "prints": "lib pack\n"},
+       {"edit": {"probes/onlibone.haro": "load \"../lib/base.haro\"\nload \"../foundry/pack.haro\"\nprint Pack() + \" \" + Lib()\n"},
+        "args": ["probes/onlibone.haro"], "cwd": ".", "image": "a source file changed", "prints": "pack lib\n"}]},
+    {"id": "K05", "what": "on a kept library, a file loaded from inside another file on top changed: the image is refused",
+     "prefix": "lib/base.haro",
+     "steps": [
+       {"args": ["probes/onlib.haro"], "cwd": ".", "prints": "lib node pack\n"},
+       {"edit": {"foundry/node.haro": "load \"../foundry/pack.haro\"\nfunc Node\n\treturn \"NODE \" + Pack()\nend\n"},
+        "args": ["probes/onlib.haro"], "cwd": ".", "image": "a source file changed", "prints": "lib NODE pack\n"}]},
+    {"id": "N01", "what": "no library: a load through `..` is stamped by its absolute path, with no `..` part, and the image is used",
+     "steps": [
+       {"args": ["probes/dup.haro"], "cwd": ".", "prints": "node pack\n"},
+       {"args": ["probes/dup.haro"], "cwd": ".", "image": "used, 3 file(s)", "prints": "node pack\n"}],
+     "haroi": "absolute",
+     "was": "the stamps read `probes/dup.haro`, `probes/../foundry/pack.haro`, `probes/../foundry/node.haro` -- relative to the folder the run started in, `..` as written"},
+    {"id": "N02", "what": "no library: the same program run from another folder is used from its image",
+     "steps": [
+       {"args": ["probes/one.haro"], "cwd": ".", "prints": "pack\n"},
+       {"args": ["one.haro"], "cwd": "probes", "image": "used, 2 file(s)", "prints": "pack\n"}],
+     "was": "step 2: `image: a source file changed` -- `probes/one.haro` does not open from inside probes/"},
+    {"id": "N03", "what": "no library: a file changed after the image: the image is refused and the new text runs",
+     "steps": [
+       {"args": ["probes/dup.haro"], "cwd": ".", "prints": "node pack\n"},
+       {"args": ["probes/dup.haro"], "cwd": ".", "image": "used, 3 file(s)", "prints": "node pack\n"},
+       {"edit": {"foundry/pack.haro": "func Pack\n\treturn \"PACK\"\nend\n"},
+        "args": ["probes/dup.haro"], "cwd": ".", "image": "a source file changed", "prints": "node PACK\n"}]},
+    {"id": "N04", "what": "on a kept library: the image's stamps are absolute, with no `..` part",
+     "prefix": "lib/base.haro",
+     "steps": [
+       {"args": ["probes/onlib.haro"], "cwd": ".", "prints": "lib node pack\n"},
+       {"args": ["onlib.haro"], "cwd": "probes", "image": "used, 4 file(s)", "prints": "lib node pack\n"}],
+     "haroi": "absolute",
+     "was": "the root's stamp read `probes/onlib.haro` and the two files on top were not stamped"}
+  ]
+}
