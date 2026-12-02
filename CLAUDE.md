@@ -721,7 +721,12 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.81 is built** (D98, HF-189, stage 86): a LANGUAGE's COURT names one file, read from the declaration's own folder
   (`COURT "cases.json"` beside it); the forge, and so a program's `load`, refuses one that names no file there or an
   absolute path; the meta-court judges form alone. A declaration copied to be forged takes its COURT's file along
-  (`copy_court` in the guard). Libraries only, no new haro.exe. Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; then the seat types; then `uses` and `total`.
+  (`copy_court` in the guard). Libraries only, no new haro.exe.
+  **D99, RULED 2026-12-02, nothing built**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
+  ASK asks queries, Haro judges and the engine evaluates; Haro writes no evaluator of its own; one case file of refusals
+  shared with the engine's court (codes proposed, HARO-LOGIC-CASES-01); pattern rules stay beside unification.
+  Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
+  its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text
   lands; Q-B3 the block export of a program is not started; Q-B4 the round-trip court the elders waited for exists -- asking their owners is Central's.
 - **Answered 2026-11-05**: HARO-DISTANCE-01 (HF-141; D50, the author's ruling: no part of Ring is carried with Haro), HARO-ONEHOUR-01 (D51) and -02 (D52). **Next**: what stzlib's sweep on haro.exe sends; zip.zig out (stzlib calls no zip_* since cb6f5de65) with
