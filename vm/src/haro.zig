@@ -4798,7 +4798,7 @@ pub fn main() !void {
         for (unit.roots.items, 0..) |_, i| {
             const rp = unit.paths.items[i];
             stamps[i] = .{
-                .path = std.fs.cwd().realpathAlloc(alloc, rp) catch rp,
+                .path = image.stampPath(alloc, rp),
                 .len = unit.origs.items[i].len,
                 .hash = image.hashOf(unit.origs.items[i]),
             };
@@ -5087,25 +5087,33 @@ pub fn main() !void {
         if (img_path != null) {
             if (pre_stamps.items.len > 0) {
                 // The prefix verified the library file by file on the way
-                // in; that IS the manifest, and this file is the one it
-                // does not have.
-                stamps = try H.alloc(image.Stamp, pre_stamps.items.len + 1);
+                // in; that IS the manifest. The files on top of it -- the
+                // root and every file it loads beside the library -- are the
+                // ones it does not have: each is stamped with its own bytes
+                // (v0.82, HARO-IMAGE-DUPLOAD-01: the root alone was stamped,
+                // with the LAST file's bytes, so a root loading one more file
+                // never verified).
+                const nlib = pre_stamps.items.len;
+                const n = @min(unit.paths.items.len, unit.origs.items.len);
+                stamps = try H.alloc(image.Stamp, n);
                 for (pre_stamps.items, 0..) |st, i| {
                     stamps[i] = .{ .path = try H.dupe(u8, st.path), .len = st.len, .hash = st.hash };
                 }
-                const rs = unit.origs.items[unit.origs.items.len - 1];
-                stamps[pre_stamps.items.len] = .{
-                    .path = try H.dupe(u8, argv[2]),
-                    .len = rs.len,
-                    .hash = image.hashOf(rs),
-                };
+                for (nlib..n) |i| {
+                    const src = unit.origs.items[i];
+                    stamps[i] = .{
+                        .path = try H.dupe(u8, image.stampPath(alloc, unit.paths.items[i])),
+                        .len = src.len,
+                        .hash = image.hashOf(src),
+                    };
+                }
             } else {
                 const n = @min(unit.paths.items.len, unit.roots.items.len);
                 stamps = try H.alloc(image.Stamp, n);
                 for (0..n) |i| {
                     const src = unit.origs.items[i];
                     stamps[i] = .{
-                        .path = try H.dupe(u8, unit.paths.items[i]),
+                        .path = try H.dupe(u8, image.stampPath(alloc, unit.paths.items[i])),
                         .len = src.len,
                         .hash = image.hashOf(src),
                     };

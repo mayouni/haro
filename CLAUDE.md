@@ -722,6 +722,9 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   (`COURT "cases.json"` beside it); the forge, and so a program's `load`, refuses one that names no file there or an
   absolute path; the meta-court judges form alone. A declaration copied to be forged takes its COURT's file along
   (`copy_court` in the guard). Libraries only, no new haro.exe.
+  **v0.82 is built** (D100, HF-190, stage 87): a kept image stamps every file it was compiled from -- on a kept
+  library the root and every file beside the library, each with its own bytes -- by its absolute path, with no `..`
+  part (`image.stampPath`); an image is used from any folder (HARO-IMAGE-DOTDOT-01, HARO-IMAGE-DUPLOAD-01).
   **D99, RULED 2026-12-02, nothing built**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
   ASK asks queries, Haro judges and the engine evaluates; Haro writes no evaluator of its own; one case file of refusals
   shared with the engine's court (codes proposed, HARO-LOGIC-CASES-01); pattern rules stay beside unification.

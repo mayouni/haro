@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The eighty-second rung -- Haro v0.82, a kept image stamps every file by its absolute path -- 2026-12-02
+
+D100: on a kept library every file on top of it is stamped with its own bytes, and every stamp is the file's absolute path with no `..` part. HARO-IMAGE-DOTDOT-01, HARO-IMAGE-DUPLOAD-01 (stzfoundry). Fixtures first (cf6412a); 9 of 9 on both builds, 4 plants caught; the 87-stage guard on v0.82's two builds, 2026-12-02 19:34 to 20:21, alone and fit to measure: PASS, 2847.7 s; stage 6 21.8 ms for an edit, 134.6 ms cold. A new haro.exe.
+
 ## The eighty-first rung -- Haro v0.81, a COURT names one file -- 2026-12-02
 
 D98: a LANGUAGE's COURT names one file, read from the declaration's own folder; the forge refuses one that names no file there, at the COURT clause's line, and an absolute path; a program's load is refused the same way; the meta-court judges a declaration's form alone. HARO-COURT-CLAUSE-01. Fixtures first (31ffd05); 17 of 17 on both builds, 6 plants caught; Haro's 31 declarations repointed; the 86-stage guard, 2026-12-02 05:08 to 05:47, alone and fit to measure: PASS, 0 failures, 2330.9 s; stage 6 21.2 ms for an edit and 143.2 ms cold. The libraries alone change: no new haro.exe.

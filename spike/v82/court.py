@@ -56,12 +56,23 @@ def stamps_absolute(d, cache):
     if len(hs) != 1:
         return False, f'{len(hs)} .haroi files'
     raw = open(os.path.join(cache, hs[0]), 'rb').read()
-    if re.search(rb'[\\/]\.\.[\\/]', raw):
-        return False, 'a stamp holds a .. part'
-    forms = {d.encode(), d.replace('\\', '/').encode()}
-    if not any(f in raw for f in forms):
-        return False, 'no stamp names the case folder by its absolute path'
-    return True, ''
+    # the stamps, read as image.zig writes them: a 64-byte header (nstamps a u32 at byte 48), then per stamp the file's
+    # length (u64), its hash (u64) and its path (a u64 count, the bytes, zeros to the next 16). The file's other tables
+    # (the names an error message shows) are not stamps and are not read here
+    n = int.from_bytes(raw[48:52], 'little')
+    off, got = 64, []
+    for _ in range(n):
+        k = int.from_bytes(raw[off + 16:off + 24], 'little')
+        got.append(raw[off + 24:off + 24 + k].decode('utf-8', 'replace'))
+        off = off + 24 + k
+        off += (16 - off % 16) % 16
+    folder = d.replace('\\', '/').lower()
+    for p in got:
+        if re.search(r'[\\/]\.\.([\\/]|$)', p):
+            return False, f'the stamp {p} holds a .. part'
+        if not p.replace('\\', '/').lower().startswith(folder + '/'):
+            return False, f'the stamp {p} is not the case folder\'s absolute path'
+    return (True, '') if got else (False, 'no stamp')
 
 
 def judge(exe, tag, fx):

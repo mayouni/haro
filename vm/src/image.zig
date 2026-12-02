@@ -133,6 +133,16 @@ pub fn hashOf(bytes: []const u8) u64 {
     return std.hash.Wyhash.hash(0x726e7869, bytes);
 }
 
+/// v0.82 (HARO-IMAGE-DOTDOT-01): the path a stamp records -- the file's absolute path, resolved by its words against the
+/// folder the run started in, so `probes\../foundry/pack.haro` is `<cwd>\foundry\pack.haro`. Verify reopens it from any
+/// folder, and a process granted the file's folder but not the folder above it can open it. Nothing is opened to resolve
+/// it (a realpath would need the very folder a sandbox may refuse).
+pub fn stampPath(alloc: std.mem.Allocator, p: []const u8) []const u8 {
+    const cwd = std.process.getCwdAlloc(alloc) catch return p;
+    defer alloc.free(cwd);
+    return std.fs.path.resolve(alloc, &.{ cwd, p }) catch p;
+}
+
 /// Read a file into a buffer that is REUSED across the whole manifest.
 ///
 /// Verifying 613 sources with one allocation each, freed as it goes, leaves
