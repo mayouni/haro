@@ -16,7 +16,7 @@
 DEFINE LANGUAGE n AS (
   VERSION "0.17",
   GRAMMAR "0.17",
-  COURT "haro/study/phase15/fixtures/questions.json",
+  COURT "v17/fixtures.json",
   EXTENSION ".n"
 ) RATIONALE "A human language over a declared world, closed: a question is one of the shapes a sentence declares, in any of the tongues it declares, compiled to a query a surface's own court judges -- or it is refused, by name, in the tongue it was asked in"
 

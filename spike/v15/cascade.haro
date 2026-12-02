@@ -1,4 +1,4 @@
-DEFINE LANGUAGE x AS (VERSION "0.15", GRAMMAR "0.15", COURT "x", EXTENSION ".x") RATIONALE "x"
+DEFINE LANGUAGE x AS (VERSION "0.15", GRAMMAR "0.15", COURT "multi_cases.json", EXTENSION ".x") RATIONALE "x"
 DEFINE DECLARATION a AS (VERB "A", SEATS [s: name], BOGUS 1) RATIONALE "the one defect: an unknown clause"
 DEFINE DECLARATION b AS (VERB "B", SEATS [s: a]) RATIONALE "typed by the declaration that did not read"
 DEFINE FORM f AS (SEATS [k: a]) RATIONALE "a form typed by it too"

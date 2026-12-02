@@ -2,7 +2,7 @@
 
 DEFINE LANGUAGE gate AS (
   VERSION "0.3", GRAMMAR "0.3",
-  COURT "spike/v70/fixtures.json",
+  COURT "../fixtures.json",
   EXTENSION ".gate"
 ) RATIONALE "Whether a gate stands open or shut"
 

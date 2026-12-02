@@ -23,7 +23,7 @@
 DEFINE LANGUAGE f AS (
   VERSION "0.13",
   GRAMMAR "0.13",
-  COURT "ringflex/fixtures",
+  COURT "v13/fixtures.json",
   EXTENSION ".f"
 ) RATIONALE "A durable business process declared in a closed language: it waits on a person, a timer or an event, escalates when an SLA breaches, compensates what it cannot complete, and every wait carries a TIMEOUT; nothing in it can run away"
 

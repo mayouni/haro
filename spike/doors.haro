@@ -2,7 +2,7 @@
 
 DEFINE LANGUAGE doors AS (
   VERSION "0.76", GRAMMAR "0.76",
-  COURT "spike/v72/fixtures.json",
+  COURT "v72/fixtures.json",
   EXTENSION ".doors",
   NEEDS [filesystem, process, network]
 ) RATIONALE "The doors a program opens, declared before it opens one"

@@ -51,6 +51,7 @@ else
 	$tStzuDir = StzuDirOf(tInPath)
 	try
 		xForgedLang = StzuDeclare(tStzuText)
+		ForgeCourtNamesAFile(LangGet(xForgedLang, "court"), tStzuText)
 		tLangName = LangGet(xForgedLang, "name")
 		tForgedWhat = ""
 		if Len(LangGet(xForgedLang, "declarations")) > 0 or Len(LangGet(xForgedLang, "expressions")) = 0
@@ -81,6 +82,35 @@ else
 	catch
 		? cCatchError
 	end
+end
+
+# v0.81 (D98, HARO-COURT-CLAUSE-01): a LANGUAGE's COURT names one file, read from the declaration's own folder; a court is
+# forged only from a declaration whose COURT names one. The meta-court judges a declaration's form alone and does not ask.
+func ForgeCourtNamesAFile(ptCourt, ptSrc)
+	nLine = ForgeCourtLine(ptSrc)
+	if Left(ptCourt, 1) = "/" or Left(ptCourt, 1) = Char(92) or SubStr(ptCourt, ":") = 2
+		StzuFail(nLine, 'COURT "' + ptCourt + '" is an absolute path: COURT is written from the declaration' + "'s folder")
+	end
+	tPath = ptCourt
+	if $tStzuDir != "" tPath = $tStzuDir + "/" + ptCourt end
+	if not FExists(tPath)
+		StzuFail(nLine, 'COURT "' + ptCourt + '" names no file, read from the declaration' + "'s folder")
+	end
+end
+# the line of the declaration that holds the COURT clause
+func ForgeCourtLine(ptSrc)
+	nLine = 1
+	tLine = ""
+	for i = 1 to Len(ptSrc)
+		if ptSrc[i] = Char(10)
+			if SubStr(tLine, 'COURT "') > 0 return nLine end
+			nLine += 1
+			tLine = ""
+		else
+			tLine += ptSrc[i]
+		end
+	end
+	return nLine
 end
 
 # ---- the court, as Ring source -----------------------------------------------

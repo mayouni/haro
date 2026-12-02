@@ -4,7 +4,7 @@
 
 DEFINE LANGUAGE door AS (
   VERSION "0.40", GRAMMAR "0.40",
-  COURT "spike/v40/court_cases.json",
+  COURT "v40/court_cases.json",
   EXTENSION ".door",
   NEEDS [network, process]
 ) RATIONALE "What a small service asks of the machine it runs on, declared before it runs"

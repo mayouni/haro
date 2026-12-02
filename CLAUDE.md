@@ -717,8 +717,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   and a check that read Ring++'s files says by name what it no longer reads.
   **v0.80 is built** (D97, HF-188, stage 85): a RANGE compares exactly -- bounds and values as decimals in the meta-court,
   the forged court and a condition; where both bounds are whole a value with a point is refused in the RANGE's words;
-  the forged grammar writes a RANGE with a point in a bound as `decimal`. Libraries only, no new haro.exe. Next:
-  HARO-COURT-CLAUSE-01 (one convention for COURT's path, Haro's 27 paths to no file repointed, then refused); then DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; then the seat types; then `uses` and `total`.
+  the forged grammar writes a RANGE with a point in a bound as `decimal`. Libraries only, no new haro.exe.
+  **v0.81 is built** (D98, HF-189, stage 86): a LANGUAGE's COURT names one file, read from the declaration's own folder
+  (`COURT "cases.json"` beside it); the forge, and so a program's `load`, refuses one that names no file there or an
+  absolute path; the meta-court judges form alone. A declaration copied to be forged takes its COURT's file along
+  (`copy_court` in the guard). Libraries only, no new haro.exe. Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text
   lands; Q-B3 the block export of a program is not started; Q-B4 the round-trip court the elders waited for exists -- asking their owners is Central's.
 - **Answered 2026-11-05**: HARO-DISTANCE-01 (HF-141; D50, the author's ruling: no part of Ring is carried with Haro), HARO-ONEHOUR-01 (D51) and -02 (D52). **Next**: what stzlib's sweep on haro.exe sends; zip.zig out (stzlib calls no zip_* since cb6f5de65) with

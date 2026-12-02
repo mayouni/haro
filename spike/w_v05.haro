@@ -8,7 +8,7 @@
 DEFINE LANGUAGE w AS (
   VERSION "0.1",
   GRAMMAR "0.1",
-  COURT "declarative/w/fixtures.json",
+  COURT "v05/fixtures.json",
   EXTENSION ".w"
 ) RATIONALE "The string form of a condition or a small transform -- @item > 2, 2*@item, @accumulator + @item -- a closed grammar with no escape hatch into any host language"
 

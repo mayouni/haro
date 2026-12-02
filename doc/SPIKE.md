@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The eighty-first rung -- Haro v0.81, a COURT names one file -- 2026-12-02
+
+D98: a LANGUAGE's COURT names one file, read from the declaration's own folder; the forge refuses one that names no file there, at the COURT clause's line, and an absolute path; a program's load is refused the same way; the meta-court judges a declaration's form alone. HARO-COURT-CLAUSE-01. Fixtures first (31ffd05); 17 of 17 on both builds, 6 plants caught; Haro's 31 declarations repointed; the 86-stage guard, 2026-12-02 05:08 to 05:47, alone and fit to measure: PASS, 0 failures, 2330.9 s; stage 6 21.2 ms for an edit and 143.2 ms cold. The libraries alone change: no new haro.exe.
+
 ## The eightieth rung -- Haro v0.80, a RANGE compares exactly -- 2026-12-01
 
 D97: a RANGE's bounds and a seat's value are compared as exact decimals in the meta-court, the forged court and a condition; where both bounds are written whole a value with a point is refused in the RANGE's own words, where it was PARSE in the runtime's; the forged grammar writes a RANGE with a point in a bound as a decimal. From iris's IRIS-NEED-HARO-03 (c). Fixtures first (f83a00d); 26 of 26 on both builds, 7 plants caught; the 85-stage guard, 2026-12-01 20:22 to 21:07, 2689.7 s: 84 stages pass, and stage 6's cold compile read 178.3 ms over its 150 ms ceiling, with another desk's haro.exe over 500 MB running; stage 6 alternated four times with the libraries before v0.80 reads 135.9 ms after against 133.4 ms before, edit 21.1 against 21.3 ms (the first full run, 19:29 to 20:21, read 141.6 ms cold and failed only FAM1's census, updated for v80/dose.haro: 145 of 154). The libraries alone change: no new haro.exe.

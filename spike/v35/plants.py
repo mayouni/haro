@@ -135,6 +135,9 @@ def main():
             if name.endswith('.haro'):
                 shutil.copyfile(os.path.join(SPIKE, name), os.path.join(td, name))
         shutil.copytree(os.path.join(SPIKE, 'panel'), os.path.join(td, 'panel'))
+        # v0.81 (D98): a COURT names its cases from the declaration's own folder; the folder takes them along
+        os.makedirs(os.path.join(td, 'v35'), exist_ok=True)
+        shutil.copyfile(os.path.join(SPIKE, 'v35', 'court_cases.json'), os.path.join(td, 'v35', 'court_cases.json'))
         base = judge(td)
         if base:
             print('the unplanted folder fails the judge on', base, '-- fix that first')

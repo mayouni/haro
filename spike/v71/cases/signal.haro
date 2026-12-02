@@ -2,7 +2,7 @@
 
 DEFINE LANGUAGE signal AS (
   VERSION "1.2", GRAMMAR "1.0",
-  COURT "spike/v70/fixtures.json",
+  COURT "../fixtures.json",
   EXTENSION ".signal"
 ) RATIONALE "What a lamp may show, declared before it shows it"
 

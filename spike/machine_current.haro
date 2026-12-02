@@ -16,7 +16,7 @@
 DEFINE LANGUAGE machine AS (
   VERSION "0.1",
   GRAMMAR "0.1",
-  COURT "declarative/machine/fixtures.json",
+  COURT "v02/fixtures.json",
   EXTENSION ".machine"
 ) RATIONALE "A machine declared whole -- profile, capabilities, mounts, pins, services, networks, peers -- with no shell on its boot path"
 

@@ -8,7 +8,7 @@
 DEFINE LANGUAGE rfn AS (
   VERSION "0.1",
   GRAMMAR "0.1",
-  COURT "haro/spike/rfn_fixtures.json",
+  COURT "v20/fixtures.txt",
   EXTENSION ".rfn"
 ) RATIONALE "A refinement is a sentence: typed, bounded, attributed, reversible, judged before it lands"
 

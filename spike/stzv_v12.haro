@@ -14,7 +14,7 @@
 DEFINE LANGUAGE stzv AS (
   VERSION "0.12",
   GRAMMAR "0.12",
-  COURT "stzlib/libraries/stzlib/base/doc/narrations/stz-functions-as-linguistic-expressions.md, stzlib base/string/stzString.ring",
+  COURT "v12/fixtures.json",
   EXTENSION ".stzv"
 ) RATIONALE "The computing altitude's families are declared at the declaring altitude and generated from a rule, never typed by hand: one declaration of the forms grammar, one declaration per base verb"
 

@@ -1,6 +1,6 @@
 DEFINE LANGUAGE dim AS (
   VERSION "1.0", GRAMMAR "1.0",
-  COURT "spike/v70/fixtures.json",
+  COURT "../fixtures.json",
   EXTENSION ".dim"
 )
 

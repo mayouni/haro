@@ -92,15 +92,19 @@ def kept(c, exe):
     k, bad, said = c['kept'], [], ''
     name = os.path.basename(c['file'])
     with tempfile.TemporaryDirectory() as td:
+        # v0.81: a declaration's COURT is read from its own folder -- the cases' folder, with the rung's fixtures above it
+        wd = os.path.join(td, 'cases')
+        os.makedirs(wd)
+        shutil.copyfile(os.path.join(HERE, 'fixtures.json'), os.path.join(td, 'fixtures.json'))
         for f in [name] + k['beside']:
-            shutil.copyfile(os.path.join(HERE, 'cases', f), os.path.join(td, f))
+            shutil.copyfile(os.path.join(HERE, 'cases', f), os.path.join(wd, f))
         env = dict(os.environ)
         env.pop('HARO_NOCACHE', None)
         env['HARO_HOME'] = SPIKE
         env['HARO_CACHE'] = os.path.join(td, 'cache', 'images')
 
         def go():
-            r = subprocess.run([exe, name], capture_output=True, env=env, timeout=120, cwd=td)
+            r = subprocess.run([exe, name], capture_output=True, env=env, timeout=120, cwd=wd)
             return r.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
         for n, want in ((1, k['first']), (2, k['first'])):
             out = go()
@@ -111,10 +115,10 @@ def kept(c, exe):
         if not images:
             bad.append('no image was kept')
         f, old, new = k['edit']
-        text = open(os.path.join(td, f), encoding='utf-8').read()
+        text = open(os.path.join(wd, f), encoding='utf-8').read()
         if text.count(old) != 1:
             bad.append(f'the edit finds {text.count(old)} of {old!r}')
-        with open(os.path.join(td, f), 'w', encoding='utf-8', newline='\n') as fh:
+        with open(os.path.join(wd, f), 'w', encoding='utf-8', newline='\n') as fh:
             fh.write(text.replace(old, new))
         for n, want in ((3, k['then']), (4, k['then'])):
             out = go()

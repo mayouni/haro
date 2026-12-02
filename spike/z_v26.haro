@@ -21,7 +21,7 @@
 DEFINE LANGUAGE z AS (
   VERSION "0.26",
   GRAMMAR "0.26",
-  COURT "zing/conformance/fixtures.json",
+  COURT "v26/court_cases.json",
   EXTENSION ".z"
 ) RATIONALE "The declared WORLD -- entities, norms, flows, zones -- whose every destructive act is unparseable, whose rules mean one thing everywhere, which answers questions in one closed grammar, and which stands under a constitution it names"
 

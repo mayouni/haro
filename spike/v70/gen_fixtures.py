@@ -35,7 +35,7 @@ SIGNAL = '''-- signal.haro -- a small language for v0.70's cases: a lamp shows o
 
 DEFINE LANGUAGE signal AS (
   VERSION "1.2", GRAMMAR "1.0",
-  COURT "spike/v70/fixtures.json",
+  COURT "../fixtures.json",
   EXTENSION ".signal"
 ) RATIONALE "What a lamp may show, declared before it shows it"
 
@@ -55,7 +55,7 @@ GATE = '''-- gate.haro -- a second small language: a gate stands open or shut
 
 DEFINE LANGUAGE gate AS (
   VERSION "0.3", GRAMMAR "0.3",
-  COURT "spike/v70/fixtures.json",
+  COURT "../fixtures.json",
   EXTENSION ".gate"
 ) RATIONALE "Whether a gate stands open or shut"
 
@@ -74,7 +74,7 @@ DEFINE DECLARATION barrier AS (
 # a declaration the meta-court refuses: its LANGUAGE carries no RATIONALE
 DIM = '''DEFINE LANGUAGE dim AS (
   VERSION "1.0", GRAMMAR "1.0",
-  COURT "spike/v70/fixtures.json",
+  COURT "../fixtures.json",
   EXTENSION ".dim"
 )
 

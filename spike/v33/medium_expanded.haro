@@ -6,7 +6,7 @@
 DEFINE LANGUAGE medium AS (
   VERSION "0.33",
   GRAMMAR "0.33",
-  COURT "v33/court_cases.json",
+  COURT "court_cases.json",
   EXTENSION ".medium"
 ) RATIONALE "Three kinds of surface that share what they guarantee: declared once as a FORM they include, judged by constraints written once"
 

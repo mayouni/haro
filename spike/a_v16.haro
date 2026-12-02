@@ -16,7 +16,7 @@
 DEFINE LANGUAGE a AS (
   VERSION "0.16",
   GRAMMAR "0.16",
-  COURT "stz/declarative/w/fixtures.json, zing/conformance/fixtures.json",
+  COURT "v16/fixtures.json",
   EXTENSION ".a"
 ) RATIONALE "Computation without the halting problem, as the default venue: iteration is over declared collections only, no unbounded loop is expressible, termination is structural"
 

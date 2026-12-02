@@ -225,6 +225,16 @@ PARSE_FRAGMENTS = ('Expected', 'Unknown', 'not part of', 'neither', 'Unterminate
                    'RATIONALE is mandatory', 'declares nothing')
 
 
+def copy_court(stzu, dst):
+    """v0.81 (D98): a declaration copied to be forged elsewhere takes its cases with it -- the file its COURT names, read from the
+    declaration's folder, put at the same place beside the copy"""
+    m = re.search(r'COURT *"([^"]*)"', open(stzu, encoding='utf-8').read())
+    src = os.path.join(os.path.dirname(os.path.abspath(stzu)), *m.group(1).split('/'))
+    to = os.path.join(dst, *m.group(1).split('/'))
+    os.makedirs(os.path.dirname(to), exist_ok=True)
+    shutil.copyfile(src, to)
+
+
 def run_args(exe, args, cwd):
     env = dict(os.environ)
     env['RNXC_NOCACHE'] = '1'
@@ -2819,6 +2829,7 @@ def stage19():
         assert new != text
         with open(os.path.join(tdir, label + '.haro'), 'w', encoding='utf-8', newline='') as fh:
             fh.write(new)
+        copy_court(stzu, tdir)
         return os.path.join(tdir, label + '.haro')
     bad_def = 0
     with tempfile.TemporaryDirectory() as tdir:
@@ -3514,6 +3525,7 @@ def stage40():
         shutil.rmtree(os.path.join(twin_abs, 'panel'))
     shutil.copytree(os.path.join(HERE, 'panel'), os.path.join(twin_abs, 'panel'))
     shutil.copyfile(PANEL_TWIN, os.path.join(twin_abs, 'panel_errors.haro'))
+    copy_court(PANEL_TWIN, twin_abs)
     doc = json.load(open(PANEL_CASES, encoding='utf-8'))
     judged = 0
     for label, exe in (('haro', HARO_VM), ('checked', TWIN)):
@@ -4348,6 +4360,7 @@ def stage84():
 
 
 V80_COURT = os.path.join(HERE, 'v80', 'court.py')
+V81_COURT = os.path.join(HERE, 'v81', 'court.py')
 
 
 def stage85():
@@ -4363,6 +4376,24 @@ def stage85():
             print('  ' + line)
     if p.returncode != 0:
         print(f'  FAIL the v0.80 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
+
+def stage86():
+    """Haro v0.81 (D98; v81/GRAMMAR.md; HARO-COURT-CLAUSE-01): a LANGUAGE's COURT names one file, read from the declaration's own
+    folder; the forge refuses one that names no file there (a path to no file or to a folder, from the root, absolute, two paths,
+    empty), at the COURT clause's line, and so does a program's load; the meta-court judges a declaration's form alone.
+    v81/court.py on haro and its checked build."""
+    print('stage 86 -- a COURT names one file: v81/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V81_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.81:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.81 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
         return 1
     return 0
 
@@ -4650,5 +4681,7 @@ if __name__ == '__main__':
         failures += stage84()
     if stage in (None, 85) and os.path.exists(V80_COURT):
         failures += stage85()
+    if stage in (None, 86) and os.path.exists(V81_COURT):
+        failures += stage86()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

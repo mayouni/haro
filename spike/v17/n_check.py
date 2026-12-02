@@ -167,6 +167,11 @@ def court_copy(patch=None):
             shutil.copy(os.path.join(SP, f), td)
     for f in ('tontine.z',):
         shutil.copy(os.path.join(SP, f), td)
+    # v0.81 (D98): a COURT names its cases from the declaration's own folder, so the copy takes along those of n_v17.haro and of
+    # doors.haro (n_lib.haro's command is a literal of doors)
+    for rung in ('v17', 'v72'):
+        os.makedirs(os.path.join(td, rung))
+        shutil.copy(os.path.join(SP, rung, 'fixtures.json'), os.path.join(td, rung))
     if patch:
         p = os.path.join(td, 'n_lib.haro')
         s = open(p, encoding='utf-8', newline='').read()

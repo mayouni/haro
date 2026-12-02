@@ -10,7 +10,7 @@
 DEFINE LANGUAGE fleet AS (
   VERSION "0.4",
   GRAMMAR "0.4",
-  COURT "declarative/fleet/fixtures.json",
+  COURT "v04/fixtures.json",
   EXTENSION ".fleet"
 ) RATIONALE "Which machines are one estate, and the facts about the SET that no one machine can state"
 

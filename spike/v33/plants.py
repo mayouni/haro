@@ -169,7 +169,9 @@ def main():
         for name in CODE_FILES:
             shutil.copyfile(os.path.join(SPIKE, name), os.path.join(td, name))
         shutil.copytree(os.path.join(SPIKE, 'medium'), os.path.join(td, 'medium'))
-        os.makedirs(os.path.join(td, 'v33'))
+        # v0.81 (D98): a COURT names its cases from the declaration's own folder; the folder takes them along
+        os.makedirs(os.path.join(td, 'v33'), exist_ok=True)
+        shutil.copyfile(os.path.join(SPIKE, 'v33', 'court_cases.json'), os.path.join(td, 'v33', 'court_cases.json'))
         shutil.copyfile(os.path.join(HERE, 'medium_expanded.haro'), os.path.join(td, 'v33', 'medium_expanded.haro'))
         base = judge(td, conds, len(rep))
         if base:

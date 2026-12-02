@@ -121,6 +121,9 @@ def main():
                 shutil.copyfile(os.path.join(SPIKE, name), os.path.join(td, name))
         os.makedirs(os.path.join(td, 'tontine'))
         shutil.copyfile(os.path.join(SPIKE, 'tontine.z'), os.path.join(td, 'tontine.z'))
+        # v0.81 (D98): a COURT names its cases from the declaration's own folder; the folder takes them along
+        os.makedirs(os.path.join(td, 'v34'), exist_ok=True)
+        shutil.copyfile(os.path.join(SPIKE, 'v34', 'fixtures.json'), os.path.join(td, 'v34', 'fixtures.json'))
         for name in ('records.z', 'records_dangling.z'):
             shutil.copyfile(os.path.join(SPIKE, 'tontine', name), os.path.join(td, 'tontine', name))
         base = judge(td)

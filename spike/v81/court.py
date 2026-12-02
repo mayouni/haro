@@ -95,7 +95,8 @@ def judge(exe, tag, fx):
             ok = (c['refusal'] in got) if 'refusal' in c else (got == c['prints'])
         else:
             got, first, ok = '', 'unknown kind ' + k, False
-        out[c['id']] = (ok, first[:200], got.replace(slash(d), '<case>').replace(d, '<case>').replace(slash(base), '<base>'))
+        said = got.replace(slash(d), '<case>').replace(d, '<case>').replace(slash(os.path.relpath(d, ROOT)), '<case>')
+        out[c['id']] = (ok, first[:200], said)
     return out
 
 

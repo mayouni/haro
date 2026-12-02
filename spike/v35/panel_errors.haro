@@ -7,7 +7,7 @@
 
 DEFINE LANGUAGE panel AS (
   VERSION "0.35", GRAMMAR "0.35",
-  COURT "spike/v35/court_cases.json",
+  COURT "court_cases.json",
   EXTENSION ".panel"
 ) RATIONALE "What a person is doing on a surface, declared before it is drawn: flows of intents, forms that walk them, views of the world's entities, interactions with roles"
 
