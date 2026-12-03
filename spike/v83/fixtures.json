@@ -1,0 +1,119 @@
+{
+  "rung": "v0.83",
+  "rows": [
+    "AICHA-LIVE-WASM-01"
+  ],
+  "about": "haro built for wasm32-wasi (haro.wasm), run under the WASI shim a browser page uses (vm/vendor/browser_wasi_shim, through vm/wasm/run.mjs in Node): the case's folder held in memory as the one preopened folder, stdin the bytes given. Each case writes `files` (or copies the spike's folder `from`, or aicha's tree at the commit `aicha`) into a folder of its own and runs `args` there. `both`: haro.exe and haro.wasm print the same bytes and end with the same code, and the output is `prints` when given. `wasm`: haro.wasm alone; its output holds `holds` (a feature the browser lacks is refused by name, never silently). `module`: a fact of haro.wasm itself.",
+  "cases": [
+    {
+      "id": "W01",
+      "kind": "both",
+      "what": "a program prints, and a built-in answers",
+      "files": {
+        "p.haro": "print \"hello\"\nvA = [1, 2, 3]\nprint Len(vA)\n"
+      },
+      "args": [
+        "p.haro"
+      ],
+      "prints": "hello\n3\n"
+    },
+    {
+      "id": "W02",
+      "kind": "both",
+      "what": "stdin read line by line with FGets, its end caught",
+      "files": {
+        "p.haro": "nCount = 0\nwhile true\n\ttLine = \"\"\n\ttry\n\t\ttLine = FGets(stdin, 4096)\n\tcatch\n\t\texit\n\tend\n\tnCount = nCount + 1\n\tprint String(nCount) + \": \" + Trim(SubStr(tLine, Char(10), \"\"))\nend\nprint \"lines \" + String(nCount)\n"
+      },
+      "args": [
+        "p.haro"
+      ],
+      "stdin": "one\ntwo\n",
+      "prints": "1: one\n2: two\nlines 2\n"
+    },
+    {
+      "id": "W03",
+      "kind": "both",
+      "what": "a file written in the folder, then read back",
+      "files": {
+        "p.haro": "Write(\"notes.txt\", \"abc\")\nprint Read(\"notes.txt\")\n"
+      },
+      "args": [
+        "p.haro"
+      ],
+      "prints": "abc\n"
+    },
+    {
+      "id": "W04",
+      "kind": "both",
+      "what": "a folder listed",
+      "files": {
+        "p.haro": "print Len(Dir(\"data\"))\n",
+        "data/a.txt": "a",
+        "data/b.txt": "b"
+      },
+      "args": [
+        "p.haro"
+      ],
+      "prints": "2\n"
+    },
+    {
+      "id": "W05",
+      "kind": "wasm",
+      "what": "System is refused by name: no program can be started in a browser",
+      "files": {
+        "p.haro": "System(\"echo hi\")\nprint \"after\"\n"
+      },
+      "args": [
+        "p.haro"
+      ],
+      "holds": "no program can be started"
+    },
+    {
+      "id": "W06",
+      "kind": "wasm",
+      "what": "a program's load of a declaration (v0.81's lamp, beside its cases) is refused by name: no forge is started in a browser",
+      "args": [
+        "program.haro"
+      ],
+      "holds": "starts no forge",
+      "from": "v81/cases/beside"
+    },
+    {
+      "id": "W07",
+      "kind": "both",
+      "what": "aicha.haro (aicha f73116c) answers a conversation, line by line, the same on both",
+      "aicha": "f73116c",
+      "args": [
+        "aicha.haro",
+        "turns",
+        "samples/market"
+      ],
+      "stdin": "what is sold\nwho sells fish\n"
+    },
+    {
+      "id": "W08",
+      "kind": "both",
+      "what": "aicha.haro answers one question the same on both, its exit code included",
+      "aicha": "f73116c",
+      "args": [
+        "aicha.haro",
+        "ask",
+        "samples/market",
+        "what is sold"
+      ]
+    },
+    {
+      "id": "W09",
+      "kind": "module",
+      "what": "haro.wasm imports WASI alone: no function a browser page would have to invent",
+      "check": "imports"
+    },
+    {
+      "id": "W10",
+      "kind": "module",
+      "what": "haro.wasm, compressed by gzip -9, is at most 8,000,000 bytes (the budget of a build that carries the parser)",
+      "check": "gzip",
+      "max": 8000000
+    }
+  ]
+}
