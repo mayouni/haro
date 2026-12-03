@@ -725,6 +725,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.82 is built** (D100, HF-190, stage 87): a kept image stamps every file it was compiled from -- on a kept
   library the root and every file beside the library, each with its own bytes -- by its absolute path, with no `..`
   part (`image.stampPath`); an image is used from any folder (HARO-IMAGE-DOTDOT-01, HARO-IMAGE-DUPLOAD-01).
+  **v0.83 is built** (D101, HF-191, stage 88): haro for the browser -- `zig build -Dtarget=wasm32-wasi
+  -Doptimize=ReleaseSmall` builds `haro.wasm` (shared at `vm/zig-out-wasm/bin/haro.wasm`), run under a WASI shim with one
+  folder in memory; System, SystemCmd and a declaration's load refused by name; `HARO_UTC_OFFSET` the person's offset;
+  every difference in `vm/src/plat.zig`. The court runs it by `vm/wasm/run.mjs` under the vendored browser shim.
   **D99, RULED 2026-12-02, nothing built**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
   ASK asks queries, Haro judges and the engine evaluates; Haro writes no evaluator of its own; one case file of refusals
   shared with the engine's court (codes proposed, HARO-LOGIC-CASES-01); pattern rules stay beside unification.

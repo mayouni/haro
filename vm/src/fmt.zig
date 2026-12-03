@@ -2019,6 +2019,10 @@ pub fn run(alloc: Alloc, argv: []const []const u8) u8 {
     var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
     defer arena.deinit();
     var job = Job{ .alloc = arena.allocator(), .argv = argv };
+    if (@import("plat.zig").wasi) {
+        runJob(&job);
+        return job.code;
+    }
     const t = std.Thread.spawn(.{ .stack_size = 512 << 20 }, runJob, .{&job}) catch {
         runJob(&job);
         return job.code;

@@ -16,7 +16,8 @@
 
 const std = @import("std");
 const decimal = @import("decimal.zig");
-const web = @import("web.zig");
+const plat = @import("plat.zig");
+const web = if (plat.wasi) plat.web_none else @import("web.zig");
 pub const native = @import("native.zig");
 const builtins = @import("builtins.zig");
 const config = @import("config");
@@ -232,12 +233,35 @@ const c_time = if (is_win) struct {
         return time(null);
     }
     fn local(t: *const i64) ?*CTm {
+        if (plat.wasi) {
+            const shifted = t.* + utcOffsetSeconds();
+            return localtime(&shifted);
+        }
         return localtime(t);
     }
     fn mk(tm: *CTm) i64 {
+        if (plat.wasi) return mktime(tm) - utcOffsetSeconds();
         return mktime(tm);
     }
 };
+
+/// v0.83 (AICHA-LIVE-WASM-01): WASI has no time zone, and its C library reads every time as UTC. In a browser the page knows the
+/// person's offset and gives it as HARO_UTC_OFFSET, in minutes east of UTC (JavaScript's -getTimezoneOffset()); Date, Time and
+/// TimeList then say the person's own time. Absent or unreadable, the offset is 0 and the time is UTC.
+fn utcOffsetSeconds() i64 {
+    const S = struct {
+        var read = false;
+        var secs: i64 = 0;
+    };
+    if (!S.read) {
+        S.read = true;
+        if (getenv("HARO_UTC_OFFSET")) |z| {
+            const minutes = std.fmt.parseInt(i64, std.mem.span(z), 10) catch 0;
+            if (minutes >= -14 * 60 and minutes <= 14 * 60) S.secs = minutes * 60;
+        }
+    }
+    return S.secs;
+}
 extern "c" fn strftime(buf: [*]u8, max: usize, fmt: [*:0]const u8, tm: *const CTm) usize;
 // clock() IS C's clock(), as Ring's is, and clockspersecond() its
 // CLOCKS_PER_SEC. They mean different things per platform and a program
@@ -247,7 +271,8 @@ extern "c" fn strftime(buf: [*]u8, max: usize, fmt: [*:0]const u8, tm: *const CT
 // Windows oracle and 0 on the Linux one. Our own wall-clock milliseconds
 // agreed on Windows and answered 1 on Linux (bench/exec/builtins2.ring's
 // syssleep row, the first Linux run, 2026-09-28).
-extern "c" fn clock() c_long;
+// clock_t is C long on Windows and long long in WASI's C library (wasm32, where long is 32 bits)
+extern "c" fn clock() if (@import("builtin").os.tag == .wasi) i64 else c_long;
 const clocks_per_sec: i64 = if (is_win) 1000 else 1_000_000;
 
 // THE MATHS BUILTINS ARE THE C LIBRARY'S, as Ring's are (math_e.c calls
@@ -2184,7 +2209,7 @@ pub fn flushForPanic() void {
 pub fn armFaultReporting() void {
     if (host_os == .windows) {
         _ = std.os.windows.kernel32.AddVectoredExceptionHandler(1, flushFirst);
-    } else {
+    } else if (!plat.wasi) {
         const act = std.posix.Sigaction{
             .handler = .{ .handler = flushOnAbort },
             .mask = std.posix.sigemptyset(),
@@ -2192,7 +2217,7 @@ pub fn armFaultReporting() void {
         };
         std.posix.sigaction(std.posix.SIG.ABRT, &act, null);
     }
-    std.debug.attachSegfaultHandler();
+    if (!plat.wasi) std.debug.attachSegfaultHandler();
 }
 
 fn flushOnAbort(_: i32) callconv(.c) void {
@@ -3338,6 +3363,10 @@ pub const VM = struct {
             argv.append(self.alloc, strOf(it)) catch @panic("oom");
         }
         outFlush();
+        if (plat.wasi) {
+            self.pending = self.haroMsg("Error (COMMAND_NOT_STARTED) : this haro runs where no program can be started (a browser)", .{});
+            return null;
+        }
         if (mode != .pass) {
             const res = std.process.Child.run(.{ .allocator = self.alloc, .argv = argv.items, .cwd = folder, .max_output_bytes = 1 << 30 }) catch {
                 self.pending = self.haroMsg("Error (COMMAND_NOT_STARTED) : the command `{s}` runs `{s}`, which could not be started", .{ name, argv.items[0] });
@@ -3413,6 +3442,10 @@ pub const VM = struct {
             argv.append(self.alloc, strOf(it)) catch @panic("oom");
         }
         outFlush();
+        if (plat.wasi) {
+            self.pending = self.haroMsg("Error (COMMAND_NOT_STARTED) : this haro runs where no program can be started (a browser)", .{});
+            return null;
+        }
         var child = std.process.Child.init(argv.items, self.alloc);
         child.stdin_behavior = .Pipe;
         child.stdout_behavior = .Pipe;
@@ -3484,13 +3517,13 @@ pub const VM = struct {
             return null;
         }
         if (at.len > 0) {
-            if (std.fs.cwd().realpathAlloc(self.alloc, at)) |rr| {
+            if (plat.realpathAlloc(self.alloc, at)) |rr| {
                 defer self.alloc.free(rr);
                 var probe: []const u8 = path;
-                var real: ?[]u8 = std.fs.cwd().realpathAlloc(self.alloc, probe) catch null;
+                var real: ?[]u8 = plat.realpathAlloc(self.alloc, probe) catch null;
                 while (real == null) {
                     probe = std.fs.path.dirname(probe) orelse break;
-                    real = std.fs.cwd().realpathAlloc(self.alloc, probe) catch null;
+                    real = plat.realpathAlloc(self.alloc, probe) catch null;
                 }
                 if (real) |r| {
                     defer self.alloc.free(r);
@@ -8273,7 +8306,7 @@ pub const VM = struct {
                         // as the one character by which 80 engine-discovery
                         // warnings differed between the oracle and rnx.
                         var buf: [4096]u8 = undefined;
-                        const p = std.fs.selfExeDirPath(&buf) catch "";
+                        const p = plat.selfExeDirPath(&buf) catch "";
                         if (p.len > 0 and p.len < buf.len) {
                             buf[p.len] = std.fs.path.sep;
                             out = Value.str(self.newStr(buf[0 .. p.len + 1]));
@@ -8615,7 +8648,7 @@ pub const VM = struct {
                     },
                     .exefilename => {
                         var buf: [4096]u8 = undefined;
-                        const p = std.fs.selfExePath(&buf) catch "";
+                        const p = plat.selfExePath(&buf) catch "";
                         out = Value.str(self.newStr(p));
                     },
                     .getpathtype => {
@@ -8638,6 +8671,10 @@ pub const VM = struct {
                         // after the command's own output.
                         // v0.73 (D88 (d)): given an invocation, no shell -- the program is started from its vector and its
                         // exit code is the answer
+                        if (plat.wasi) {
+                            self.pending = "Error (COMMAND_NOT_STARTED) : this haro runs where no program can be started (a browser)";
+                            continue :dispatch .raise;
+                        }
                         if (isInvocation(regs[A])) {
                             out = self.runInvocation(regs[A], .pass) orelse continue :dispatch .raise;
                         } else if (regs[A].tag != .str) {

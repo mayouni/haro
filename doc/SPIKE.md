@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The eighty-third rung -- Haro v0.83, haro for the browser -- 2026-12-03
+
+D101: `haro.wasm`, built for wasm32-wasi, runs a program in a browser under a WASI shim, as haro.exe runs it; what a browser cannot do is refused by name; the local time is the page's to give. AICHA-LIVE-WASM-01. Fixtures first (adb591c); 12 of 12 on three builds, the Aicha desk's `converse` among them; 5 plants caught; the 88-stage guard on v0.83's three builds, 2026-12-03 18:28 to 19:14, alone and fit to measure: PASS, 2764.4 s; stage 6 21.7 ms for an edit, 146.2 ms cold.
+
 ## The eighty-second rung -- Haro v0.82, a kept image stamps every file by its absolute path -- 2026-12-02
 
 D100: on a kept library every file on top of it is stamped with its own bytes, and every stamp is the file's absolute path with no `..` part. HARO-IMAGE-DOTDOT-01, HARO-IMAGE-DUPLOAD-01 (stzfoundry). Fixtures first (cf6412a); 9 of 9 on both builds, 4 plants caught; the 87-stage guard on v0.82's two builds, 2026-12-02 19:34 to 20:21, alone and fit to measure: PASS, 2847.7 s; stage 6 21.8 ms for an edit, 134.6 ms cold. A new haro.exe.

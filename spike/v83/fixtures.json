@@ -3,7 +3,7 @@
   "rows": [
     "AICHA-LIVE-WASM-01"
   ],
-  "about": "haro built for wasm32-wasi (haro.wasm), run under the WASI shim a browser page uses (vm/vendor/browser_wasi_shim, through vm/wasm/run.mjs in Node): the case's folder held in memory as the one preopened folder, stdin the bytes given. Each case writes `files` (or copies the spike's folder `from`, or aicha's tree at the commit `aicha`) into a folder of its own and runs `args` there. `both`: haro.exe and haro.wasm print the same bytes and end with the same code, and the output is `prints` when given. `wasm`: haro.wasm alone; its output holds `holds` (a feature the browser lacks is refused by name, never silently). `module`: a fact of haro.wasm itself.",
+  "about": "haro built for wasm32-wasi (haro.wasm), run under the WASI shim a browser page uses (vm/vendor/browser_wasi_shim, through vm/wasm/run.mjs in Node): the case's folder held in memory as the one preopened folder, stdin the bytes given. Each case writes `files` (or copies the spike's folder `from`, or aicha's tree at the commit `aicha`) into a folder of its own, removes the folders named in `remove`, and runs `args` there; `lines` is the count of lines it must print; where `minutes` is `masked`, the minute of a time written as YYYY-MM-DD HH:MM is read as one name, so two runs a minute apart compare (the hour is compared). `both`: haro.exe and haro.wasm print the same bytes and end with the same code, and the output is `prints` when given. `wasm`: haro.wasm alone; its output holds `holds` (a feature the browser lacks is refused by name, never silently). `module`: a fact of haro.wasm itself.",
   "cases": [
     {
       "id": "W01",
@@ -100,6 +100,35 @@
         "ask",
         "samples/market",
         "what is sold"
+      ]
+    },
+    {
+      "id": "W11",
+      "kind": "both",
+      "what": "the Aicha desk's acceptance test (AICHA-LIVE-WASM-01; aicha e449ba1, guards/p5_converse.haro scene 1): `converse` on a copy of samples/market without memory/ and transcripts/, twelve lines in, the same bytes and exit code on all three, twelve lines out -- the yes writes memory/told.zknw in the folder and the undo takes it back",
+      "aicha": "e449ba1",
+      "remove": [
+        "samples/market/memory",
+        "samples/market/transcripts"
+      ],
+      "args": [
+        "aicha.haro",
+        "converse",
+        "samples/market"
+      ],
+      "stdin": "What does ginger cost?\n\nnote a price\nginger\nthe spice stall\n600 francs\nyes\nWhat does ginger cost?\nundo\nyes\nWhat does ginger cost?\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "lines": 12,
+      "minutes": "masked"
+    },
+    {
+      "id": "W12",
+      "kind": "both",
+      "what": "the local time is the person's: haro.wasm reads the offset a page gives (HARO_UTC_OFFSET) and says the same hour as haro.exe",
+      "files": {
+        "p.haro": "print Left(Time(), 2)\n"
+      },
+      "args": [
+        "p.haro"
       ]
     },
     {

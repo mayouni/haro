@@ -655,8 +655,8 @@ fn loadFrom(
     c.stmts_ok = h.stmts_ok;
     c.stmts_bad = h.stmts_bad;
     c.stmts_native = h.stmts_native;
-    c.spread_direct = h.spread_direct;
-    c.spread_dyn = h.spread_dyn;
+    c.spread_direct = @intCast(h.spread_direct);
+    c.spread_dyn = @intCast(h.spread_dyn);
     c.prefix_main = if (h.has_main != 0) h.main_fn else null;
     c.main_fn = null;
     c.prefix_funcs = c.funcs.items.len;

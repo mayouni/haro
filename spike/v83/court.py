@@ -15,6 +15,7 @@ A case of aicha's is SKIPPED, by name, where this machine has no aicha checkout 
 import gzip
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -75,6 +76,8 @@ def make(c, d):
         shutil.copytree(os.path.join(SPIKE, *c['from'].split('/')), d)
     else:
         os.makedirs(d)
+    for rel in c.get('remove', []):
+        shutil.rmtree(os.path.join(d, *rel.split('/')), ignore_errors=True)
     for rel, text in c.get('files', {}).items():
         p = os.path.join(d, *rel.split('/'))
         os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -120,6 +123,8 @@ def main():
                     break
                 argv = ['node', '--no-warnings', RUN_MJS, WASM, d] + c['args'] if exe is None else [exe] + c['args']
                 got[tag] = run(argv, d, stdin)
+                if c.get('minutes') == 'masked':
+                    got[tag] = (re.sub(r'(\d{4}-\d\d-\d\d \d\d):\d\d', r'\1:<mm>', got[tag][0]), got[tag][1])
             if got is None:
                 skipped += 1
                 print(f"{c['id']} SKIPPED  {c['what']}  -- no aicha checkout holding {c['aicha']} at {AICHA}")
@@ -132,6 +137,9 @@ def main():
                 if len({g for g in outs.values()}) != 1:
                     ok = False
                     why = '; '.join(f'{t}: exit {g[1]}, {g[0][:120]!r}' for t, g in outs.items())
+                elif 'lines' in c and len(outs['wasm'][0].splitlines()) != c['lines']:
+                    ok = False
+                    why = f"{len(outs['wasm'][0].splitlines())} lines, not {c['lines']}"
                 elif 'prints' in c and outs['wasm'][0] != c['prints']:
                     ok = False
                     why = f"printed {outs['wasm'][0][:160]!r}"

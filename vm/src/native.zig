@@ -77,7 +77,7 @@ pub const RppVal = extern struct {
         return .{ .bits = @intFromPtr(p), .tag = @intFromEnum(Tag.list) };
     }
     pub fn asList(self: RppVal) RppList {
-        return @ptrFromInt(self.bits);
+        return @ptrFromInt(@as(usize, @intCast(self.bits)));
     }
 
     pub fn asInt(self: RppVal) i64 {
@@ -87,7 +87,7 @@ pub const RppVal = extern struct {
         return @bitCast(self.bits);
     }
     pub fn asStr(self: RppVal) []const u8 {
-        const p: [*]const u8 = @ptrFromInt(self.bits);
+        const p: [*]const u8 = @ptrFromInt(@as(usize, @intCast(self.bits)));
         return p[0..self.len];
     }
 };
@@ -255,6 +255,7 @@ pub const LoadResult = enum { ok, cannot_open, no_init, too_new };
 
 pub fn loadLib(alloc: std.mem.Allocator, path: []const u8) LoadResult {
     reg_alloc = alloc;
+    if (@import("plat.zig").wasi) return .cannot_open; // no dynamic library where haro runs in a browser
     var lib = std.DynLib.open(path) catch return .cannot_open;
     const init = lib.lookup(*const fn (*const HostApi) callconv(.c) c_int, INIT_SYMBOL) orelse {
         lib.close();

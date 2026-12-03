@@ -47,6 +47,10 @@ fn systemCmd(args: [*]const RppVal, argc: u32, out: *RppVal) callconv(.c) c_int 
     defer alloc.free(z);
     @memcpy(z[0..cmd.len], cmd);
     vm.outFlush();
+    if (@import("plat.zig").wasi) {
+        retStr(out, "Error (COMMAND_NOT_STARTED) : this haro runs where no program can be started (a browser)");
+        return 1;
+    }
     const f = (if (is_win) _popen(z.ptr, "rb") else popen(z.ptr, "r")) orelse {
         retStr(out, "");
         return 0;

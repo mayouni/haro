@@ -4418,6 +4418,26 @@ def stage87():
     return 0
 
 
+V83_COURT = os.path.join(HERE, 'v83', 'court.py')
+
+
+def stage88():
+    """Haro v0.83 (D101; v83/GRAMMAR.md; AICHA-LIVE-WASM-01): haro built for wasm32-wasi runs a program in a browser, under the
+    WASI shim a page uses -- stdin by line, stdout, files and folders in the preopened folder held in memory; System, SystemCmd and a
+    declaration's load refused by name; aicha.haro answers as haro.exe does. v83/court.py on haro, its checked build and haro.wasm
+    ($HARO_WASM, else vm/zig-out-wasm/bin/haro.wasm)."""
+    print('stage 88 -- haro for the browser: v83/court.py on haro, its checked build and haro.wasm')
+    p = subprocess.run([sys.executable, V83_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=3600)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or ' SKIPPED ' in line + ' ' or line.startswith('v0.83:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.83 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 PORT_COURT = os.path.join(os.path.dirname(HERE), 'port', 'port_court.py')
 
 
@@ -4705,5 +4725,7 @@ if __name__ == '__main__':
         failures += stage86()
     if stage in (None, 87) and os.path.exists(V82_COURT):
         failures += stage87()
+    if stage in (None, 88) and os.path.exists(V83_COURT):
+        failures += stage88()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

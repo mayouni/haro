@@ -121,7 +121,7 @@ pub const ExeStamp = struct {
     mtime: i64 = 0,
 
     pub fn ofSelf(alloc: std.mem.Allocator) ExeStamp {
-        const p = std.fs.selfExePathAlloc(alloc) catch return .{};
+        const p = @import("plat.zig").selfExePathAlloc(alloc) catch return .{};
         const f = std.fs.cwd().openFile(p, .{}) catch return .{};
         defer f.close();
         const st = f.stat() catch return .{};

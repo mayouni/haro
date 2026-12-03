@@ -21,7 +21,8 @@ const dumpjson = @import("dumpjson.zig");
 const fmt = @import("fmt.zig");
 const graph = @import("graph.zig");
 const facts = @import("facts.zig");
-const httpd = @import("httpd.zig");
+const plat = @import("plat.zig");
+const httpd = if (plat.wasi) plat.httpd_none else @import("httpd.zig");
 const syscmd = @import("syscmd.zig");
 const prefix = @import("prefix.zig");
 const lift = @import("lift.zig");
@@ -292,7 +293,7 @@ fn tryPrefix(
 
     const dir = std.fs.path.dirname(root_path) orelse ".";
     const lib_path = resolveLoad(alloc, lit, dir, true) catch return null;
-    const lib_abs = std.fs.cwd().realpathAlloc(alloc, lib_path) catch lib_path;
+    const lib_abs = plat.realpathAlloc(alloc, lib_path) catch lib_path;
     const p = prefix.pathFor(alloc, lib_abs) orelse return null;
 
     const c = alloc.create(co.Compiler) catch return null;
@@ -605,7 +606,7 @@ fn forgeHome(alloc: std.mem.Allocator) ?[]const u8 {
     const d = std.fs.path.join(alloc, &.{ exeDir(alloc), "..", "..", "..", "spike" }) catch return null;
     const f = std.fs.path.join(alloc, &.{ d, "forge.haro" }) catch return null;
     if (!fileExists(f)) return null;
-    return std.fs.cwd().realpathAlloc(alloc, d) catch d;
+    return plat.realpathAlloc(alloc, d) catch d;
 }
 
 fn slashed(alloc: std.mem.Allocator, s: []const u8) []const u8 {
@@ -642,10 +643,11 @@ fn forgeDeclaration(alloc: std.mem.Allocator, p: []const u8, decl: []const u8) F
 }
 
 fn forgeDeclarationNow(alloc: std.mem.Allocator, p: []const u8, decl: []const u8) Forged {
+    if (plat.wasi) return forgeRefused(alloc, p, "a declaration is loaded and this haro starts no forge where no program can be started (a browser); written", 1);
     const home = forgeHome(alloc) orelse
         return forgeRefused(alloc, p, "a declaration is loaded and this haro finds no forge (HARO_HOME names its folder); written", 1);
-    const self = std.fs.selfExePathAlloc(alloc) catch return forgeRefused(alloc, p, "this haro cannot name itself to run the forge; written", 1);
-    const abs = std.fs.cwd().realpathAlloc(alloc, p) catch p;
+    const self = plat.selfExePathAlloc(alloc) catch return forgeRefused(alloc, p, "this haro cannot name itself to run the forge; written", 1);
+    const abs = plat.realpathAlloc(alloc, p) catch p;
     // kept by what it is made from: the declaration's bytes, this haro, and the forge's three files as they stand
     var h = std.hash.Wyhash.init(0x70);
     h.update(decl);
@@ -725,7 +727,8 @@ fn judgeLiteral(alloc: std.mem.Allocator, lang: FileLang, text: []const u8) ?[]c
 fn judgeLiteralNow(alloc: std.mem.Allocator, lang: FileLang, text: []const u8) ?[]const u8 {
     const f = lang.forged;
     if (f.out.len == 0) return "the language's court was not forged";
-    const self = std.fs.selfExePathAlloc(alloc) catch return "this haro cannot name itself to run the court";
+    if (plat.wasi) return "this haro starts no court where no program can be started (a browser)";
+    const self = plat.selfExePathAlloc(alloc) catch return "this haro cannot name itself to run the court";
     var hh = std.hash.Wyhash.init(0x71);
     hh.update(text);
     const file = std.fs.path.join(alloc, &.{ f.out, std.fmt.allocPrint(alloc, "literal-{x:0>16}.{s}", .{ hh.final(), lang.name }) catch return null }) catch return null;
@@ -1080,7 +1083,7 @@ fn loadUnit(
 var exe_dir_cache: ?[]const u8 = null;
 fn exeDir(alloc: std.mem.Allocator) []const u8 {
     if (exe_dir_cache) |d| return d;
-    const d = std.fs.selfExeDirPathAlloc(alloc) catch ".";
+    const d = plat.selfExeDirPathAlloc(alloc) catch ".";
     exe_dir_cache = d;
     return d;
 }
@@ -1189,7 +1192,7 @@ fn wrapPrint(w: *std.Io.Writer, text: []const u8, indent: usize, width: usize) !
 /// against a walk that starts somewhere else. The real path first, and the
 /// old form for anything that does not exist to have one.
 fn normalisePath(alloc: std.mem.Allocator, p: []const u8) ![]const u8 {
-    const real = std.fs.cwd().realpathAlloc(alloc, p) catch null;
+    const real = plat.realpathAlloc(alloc, p) catch null;
     const src = real orelse p;
     const out = try alloc.alloc(u8, src.len);
     for (src, 0..) |ch, i| out[i] = if (ch == '\\') '/' else std.ascii.toLower(ch);
@@ -2391,6 +2394,8 @@ fn startWorker(rs: *Resident) !void {
         const h = std.os.windows.kernel32.CreateThread(null, stack, W.entry, rs, STACK_SIZE_PARAM_IS_A_RESERVATION, null) orelse
             return error.ThreadNotStarted;
         std.os.windows.CloseHandle(h);
+    } else if (plat.wasi) {
+        return error.ThreadNotStarted;
     } else {
         const t = try std.Thread.spawn(.{ .stack_size = stack }, bgWorker, .{rs});
         t.detach();
@@ -4606,7 +4611,7 @@ pub fn main() !void {
         if (implicitAtStart(alloc, argv[2])) |im| refuseImplicit(im);
     }
     if (std.mem.eql(u8, argv[1], "exec") and image.enabled(alloc)) {
-        const root_abs = std.fs.cwd().realpathAlloc(alloc, argv[2]) catch argv[2];
+        const root_abs = plat.realpathAlloc(alloc, argv[2]) catch argv[2];
         // From the VM's heap, NOT the arena: this path is read again after
         // the freeze has thrown the arena away, and an arena-allocated one
         // is a dangling pointer by then (found the hard way -- the write
@@ -4786,7 +4791,7 @@ pub fn main() !void {
         co.compilePrefixWhole(c, unit.roots.items, alloc) catch |e| {
             compileFailed(e);
         };
-        const abs = std.fs.cwd().realpathAlloc(alloc, argv[2]) catch argv[2];
+        const abs = plat.realpathAlloc(alloc, argv[2]) catch argv[2];
         const p = prefix.pathFor(alloc, abs) orelse {
             std.debug.print("no cache directory: set HARO_CACHE\n", .{});
             return;
@@ -4996,7 +5001,7 @@ pub fn main() !void {
                 continue;
             }
             const dir = std.fs.path.dirname(p) orelse ".";
-            const real = std.fs.cwd().realpathAlloc(alloc, dir) catch dir;
+            const real = plat.realpathAlloc(alloc, dir) catch dir;
             file_names[i] = try std.fmt.allocPrint(alloc, "{s}/{s}", .{ real, std.fs.path.basename(p) });
         }
         // THE PARSE TREES ARE THE COMPILER'S, AND COMPILATION IS OVER.
@@ -5613,7 +5618,7 @@ pub fn main() !void {
             if (std.mem.eql(u8, a, "--all")) check_all = true;
         }
         const named_dir = blk: {
-            const abs = std.fs.cwd().realpathAlloc(alloc, argv[2]) catch break :blk "";
+            const abs = plat.realpathAlloc(alloc, argv[2]) catch break :blk "";
             break :blk std.fs.path.dirname(abs) orelse "";
         };
         const in_scope = try alloc.alloc(bool, unit.paths.items.len);
@@ -5621,7 +5626,7 @@ pub fn main() !void {
         for (unit.paths.items, 0..) |p, i| {
             in_scope[i] = check_all or (i >= pre_start and blk: {
                 if (named_dir.len == 0) break :blk true;
-                const abs = std.fs.cwd().realpathAlloc(alloc, p) catch break :blk true;
+                const abs = plat.realpathAlloc(alloc, p) catch break :blk true;
                 if (!std.ascii.startsWithIgnoreCase(abs, named_dir)) break :blk false;
                 break :blk abs.len > named_dir.len and (abs[named_dir.len] == '\\' or abs[named_dir.len] == '/');
             });
