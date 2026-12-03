@@ -10,6 +10,8 @@ vm/zig-out/
 vm/.zig-cache/
 # the checked build (zig build -Doptimize=ReleaseSafe -j2 -p zig-out-safe)
 vm/zig-out-safe/
+# haro for the browser (zig build -Dtarget=wasm32-wasi -Doptimize=ReleaseSmall -j2 -p zig-out-wasm; D101)
+vm/zig-out-wasm/
 
 # a session's own permission list can hold a typed secret; ignored here, not only by one machine's global ignore (LOOKOUT-W45-SECRETS-01)
 .claude/settings.local.json
