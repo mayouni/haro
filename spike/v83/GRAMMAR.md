@@ -33,7 +33,8 @@ alone and answer as C does when it fails.
 
 ## Sizes, measured
 
-haro.wasm with the parser: 4,215,735 bytes as built, 825,719 under gzip -9, 592,664 under brotli -q 11. aicha.haro's whole run
+haro.wasm with the parser: 4,215,973 bytes as built and installed, 826,324 under gzip -9, 592,500 under brotli -q 11 (corrected
+2026-12-03 after the Aicha desk read the installed file: 4,215,735, 825,719 and 592,664 were a build of before the time zone). aicha.haro's whole run
 under Node on this machine -- process start, module compile, aicha.haro compiled from source, two answers -- 1.86 s at best of
 three. The budget for a module without the parser was 3 MB: the module WITH it is under a third of that, so the parser stays.
 
