@@ -1,0 +1,151 @@
+{
+  "rung": "v0.84",
+  "rows": [
+    "HARO-TEMPNAME-01",
+    "HARO-HEXFLOAT-01"
+  ],
+  "about": "TempName (HARO-TEMPNAME-01, stzlib-haroport): a name drawn afresh in each process, and never one a file OR a folder holds. Number literals in a .haro file (HARO-HEXFLOAT-01, stzlib-rust): a hex literal is an exact integer; an exponent literal (1e3, 1.5e-3, 2E3) follows D64 -- without f it is exact (an integer when written without a point and its exponent is not negative, else a decimal), with f a float; an exact value past its digits is refused. In a .ring file an exponent literal is refused by name. Each case writes `files` into a folder of its own, runs its one program on haro and on its checked build (the same bytes on both), and checks `prints` (the whole output) or `holds` (a part of it). The three tempname cases run tempname.haro twice with TEMP set to the case's folder: T01 without HARO_TEMPNAME_SEED, T02 and T03 with HARO_TEMPNAME_SEED=7; T03 makes a folder at the first run's name between the runs; T04 has a seeded run print the first 100 names it draws, makes a folder at each, and runs again. Found while counting: 100 folders left in this machine's Temp by earlier runs were exactly the first 100 names of the fixed seed, and the 100-try loop then answered a taken one.",
+  "tempname_program": "tF = TempName()\nprint tF\nWrite(tF, \"x\")\nprint Read(tF)\n",
+  "cases": [
+    {
+      "id": "T01",
+      "what": "TempName answers another name in another process (each run only prints its first name; nothing is written)",
+      "kind": "tempname-two-runs"
+    },
+    {
+      "id": "T02",
+      "what": "with HARO_TEMPNAME_SEED set, two processes draw the same first name (the seed the court uses to force a collision)",
+      "kind": "tempname-seeded-same"
+    },
+    {
+      "id": "T03",
+      "what": "TempName never names a FOLDER that exists: with the seed set and a folder made at the first run's name, the second run answers another name, and Write to it succeeds",
+      "kind": "tempname-folder"
+    },
+    {
+      "id": "T04",
+      "what": "TempName never answers a taken name: with the seed set and a folder made at each of the first 100 names it draws, it raises TEMPNAME_TAKEN by name",
+      "kind": "tempname-exhausted"
+    },
+    {
+      "id": "H01",
+      "what": "a hex literal is an integer: an i-lettered name holds it",
+      "files": {
+        "p.haro": "iA = 0xD800\nprint iA\n"
+      },
+      "prints": "55296\n"
+    },
+    {
+      "id": "H02",
+      "what": "a hex literal equals the integer it writes, with no NUMBER_MIX",
+      "files": {
+        "p.haro": "print 0xD800 = 55296\n"
+      },
+      "prints": "true\n"
+    },
+    {
+      "id": "H03",
+      "what": "a hex literal given to Char",
+      "files": {
+        "p.haro": "print Char(0x41)\n"
+      },
+      "prints": "A\n"
+    },
+    {
+      "id": "H04",
+      "what": "a hex literal with digit separators",
+      "files": {
+        "p.haro": "print 0x1_F\n"
+      },
+      "prints": "31\n"
+    },
+    {
+      "id": "H05",
+      "what": "a hex literal past 64 bits is refused by name",
+      "files": {
+        "p.haro": "print 0xFFFFFFFFFFFFFFFFF\n"
+      },
+      "holds": "64 bits"
+    },
+    {
+      "id": "H06",
+      "what": "in a .ring file a hex literal is the number it was (Ring has one number)",
+      "files": {
+        "p.ring": "? 0xD800 + 0.5\n"
+      },
+      "prints": "55296.50\n"
+    },
+    {
+      "id": "E01",
+      "what": "an exponent literal without f and without a point is an integer: 1e3 is 1000, held by an i name",
+      "files": {
+        "p.haro": "iK = 1e3\nprint iK\n"
+      },
+      "prints": "1000\n"
+    },
+    {
+      "id": "E02",
+      "what": "an exponent literal with a point is an exact decimal: 1.5e3 equals 1500.0, held by a d name",
+      "files": {
+        "p.haro": "dX = 1.5e3\nprint dX = 1500.0\n"
+      },
+      "prints": "true\n"
+    },
+    {
+      "id": "E03",
+      "what": "a negative exponent is an exact decimal: 1e-3 equals 0.001",
+      "files": {
+        "p.haro": "print 1e-3 = 0.001\n"
+      },
+      "prints": "true\n"
+    },
+    {
+      "id": "E04",
+      "what": "a capital E reads as e",
+      "files": {
+        "p.haro": "print 2E3 = 2000\n"
+      },
+      "prints": "true\n"
+    },
+    {
+      "id": "E05",
+      "what": "an exact exponent literal past 64 bits is refused, naming its float spelling",
+      "files": {
+        "p.haro": "print 1e300\n"
+      },
+      "holds": "1e300f"
+    },
+    {
+      "id": "E06",
+      "what": "an exponent literal ending in f is a float",
+      "files": {
+        "p.haro": "fBig = 1e300f\nprint fBig > 1e299f\n"
+      },
+      "prints": "true\n"
+    },
+    {
+      "id": "E07",
+      "what": "a float with a negative exponent",
+      "files": {
+        "p.haro": "print 6.62607015e-34f < 1e-33f\n"
+      },
+      "prints": "true\n"
+    },
+    {
+      "id": "E08",
+      "what": "an exact decimal exponent literal is no integer: an i name refuses it when compiling (the letter check of v0.47)",
+      "files": {
+        "p.haro": "iA = 1.5e3\nprint iA\n"
+      },
+      "holds": "i is the letter of an integer"
+    },
+    {
+      "id": "E09",
+      "what": "in a .ring file an exponent literal is refused by name: Ring never read one as a number",
+      "files": {
+        "p.ring": "? 1e3\n"
+      },
+      "holds": "exponent"
+    }
+  ]
+}
