@@ -938,6 +938,9 @@ module.exports = grammar({
 			token(
 				choice(
 					/0+[xX][0-9a-fA-F](_*[0-9a-fA-F])*/,
+					// Haro v0.84 (HARO-HEXFLOAT-01): an exponent literal, 1e3, 1.5e-3, 2E3, 1e300f -- a .haro file reads it by D64,
+					// a .ring file refuses it by name (vm/src/numlit.zig)
+					/[0-9](_*[0-9])*(\.[0-9](_*[0-9])*)?[eE][+-]?[0-9](_*[0-9])*[fF]?/,
 					/[0-9](_*[0-9])*\.[0-9](_*[0-9])*[fF]?/,
 					/[0-9](_*[0-9])*[fF]?/,
 				),

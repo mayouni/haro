@@ -729,6 +729,9 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   -Doptimize=ReleaseSmall` builds `haro.wasm` (shared at `vm/zig-out-wasm/bin/haro.wasm`), run under a WASI shim with one
   folder in memory; System, SystemCmd and a declaration's load refused by name; `HARO_UTC_OFFSET` the person's offset;
   every difference in `vm/src/plat.zig`. The court runs it by `vm/wasm/run.mjs` under the vendored browser shim.
+  **v0.84 is built** (D102, HF-192, stage 89): TempName seeded in each process and never a taken name
+  (TEMPNAME_TAKEN; `HARO_TEMPNAME_SEED` for a court); in a .haro file `0xD800` is an exact integer and `1e3`, `1.5e-3`,
+  `1e300f` read by D64 (no f: exact; f: a float); a .ring file refuses an exponent literal. `vm/src/numlit.zig`.
   **D99, RULED 2026-12-02, nothing built**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
   ASK asks queries, Haro judges and the engine evaluates; Haro writes no evaluator of its own; one case file of refusals
   shared with the engine's court (codes proposed, HARO-LOGIC-CASES-01); pattern rules stay beside unification.

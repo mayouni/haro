@@ -1086,7 +1086,27 @@ fn tuiKeyPosix() []const u8 {
 pub var vm_start_ms: i64 = 0;
 /// `tempname()`'s own draw, kept apart from `random()` so making a name
 /// never moves the program's random sequence -- Ring's tmpnam does not.
+/// v0.84 (HARO-TEMPNAME-01): seeded once per process, from the clock and the
+/// process, so two runs draw different names -- one fixed seed made every
+/// run walk the same names, and the folders earlier runs left on them took
+/// the first hundred. HARO_TEMPNAME_SEED fixes it, for a court that must make
+/// two runs draw alike.
 pub var rng = std.Random.DefaultPrng.init(0x5eed5eed);
+var rng_seeded = false;
+
+fn seedTempName() void {
+    if (rng_seeded) return;
+    rng_seeded = true;
+    if (getenv("HARO_TEMPNAME_SEED")) |z| {
+        if (std.fmt.parseInt(u64, std.mem.span(z), 10)) |v| {
+            rng = std.Random.DefaultPrng.init(v);
+            return;
+        } else |_| {}
+    }
+    const t: u64 = @truncate(@as(u128, @bitCast(std.time.nanoTimestamp())));
+    const pid: u64 = if (is_win) std.os.windows.GetCurrentProcessId() else if (plat.wasi) 0 else @intCast(std.c.getpid());
+    rng = std.Random.DefaultPrng.init(t ^ (pid *% 0x9e3779b97f4a7c15));
+}
 
 // random() AND srandom() ARE C's rand() AND srand(), as Ring's are
 // (vendor/ring-vm/src/math_e.c:463, :508), and Ring seeds rand() from the
@@ -8628,11 +8648,24 @@ pub const VM = struct {
                         const dirp: []const u8 = if (dirlen > 0) dirbuf[0..dirlen] else if (is_win) "." else "/tmp";
                         var name: [4200]u8 = undefined;
                         var txt: []const u8 = "";
+                        var free = false;
                         var tries: u32 = 0;
+                        seedTempName();
                         while (tries < 100) : (tries += 1) {
                             const r = rng.random().int(u32);
                             txt = std.fmt.bufPrint(&name, "{s}{c}ringtemp{x:0>8}", .{ dirp, std.fs.path.sep, r }) catch "";
-                            if (std.fs.cwd().access(txt, .{})) |_| continue else |_| break;
+                            // v0.84 (HARO-TEMPNAME-01): free only when nothing is there -- a file, a folder, or a path that
+                            // could not be asked about is taken
+                            if (std.fs.cwd().access(txt, .{})) |_| continue else |e| {
+                                if (e == error.FileNotFound) {
+                                    free = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (!free) {
+                            self.pending = self.haroMsg("Error (TEMPNAME_TAKEN) : the 100 names drawn in {s} are all taken", .{dirp});
+                            continue :dispatch .raise;
                         }
                         out = Value.str(self.newStr(txt));
                     },

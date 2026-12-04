@@ -13,6 +13,7 @@
 //! is the mechanism, visible.
 
 const std = @import("std");
+const numlit = @import("numlit.zig");
 const decimal = @import("decimal.zig");
 const ts = @import("ts.zig");
 const vm = @import("main.zig");
@@ -4012,7 +4013,11 @@ pub const Compiler = struct {
             // constant instead of a refusal. Ring has one number type and
             // it is a double (§4.5), so a decimal is not an exotic case:
             // 233 literals in Softanza are written with a point.
-            const t = std.mem.trim(u8, n.text(), " \t\r\n");
+            const t0 = std.mem.trim(u8, n.text(), " \t\r\n");
+            // v0.84 (D102): an exponent literal is read in a .haro file alone; there, hex and exponent literals are plain digits
+            if (numlit.isExponent(t0) and !self.haroNode(n))
+                return self.nopeKind(n, "an exponent literal is read in a .haro file only: Ring never read one as a number");
+            const t = if (self.haroNode(n)) numlit.plain(t0) else t0;
             if (std.fmt.parseInt(i64, t, 10)) |v| {
                 if (v >= std.math.minInt(i32) and v <= std.math.maxInt(i32)) {
                     _ = try self.emit(.loadi, dst, 0, 0, @intCast(v));
@@ -4033,6 +4038,8 @@ pub const Compiler = struct {
                     return;
                 }
                 // an integer literal past 64 bits, or a decimal past its digits: named as what it was written as
+                if (numlit.isExponent(t0) and floatLiteral(t0) == null)
+                    return self.nopeKind(n, std.fmt.allocPrint(std.heap.page_allocator, "an exact number holds 64 bits of digits, and a decimal 18 after its point: this literal is past them -- written as a float it is {s}f", .{t0}) catch "an exact number is past its digits");
                 return self.nopeKind(n, if (std.mem.indexOfScalar(u8, t, '.') == null)
                     "an integer holds 64 bits: this literal is past them"
                 else
@@ -7387,7 +7394,7 @@ pub const Compiler = struct {
         const hc = self.haroNode(n);
         if (hc and self.spellIn(n.text())) {
             const lit: ?[]const u8 = if (std.mem.eql(u8, k, "number"))
-                (if (floatLiteral(std.mem.trim(u8, n.text(), " \t\r\n")) != null) "a float" else if (std.mem.indexOfScalar(u8, n.text(), '.') != null) "a decimal" else "an integer")
+                (if (floatLiteral(numlit.plain(std.mem.trim(u8, n.text(), " \t\r\n"))) != null) "a float" else if (std.mem.indexOfScalar(u8, numlit.plain(std.mem.trim(u8, n.text(), " \t\r\n")), '.') != null) "a decimal" else "an integer")
             else if (std.mem.eql(u8, k, "string") or std.mem.eql(u8, k, "null"))
                 "a text"
             else if (std.mem.eql(u8, k, "list_literal"))
@@ -7567,7 +7574,7 @@ pub const Compiler = struct {
     pub fn literalLetter(n: ts.Node) ?u8 {
         const k = n.kind();
         if (std.mem.eql(u8, k, "number")) {
-            const s = std.mem.trim(u8, n.text(), " \t\r\n");
+            const s = numlit.plain(std.mem.trim(u8, n.text(), " \t\r\n"));
             if (floatLiteral(s) != null) return 'f';
             _ = std.fmt.parseInt(i64, s, 10) catch return 'd';
             return 'i';
@@ -12401,7 +12408,10 @@ fn constOf(c: *Compiler, alloc: std.mem.Allocator, n: ts.Node) Error!?ConstVal {
     return null;
 }
 
-fn constNumber(c: *Compiler, t: []const u8, neg: bool, haro: bool) Error!?ConstVal {
+fn constNumber(c: *Compiler, t0: []const u8, neg: bool, haro: bool) Error!?ConstVal {
+    // v0.84 (D102): as the literal path reads it -- a .ring file's exponent literal is left to that path, which refuses it
+    if (!haro and numlit.isExponent(t0)) return null;
+    const t = if (haro) numlit.plain(t0) else t0;
     if (std.fmt.parseInt(i64, t, 10)) |v0| {
         const v = if (neg) -v0 else v0;
         if (v >= std.math.minInt(i32) and v <= std.math.maxInt(i32)) return .{ .int = v };

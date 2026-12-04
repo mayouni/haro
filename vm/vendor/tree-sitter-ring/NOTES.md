@@ -24,3 +24,11 @@ Haro no longer carries the grammar as Ring has it in one respect: `keyword()` is
 `.haro` file is read with that grammar as it stands; any other file is read as Ring reads it, because the Haro VM's lift lowers its keyword-shaped
 words before the parse is kept (`vm/src/lift.zig`, `ring_keywords`). `src/` was regenerated with tree-sitter 0.25.10 -- the version that made the
 copy before it, which regenerating the unchanged grammar reproduced byte for byte. The author's ruling and the measurements: `spike/v41/GRAMMAR.md`.
+
+## Haro's change: an exponent literal (2026-12-03, HARO-HEXFLOAT-01, v0.84)
+
+`number` gains one form, `[0-9](_*[0-9])*(\.[0-9](_*[0-9])*)?[eE][+-]?[0-9](_*[0-9])*[fF]?` -- `1e3`, `1.5e-3`, `2E3`, `1e300f` --
+which until then lexed as a name (`1e3`) or as a number and a name (`1.5e3`), and `1e-3` as a name minus 3. A `.haro` file reads it
+by D64 and a `.ring` file refuses it by name (`vm/src/numlit.zig`). `src/` was regenerated with tree-sitter 0.25.10 (release
+tree-sitter-windows-x64.gz, 5,413,120 bytes, sha256 c940b471683b9cd89b9efbe8697e14b5244cc09d2e2b889d04c9c76eea1a8db3), which first
+regenerated the unchanged grammar byte for byte. `spike/v84/GRAMMAR.md` has the rule.

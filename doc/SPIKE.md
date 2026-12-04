@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The eighty-fourth rung -- Haro v0.84, TempName drawn afresh, hex and exponent literals -- 2026-12-04
+
+D102: TempName seeded in each process, never a taken name (TEMPNAME_TAKEN); a .haro file's hex literal an exact integer and its exponent literal by D64; a .ring file's exponent refused by name. HARO-TEMPNAME-01, HARO-HEXFLOAT-01. Fixtures first (a8d79c5); 19 of 19 on both builds; 8 plants caught; the 89-stage guard on v0.84's three builds, 2026-12-04 00:27 to 01:15, alone and fit to measure: PASS, 2920.7 s; stage 6 20.2 ms for an edit, 138.4 ms cold.
+
 ## The eighty-third rung -- Haro v0.83, haro for the browser -- 2026-12-03
 
 D101: `haro.wasm`, built for wasm32-wasi, runs a program in a browser under a WASI shim, as haro.exe runs it; what a browser cannot do is refused by name; the local time is the page's to give. AICHA-LIVE-WASM-01. Fixtures first (adb591c); 12 of 12 on three builds, the Aicha desk's `converse` among them; 5 plants caught; the 88-stage guard on v0.83's three builds, 2026-12-03 18:28 to 19:14, alone and fit to measure: PASS, 2764.4 s; stage 6 21.7 ms for an edit, 146.2 ms cold.
