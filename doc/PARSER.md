@@ -34,10 +34,12 @@ Measured 2026-12-10 on the installed v0.84 (haro 714b81a), the machine fit to me
 - **Load of stzlib's library**: `haro census` on a test that loads it (stzlib 0103ce7b3, 740 files): load 27.10 s, of it
   **parse 4.86 s**, read 0.12 s, the rest 22.12 s; the lift 1.54 s, of it **0.88 s parsing again** the files it rewrote. The
   arena held 1,528 MB, and the parse trees live outside it, in the C library's own memory, which the census cannot see.
-- **haro.wasm**, the browser build: 4,221,119 bytes as built. The share that is the generated parser is not measured yet; it is
-  the larger part, by the size of its source.
-- **Build time**: a whole build of haro.exe takes about 85 s at `-j2`. The share of the generated parser was not measured: the
-  machine's memory guard refused the separate compile today (6.0 GB free, 8 needed). It is measured first in rung P1.
+- **haro.wasm**, the browser build: 4,221,119 bytes as built. Compiled alone for wasm32 (measured at P1's start, 2026-12-10), the
+  generated parser is 2,596,252 bytes of object code and the parsing library 778,974: together 3.4 MB of objects, most of the
+  module. What the module loses without them is measured at P3, where the browser build drops them.
+- **Build time**: a whole build of haro.exe takes about 85 s at `-j2`, and the generated parser is little of it: compiled alone,
+  2.5 s natively and 2.0 s for wasm32 (`-O1`, its cache bypassed). The build time is the Zig compile's, and this proposal does not
+  buy it back. (Said otherwise in this desk's chat before it was measured; corrected here.)
 - **Refusals**: a program the grammar cannot read comes back as an "error node" where the grammar gave up, not as a refusal that
   names the form. Haro's charter asks that every refusal name what it refuses.
 
@@ -88,10 +90,29 @@ no part of this proposal's rungs.
 | P4 | the vendored grammar and parsing library removed, when no `.ring` file remains on stzlib's main | the guard whole |
 
 **What to expect, estimated, not measured**: the parser for `.haro` some 3,000 to 4,000 lines of Zig, in place of 19 MB of
-generated C for those files; build time and haro.wasm's size cut by most of the generated parser's share once P3 drops it from
-the browser build; a parse no slower than today's, which P1 measures.
+generated C for those files; haro.wasm's size cut by most of the 3.4 MB of objects once P3 drops them from the browser build; a
+parse no slower than today's, which P1 measures.
 
-## 5. What is asked
+## 5. P1's plan, as it started (2026-12-10)
+
+**What the new parser must give.** The compiler reads the tree AFTER the lift, so that tree is the twin's target, not the grammar's
+raw parse (`haro dump` prints the raw one). For a `.haro` file the lift does, besides putting definitions in braces (v0.56): `print`
+given as `?` (v0.57); `maybe` at a line's end and `else` resolving it (v0.58); a `record` header given as `class` (v0.64); a map
+literal's `:` given as `,` (v0.67); a header's line ending at its signature (v0.77); a leading `not` rewritten (C-32); `catch e`
+bound (v0.37); `within` and `using` rewritten onto `try ... finally` (v0.38); and, in `haro.zig`'s `languageSugar`, `load` of a
+declaration, a judged literal `signal'...'` and `of` in a header (v0.70, v0.71). Each is a form the new parser reads directly and
+gives as the nodes the compiler expects -- the twin shows where it does not.
+
+**The instrument.** `haro twin <file>`: the file parsed both ways in one process, the two trees walked together -- kind, named
+children, field names, and each node's span read back as the FILE's bytes (the lift's inserts mapped away, as `lift.fileByte`
+does) -- printing the first difference with its line. The court runs it over every `.haro` file on this machine and fails on any
+difference; the fixtures are small programs, one per form above, each written first with the tree the current pipeline gives.
+
+**The order inside P1.** The tokens; expressions at every precedence; statements and blocks; definitions (func, def, class,
+record); then the bridges above one by one, each turned on in the twin as it lands. The switch `HARO_PARSER=own` stays off for
+every desk until the twin is clean on the whole corpus.
+
+## 6. What is asked
 
 - **HARO-PARSER-01**, one row with parts, for the Principal: (a) the parser in Zig, as recommended, or in Rust; (b) `.haro` files
   first, the vendored grammar kept for `.ring` files until the last is moved; (c) the twin of P1 as the gate of the switch; (d) its
