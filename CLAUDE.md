@@ -543,7 +543,7 @@ every Softanza project; a record named below or in an older text by its bare nam
 decisions, D1 to D95; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-152, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
-`FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: PROPOSED 2026-12-10, HARO-PARSER-01, nothing ruled).
+`FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: PROPOSED 2026-12-10, HARO-PARSER-01; (a) RULED, in Zig, D103; nothing built).
 
 ## The neighbours
 
