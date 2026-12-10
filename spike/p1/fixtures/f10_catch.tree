@@ -1,0 +1,75 @@
+source_file 0..274
+  comment 0..97 '# f10 -- `catch e`, the name on catch's own line, given to t...'
+  try_statement 98..143
+    "try" 98..101 'try'
+    expression_statement 106..109
+      call_expression 106..109
+        identifier 106..107 'f'
+        "(" 107..108 '('
+        ")" 108..109 ')'
+    catch_clause 110..139
+      "catch" 110..115 'catch'
+      "(" 116..116 ''
+      binding: identifier 116..117 'e'
+      ")" 117..117 ''
+      see_statement 122..139
+        "?" 122..123 'p'
+        call_expression 128..139
+          member_expression 128..137
+            identifier 128..129 'e'
+            "." 129..130 '.'
+            identifier 130..137 'Message'
+          "(" 137..138 '('
+          ")" 138..139 ')'
+    "end" 140..143 'end'
+  try_statement 144..208
+    "try" 144..147 'try'
+    expression_statement 152..155
+      call_expression 152..155
+        identifier 152..153 'f'
+        "(" 153..154 '('
+        ")" 154..155 ')'
+    catch_clause 156..204
+      "catch" 156..161 'catch'
+      "(" 162..162 ''
+      binding: identifier 162..168 'eError'
+      ")" 168..168 ''
+      comment 169..180 '# the error'
+      see_statement 185..204
+        "?" 185..186 'p'
+        call_expression 191..204
+          member_expression 191..202
+            identifier 191..197 'eError'
+            "." 197..198 '.'
+            identifier 198..202 'Code'
+          "(" 202..203 '('
+          ")" 203..204 ')'
+    "end" 205..208 'end'
+  try_statement 209..236
+    "try" 209..212 'try'
+    expression_statement 217..220
+      call_expression 217..220
+        identifier 217..218 'f'
+        "(" 218..219 '('
+        ")" 219..220 ')'
+    catch_clause 221..232
+      "catch" 221..226 'catch'
+      expression_statement 231..232
+        identifier 231..232 'e'
+    "end" 233..236 'end'
+  try_statement 237..273
+    "try" 237..240 'try'
+    expression_statement 245..248
+      call_expression 245..248
+        identifier 245..246 'f'
+        "(" 246..247 '('
+        ")" 247..248 ')'
+    catch_clause 249..269
+      "catch" 249..254 'catch'
+      "(" 254..255 '('
+      binding: identifier 255..256 'e'
+      ")" 256..257 ')'
+      see_statement 262..269
+        "?" 262..263 'p'
+        identifier 268..269 'e'
+    "end" 270..273 'end'

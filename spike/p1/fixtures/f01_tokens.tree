@@ -1,0 +1,197 @@
+source_file 0..486
+  comment 0..87 '# f01 -- the tokens: numbers, texts in three quotes, symbols...'
+  comment 88..119 '// a comment of the second kind'
+  comment 120..153 '/* a comment\n   over two lines */'
+  expression_statement 154..161
+    assignment_expression 154..161
+      identifier 154..156 'iA'
+      "=" 157..158 '='
+      number 159..161 '42'
+  expression_statement 162..172
+    assignment_expression 162..172
+      identifier 162..164 'dB'
+      "=" 165..166 '='
+      number 167..172 '12.50'
+  expression_statement 173..182
+    assignment_expression 173..182
+      identifier 173..175 'fC'
+      "=" 176..177 '='
+      number 178..182 '0.5f'
+  expression_statement 183..194
+    assignment_expression 183..194
+      identifier 183..185 'iD'
+      "=" 186..187 '='
+      number 188..194 '0xD800'
+  expression_statement 195..203
+    assignment_expression 195..203
+      identifier 195..197 'iE'
+      "=" 198..199 '='
+      number 200..203 '1e3'
+  expression_statement 204..216
+    assignment_expression 204..216
+      identifier 204..206 'fG'
+      "=" 207..208 '='
+      number 209..216 '1.5e-3f'
+  expression_statement 217..227
+    assignment_expression 217..227
+      identifier 217..219 'iH'
+      "=" 220..221 '='
+      number 222..227 '1_000'
+  expression_statement 228..241
+    assignment_expression 228..241
+      identifier 228..230 'tA'
+      "=" 231..232 '='
+      string 233..241
+        """ 233..234 '"'
+        """ 240..241 '"'
+  expression_statement 242..255
+    assignment_expression 242..255
+      identifier 242..244 'tB'
+      "=" 245..246 '='
+      string 247..255
+        "'" 247..248 '''
+        "'" 254..255 '''
+  expression_statement 256..267
+    assignment_expression 256..267
+      identifier 256..258 'tC'
+      "=" 259..260 '='
+      string 261..267
+        "`" 261..262 '`'
+        "`" 266..267 '`'
+  expression_statement 268..285
+    assignment_expression 268..285
+      identifier 268..270 'tD'
+      "=" 271..272 '='
+      string 273..285
+        """ 273..274 '"'
+        """ 284..285 '"'
+  expression_statement 286..311
+    assignment_expression 286..311
+      identifier 286..288 'tE'
+      "=" 289..290 '='
+      string 291..311
+        """ 291..292 '"'
+        """ 310..311 '"'
+  expression_statement 312..322
+    assignment_expression 312..322
+      identifier 312..314 'xS'
+      "=" 315..316 '='
+      symbol 317..322
+        ":" 317..318 ':'
+        identifier 318..322 'name'
+  expression_statement 323..331
+    assignment_expression 323..331
+      identifier 323..325 'xN'
+      "=" 326..327 '='
+      symbol 328..331
+        ":" 328..329 ':'
+        number 329..331 '12'
+  expression_statement 332..341
+    assignment_expression 332..341
+      identifier 332..334 'bT'
+      "=" 335..336 '='
+      boolean 337..341
+        "true" 337..341 'true'
+  expression_statement 342..352
+    assignment_expression 342..352
+      identifier 342..344 'bF'
+      "=" 345..346 '='
+      boolean 347..352
+        "false" 347..352 'false'
+  expression_statement 353..367
+    assignment_expression 353..367
+      identifier 353..355 'vA'
+      "=" 356..357 '='
+      list_literal 358..367
+        "[" 358..359 '['
+        number 359..360 '1'
+        "," 360..361 ','
+        number 362..363 '2'
+        "," 363..364 ','
+        number 365..366 '3'
+        "]" 366..367 ']'
+  expression_statement 368..375
+    assignment_expression 368..375
+      identifier 368..370 'vB'
+      "=" 371..372 '='
+      list_literal 373..375
+        "[" 373..374 '['
+        "]" 374..375 ']'
+  expression_statement 376..400
+    assignment_expression 376..400
+      identifier 376..378 'vC'
+      "=" 379..380 '='
+      list_literal 381..400
+        "[" 381..382 '['
+        number 382..383 '1'
+        "," 383..384 ','
+        string 385..390
+          """ 385..386 '"'
+          """ 389..390 '"'
+        "," 390..391 ','
+        list_literal 392..398
+          "[" 392..393 '['
+          number 393..394 '3'
+          "," 394..395 ','
+          number 396..397 '4'
+          "]" 397..398 ']'
+        "," 398..399 ','
+        "]" 399..400 ']'
+  expression_statement 401..421
+    assignment_expression 401..421
+      identifier 401..403 'vD'
+      "=" 404..405 '='
+      list_literal 406..421
+        "[" 406..407 '['
+        hash_pair 407..413
+          symbol 407..409
+            ":" 407..408 ':'
+            identifier 408..409 'a'
+          "=" 410..411 '='
+          number 412..413 '1'
+        "," 413..414 ','
+        hash_pair 415..420
+          identifier 415..416 'b'
+          "=" 417..418 '='
+          number 419..420 '2'
+        "]" 420..421 ']'
+  expression_statement 422..436
+    assignment_expression 422..436
+      identifier 422..424 'oX'
+      "=" 425..426 '='
+      new_expression 427..436
+        "new" 427..430 'new'
+        qualified_identifier 431..436
+          identifier 431..436 'Point'
+  expression_statement 437..457
+    assignment_expression 437..457
+      identifier 437..439 'oY'
+      "=" 440..441 '='
+      new_expression 442..457
+        "new" 442..445 'new'
+        qualified_identifier 446..451
+          identifier 446..451 'Point'
+        "(" 451..452 '('
+        arguments 452..456
+          number 452..453 '1'
+          "," 453..454 ','
+          number 455..456 '2'
+        ")" 456..457 ')'
+  expression_statement 458..465
+    assignment_expression 458..465
+      identifier 458..460 'iA'
+      "+=" 461..463 '+='
+      number 464..465 '1'
+  expression_statement 468..475
+    assignment_expression 468..475
+      identifier 468..470 'iA'
+      "-=" 471..473 '-='
+      number 474..475 '2'
+  expression_statement 476..480
+    postfix_expression 476..480
+      identifier 476..478 'iA'
+      "++" 478..480 '++'
+  expression_statement 481..485
+    postfix_expression 481..485
+      identifier 481..483 'iA'
+      "--" 483..485 '--'

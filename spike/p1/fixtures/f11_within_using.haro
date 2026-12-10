@@ -1,0 +1,16 @@
+# f11 -- `within` and `using`, rewritten today onto `try ... finally` (v0.38)
+$gMode = 1
+within $gMode = 2
+    print $gMode
+end
+using oF = new File
+    oF.Write("x")
+end
+func Run
+    within $gMode = 3
+        using oG = new File
+            oG.Write("y")
+        end
+    end
+end
+within = 4

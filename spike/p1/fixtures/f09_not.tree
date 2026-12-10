@@ -1,0 +1,153 @@
+source_file 0..320
+  comment 0..121 '# f09 -- `not` as Ring binds it: looser than every compariso...'
+  expression_statement 122..131
+    assignment_expression 122..131
+      identifier 122..123 'x'
+      "=" 124..125 '='
+      unary_expression 126..131
+        "not" 126..129 'not'
+        identifier 130..131 'a'
+  expression_statement 132..145
+    assignment_expression 132..145
+      identifier 132..133 'x'
+      "=" 134..135 '='
+      unary_expression 136..145
+        "not" 136..139 'not'
+        parenthesized_expression 140..145
+          "(" 140..140 ''
+          binary_expression 140..145
+            identifier 140..141 'a'
+            "=" 142..143 '='
+            identifier 144..145 'b'
+          ")" 145..145 ''
+  expression_statement 146..159
+    assignment_expression 146..159
+      identifier 146..147 'x'
+      "=" 148..149 '='
+      unary_expression 150..159
+        "not" 150..153 'not'
+        parenthesized_expression 154..159
+          "(" 154..154 ''
+          binary_expression 154..159
+            identifier 154..155 'a'
+            "+" 156..157 '+'
+            identifier 158..159 'b'
+          ")" 159..159 ''
+  expression_statement 160..179
+    assignment_expression 160..179
+      identifier 160..161 'x'
+      "=" 162..163 '='
+      binary_expression 164..179
+        unary_expression 164..173
+          "not" 164..167 'not'
+          parenthesized_expression 168..173
+            "(" 168..168 ''
+            binary_expression 168..173
+              identifier 168..169 'a'
+              "<" 170..171 '<'
+              identifier 172..173 'b'
+            ")" 173..173 ''
+        "and" 174..177 'and'
+        identifier 178..179 'c'
+  expression_statement 180..199
+    assignment_expression 180..199
+      identifier 180..181 'x'
+      "=" 182..183 '='
+      binary_expression 184..199
+        identifier 184..185 'a'
+        "and" 186..189 'and'
+        unary_expression 190..199
+          "not" 190..193 'not'
+          parenthesized_expression 194..199
+            "(" 194..194 ''
+            binary_expression 194..199
+              identifier 194..195 'b'
+              "=" 196..197 '='
+              identifier 198..199 'c'
+            ")" 199..199 ''
+  expression_statement 200..215
+    assignment_expression 200..215
+      identifier 200..201 'x'
+      "=" 202..203 '='
+      unary_expression 204..215
+        "not" 204..207 'not'
+        parenthesized_expression 208..215
+          "(" 208..209 '('
+          binary_expression 209..214
+            identifier 209..210 'a'
+            "=" 211..212 '='
+            identifier 213..214 'b'
+          ")" 214..215 ')'
+  expression_statement 216..226
+    assignment_expression 216..226
+      identifier 216..217 'x'
+      "=" 218..219 '='
+      unary_expression 220..226
+        "!" 220..221 '!'
+        parenthesized_expression 221..226
+          "(" 221..221 ''
+          binary_expression 221..226
+            identifier 221..222 'a'
+            "=" 223..224 '='
+            identifier 225..226 'b'
+          ")" 226..226 ''
+  if_statement 227..253
+    "if" 227..229 'if'
+    condition: unary_expression 230..239
+      "not" 230..233 'not'
+      parenthesized_expression 234..239
+        "(" 234..234 ''
+        binary_expression 234..239
+          identifier 234..235 'a'
+          "=" 236..237 '='
+          identifier 238..239 'b'
+        ")" 239..239 ''
+    expression_statement 244..249
+      assignment_expression 244..249
+        identifier 244..245 'y'
+        "=" 246..247 '='
+        number 248..249 '1'
+    "end" 250..253 'end'
+  while_statement 254..285
+    "while" 254..259 'while'
+    binary_expression 260..271
+      unary_expression 260..265
+        "not" 260..263 'not'
+        identifier 264..265 'a'
+      "and" 266..269 'and'
+      identifier 270..271 'b'
+    expression_statement 276..281
+      assignment_expression 276..281
+        identifier 276..277 'y'
+        "=" 278..279 '='
+        number 280..281 '2'
+    "end" 282..285 'end'
+  expression_statement 286..298
+    call_expression 286..298
+      identifier 286..287 'f'
+      "(" 287..288 '('
+      arguments 288..297
+        unary_expression 288..297
+          "not" 288..291 'not'
+          parenthesized_expression 292..297
+            "(" 292..292 ''
+            binary_expression 292..297
+              identifier 292..293 'a'
+              "=" 294..295 '='
+              identifier 296..297 'b'
+            ")" 297..297 ''
+      ")" 297..298 ')'
+  return_statement 299..319
+    "return" 299..305 'return'
+    unary_expression 306..319
+      "not" 306..309 'not'
+      parenthesized_expression 310..319
+        "(" 310..310 ''
+        binary_expression 310..319
+          binary_expression 310..315
+            identifier 310..311 'a'
+            "*" 312..313 '*'
+            identifier 314..315 'b'
+          "+" 316..317 '+'
+          identifier 318..319 'c'
+        ")" 319..319 ''

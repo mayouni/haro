@@ -1,0 +1,13 @@
+# f05 -- `print`, given to the parser today as `?` (v0.57); a method may be called print
+print "hello"
+print 1 + 2
+if true
+    print "inside"
+end
+class Doc
+    def print
+        return 1
+    end
+end
+oD = new Doc
+oD.print()

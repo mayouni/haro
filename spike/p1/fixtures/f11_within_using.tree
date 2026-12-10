@@ -1,0 +1,98 @@
+source_file 0..290
+  comment 0..77 '# f11 -- `within` and `using`, rewritten today onto `try ......'
+  expression_statement 78..88
+    assignment_expression 78..88
+      identifier 78..84 '$gMode'
+      "=" 85..86 '='
+      number 87..88 '1'
+  try_statement 89..127
+    "try" 89..89 ''
+    expression_statement 89..95
+      identifier 89..95 'within'
+    expression_statement 96..106
+      assignment_expression 96..106
+        identifier 96..102 '$gMode'
+        "=" 103..104 '='
+        number 105..106 '2'
+    see_statement 111..123
+      "?" 111..112 'p'
+      identifier 117..123 '$gMode'
+    finally_clause 124..124
+      "finally" 124..124 ''
+    "end" 124..127 'end'
+  try_statement 128..169
+    "try" 128..128 ''
+    expression_statement 128..133
+      identifier 128..133 'using'
+    expression_statement 134..147
+      assignment_expression 134..147
+        identifier 134..136 'oF'
+        "=" 137..138 '='
+        new_expression 139..147
+          "new" 139..142 'new'
+          qualified_identifier 143..147
+            identifier 143..147 'File'
+    expression_statement 152..165
+      call_expression 152..165
+        member_expression 152..160
+          identifier 152..154 'oF'
+          "." 154..155 '.'
+          identifier 155..160 'Write'
+        "(" 160..161 '('
+        arguments 161..164
+          string 161..164
+            """ 161..162 '"'
+            """ 163..164 '"'
+        ")" 164..165 ')'
+    finally_clause 166..166
+      "finally" 166..166 ''
+    "end" 166..169 'end'
+  function_definition 170..276
+    "func" 170..174 'func'
+    name: identifier 175..178 'Run'
+    "{" 178..178 ''
+    try_statement 183..274
+      "try" 183..183 ''
+      expression_statement 183..189
+        identifier 183..189 'within'
+      expression_statement 190..200
+        assignment_expression 190..200
+          identifier 190..196 '$gMode'
+          "=" 197..198 '='
+          number 199..200 '3'
+      try_statement 209..266
+        "try" 209..209 ''
+        expression_statement 209..214
+          identifier 209..214 'using'
+        expression_statement 215..228
+          assignment_expression 215..228
+            identifier 215..217 'oG'
+            "=" 218..219 '='
+            new_expression 220..228
+              "new" 220..223 'new'
+              qualified_identifier 224..228
+                identifier 224..228 'File'
+        expression_statement 241..254
+          call_expression 241..254
+            member_expression 241..249
+              identifier 241..243 'oG'
+              "." 243..244 '.'
+              identifier 244..249 'Write'
+            "(" 249..250 '('
+            arguments 250..253
+              string 250..253
+                """ 250..251 '"'
+                """ 252..253 '"'
+            ")" 253..254 ')'
+        finally_clause 263..263
+          "finally" 263..263 ''
+        "end" 263..266 'end'
+      finally_clause 271..271
+        "finally" 271..271 ''
+      "end" 271..274 'end'
+    "}" 275..276 'e'
+  expression_statement 279..289
+    assignment_expression 279..289
+      identifier 279..285 'within'
+      "=" 286..287 '='
+      number 288..289 '4'

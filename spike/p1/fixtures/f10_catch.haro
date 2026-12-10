@@ -1,0 +1,21 @@
+# f10 -- `catch e`, the name on catch's own line, given to the parser today as `catch(e)` (v0.37)
+try
+    f()
+catch e
+    print e.Message()
+end
+try
+    f()
+catch eError # the error
+    print eError.Code()
+end
+try
+    f()
+catch
+    e
+end
+try
+    f()
+catch(e)
+    print e
+end

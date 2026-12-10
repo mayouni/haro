@@ -1,0 +1,29 @@
+# f01 -- the tokens: numbers, texts in three quotes, symbols, booleans, lists, comments
+// a comment of the second kind
+/* a comment
+   over two lines */
+iA = 42
+dB = 12.50
+fC = 0.5f
+iD = 0xD800
+iE = 1e3
+fG = 1.5e-3f
+iH = 1_000
+tA = "double"
+tB = 'single'
+tC = `back`
+tD = "a # inside"
+tE = "#{iA} interpolated"
+xS = :name
+xN = :12
+bT = true
+bF = false
+vA = [1, 2, 3]
+vB = []
+vC = [1, "two", [3, 4],]
+vD = [:a = 1, b = 2]
+oX = new Point
+oY = new Point(1, 2)
+iA += 1 ; iA -= 2
+iA++
+iA--

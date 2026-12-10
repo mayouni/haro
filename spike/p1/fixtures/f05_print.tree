@@ -1,0 +1,52 @@
+source_file 0..223
+  comment 0..88 '# f05 -- `print`, given to the parser today as `?` (v0.57); ...'
+  see_statement 89..102
+    "?" 89..90 'p'
+    string 95..102
+      """ 95..96 '"'
+      """ 101..102 '"'
+  see_statement 103..114
+    "?" 103..104 'p'
+    binary_expression 109..114
+      number 109..110 '1'
+      "+" 111..112 '+'
+      number 113..114 '2'
+  if_statement 115..145
+    "if" 115..117 'if'
+    condition: boolean 118..122
+      "true" 118..122 'true'
+    see_statement 127..141
+      "?" 127..128 'p'
+      string 133..141
+        """ 133..134 '"'
+        """ 140..141 '"'
+    "end" 142..145 'end'
+  class_definition 146..196
+    "class" 146..151 'class'
+    name: identifier 152..155 'Doc'
+    "{" 155..155 ''
+    function_definition 160..192
+      "def" 160..163 'def'
+      name: identifier 164..169 'print'
+      "{" 169..169 ''
+      return_statement 178..186
+        "return" 178..184 'return'
+        number 185..186 '1'
+      "}" 191..192 'e'
+    "}" 195..196 'e'
+  expression_statement 199..211
+    assignment_expression 199..211
+      identifier 199..201 'oD'
+      "=" 202..203 '='
+      new_expression 204..211
+        "new" 204..207 'new'
+        qualified_identifier 208..211
+          identifier 208..211 'Doc'
+  expression_statement 212..222
+    call_expression 212..222
+      member_expression 212..220
+        identifier 212..214 'oD'
+        "." 214..215 '.'
+        identifier 215..220 'print'
+      "(" 220..221 '('
+      ")" 221..222 ')'

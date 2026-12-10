@@ -1,0 +1,11 @@
+# s01 -- a program that loads a declaration (v0.70, v0.71): the language's name, a judged literal, `of` on a header
+load "signal.haro"
+func Show(psLamp of signal)
+    print psLamp.Text()
+end
+func Lamp(ptColour) of signal
+    return signal.Judge("DEFINE LAMP north AS (SHOWS " + ptColour + ") RATIONALE " + char(34) + "x" + char(34))
+end
+sLamp = signal'DEFINE LAMP north AS (SHOWS green) RATIONALE "open in the morning"'
+Show(sLamp)
+Show(Lamp("red"))

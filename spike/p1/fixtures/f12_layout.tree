@@ -1,0 +1,127 @@
+source_file 0..306
+  comment 0..132 '# f12 -- layout: statements across lines, a chain continued ...'
+  expression_statement 133..150
+    assignment_expression 133..150
+      identifier 133..134 'x'
+      "=" 135..136 '='
+      call_expression 137..150
+        identifier 137..138 'f'
+        "(" 138..139 '('
+        arguments 139..149
+          number 139..140 '1'
+          "," 140..141 ','
+          number 148..149 '2'
+        ")" 149..150 ')'
+  expression_statement 151..168
+    assignment_expression 151..168
+      identifier 151..153 'vA'
+      "=" 154..155 '='
+      list_literal 156..168
+        "[" 156..157 '['
+        number 157..158 '1'
+        "," 158..159 ','
+        number 166..167 '2'
+        "]" 167..168 ']'
+  expression_statement 169..198
+    call_expression 169..198
+      member_expression 169..174
+        identifier 169..170 'o'
+        "." 170..171 '.'
+        identifier 171..174 'Set'
+      "(" 174..175 '('
+      arguments 175..197
+        anonymous_function 175..197
+          "func" 175..179 'func'
+          "(" 179..180 '('
+          param_list 180..182
+            identifier 180..182 'oD'
+          ")" 182..183 ')'
+          "{" 184..185 '{'
+          return_statement 186..195
+            "return" 186..192 'return'
+            identifier 193..195 'oD'
+          "}" 196..197 '}'
+      ")" 197..198 ')'
+  expression_statement 199..219
+    call_expression 199..219
+      member_expression 199..203
+        identifier 199..200 'o'
+        "." 200..201 '.'
+        identifier 201..203 'Do'
+      "(" 203..204 '('
+      arguments 204..218
+        anonymous_function 204..218
+          "func" 204..208 'func'
+          "{" 209..210 '{'
+          expression_statement 211..216
+            assignment_expression 211..216
+              identifier 211..212 'x'
+              "=" 213..214 '='
+              number 215..216 '1'
+          "}" 217..218 '}'
+      ")" 218..219 ')'
+  expression_statement 220..225
+    assignment_expression 220..225
+      identifier 220..221 'y'
+      "=" 222..223 '='
+      identifier 224..225 'x'
+  expression_statement 228..233
+    assignment_expression 228..233
+      identifier 228..229 'z'
+      "=" 230..231 '='
+      identifier 232..233 'y'
+  expression_statement 234..242
+    assignment_expression 234..242
+      identifier 234..235 'x'
+      "=" 236..237 '='
+      binary_expression 238..242
+        identifier 238..239 'a'
+        "-" 240..241 '-'
+        identifier 241..242 'b'
+  expression_statement 243..254
+    assignment_expression 243..254
+      identifier 243..244 'x'
+      "=" 245..246 '='
+      call_expression 247..254
+        call_expression 247..250
+          identifier 247..248 'g'
+          "(" 248..249 '('
+          ")" 249..250 ')'
+        "(" 251..252 '('
+        arguments 252..253
+          number 252..253 '1'
+        ")" 253..254 ')'
+  expression_statement 255..264
+    assignment_expression 255..264
+      identifier 255..256 'x'
+      "=" 257..258 '='
+      subscript_expression 259..264
+        identifier 259..260 'h'
+        number 262..263 '1'
+        "]" 263..264 ']'
+  expression_statement 265..290
+    assignment_expression 265..290
+      identifier 265..267 'oP'
+      "=" 268..269 '='
+      new_expression 270..290
+        "new" 270..273 'new'
+        qualified_identifier 274..279
+          identifier 274..279 'Point'
+        "{" 280..281 '{'
+        expression_statement 282..288
+          assignment_expression 282..288
+            identifier 282..284 'iX'
+            "=" 285..286 '='
+            number 287..288 '1'
+        "}" 289..290 '}'
+  expression_statement 291..305
+    assignment_expression 291..305
+      identifier 291..292 'x'
+      "=" 293..294 '='
+      member_expression 295..305
+        member_expression 295..298
+          identifier 295..296 'a'
+          "." 296..297 '.'
+          identifier 297..298 'b'
+        "." 303..304 '.'
+        identifier 304..305 'c'

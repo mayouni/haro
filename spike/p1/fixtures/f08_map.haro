@@ -1,0 +1,9 @@
+# f08 -- maps: a map literal's `:` given to the parser today as `,`, the empty map's as a blank (v0.67)
+mAges = ["ada": 36, "bob": 41]
+mEmpty = [:]
+mNest = ["a": ["b": 1], "c": [:]]
+mKeys = [1: "one", 2: "two"]
+mCall = [f(1): g(2)]
+iAge = mAges["eve"] else 0
+vList = [1, 2, 3]
+xS = [:sym, :other]

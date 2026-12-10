@@ -1,0 +1,44 @@
+source_file 0..167
+  comment 0..74 '# f07 -- a record, its header given to the parser today as `...'
+  class_definition 75..116
+    "class" 75..80 'recor'
+    name: identifier 82..86 'User'
+    "{" 86..86 ''
+    expression_statement 91..101
+      assignment_expression 91..101
+        identifier 91..96 'tName'
+        "=" 97..98 '='
+        string 99..101
+          """ 99..100 '"'
+          """ 100..101 '"'
+    expression_statement 106..114
+      assignment_expression 106..114
+        identifier 106..110 'iAge'
+        "=" 111..112 '='
+        number 113..114 '0'
+    "}" 115..116 'e'
+  expression_statement 120..140
+    assignment_expression 120..140
+      identifier 120..122 'rU'
+      "=" 123..124 '='
+      call_expression 125..140
+        identifier 125..129 'User'
+        "(" 129..130 '('
+        arguments 130..139
+          string 130..135
+            """ 130..131 '"'
+            """ 134..135 '"'
+          "," 135..136 ','
+          number 137..139 '36'
+        ")" 139..140 ')'
+  expression_statement 141..151
+    assignment_expression 141..151
+      identifier 141..147 'record'
+      "=" 148..149 '='
+      number 150..151 '5'
+  see_statement 152..166
+    "?" 152..153 'p'
+    member_expression 158..166
+      identifier 158..160 'rU'
+      "." 160..161 '.'
+      identifier 161..166 'tName'

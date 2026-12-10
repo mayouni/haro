@@ -1,0 +1,41 @@
+# f04 -- definitions, each closed by `end`, given to the parser in braces by the lift today
+func Main
+    print Add(1, 2)
+end
+
+func Add(iA, iB)
+    return iA + iB
+end
+
+func Twice(iA) # a comment after the header
+    if iA > 0
+        return iA * 2
+    end
+    return 0
+end
+
+class Point from Shape
+    iX = 0
+    iY = 0
+
+    def Len
+        return iX + iY
+    end
+
+    def Move(iDx, iDy)
+        iX += iDx
+        iY += iDy
+    end
+
+private
+    iSecret = 1
+
+    def Hidden
+        return iSecret
+    end
+end
+
+class Shape
+end
+
+x = 1

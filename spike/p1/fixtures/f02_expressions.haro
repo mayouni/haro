@@ -1,0 +1,44 @@
+# f02 -- expressions at every precedence
+x = a or b and c
+x = a = b
+x = a != b
+x = a < b and c >= d
+x = a | b ^ c & d
+x = a << 2 >> 1
+x = a + b - c * d / e % f
+x = a ** 2 ^^ 3
+x = 1:10
+x = -a + +b
+x = ~a
+x = !a
+x = (a + b) * c
+x = ()
+x = f()
+x = f(1, a + 2, g(3))
+x = o.m
+x = o.m(1).n[2]
+x = o."text"
+x = v[1][2]
+x = f()[1]
+x = new Point(1, 2).Len()
+x = func(a, b) { return a + b }
+x = func { see 1 }
+y = call x
+y = call x(1)
+o { a = 1 }
+o.m().n {
+    b = 2
+}
+x = this.a
+x = self.a
+x = super.m()
+x = a
+    + b
+x = o
+    .m()
+    .n()
+f(a)
+o.m(a)
+v[1] = 2
+o.a = 3
+o.a[1].b = 4

@@ -1,0 +1,17 @@
+# f12 -- layout: statements across lines, a chain continued at the next line's start, commas between statements, a function in place
+x = f(1,
+      2)
+vA = [1,
+      2]
+o.Set(func(oD) { return oD })
+o.Do(func { x = 1 })
+y = x ; z = y
+x = a
+-b
+x = g()
+(1)
+x = h
+[1]
+oP = new Point { iX = 1 }
+x = a.b
+    .c

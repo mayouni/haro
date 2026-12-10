@@ -1,0 +1,57 @@
+# f03 -- statements and blocks, each closed by `end`
+if a
+    x = 1
+elseif b
+    x = 2
+else
+    x = 3
+end
+if a x = 1 end
+while i < 10
+    i++
+end
+for i = 1 to 10 step 2
+    loop
+end
+for x in vA
+    exit
+end
+for i = 1 to 3
+    exit 2
+end
+switch x
+case 1
+    y = 1
+case 2, 3
+    y = 2
+else
+    y = 0
+end
+try
+    f()
+catch
+    g()
+end
+try
+    f()
+catch
+    g()
+finally
+    h()
+end
+try
+    f()
+finally
+    h()
+end
+do
+    i++
+again i < 5
+? x
+give x
+load "lib.haro"
+import a.b.c
+return
+return x + 1
+bye
+f(1), g(2)

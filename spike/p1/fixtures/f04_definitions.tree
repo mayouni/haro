@@ -1,0 +1,133 @@
+source_file 0..531
+  comment 0..91 '# f04 -- definitions, each closed by `end`, given to the par...'
+  function_definition 92..123
+    "func" 92..96 'func'
+    name: identifier 97..101 'Main'
+    "{" 101..101 ''
+    see_statement 106..121
+      "?" 106..107 'p'
+      call_expression 112..121
+        identifier 112..115 'Add'
+        "(" 115..116 '('
+        arguments 116..120
+          number 116..117 '1'
+          "," 117..118 ','
+          number 119..120 '2'
+        ")" 120..121 ')'
+    "}" 122..123 'e'
+  function_definition 127..164
+    "func" 127..131 'func'
+    name: identifier 132..135 'Add'
+    parameters: param_list 136..142
+      identifier 136..138 'iA'
+      "," 138..139 ','
+      identifier 140..142 'iB'
+    ")" 142..143 ')'
+    "{" 143..143 ''
+    return_statement 148..162
+      "return" 148..154 'return'
+      binary_expression 155..162
+        identifier 155..157 'iA'
+        "+" 158..159 '+'
+        identifier 160..162 'iB'
+    "}" 163..164 'e'
+  function_definition 168..270
+    "func" 168..172 'func'
+    name: identifier 173..178 'Twice'
+    parameters: param_list 179..181
+      identifier 179..181 'iA'
+    ")" 181..182 ')'
+    "{" 182..182 ''
+    comment 183..211 '# a comment after the header'
+    if_statement 216..255
+      "if" 216..218 'if'
+      condition: binary_expression 219..225
+        identifier 219..221 'iA'
+        ">" 222..223 '>'
+        number 224..225 '0'
+      return_statement 234..247
+        "return" 234..240 'return'
+        binary_expression 241..247
+          identifier 241..243 'iA'
+          "*" 244..245 '*'
+          number 246..247 '2'
+      "end" 252..255 'end'
+    return_statement 260..268
+      "return" 260..266 'return'
+      number 267..268 '0'
+    "}" 269..270 'e'
+  class_definition 274..504
+    "class" 274..279 'class'
+    name: identifier 280..285 'Point'
+    parent: class_parent 286..296
+      "from" 286..290 'from'
+      qualified_identifier 291..296
+        identifier 291..296 'Shape'
+    "{" 296..296 ''
+    expression_statement 301..307
+      assignment_expression 301..307
+        identifier 301..303 'iX'
+        "=" 304..305 '='
+        number 306..307 '0'
+    expression_statement 312..318
+      assignment_expression 312..318
+        identifier 312..314 'iY'
+        "=" 315..316 '='
+        number 317..318 '0'
+    function_definition 324..360
+      "def" 324..327 'def'
+      name: identifier 328..331 'Len'
+      "{" 331..331 ''
+      return_statement 340..354
+        "return" 340..346 'return'
+        binary_expression 347..354
+          identifier 347..349 'iX'
+          "+" 350..351 '+'
+          identifier 352..354 'iY'
+      "}" 359..360 'e'
+    function_definition 368..428
+      "def" 368..371 'def'
+      name: identifier 372..376 'Move'
+      parameters: param_list 377..385
+        identifier 377..380 'iDx'
+        "," 380..381 ','
+        identifier 382..385 'iDy'
+      ")" 385..386 ')'
+      "{" 386..386 ''
+      expression_statement 395..404
+        assignment_expression 395..404
+          identifier 395..397 'iX'
+          "+=" 398..400 '+='
+          identifier 401..404 'iDx'
+      expression_statement 413..422
+        assignment_expression 413..422
+          identifier 413..415 'iY'
+          "+=" 416..418 '+='
+          identifier 419..422 'iDy'
+      "}" 427..428 'e'
+    private_section 432..500
+      "private" 432..439 'private'
+      expression_statement 444..455
+        assignment_expression 444..455
+          identifier 444..451 'iSecret'
+          "=" 452..453 '='
+          number 454..455 '1'
+      function_definition 461..500
+        "def" 461..464 'def'
+        name: identifier 465..471 'Hidden'
+        "{" 471..471 ''
+        return_statement 480..494
+          "return" 480..486 'return'
+          identifier 487..494 'iSecret'
+        "}" 499..500 'e'
+    "}" 503..504 'e'
+  class_definition 508..521
+    "class" 508..513 'class'
+    name: identifier 514..519 'Shape'
+    "{" 519..519 ''
+    "}" 520..521 'e'
+  expression_statement 525..530
+    assignment_expression 525..530
+      identifier 525..526 'x'
+      "=" 527..528 '='
+      number 529..530 '1'

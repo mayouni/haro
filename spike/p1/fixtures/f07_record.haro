@@ -1,0 +1,9 @@
+# f07 -- a record, its header given to the parser today as `class` (v0.64)
+record User
+    tName = ""
+    iAge = 0
+end
+
+rU = User("ada", 36)
+record = 5
+print rU.tName

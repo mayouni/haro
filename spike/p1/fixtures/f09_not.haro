@@ -1,0 +1,16 @@
+# f09 -- `not` as Ring binds it: looser than every comparison and arithmetic operator, tighter than `and` and `or` (C-32)
+x = not a
+x = not a = b
+x = not a + b
+x = not a < b and c
+x = a and not b = c
+x = not (a = b)
+x = !a = b
+if not a = b
+    y = 1
+end
+while not a and b
+    y = 2
+end
+f(not a = b)
+return not a * b + c

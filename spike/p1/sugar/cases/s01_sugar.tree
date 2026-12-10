@@ -1,0 +1,152 @@
+source_file 0..482
+  comment 0..115 '# s01 -- a program that loads a declaration (v0.70, v0.71): ...'
+  load_statement 116..134
+    "load" 116..120 'load'
+    string 121..134
+      """ 121..122 '"'
+      """ 133..134 '"'
+  function_definition 135..188
+    "func" 135..139 'func'
+    name: identifier 140..144 'Show'
+    parameters: param_list 145..151
+      identifier 145..151 'psLamp'
+    ")" 161..162 ')'
+    "{" 162..162 ''
+    expression_statement 162..162
+      call_expression 162..162
+        identifier 162..162 ''
+        "(" 162..162 ''
+        arguments 162..162
+          identifier 162..162 ''
+          "," 162..162 ''
+          string 162..162
+            """ 162..162 ''
+            """ 162..162 ''
+          "," 162..162 ''
+          string 162..162
+            """ 162..162 ''
+            """ 162..162 ''
+        ")" 162..162 ''
+    see_statement 167..186
+      "?" 167..168 'p'
+      call_expression 173..186
+        member_expression 173..184
+          identifier 173..179 'psLamp'
+          "." 179..180 '.'
+          identifier 180..184 'Text'
+        "(" 184..185 '('
+        ")" 185..186 ')'
+    "}" 187..188 'e'
+  function_definition 191..346
+    "func" 191..195 'func'
+    name: identifier 196..200 'Lamp'
+    parameters: param_list 201..209
+      identifier 201..209 'ptColour'
+    ")" 209..210 ')'
+    "{" 210..210 ''
+    return_statement 225..344
+      "return" 225..231 'return'
+      call_expression 232..344
+        identifier 232..232 ''
+        "(" 232..232 ''
+        arguments 232..344
+          call_expression 232..344
+            member_expression 232..256
+              call_expression 232..250
+                identifier 232..240 'HaroLang'
+                "(" 240..241 '('
+                arguments 241..249
+                  string 241..249
+                    """ 241..242 '"'
+                    """ 248..249 '"'
+                ")" 249..250 ')'
+              "." 250..251 '.'
+              identifier 251..256 'Judge'
+            "(" 256..257 '('
+            arguments 257..343
+              binary_expression 257..343
+                binary_expression 257..332
+                  binary_expression 257..326
+                    binary_expression 257..315
+                      binary_expression 257..298
+                        string 257..287
+                          """ 257..258 '"'
+                          """ 286..287 '"'
+                        "+" 288..289 '+'
+                        identifier 290..298 'ptColour'
+                      "+" 299..300 '+'
+                      string 301..315
+                        """ 301..302 '"'
+                        """ 314..315 '"'
+                    "+" 316..317 '+'
+                    call_expression 318..326
+                      identifier 318..322 'char'
+                      "(" 322..323 '('
+                      arguments 323..325
+                        number 323..325 '34'
+                      ")" 325..326 ')'
+                  "+" 327..328 '+'
+                  string 329..332
+                    """ 329..330 '"'
+                    """ 331..332 '"'
+                "+" 333..334 '+'
+                call_expression 335..343
+                  identifier 335..339 'char'
+                  "(" 339..340 '('
+                  arguments 340..342
+                    number 340..342 '34'
+                  ")" 342..343 ')'
+            ")" 343..344 ')'
+          "," 344..344 ''
+          string 344..344
+            """ 344..344 ''
+            """ 344..344 ''
+          "," 344..344 ''
+          string 344..344
+            """ 344..344 ''
+            """ 344..344 ''
+        ")" 344..344 ''
+    "}" 345..346 'e'
+  expression_statement 349..451
+    assignment_expression 349..451
+      identifier 349..354 'sLamp'
+      "=" 355..356 '='
+      call_expression 357..451
+        member_expression 357..381
+          call_expression 357..375
+            identifier 357..365 'HaroLang'
+            "(" 365..366 '('
+            arguments 366..374
+              string 366..374
+                """ 366..367 '"'
+                """ 373..374 '"'
+            ")" 374..375 ')'
+          "." 375..376 '.'
+          identifier 376..381 'Judge'
+        "(" 381..382 '('
+        arguments 382..450
+          string 382..450
+            "'" 382..383 '''
+            "'" 449..450 '''
+        ")" 450..451 ')'
+  expression_statement 452..463
+    call_expression 452..463
+      identifier 452..456 'Show'
+      "(" 456..457 '('
+      arguments 457..462
+        identifier 457..462 'sLamp'
+      ")" 462..463 ')'
+  expression_statement 464..481
+    call_expression 464..481
+      identifier 464..468 'Show'
+      "(" 468..469 '('
+      arguments 469..480
+        call_expression 469..480
+          identifier 469..473 'Lamp'
+          "(" 473..474 '('
+          arguments 474..479
+            string 474..479
+              """ 474..475 '"'
+              """ 478..479 '"'
+          ")" 479..480 ')'
+      ")" 480..481 ')'

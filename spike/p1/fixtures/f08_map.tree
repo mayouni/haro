@@ -1,0 +1,131 @@
+source_file 0..297
+  comment 0..103 '# f08 -- maps: a map literal's `:` given to the parser today...'
+  expression_statement 104..134
+    assignment_expression 104..134
+      identifier 104..109 'mAges'
+      "=" 110..111 '='
+      list_literal 112..134
+        "[" 112..113 '['
+        string 113..118
+          """ 113..114 '"'
+          """ 117..118 '"'
+        "," 118..119 ':'
+        number 120..122 '36'
+        "," 122..123 ','
+        string 124..129
+          """ 124..125 '"'
+          """ 128..129 '"'
+        "," 129..130 ':'
+        number 131..133 '41'
+        "]" 133..134 ']'
+  expression_statement 135..147
+    assignment_expression 135..147
+      identifier 135..141 'mEmpty'
+      "=" 142..143 '='
+      list_literal 144..147
+        "[" 144..145 '['
+        "]" 146..147 ']'
+  expression_statement 148..181
+    assignment_expression 148..181
+      identifier 148..153 'mNest'
+      "=" 154..155 '='
+      list_literal 156..181
+        "[" 156..157 '['
+        string 157..160
+          """ 157..158 '"'
+          """ 159..160 '"'
+        "," 160..161 ':'
+        list_literal 162..170
+          "[" 162..163 '['
+          string 163..166
+            """ 163..164 '"'
+            """ 165..166 '"'
+          "," 166..167 ':'
+          number 168..169 '1'
+          "]" 169..170 ']'
+        "," 170..171 ','
+        string 172..175
+          """ 172..173 '"'
+          """ 174..175 '"'
+        "," 175..176 ':'
+        list_literal 177..180
+          "[" 177..178 '['
+          "]" 179..180 ']'
+        "]" 180..181 ']'
+  expression_statement 182..210
+    assignment_expression 182..210
+      identifier 182..187 'mKeys'
+      "=" 188..189 '='
+      list_literal 190..210
+        "[" 190..191 '['
+        number 191..192 '1'
+        "," 192..193 ':'
+        string 194..199
+          """ 194..195 '"'
+          """ 198..199 '"'
+        "," 199..200 ','
+        number 201..202 '2'
+        "," 202..203 ':'
+        string 204..209
+          """ 204..205 '"'
+          """ 208..209 '"'
+        "]" 209..210 ']'
+  expression_statement 211..231
+    assignment_expression 211..231
+      identifier 211..216 'mCall'
+      "=" 217..218 '='
+      list_literal 219..231
+        "[" 219..220 '['
+        call_expression 220..224
+          identifier 220..221 'f'
+          "(" 221..222 '('
+          arguments 222..223
+            number 222..223 '1'
+          ")" 223..224 ')'
+        "," 224..225 ':'
+        call_expression 226..230
+          identifier 226..227 'g'
+          "(" 227..228 '('
+          arguments 228..229
+            number 228..229 '2'
+          ")" 229..230 ')'
+        "]" 230..231 ']'
+  expression_statement 232..258
+    assignment_expression 232..258
+      identifier 232..236 'iAge'
+      "=" 237..238 '='
+      binary_expression 239..258
+        subscript_expression 239..251
+          identifier 239..244 'mAges'
+          string 245..250
+            """ 245..246 '"'
+            """ 249..250 '"'
+          "]" 250..251 ']'
+        "or" 252..254 'el'
+        number 257..258 '0'
+  expression_statement 259..276
+    assignment_expression 259..276
+      identifier 259..264 'vList'
+      "=" 265..266 '='
+      list_literal 267..276
+        "[" 267..268 '['
+        number 268..269 '1'
+        "," 269..270 ','
+        number 271..272 '2'
+        "," 272..273 ','
+        number 274..275 '3'
+        "]" 275..276 ']'
+  expression_statement 277..296
+    assignment_expression 277..296
+      identifier 277..279 'xS'
+      "=" 280..281 '='
+      list_literal 282..296
+        "[" 282..283 '['
+        symbol 283..287
+          ":" 283..284 ':'
+          identifier 284..287 'sym'
+        "," 287..288 ','
+        symbol 289..295
+          ":" 289..290 ':'
+          identifier 290..295 'other'
+        "]" 295..296 ']'

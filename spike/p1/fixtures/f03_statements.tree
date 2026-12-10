@@ -1,0 +1,215 @@
+source_file 0..508
+  comment 0..52 '# f03 -- statements and blocks, each closed by `end`'
+  if_statement 53..105
+    "if" 53..55 'if'
+    condition: identifier 56..57 'a'
+    expression_statement 62..67
+      assignment_expression 62..67
+        identifier 62..63 'x'
+        "=" 64..65 '='
+        number 66..67 '1'
+    elseif_clause 68..86
+      "elseif" 68..74 'elseif'
+      identifier 75..76 'b'
+      expression_statement 81..86
+        assignment_expression 81..86
+          identifier 81..82 'x'
+          "=" 83..84 '='
+          number 85..86 '2'
+    else_clause 87..101
+      "else" 87..91 'else'
+      expression_statement 96..101
+        assignment_expression 96..101
+          identifier 96..97 'x'
+          "=" 98..99 '='
+          number 100..101 '3'
+    "end" 102..105 'end'
+  if_statement 106..120
+    "if" 106..108 'if'
+    condition: identifier 109..110 'a'
+    expression_statement 111..116
+      assignment_expression 111..116
+        identifier 111..112 'x'
+        "=" 113..114 '='
+        number 115..116 '1'
+    "end" 117..120 'end'
+  while_statement 121..145
+    "while" 121..126 'while'
+    binary_expression 127..133
+      identifier 127..128 'i'
+      "<" 129..130 '<'
+      number 131..133 '10'
+    expression_statement 138..141
+      postfix_expression 138..141
+        identifier 138..139 'i'
+        "++" 139..141 '++'
+    "end" 142..145 'end'
+  for_statement 146..181
+    "for" 146..149 'for'
+    variable: identifier 150..151 'i'
+    "=" 152..153 '='
+    number 154..155 '1'
+    "to" 156..158 'to'
+    number 159..161 '10'
+    "step" 162..166 'step'
+    number 167..168 '2'
+    loop_statement 173..177
+      "loop" 173..177 'loop'
+    "end" 178..181 'end'
+  for_statement 182..206
+    "for" 182..185 'for'
+    variable: identifier 186..187 'x'
+    "in" 188..190 'in'
+    identifier 191..193 'vA'
+    exit_statement 198..202
+      "exit" 198..202 'exit'
+    "end" 203..206 'end'
+  for_statement 207..236
+    "for" 207..210 'for'
+    variable: identifier 211..212 'i'
+    "=" 213..214 '='
+    number 215..216 '1'
+    "to" 217..219 'to'
+    number 220..221 '3'
+    exit_statement 226..232
+      "exit" 226..230 'exit'
+      number 231..232 '2'
+    "end" 233..236 'end'
+  switch_statement 237..301
+    "switch" 237..243 'switch'
+    identifier 244..245 'x'
+    case_clause 246..262
+      "case" 246..250 'case'
+      values: case_values 251..252
+        number 251..252 '1'
+      expression_statement 257..262
+        assignment_expression 257..262
+          identifier 257..258 'y'
+          "=" 259..260 '='
+          number 261..262 '1'
+    case_clause 263..282
+      "case" 263..267 'case'
+      values: case_values 268..272
+        number 268..269 '2'
+        "," 269..270 ','
+        number 271..272 '3'
+      expression_statement 277..282
+        assignment_expression 277..282
+          identifier 277..278 'y'
+          "=" 279..280 '='
+          number 281..282 '2'
+    other_clause 283..297
+      "else" 283..287 'else'
+      expression_statement 292..297
+        assignment_expression 292..297
+          identifier 292..293 'y'
+          "=" 294..295 '='
+          number 296..297 '0'
+    "end" 298..301 'end'
+  try_statement 302..331
+    "try" 302..305 'try'
+    expression_statement 310..313
+      call_expression 310..313
+        identifier 310..311 'f'
+        "(" 311..312 '('
+        ")" 312..313 ')'
+    catch_clause 314..327
+      "catch" 314..319 'catch'
+      expression_statement 324..327
+        call_expression 324..327
+          identifier 324..325 'g'
+          "(" 325..326 '('
+          ")" 326..327 ')'
+    "end" 328..331 'end'
+  try_statement 332..377
+    "try" 332..335 'try'
+    expression_statement 340..343
+      call_expression 340..343
+        identifier 340..341 'f'
+        "(" 341..342 '('
+        ")" 342..343 ')'
+    catch_clause 344..357
+      "catch" 344..349 'catch'
+      expression_statement 354..357
+        call_expression 354..357
+          identifier 354..355 'g'
+          "(" 355..356 '('
+          ")" 356..357 ')'
+    finally_clause 358..373
+      "finally" 358..365 'finally'
+      expression_statement 370..373
+        call_expression 370..373
+          identifier 370..371 'h'
+          "(" 371..372 '('
+          ")" 372..373 ')'
+    "end" 374..377 'end'
+  try_statement 378..409
+    "try" 378..381 'try'
+    expression_statement 386..389
+      call_expression 386..389
+        identifier 386..387 'f'
+        "(" 387..388 '('
+        ")" 388..389 ')'
+    finally_clause 390..405
+      "finally" 390..397 'finally'
+      expression_statement 402..405
+        call_expression 402..405
+          identifier 402..403 'h'
+          "(" 403..404 '('
+          ")" 404..405 ')'
+    "end" 406..409 'end'
+  do_again_statement 410..432
+    "do" 410..412 'do'
+    expression_statement 417..420
+      postfix_expression 417..420
+        identifier 417..418 'i'
+        "++" 418..420 '++'
+    "again" 421..426 'again'
+    binary_expression 427..432
+      identifier 427..428 'i'
+      "<" 429..430 '<'
+      number 431..432 '5'
+  see_statement 433..436
+    "?" 433..434 '?'
+    identifier 435..436 'x'
+  give_statement 437..443
+    "give" 437..441 'give'
+    identifier 442..443 'x'
+  load_statement 444..459
+    "load" 444..448 'load'
+    string 449..459
+      """ 449..450 '"'
+      """ 458..459 '"'
+  import_statement 460..472
+    "import" 460..466 'import'
+    qualified_identifier 467..472
+      identifier 467..468 'a'
+      "." 468..469 '.'
+      identifier 469..470 'b'
+      "." 470..471 '.'
+      identifier 471..472 'c'
+  return_statement 473..479
+    "return" 473..479 'return'
+  return_statement 480..492
+    "return" 480..486 'return'
+    binary_expression 487..492
+      identifier 487..488 'x'
+      "+" 489..490 '+'
+      number 491..492 '1'
+  bye_statement 493..496
+    "bye" 493..496 'bye'
+  expression_statement 497..501
+    call_expression 497..501
+      identifier 497..498 'f'
+      "(" 498..499 '('
+      arguments 499..500
+        number 499..500 '1'
+      ")" 500..501 ')'
+  "," 501..502 ','
+  expression_statement 503..507
+    call_expression 503..507
+      identifier 503..504 'g'
+      "(" 504..505 '('
+      arguments 505..506
+        number 505..506 '2'
+      ")" 506..507 ')'

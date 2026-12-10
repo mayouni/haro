@@ -1,0 +1,16 @@
+# f06 -- absence: `maybe` at a line's end, blanked today; `else` resolving a maybe, given as `or` (v0.58)
+func Find(kId) maybe
+    if kId = 1
+        return "one"
+    end
+    return none
+end
+
+class Node
+    oParent = none maybe
+end
+
+tA = Find(1) else "none"
+tB = Find(2) else Find(3) else ""
+if Find(1) else "" = "one" print "found" end
+if true x = 1 else x = 2 end
