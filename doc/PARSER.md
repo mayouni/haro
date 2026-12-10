@@ -1,7 +1,7 @@
 # Haro's own parser -- a proposal
 
 **HARO-PARSER-01. PROPOSED 2026-12-10; part (a) RULED the same day -- the parser is written in Zig (D103, the Principal: "Yes, in
-Zig"); parts (b) to (d) open; nothing built.** Asked by the Principal in this desk's chat on 2026-12-10:
+Zig"); parts (b) to (d) RULED as proposed, P1 first, before DOORS.md's rungs 4 and 5 (the Principal: "Yes, start P1").** Asked by the Principal in this desk's chat on 2026-12-10:
 "why should we depend of an external tree-sitter library? I think it's a main feature that should be internalised in written in
 Rust, as native part of the languge? What you think?", then "Push, then write the PARSER.md proposal".
 
