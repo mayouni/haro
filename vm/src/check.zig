@@ -844,7 +844,7 @@ fn emptyCatchAt(n: ts.Node) ?ts.Node {
         }
         if (seen_catch) {
             if (std.ascii.eqlIgnoreCase(t, "done") or std.ascii.eqlIgnoreCase(t, "off")) break;
-            if (tsc.ts_node_is_named(ch.raw)) body_nodes += 1;
+            if (ch.isNamed()) body_nodes += 1;
         }
     }
     if (seen_catch and body_nodes == 0) return catch_node;

@@ -4457,6 +4457,40 @@ def stage89():
     return 0
 
 
+P1_COURT = os.path.join(HERE, 'p1', 'court.py')
+P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
+
+
+def stage90():
+    """HARO-PARSER-01, rung P1 (doc/PARSER.md; D104): Haro's own parser for .haro files, behind HARO_PARSER=own, judged by `haro twin`
+    -- its fixtures (the trees the current pipeline gave, written first) and every .haro file of this machine, the same tree on both
+    parsers, on haro and its checked build, the same bytes; then every protection switched off in turn (p1/plants.py), each caught.
+    Under the guard's --plant, the court's own plant: a fixture's tree doctored, so the court must fail."""
+    print('stage 90 -- Haro\'s own parser, P1: p1/court.py (fixtures and every .haro file, both builds) and p1/plants.py')
+    env = dict(os.environ)
+    if PLANT:
+        env['HARO_P1_PLANT'] = 'tree'
+    p = subprocess.run([sys.executable, P1_COURT], capture_output=True, cwd=HERE, timeout=7200, env=env)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if line.startswith(('fixtures on', 'all ', 'D41', '  FAIL', 'FAIL', 'PASS')) or ' differ,' in line and not line.startswith('skipped'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the P1 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    if PLANT:
+        return 0
+    q = subprocess.run([sys.executable, P1_PLANTS], capture_output=True, cwd=HERE, timeout=3600)
+    out = q.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if 'NOT CAUGHT' in line or line.startswith('plants:'):
+            print('  ' + line)
+    if q.returncode != 0:
+        print(f'  FAIL a P1 plant was not caught')
+        return 1
+    return 0
+
+
 PORT_COURT = os.path.join(os.path.dirname(HERE), 'port', 'port_court.py')
 
 
@@ -4748,5 +4782,7 @@ if __name__ == '__main__':
         failures += stage88()
     if stage in (None, 89) and os.path.exists(V84_COURT):
         failures += stage89()
+    if stage in (None, 90) and os.path.exists(P1_COURT):
+        failures += stage90()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

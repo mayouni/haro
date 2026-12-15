@@ -659,7 +659,107 @@ fn defBraces(alloc: std.mem.Allocator, parser: ts.Parser, src: []const u8, name:
     return .{ .tree = tree, .src = b.text, .inserts = b.inserts };
 }
 
+/// HARO-PARSER-01 P1: what the token pass found in a .haro file, in the file's coordinates -- where each definition's header ends
+/// (its ` {`, sorted), where each definition's `end` stands (its `}`), each `print` (`?`), each line-end `maybe` (blank), each `else`
+/// that resolves a maybe (`or`), each map literal's `:` (`,`) and the empty map's (blank), and each `record` (`class`). The lift writes
+/// them into the text it parses again (bracesText); Haro's own parser (parse.zig) reads the file's own text and takes them from here.
+pub const Plan = struct {
+    heads: []const u32 = &.{},
+    ends: []const u32 = &.{},
+    prints: []const u32 = &.{},
+    maybes: []const u32 = &.{},
+    elses: []const u32 = &.{},
+    map_commas: []const u32 = &.{},
+    map_blanks: []const u32 = &.{},
+    records: []const u32 = &.{},
+
+    pub fn empty(p: Plan) bool {
+        return p.heads.len == 0 and p.prints.len == 0 and p.maybes.len == 0 and p.elses.len == 0 and p.map_commas.len == 0 and
+            p.map_blanks.len == 0;
+    }
+};
+
 fn bracesText(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Braced {
+    const pl = haroPlan(alloc, src, name) orelse return null;
+    if (pl.empty()) return null;
+    const n = src.len;
+    const heads = pl.heads;
+    // the text: ` {` after each header, `}` for each definition's `end` -- the inserts in file order
+    const text = alloc.alloc(u8, n + 2 * heads.len) catch return null;
+    const ins = alloc.alloc(Insert, heads.len) catch return null;
+    var at: usize = 0;
+    var from: usize = 0;
+    for (heads, 0..) |h, hi| {
+        @memcpy(text[at .. at + (h - from)], src[from..h]);
+        at += h - from;
+        text[at] = ' ';
+        text[at + 1] = '{';
+        at += 2;
+        from = h;
+        ins[hi] = .{ .pos = h, .len = 2 };
+    }
+    @memcpy(text[at..], src[from..]);
+    for (pl.ends) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        const p = e + shift;
+        text[p] = '}';
+        text[p + 1] = ' ';
+        text[p + 2] = ' ';
+    }
+    for (pl.prints) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        @memcpy(text[e + shift .. e + shift + 5], "?    ");
+    }
+    // v0.58: `maybe` blanked, a resolving `else` given as `or` -- four bytes for four
+    for (pl.maybes) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        @memcpy(text[e + shift .. e + shift + 5], "     ");
+    }
+    for (pl.elses) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        @memcpy(text[e + shift .. e + shift + 4], "or  ");
+    }
+    // v0.67: a map literal's `:` given as `,`, the empty map's as a blank
+    for (pl.map_commas) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        text[e + shift] = ',';
+    }
+    for (pl.map_blanks) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        text[e + shift] = ' ';
+    }
+    // v0.64: `record` given to the parser as `class `
+    for (pl.records) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        @memcpy(text[e + shift .. e + shift + 6], "class ");
+    }
+    return .{ .text = text, .inserts = ins };
+}
+
+/// The token pass of a .haro file: its Plan, or null when the tokens do not close its structure (the fault is kept for the compiler,
+/// in `faults`) or memory ran out. The marks the compiler reads (`marks`) are kept here too.
+pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Plan {
     var stack = std.ArrayListUnmanaged(Open){};
     defer stack.deinit(alloc);
     var ends = std.ArrayListUnmanaged(u32){};
@@ -978,80 +1078,17 @@ fn bracesText(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Brac
             }) catch {};
         } else _ = marks.remove(name);
     }
-    if (heads.items.len == 0 and prints.items.len == 0 and maybes.items.len == 0 and elses.items.len == 0 and map_commas.items.len == 0 and
-        map_blanks.items.len == 0) return null;
-    // the text: ` {` after each header, `}` for each definition's `end` -- the inserts in file order
     std.mem.sort(u32, heads.items, {}, std.sort.asc(u32));
-    const text = alloc.alloc(u8, n + 2 * heads.items.len) catch return null;
-    const ins = alloc.alloc(Insert, heads.items.len) catch return null;
-    var at: usize = 0;
-    var from: usize = 0;
-    for (heads.items, 0..) |h, hi| {
-        @memcpy(text[at .. at + (h - from)], src[from..h]);
-        at += h - from;
-        text[at] = ' ';
-        text[at + 1] = '{';
-        at += 2;
-        from = h;
-        ins[hi] = .{ .pos = h, .len = 2 };
-    }
-    @memcpy(text[at..], src[from..]);
-    for (ends.items) |e| {
-        var shift: usize = 0;
-        for (heads.items) |h| {
-            if (h <= e) shift += 2;
-        }
-        const p = e + shift;
-        text[p] = '}';
-        text[p + 1] = ' ';
-        text[p + 2] = ' ';
-    }
-    for (prints.items) |e| {
-        var shift: usize = 0;
-        for (heads.items) |h| {
-            if (h <= e) shift += 2;
-        }
-        @memcpy(text[e + shift .. e + shift + 5], "?    ");
-    }
-    // v0.58: `maybe` blanked, a resolving `else` given as `or` -- four bytes for four
-    for (maybes.items) |e| {
-        var shift: usize = 0;
-        for (heads.items) |h| {
-            if (h <= e) shift += 2;
-        }
-        @memcpy(text[e + shift .. e + shift + 5], "     ");
-    }
-    for (elses.items) |e| {
-        var shift: usize = 0;
-        for (heads.items) |h| {
-            if (h <= e) shift += 2;
-        }
-        @memcpy(text[e + shift .. e + shift + 4], "or  ");
-    }
-    // v0.67: a map literal's `:` given as `,`, the empty map's as a blank
-    for (map_commas.items) |e| {
-        var shift: usize = 0;
-        for (heads.items) |h| {
-            if (h <= e) shift += 2;
-        }
-        text[e + shift] = ',';
-    }
-    for (map_blanks.items) |e| {
-        var shift: usize = 0;
-        for (heads.items) |h| {
-            if (h <= e) shift += 2;
-        }
-        text[e + shift] = ' ';
-    }
-    // v0.64: `record` given to the parser as `class `
-    for (records.items) |e| {
-        var shift: usize = 0;
-        for (heads.items) |h| {
-            if (h <= e) shift += 2;
-        }
-        @memcpy(text[e + shift .. e + shift + 6], "class ");
-    }
-    return .{ .text = text, .inserts = ins };
+    return .{
+        .heads = alloc.dupe(u32, heads.items) catch return null,
+        .ends = alloc.dupe(u32, ends.items) catch return null,
+        .prints = alloc.dupe(u32, prints.items) catch return null,
+        .maybes = alloc.dupe(u32, maybes.items) catch return null,
+        .elses = alloc.dupe(u32, elses.items) catch return null,
+        .map_commas = alloc.dupe(u32, map_commas.items) catch return null,
+        .map_blanks = alloc.dupe(u32, map_blanks.items) catch return null,
+        .records = alloc.dupe(u32, records.items) catch return null,
+    };
 }
 
 fn try_push(alloc: std.mem.Allocator, stack: *std.ArrayListUnmanaged(Open), o: Open) ?void {

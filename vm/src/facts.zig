@@ -84,8 +84,20 @@ const Lines = struct {
 /// is its function's -- the one whose bytes hold its start -- if that function has none yet. The order is types.impurityInRange's:
 /// the first impure node, in order, that starts in the function's bytes. A walk per function made it cubic: tree-sitter reaches a
 /// child, or a next sibling, by stepping from the first (HF-157).
+fn impuritiesOwn(a: Alloc, n: ts.Node, fns: []const Fn, out: []?types.Impurity) void {
+    if (types.impurityDirect(a, n)) |imp| {
+        if (fnAtByte(fns, n.startByte())) |j| {
+            if (out[j] == null) out[j] = imp;
+        }
+    }
+    var i: u32 = 0;
+    while (i < n.childCount()) : (i += 1) impuritiesOwn(a, n.child(i), fns, out);
+}
+
 fn impurities(a: Alloc, root: ts.Node, fns: []const Fn, out: []?types.Impurity) void {
     if (fns.len == 0) return;
+    // the own parser's tree (HARO_PARSER=own): each node reaches its children directly, so the walk is a plain recursion
+    if (root.own() != null) return impuritiesOwn(a, root, fns, out);
     var cur = ts.c.ts_tree_cursor_new(root.raw);
     defer ts.c.ts_tree_cursor_delete(&cur);
     while (true) {

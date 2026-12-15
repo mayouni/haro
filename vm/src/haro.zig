@@ -27,6 +27,8 @@ const syscmd = @import("syscmd.zig");
 const prefix = @import("prefix.zig");
 const lift = @import("lift.zig");
 const native = @import("native.zig");
+const twin = @import("twin.zig");
+const parse = @import("parse.zig");
 
 /// Ring's `shutdown(n)` (vendor/ring-vm/src/os_e.c:235): end the program HERE with exit code n -- 0 with no argument,
 /// as `bye` -- wherever it stands; nothing after it runs. A guard ends with `shutdown($nFail)` so that its exit code
@@ -923,6 +925,104 @@ fn languageSugar(alloc: std.mem.Allocator, p: []const u8, src: []const u8, dir: 
     return .{ .text = out.items, .inserts = ins.items, .fault = fault };
 }
 
+const TwinMode = enum { compare, old, own };
+
+/// The two trees of one .haro file, as `haro twin` reads it: the file is the program's root, so a file that loads a declaration is read
+/// through `languageSugar` first, and both parsers are given that text (the twin's coordinates). Old: the vendored grammar and the lift,
+/// as loadUnit runs them. Own: parse.zig.
+fn twinMain(args: []const []const u8) !u8 {
+    var mode: TwinMode = .compare;
+    var files = std.ArrayListUnmanaged([]const u8){};
+    const ga = std.heap.page_allocator;
+    _ = exeDir(ga); // cached for the whole run: a file's arena must not own it
+    var i: usize = 0;
+    var quiet_same = false;
+    while (i < args.len) : (i += 1) {
+        const a = args[i];
+        if (std.mem.eql(u8, a, "--old")) mode = .old else if (std.mem.eql(u8, a, "--own")) mode = .own else if (std.mem.eql(u8, a, "--quiet")) quiet_same = true else if (std.mem.eql(u8, a, "--list") and i + 1 < args.len) {
+            i += 1;
+            const lst = std.fs.cwd().readFileAlloc(ga, args[i], 64 << 20) catch {
+                std.debug.print("twin: cannot read the list {s}\n", .{args[i]});
+                return 2;
+            };
+            var it = std.mem.tokenizeAny(u8, lst, "\r\n");
+            while (it.next()) |ln| try files.append(ga, ln);
+        } else try files.append(ga, a);
+    }
+    var buf: [64 * 1024]u8 = undefined;
+    var fw = std.fs.File.stdout().writerStreaming(&buf);
+    const w = &fw.interface;
+    const parser = ts.Parser.init();
+    defer parser.deinit();
+    var n_same: u32 = 0;
+    var n_diff: u32 = 0;
+    var n_err: u32 = 0;
+    var n_fault: u32 = 0;
+    var n_unread: u32 = 0;
+    var ns_old: u64 = 0;
+    var ns_own: u64 = 0;
+    for (files.items) |p| {
+        var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+        defer arena.deinit();
+        const al = arena.allocator();
+        const src = std.fs.cwd().readFileAlloc(al, p, 64 << 20) catch {
+            try w.print("unread {s}\n", .{p});
+            n_unread += 1;
+            continue;
+        };
+        var text: []const u8 = src;
+        if (!isDeclaration(src)) text = languageSugar(al, p, src, std.fs.path.dirname(p) orelse ".", true).text;
+        lift.haro_root = true;
+        var t0 = std.time.Timer.start() catch unreachable;
+        const pl = lift.parseHaro(al, parser, text, p) orelse {
+            try w.print("unread {s} (the grammar gave no tree)\n", .{p});
+            n_unread += 1;
+            continue;
+        };
+        const lf = lift.apply(al, parser, pl.tree, pl.src, p, pl.inserts, true);
+        defer lf.tree.deinit();
+        ns_old += t0.read();
+        const old = twin.Side{ .root = lf.tree.root(), .inserts = lf.inserts };
+        if (mode == .old) {
+            try twin.print(w, old, text);
+            continue;
+        }
+        var t1 = std.time.Timer.start() catch unreachable;
+        const mine = parse.parseHaro(al, text, p);
+        ns_own += t1.read();
+        const own = twin.Side{ .root = mine.root() };
+        if (mode == .own) {
+            try twin.print(w, own, text);
+            continue;
+        }
+        if (lift.faults.contains(p)) {
+            try w.print("fault {s}\n", .{p});
+            n_fault += 1;
+            continue;
+        }
+        if (old.root.hasError()) {
+            try w.print("error {s}\n", .{p});
+            n_err += 1;
+            continue;
+        }
+        if (try twin.compare(al, old, own, text)) |d| {
+            try w.print("differs {s}:{d}\n  at   {s}\n  old  {s}\n  own  {s}\n", .{ p, d.row, d.path, d.old, d.own });
+            n_diff += 1;
+        } else {
+            if (!quiet_same) try w.print("same {s}\n", .{p});
+            n_same += 1;
+        }
+        try w.flush();
+    }
+    if (mode == .compare) {
+        try w.print("twin: {d} files -- {d} same, {d} differ, {d} the grammar read with an error, {d} refused by the token pass, {d} unread; {d} returns and {d} tails the compiler mends; parse {d} ms old, {d} ms own\n", .{
+            files.items.len, n_same, n_diff, n_err, n_fault, n_unread, twin.joined_returns, twin.mended_tails, ns_old / 1_000_000, ns_own / 1_000_000,
+        });
+    }
+    try w.flush();
+    return if (n_diff > 0 or n_unread > 0) 1 else 0;
+}
+
 /// What the loader's pass put in (the file's coordinates) and what the lift's first pass put in (the coordinates of the loader's
 /// text), as one list in the file's coordinates.
 fn mergeInserts(alloc: std.mem.Allocator, mine: []const lift.Insert, theirs: []const lift.Insert) []const lift.Insert {
@@ -1010,9 +1110,18 @@ fn loadUnit(
         if (qi == 0) lift.haro_root = lift.isHaro(p);
         // v0.56 (D68): a .haro file's definitions reach its one parse in braces (lift.parseHaro); a dump reads the file as written
         const braced = u.lift and lift.isHaro(p);
-        const pl = (if (braced) lift.parseHaro(alloc, parser, text, p) else lift.parse(alloc, parser, text, lift.isHaro(p))) orelse continue;
-        t_parse_ns += tp.read();
-        const lf: lift.Lifted = if (u.lift) lift.apply(alloc, parser, pl.tree, pl.src, p, mergeInserts(alloc, pre_inserts, pl.inserts), braced) else pl;
+        // HARO-PARSER-01 P1: HARO_PARSER=own reads a .haro file with Haro's own parser (parse.zig), which builds the tree the lift gives;
+        // off unless set, while the twin (`haro twin`) is judging it
+        const own = braced and !isDeclaration(src) and parse.enabled();
+        const lf: lift.Lifted = if (own) blk: {
+            const t = parse.parseHaro(alloc, text, p);
+            t_parse_ns += tp.read();
+            break :blk .{ .tree = t, .src = text, .inserts = pre_inserts };
+        } else blk: {
+            const pl = (if (braced) lift.parseHaro(alloc, parser, text, p) else lift.parse(alloc, parser, text, lift.isHaro(p))) orelse continue;
+            t_parse_ns += tp.read();
+            break :blk if (u.lift) lift.apply(alloc, parser, pl.tree, pl.src, p, mergeInserts(alloc, pre_inserts, pl.inserts), braced) else pl;
+        };
         // a declaration the meta-court refused, a literal its court refused, an `of` that names no language: the program is refused
         // with those words (after the lift, which keeps a file's fault)
         if (decl_fault) |f| lift.faults.put(std.heap.page_allocator, p, f) catch {};
@@ -1727,7 +1836,7 @@ fn isSubcommand(a: []const u8) bool {
         "exec",    "dis",   "dump",   "census", "check",
         "call",    "time",  "poison", "usable", "migrate",
         "shadows", "attrs", "bench",  "run",    "prefix",
-        "fmt",     "graph", "resident",
+        "fmt",     "graph", "resident", "twin",
     }) |c| {
         if (std.mem.eql(u8, a, c)) return true;
     }
@@ -4518,6 +4627,14 @@ pub fn main() !void {
             if (!ok) std.process.exit(1);
             return;
         }
+    }
+
+    // `haro twin [--old | --own] <file.haro>...` (HARO-PARSER-01 P1, doc/PARSER.md): each file parsed by today's pipeline and by Haro's
+    // own parser in one process, the two trees compared; `--list <file>` reads the paths from a file, one a line. It compiles nothing.
+    if (argv.len >= 3 and std.mem.eql(u8, argv[1], "twin")) {
+        var targs = std.ArrayListUnmanaged([]const u8){};
+        for (argv[2..]) |a| try targs.append(alloc, a);
+        std.process.exit(try twinMain(targs.items));
     }
 
     // `rnxc fmt [--write | --check] <file.ring>`: the canonical text of a Ring file (src/fmt.zig). It follows no load and compiles nothing.
