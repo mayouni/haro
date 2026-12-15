@@ -883,6 +883,94 @@
    ]
   },
   {
+   "id": "H42",
+   "line": "R",
+   "why": "(d) an ALL_CAPS constant given integers is i, 0 and 1 included and kept numbers; one given only 0 or 1 is listed",
+   "folder": "cases/H42",
+   "files": [
+    "main.ring"
+   ],
+   "asserts": [
+    [
+     "applied['main.haro'].splitlines()[:3]",
+     [
+      "iSTZ_CIRCUIT_CLOSED = 0",
+      "iSTZ_CIRCUIT_OPEN = 1",
+      "iSTZ_CIRCUIT_HALF_OPEN = 2"
+     ]
+    ],
+    [
+     "sorted(r['old'] for r in plan['refused'] if r['why'].startswith('listed'))",
+     [
+      "STZ_CIRCUIT_CLOSED",
+      "STZ_CIRCUIT_OPEN"
+     ]
+    ],
+    [
+     "ran['main.haro']",
+     "3\n1\n"
+    ],
+    [
+     "ran_ring['main.ring']",
+     "3\n1\n"
+    ]
+   ]
+  },
+  {
+   "id": "H43",
+   "line": "V",
+   "why": "a parameter its function tests with IsList takes a named argument: its letter is x, its p mark kept",
+   "folder": "cases/H43",
+   "files": [
+    "main.ring"
+   ],
+   "asserts": [
+    [
+     "[l for l in applied['main.haro'].splitlines() if l.startswith('func ')]",
+     [
+      "func Counting(xNumber)",
+      "func Twice(pxAt)",
+      "func Plain(nCount)"
+     ]
+    ],
+    [
+     "ran['main.haro']",
+     "6\n8\n2\n"
+    ],
+    [
+     "ran_ring['main.ring']",
+     "6\n8\n2\n"
+    ]
+   ]
+  },
+  {
+   "id": "H44",
+   "line": "V",
+   "why": "a parameter passed whole to a parameter that takes a named argument takes one too, through any number of calls",
+   "folder": "cases/H44",
+   "files": [
+    "main.ring"
+   ],
+   "asserts": [
+    [
+     "[l.strip() for l in applied['main.haro'].splitlines() if l.strip().startswith(('def ', 'func '))]",
+     [
+      "func Handle(pxAt)",
+      "def Counting(xNumber)",
+      "def Outer(xN)"
+     ]
+    ],
+    [
+     "ran['main.haro']",
+     "6\n4\n"
+    ],
+    [
+     "ran_ring['main.ring']",
+     "6\n4\n"
+    ]
+   ]
+  },
+  {
    "id": "H11",
    "line": "-",
    "why": "the ported tree runs on haro and prints what the classic Ring surface printed",

@@ -234,6 +234,34 @@ CASES = [
         'main.ring': ['? fabs(-2)', '? dec("ff")', 'decimals(3)', '? 1/3']},
      [("'? Abs(-2)' in applied['main.haro'] and '? FromHex(\"ff\")' in applied['main.haro']", True),
       ("any(r['old'] == 'decimals(3)' and 'Text(x, iPlaces)' in r['why'] for r in plan['refused'])", True)]),
+    # ---- HAROPORT-LETTERBYVALUE-01 (stzlib-general, measured in stzlib 66237180e; routed by Central 2026-12-15): written before
+    # their code. R(d) lettered an ALL_CAPS constant by its value, so a three-state enum (0, 1, 2) became two booleans and an
+    # integer; U kept Softanza's letter on a parameter that takes a named argument, so a list met an n name
+    ('H42', 'R', '(d) an ALL_CAPS constant given integers is i, 0 and 1 included and kept numbers; one given only 0 or 1 is listed', {
+        'main.ring': ['STZ_CIRCUIT_CLOSED = 0', 'STZ_CIRCUIT_OPEN = 1', 'STZ_CIRCUIT_HALF_OPEN = 2',
+                      '? STZ_CIRCUIT_OPEN + STZ_CIRCUIT_HALF_OPEN', '? Next1(STZ_CIRCUIT_CLOSED)', 'func Next1 n', T + 'return n + 1']},
+     [("applied['main.haro'].splitlines()[:3]", ['iSTZ_CIRCUIT_CLOSED = 0', 'iSTZ_CIRCUIT_OPEN = 1', 'iSTZ_CIRCUIT_HALF_OPEN = 2']),
+      ("sorted(r['old'] for r in plan['refused'] if r['why'].startswith('listed'))", ['STZ_CIRCUIT_CLOSED', 'STZ_CIRCUIT_OPEN']),
+      ("ran['main.haro']", "3\n1\n"), ("ran_ring['main.ring']", "3\n1\n")]),
+    ('H43', 'V', 'a parameter its function tests with IsList takes a named argument: its letter is x, its p mark kept', {
+        'main.ring': ['? Counting([:To, 3])', '? Twice(4)', '? Plain(1)',
+                      'func Counting _nNumber_', T + 'if isList(_nNumber_)', T + T + '_nNumber_ = _nNumber_[2]', T + 'ok',
+                      T + 'return _nNumber_ * 2',
+                      'func Twice pnAt', T + 'if IsList(pnAt) pnAt = pnAt[2] ok', T + 'return pnAt + pnAt',
+                      'func Plain nCount', T + 'return nCount + 1']},
+     [("[l for l in applied['main.haro'].splitlines() if l.startswith('func ')]",
+       ['func Counting(xNumber)', 'func Twice(pxAt)', 'func Plain(nCount)']),
+      ("ran['main.haro']", "6\n8\n2\n"), ("ran_ring['main.ring']", "6\n8\n2\n")]),
+    # written AFTER its code, and said so: run on stzCounter.ring, H43's rule left Counting(nNumber), which passes the named argument
+    # whole to _CountingHandle, the method that tests it -- stzlib's fix lettered both x
+    ('H44', 'V', 'a parameter passed whole to a parameter that takes a named argument takes one too, through any number of calls', {
+        'main.ring': ['oC = new C', '? oC.Counting([:To, 3])', '? oC.Counting(2)',
+                      'func Handle pnAt', T + 'if isList(pnAt) pnAt = pnAt[2] ok', T + 'return pnAt * 2',
+                      'class C', T + 'func Counting _nNumber_', T + T + 'return this.Outer(_nNumber_)',
+                      T + 'func Outer nN', T + T + 'return Handle(nN)']},
+     [("[l.strip() for l in applied['main.haro'].splitlines() if l.strip().startswith(('def ', 'func '))]",
+       ['func Handle(pxAt)', 'def Counting(xNumber)', 'def Outer(xN)']),
+      ("ran['main.haro']", "6\n4\n"), ("ran_ring['main.ring']", "6\n4\n")]),
     ('H11', '-', 'the ported tree runs on haro and prints what the classic Ring surface printed', {
         'main.ring': ['load "lib.ring"', 'cName = Greet("ada")', '? cName', '? Len(cName)'],
         'lib.ring': ['func Greet cWho', T + 'cOut = "hi " + cWho', T + 'return cOut']},
