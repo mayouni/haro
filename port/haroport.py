@@ -16,7 +16,11 @@ THE REWRITES, in this order, each on code only (a string, a comment, a symbol's 
   P  `:key = value` is the pair [:key, value] (HARO-SURFACE-01), the value read to the comma or closing bracket at its own depth
   R  (the Principal's HAROPORT-SPELLINGS-02, 2026-11-11) a parameter keeps its p mark (pc -> pt, pa + element -> pv + element); a list
      letter is v and the element's (an/ac/ao/aa -> vi/vt/vo/vv); an ALL_CAPS name and an @Capitalised attribute take their letter by what
-     they hold (1 or 0 alone and never counted: a boolean)
+     they hold (an attribute given 1 or 0 alone and never counted: a boolean; an ALL_CAPS constant given integers is i, 0 and 1 kept
+     numbers, and one given only 0 or 1 is listed for its writer -- HAROPORT-LETTERBYVALUE-01: CLOSED = 0, OPEN = 1, HALF_OPEN = 2 is
+     an enum, and lettering by value made it two booleans and an integer)
+  V  (HAROPORT-LETTERBYVALUE-01) a parameter that takes Softanza's named argument ([:To = n]) is x, its p mark kept: one its function
+     tests with IsList, or one it passes whole to such a parameter of another function, through any number of calls
   A  (D73, v0.61) Softanza's list letter a retires: a name lettered a (aList, $aRows, paItems) is v when every value the tree gives it
      is a list literal and x otherwise, a parameter keeping its p mark -- one decision for the whole tree; refused, and listed, when the
      new name is in the tree or is another rename's new name (vResult -> xResult and aResult -> xResult: the a name is left)
@@ -150,7 +154,79 @@ def lettered(letter, core):
     return letter + core[0].upper() + core[1:]
 
 
-def port_file(rel, src, tree_funcs, tree_names, c_map, refused):
+def header_params(toks, s, e, nm):
+    """a definition's parameters, in order: the identifiers of its first line up to its closing parenthesis"""
+    out = []
+    for i in range(s + 1, e):
+        k, v = toks[i]
+        if k == 'nl' or (k == 'op' and v == ')'):
+            break
+        if k == 'id' and v.lower() not in KW and v != nm:
+            out.append(v)
+    return out
+
+
+def call_args(toks, j, e):
+    """the arguments of the call whose ( is at j: each its significant tokens, split at the commas of its own depth"""
+    args, cur, depth, m = [], [], 0, j + 1
+    while m < e:
+        k, v = toks[m]
+        if k == 'op' and v in '([{':
+            depth += 1
+        elif k == 'op' and v in ')]}':
+            if depth == 0:
+                break
+            depth -= 1
+        elif k == 'op' and v == ',' and depth == 0:
+            args.append(cur)
+            cur = []
+            m += 1
+            continue
+        if k not in ('ws', 'cm', 'nl'):
+            cur.append(toks[m])
+        m += 1
+    args.append(cur)
+    return args
+
+
+def listy_params(srcs):
+    """V (HAROPORT-LETTERBYVALUE-01): lowercase function or method name -> the positions of its parameters that take a list -- one its
+    body tests with IsList (Softanza's named argument, [:To = n]), or one it passes whole to such a parameter of another, to a fixed
+    point. Names are joined by spelling, as a call reaches them: a name two classes share is one name here, and x accepts any value"""
+    listy, edges = {}, []
+    for src in srcs.values():
+        toks = tokens(src)
+        for s, e, kind, nm, cls in scopes(toks):
+            if kind not in ('func', 'method'):
+                continue
+            idx = {p: n for n, p in enumerate(header_params(toks, s, e, nm))}
+            if not idx:
+                continue
+            for i in range(s, e):
+                if toks[i][0] != 'id':
+                    continue
+                j = sig(toks, i, 1)
+                if j is None or toks[j][1] != '(':
+                    continue
+                args = call_args(toks, j, e)
+                callee = toks[i][1].lower()
+                for k, a in enumerate(args):
+                    if len(a) == 1 and a[0][0] == 'id' and a[0][1] in idx:
+                        if callee == 'islist' and len(args) == 1:
+                            listy.setdefault(nm.lower(), set()).add(idx[a[0][1]])
+                        elif callee != 'islist':
+                            edges.append((nm.lower(), idx[a[0][1]], callee, k))
+    changed = True
+    while changed:
+        changed = False
+        for name, at, callee, k in edges:
+            if k in listy.get(callee, ()) and at not in listy.get(name, ()):
+                listy.setdefault(name, set()).add(at)
+                changed = True
+    return listy
+
+
+def port_file(rel, src, tree_funcs, tree_names, c_map, refused, listy_pos=None):
     # tree_funcs: lowercase name -> the spellings the tree (or the unit) declares it in, at a file's top level
     """(new text, [renames]) for one file"""
     toks = tokens(src)
@@ -206,6 +282,18 @@ def port_file(rel, src, tree_funcs, tree_names, c_map, refused):
                         if r is not None:
                             decl.setdefault(v, set()).add(kind_of(r))
                 line_start = False
+        # V (HAROPORT-LETTERBYVALUE-01): a parameter its function tests with IsList takes Softanza's named argument ([:To = n]) as well
+        # as a scalar, so its scalar letter (n i d t b, or Softanza's c) is x, its p mark kept
+        listy = {}
+        if kind in ('method', 'func'):
+            at = (listy_pos or {}).get(nm.lower(), set())
+            for n, p in enumerate(header_params(toks, s, e, nm)):
+                if n not in at:
+                    continue
+                base = unwrapped(p) or p
+                mark, core = ('p', base[1:]) if re.fullmatch(r'p[a-z][A-Z]\w*', base) else ('', base)
+                if re.fullmatch(r'[nidtbc][A-Z]\w*', core):
+                    listy[p] = mark + 'x' + core[1:]
         plan = {}
         for i in range(s, e):
             k, v = toks[i]
@@ -214,7 +302,9 @@ def port_file(rel, src, tree_funcs, tree_names, c_map, refused):
             core = unwrapped(v)
             base = core if core else v
             new = None
-            if (v in decl or base in decl) and letter_word(base) and v not in attrs and base not in attrs:
+            if v in listy:
+                new = listy[v]
+            elif (v in decl or base in decl) and letter_word(base) and v not in attrs and base not in attrs:
                 kinds = {x for x in decl.get(v, decl.get(base, set())) if x}
                 letter = kinds.pop() if len(kinds) == 1 else 'x'
                 new = lettered(letter, base)
@@ -271,7 +361,7 @@ def port_file(rel, src, tree_funcs, tree_names, c_map, refused):
             called = j is not None and toks[j][1] == '('
             if not is_member(toks, i) and not called and v in plan and plan[v] != v:
                 toks[i][1] = plan[v]
-                renames.append(('L' if not unwrapped(v) else 'U', v, plan[v]))
+                renames.append(('V' if v in listy else 'L' if not unwrapped(v) else 'U', v, plan[v]))
             elif v in c_map:
                 toks[i][1] = c_map[v]
                 renames.append(('G' if v.startswith('$_') else 'C', v, c_map[v]))
@@ -432,6 +522,7 @@ def port_tree(root, unit=None):
     for src in srcs.values():
         tree_names |= {v for k, v in tokens(src) if k == 'id'}
     letters = holds(srcs)
+    listy = listy_params(srcs)
     refused = []
     c_map = {}
     for name in sorted(tree_names):
@@ -452,6 +543,10 @@ def port_tree(root, unit=None):
                 refused.append({'file': '*', 'scope': 'tree', 'old': name, 'new': r3, 'why': 'already: `%s` is a name in the tree' % r3})
             else:
                 c_map[name] = r3
+                if re.fullmatch(r'[A-Z][A-Z0-9_]+', core) and letters.get(pre + core) == 'b':
+                    refused.append({'file': '*', 'scope': 'tree', 'old': name, 'new': r3,
+                                    'why': 'listed: a constant given only 0 or 1 is kept an integer -- if it is a flag, write true and '
+                                           'false and letter it b (HAROPORT-LETTERBYVALUE-01)'})
             continue
         if not (len(core) >= 2 and core[1].isupper() and core[0] in 'cv' and g != 'cCatchError'):
             if g != name:
@@ -479,7 +574,7 @@ def port_tree(root, unit=None):
     out = {}
     renames = {}
     for r in rels:
-        out[r], renames[r] = port_file(r, srcs[r], tree_funcs, tree_names, c_map, refused)
+        out[r], renames[r] = port_file(r, srcs[r], tree_funcs, tree_names, c_map, refused, listy)
     return rels, out, renames, refused
 
 
@@ -563,7 +658,9 @@ def round3(pre, core, letters):
         return pre + m.group(1) + ('v' if letters.get(pre + core) == 'v' else 'x') + m.group(2)
     # only a name the tree assigns holds a value: a call written in capitals is no constant
     if re.fullmatch(r'[A-Z][A-Z0-9_]+', core) and (pre + core) in letters:
-        return pre + letters[pre + core] + core
+        # HAROPORT-LETTERBYVALUE-01: a constant given only 0 or 1 is an integer, never a boolean by its value -- an enum's first two
+        # members (CLOSED = 0, OPEN = 1, HALF_OPEN = 2) are no flags; port_tree lists it for its writer
+        return pre + ('i' if letters[pre + core] == 'b' else letters[pre + core]) + core
     if pre == '@' and re.fullmatch(r'[A-Z][a-z]\w*', core) and (pre + core) in letters:
         return pre + letters[pre + core] + core
     return None

@@ -21,8 +21,8 @@ PLANTS = [
     ('T4', 'H03', 'Softanza\'s c and v are left', [("                c_map[name] = new", "                pass")]),
     ('T5', 'H04', 'the top level and a class body are lettered too', [("        if kind in ('func', 'method'):", "        if True:")]),
     ('T6', 'H05', 'a method\'s attribute is made a local', [
-        ("            if (v in decl or base in decl) and letter_word(base) and v not in attrs and base not in attrs:",
-         "            if (v in decl or base in decl) and letter_word(base):"),
+        ("            elif (v in decl or base in decl) and letter_word(base) and v not in attrs and base not in attrs:",
+         "            elif (v in decl or base in decl) and letter_word(base):"),
         ("            elif kind == 'method' and (new in attrs or v in attrs):", "            elif False:")]),
     ('T7', 'H12', 'a local lands on a name already in its function', [("            elif new in idents:", "            elif False:")]),
     ('T8', 'H08', 'an unwrapped name lands on a keyword', [("            if new.lower() in KW:\n                why = 'keyword:",
@@ -64,8 +64,8 @@ PLANTS = [
     ('T31', 'H24', 'a condition keeps its 1 and 0', [("        if toks[before][0] == 'id' and toks[before][1].lower() in ('if', 'elseif', 'while'):",
                                                       "        if False:")]),
     ('T32', 'H17', 'a call in capitals is lettered as a constant', [
-        ("    if re.fullmatch(r'[A-Z][A-Z0-9_]+', core) and (pre + core) in letters:\n        return pre + letters[pre + core] + core",
-         "    if re.fullmatch(r'[A-Z][A-Z0-9_]+', core):\n        return pre + letters.get(pre + core, 'x') + core")]),
+        ("    if re.fullmatch(r'[A-Z][A-Z0-9_]+', core) and (pre + core) in letters:\n",
+         "    if re.fullmatch(r'[A-Z][A-Z0-9_]+', core):\n        letters.setdefault(pre + core, 'x')\n")]),
     # rule O (D67, HARO-ONEFORM-01)
     ('T33', 'H28', 'a block\'s end word is left', [("            if stack and stack[-1] == 'blk':\n                stack.pop()\n                put(i, 'end')",
                                                    "            if stack and stack[-1] == 'blk':\n                stack.pop()\n                pass")]),
@@ -76,7 +76,7 @@ PLANTS = [
     ('T37', 'H29', 'self in a brace object is made this too', [("        elif word and low == 'self' and obj == 0:", "        elif word and low == 'self':")]),
     ('T38', 'H29', 'a class\'s parent after : is left', [("                            put(jj, 'from')", "                            pass")]),
     ('T39', 'H29', 'a definition\'s parameters are left', [("                        params(out, j, renames)", "                        pass")]),
-    ('T40', 'H29', 'a trailing period is left', [("            if (j is None or out[j][0] == 'nl') and b is not None and out[b][1] == ')':",
+    ('T40', 'H29', 'a trailing period is left', [("            if (j is None or out[j][0] == 'nl') and b is not None and (out[b][1] == ')' or out[b][0] == 'id'):",
                                                   "            if False:")]),
     ('T41', 'H29', 'a // comment is left', [("            if v.startswith('//'):", "            if False:")]),
     ('T42', 'H29', '&& and || are left', [("            put(i, 'and' if v == '&' else 'or')\n            out[i + 1][1] = ''",
@@ -125,6 +125,16 @@ PLANTS = [
     # v0.66 (D78)
     ('T66', 'H41', 'fabs and dec keep their names', [("        if v.lower() in NUMBER_NAMES:", "        if False:")]),
     ('T67', 'H41', 'a decimals(n) setting is not listed', [("            if h is None or toks[h][0] == 'nl':", "            if False:")]),
+    # HAROPORT-LETTERBYVALUE-01
+    ('T68', 'H42', 'a constant given only 0 or 1 is a boolean again', [
+        ("        return pre + ('i' if letters[pre + core] == 'b' else letters[pre + core]) + core",
+         "        return pre + letters[pre + core] + core")]),
+    ('T69', 'H42', 'a constant given only 0 or 1 is not listed', [
+        ("                if re.fullmatch(r'[A-Z][A-Z0-9_]+', core) and letters.get(pre + core) == 'b':",
+         "                if False:")]),
+    ('T70', 'H43', 'a parameter tested with IsList keeps its scalar letter', [("            if v in listy:\n", "            if False:\n")]),
+    ('T71', 'H44', 'a parameter passed whole to one that takes a named argument keeps its scalar letter', [
+        ("            if k in listy.get(callee, ()) and at not in listy.get(name, ()):", "            if False:")]),
     ('T21', 'H17', 'a call through a receiver is respelled', [
         ("        if k != 'id' or v.startswith(('$', '@')) or is_member(toks, i) or is_symbol(toks, i):",
          "        if k != 'id' or v.startswith(('$', '@')) or is_symbol(toks, i):")]),

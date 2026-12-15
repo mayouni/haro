@@ -971,7 +971,9 @@ fn twinMain(args: []const []const u8) !u8 {
             continue;
         };
         var text: []const u8 = src;
-        if (!isDeclaration(src)) text = languageSugar(al, p, src, std.fs.path.dirname(p) orelse ".", true).text;
+        // the run's allocator: what a declaration's forge and a literal's court answer is kept for the process (forged_memo,
+        // literal_memo), and a file's arena would free it under the next file
+        if (!isDeclaration(src)) text = languageSugar(ga, p, src, std.fs.path.dirname(p) orelse ".", true).text;
         lift.haro_root = true;
         var t0 = std.time.Timer.start() catch unreachable;
         const pl = lift.parseHaro(al, parser, text, p) orelse {
