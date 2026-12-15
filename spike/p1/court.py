@@ -42,7 +42,7 @@ TIMING = re.compile(r'; parse \d+ ms old, \d+ ms own')
 def twin(exe, args, cwd):
     env = dict(os.environ)
     env['HARO_NOIMAGE'] = '1'
-    env.setdefault('HARO_HOME', os.path.join(ROOT, 'vm'))
+    env.setdefault('HARO_HOME', SPIKE)   # the forge's folder: a build outside vm/ finds it so
     r = subprocess.run([exe, 'twin'] + args, capture_output=True, cwd=cwd, env=env, timeout=3600)
     return r.returncode, (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n')
 
