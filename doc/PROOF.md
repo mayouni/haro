@@ -163,6 +163,12 @@ Then two more jobs, for what runs inside the bounds: the policy itself is sound 
 - **The checked build keeps what was proved.** `haro` may leave out a check that was proved; its checked build keeps every one,
   and a proved clause that fails there raises PROOF_UNSOUND naming the certificate. Every run of the guard on both builds then
   tests the encoding against the VM, which is the gap no solver sees.
+- **A proof names what it rests on** (RADAR-FORMALPAPERS-01 (a), adapted, 2026-12-15). A `proved` certificate lists every
+  clause the proof used that is not itself proved -- a callee's `requires` or `ensures` that is `checked when it runs`, or a
+  clause given to a proof assistant (5.6) -- by function, clause and certificate, and a result that uses that proof carries the
+  list forward, so a dependent shows what it rests on as Lean's `#print axioms` does. This is the visible half of a tagged
+  assumption; the other half, writing an unproved statement as an axiom, stays refused (L7, 5.7 rule 2), so the list holds only
+  clauses the run still checks. A proof whose list is empty is proved outright; `haro check --facts` says which.
 
 ### 5.3 A function's levels, each a field of the facts
 
