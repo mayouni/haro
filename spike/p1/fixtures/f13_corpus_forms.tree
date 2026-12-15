@@ -1,0 +1,311 @@
+source_file 3..779
+  comment 3..125 '# f13 -- forms the corpus taught after the first twelve (add...'
+  comment 126..261 '# before the first token, `f().` as a statement, a `catch` i...'
+  function_definition 262..276
+    "func" 262..266 'func'
+    name: identifier 267..268 'F'
+    "{" 268..268 ''
+    expression_statement 270..274
+      call_expression 270..273
+        identifier 270..271 'G'
+        "(" 271..272 '('
+        ")" 272..273 ')'
+      "." 273..274 '.'
+    "}" 275..276 'e'
+  function_definition 279..316
+    "func" 279..283 'func'
+    name: identifier 284..285 'G'
+    "{" 285..285 ''
+    return_statement 287..293
+      "return" 287..293 'return'
+    expression_statement 294..314
+      binary_expression 294..314
+        binary_expression 294..311
+          binary_expression 294..309
+            binary_expression 294..307
+              binary_expression 294..305
+                binary_expression 294..303
+                  binary_expression 294..301
+                    binary_expression 294..299
+                      binary_expression 294..297
+                        number 294..295 '1'
+                        "+" 295..296 '+'
+                        number 296..297 '2'
+                      "+" 297..298 '+'
+                      number 298..299 '3'
+                    "+" 299..300 '+'
+                    number 300..301 '4'
+                  "+" 301..302 '+'
+                  number 302..303 '5'
+                "+" 303..304 '+'
+                number 304..305 '6'
+              "+" 305..306 '+'
+              number 306..307 '7'
+            "+" 307..308 '+'
+            number 308..309 '8'
+          "+" 309..310 '+'
+          number 310..311 '9'
+        "+" 311..312 '+'
+        number 312..314 '10'
+    "}" 315..316 'e'
+  function_definition 319..566
+    "func" 319..323 'func'
+    name: identifier 324..325 'H'
+    parameters: param_list 326..328
+      identifier 326..328 'xR'
+    ")" 328..329 ')'
+    "{" 329..329 ''
+    return_statement 331..337
+      "return" 331..337 'return'
+    expression_statement 338..541
+      binary_expression 338..541
+        binary_expression 338..534
+          binary_expression 338..517
+            binary_expression 338..510
+              binary_expression 338..493
+                binary_expression 338..486
+                  binary_expression 338..469
+                    binary_expression 338..462
+                      binary_expression 338..437
+                        binary_expression 338..430
+                          binary_expression 338..413
+                            binary_expression 338..406
+                              binary_expression 338..389
+                                binary_expression 338..382
+                                  binary_expression 338..365
+                                    binary_expression 338..358
+                                      string 338..341
+                                        """ 338..339 '"'
+                                        """ 340..341 '"'
+                                      "+" 342..343 '+'
+                                      call_expression 344..358
+                                        identifier 344..351 'RingStr'
+                                        "(" 351..352 '('
+                                        arguments 352..357
+                                          subscript_expression 352..357
+                                            identifier 352..354 'xR'
+                                            number 355..356 '1'
+                                            "]" 356..357 ']'
+                                        ")" 357..358 ')'
+                                    "+" 359..360 '+'
+                                    string 361..365
+                                      """ 361..362 '"'
+                                      """ 364..365 '"'
+                                  "+" 366..367 '+'
+                                  call_expression 368..382
+                                    identifier 368..375 'RingStr'
+                                    "(" 375..376 '('
+                                    arguments 376..381
+                                      subscript_expression 376..381
+                                        identifier 376..378 'xR'
+                                        number 379..380 '2'
+                                        "]" 380..381 ']'
+                                    ")" 381..382 ')'
+                                "+" 383..384 '+'
+                                string 385..389
+                                  """ 385..386 '"'
+                                  """ 388..389 '"'
+                              "+" 390..391 '+'
+                              call_expression 392..406
+                                identifier 392..399 'RingStr'
+                                "(" 399..400 '('
+                                arguments 400..405
+                                  subscript_expression 400..405
+                                    identifier 400..402 'xR'
+                                    number 403..404 '3'
+                                    "]" 404..405 ']'
+                                ")" 405..406 ')'
+                            "+" 407..408 '+'
+                            string 409..413
+                              """ 409..410 '"'
+                              """ 412..413 '"'
+                          "+" 414..415 '+'
+                          call_expression 416..430
+                            identifier 416..423 'RingStr'
+                            "(" 423..424 '('
+                            arguments 424..429
+                              subscript_expression 424..429
+                                identifier 424..426 'xR'
+                                number 427..428 '4'
+                                "]" 428..429 ']'
+                            ")" 429..430 ')'
+                        "+" 431..432 '+'
+                        string 433..437
+                          """ 433..434 '"'
+                          """ 436..437 '"'
+                      "+" 438..439 '+'
+                      call_expression 448..462
+                        identifier 448..455 'RingStr'
+                        "(" 455..456 '('
+                        arguments 456..461
+                          subscript_expression 456..461
+                            identifier 456..458 'xR'
+                            number 459..460 '5'
+                            "]" 460..461 ']'
+                        ")" 461..462 ')'
+                    "+" 463..464 '+'
+                    string 465..469
+                      """ 465..466 '"'
+                      """ 468..469 '"'
+                  "+" 470..471 '+'
+                  call_expression 472..486
+                    identifier 472..479 'RingStr'
+                    "(" 479..480 '('
+                    arguments 480..485
+                      subscript_expression 480..485
+                        identifier 480..482 'xR'
+                        number 483..484 '6'
+                        "]" 484..485 ']'
+                    ")" 485..486 ')'
+                "+" 487..488 '+'
+                string 489..493
+                  """ 489..490 '"'
+                  """ 492..493 '"'
+              "+" 494..495 '+'
+              call_expression 496..510
+                identifier 496..503 'RingStr'
+                "(" 503..504 '('
+                arguments 504..509
+                  subscript_expression 504..509
+                    identifier 504..506 'xR'
+                    number 507..508 '7'
+                    "]" 508..509 ']'
+                ")" 509..510 ')'
+            "+" 511..512 '+'
+            string 513..517
+              """ 513..514 '"'
+              """ 516..517 '"'
+          "+" 518..519 '+'
+          call_expression 520..534
+            identifier 520..527 'RingStr'
+            "(" 527..528 '('
+            arguments 528..533
+              subscript_expression 528..533
+                identifier 528..530 'xR'
+                number 531..532 '8'
+                "]" 532..533 ']'
+            ")" 533..534 ')'
+        "+" 535..536 '+'
+        string 537..541
+          """ 537..538 '"'
+          """ 540..541 '"'
+    expression_statement 542..564
+      unary_expression 542..564
+        "+" 542..543 '+'
+        binary_expression 544..564
+          call_expression 544..558
+            identifier 544..551 'RingStr'
+            "(" 551..552 '('
+            arguments 552..557
+              subscript_expression 552..557
+                identifier 552..554 'xR'
+                number 555..556 '9'
+                "]" 556..557 ']'
+            ")" 557..558 ')'
+          "+" 559..560 '+'
+          string 561..564
+            """ 561..562 '"'
+            """ 563..564 '"'
+    "}" 565..566 'e'
+  function_definition 569..609
+    "func" 569..573 'func'
+    name: identifier 574..575 'K'
+    parameters: param_list 576..578
+      identifier 576..578 'tA'
+    ")" 578..579 ')'
+    "{" 579..579 ''
+    return_statement 581..607
+      "return" 581..587 'return'
+      binary_expression 588..607
+        call_expression 588..599
+          identifier 588..592 'Left'
+          "(" 592..593 '('
+          arguments 593..598
+            identifier 593..595 'tA'
+            "," 595..596 ','
+            number 597..598 '3'
+          ")" 598..599 ')'
+        "=" 600..601 '='
+        string 602..607
+          """ 602..603 '"'
+          """ 606..607 '"'
+    "}" 608..609 'e'
+  function_definition 612..675
+    "func" 612..616 'func'
+    name: identifier 617..618 'W'
+    "{" 618..618 ''
+    try_statement 620..673
+      "try" 620..620 ''
+      expression_statement 620..626
+        identifier 620..626 'within'
+      expression_statement 627..634
+        assignment_expression 627..634
+          identifier 627..630 '$nG'
+          "=" 631..632 '='
+          number 633..634 '1'
+      see_statement 637..649
+        "?" 637..638 'p'
+        string 643..649
+          """ 643..644 '"'
+          """ 648..649 '"'
+      catch_clause 651..668
+        "catch" 651..656 'catch'
+        see_statement 659..668
+          "?" 659..660 'p'
+          string 665..668
+            """ 665..666 '"'
+            """ 667..668 '"'
+      finally_clause 670..670
+        "finally" 670..670 ''
+      "end" 670..673 'end'
+    "}" 674..675 'e'
+  function_definition 678..776
+    "func" 678..682 'func'
+    name: identifier 683..687 'Draw'
+    parameters: param_list 688..690
+      identifier 688..690 'oB'
+    ")" 690..691 ')'
+    "{" 691..691 ''
+    for_statement 693..774
+      "for" 693..696 'for'
+      variable: identifier 697..698 'i'
+      "=" 699..700 '='
+      number 701..702 '1'
+      "to" 703..705 'to'
+      number 706..707 '1'
+      expression_statement 710..722
+        assignment_expression 710..722
+          identifier 710..714 'nMid'
+          "=" 715..716 '='
+          binary_expression 717..722
+            number 717..718 '2'
+            "/" 719..720 '/'
+            number 721..722 '2'
+      comment 725..736 '# a comment'
+      expression_statement 739..764
+        call_expression 739..763
+          member_expression 739..747
+            identifier 739..741 'oB'
+            "." 741..742 '.'
+            identifier 742..747 'PolyQ'
+          "(" 747..748 '('
+          arguments 748..762
+            list_literal 748..762
+              "[" 748..749 '['
+              number 750..751 '1'
+              "," 751..752 ','
+              number 753..754 '2'
+              "," 754..755 ','
+              number 759..760 '3'
+              "]" 761..762 ']'
+          ")" 762..763 ')'
+        "." 763..764 '.'
+      expression_statement 764..769
+        call_expression 764..769
+          identifier 764..766 'FQ'
+          "(" 766..767 '('
+          arguments 767..768
+            number 767..768 '9'
+          ")" 768..769 ')'
+      "end" 771..774 'end'
+    "}" 775..776 'e'

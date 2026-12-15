@@ -1,0 +1,30 @@
+﻿# f13 -- forms the corpus taught after the first twelve (added after the own parser first ran, so said): a byte order mark
+# before the first token, `f().` as a statement, a `catch` inside `within`, and the statements the grammar cuts that the compiler mends
+func F
+	G().
+end
+func G
+	return 1+2+3+4+5+6+7+8+9+10
+end
+func H(xR)
+	return "[" + RingStr(xR[1]) + ", " + RingStr(xR[2]) + ", " + RingStr(xR[3]) + ", " + RingStr(xR[4]) + ", " +
+	       RingStr(xR[5]) + ", " + RingStr(xR[6]) + ", " + RingStr(xR[7]) + ", " + RingStr(xR[8]) + ", " + RingStr(xR[9]) + "]"
+end
+func K(tA)
+	return Left(tA, 3) = "stz"
+end
+func W
+	within $nG = 1
+		print "body"
+	catch
+		print "c"
+	end
+end
+func Draw(oB)
+	for i = 1 to 1
+		nMid = 2 / 2
+		# a comment
+		oB.PolyQ([ 1, 2,
+			3 ]).FQ(9)
+	end
+end
