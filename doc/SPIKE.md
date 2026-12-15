@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## Haro's own parser, rung P1 -- 2026-12-15
+
+D104 (HARO-PARSER-01, `doc/PARSER.md`): `vm/src/parse.zig`, a hand-written parser for `.haro` files, behind `HARO_PARSER=own`, and its court `haro twin`. Fixtures first (5c0bf05: twelve forms and the sugar; f13 after the parser first ran, 5f7a08c, said so); the parser and the twin a845cd9. Stage 90: fixtures 14 of 14 on both builds; every `.haro` file of this machine, 1,662 in 13 repositories, the same tree on both parsers wherever the old pipeline gives one (1,569; 65 read with an error, 28 refused by the token pass); 62 returns and 70 tails the compiler mends, counted apart; both builds the same bytes; plants 10 of 10. The 90-stage guard on those builds, 2026-12-15 21:19 to 22:13, with `HARO_HOME` naming `spike` and `STZ_ENGINE_DIR` the engine: 89 stages PASS in 3,240.3 s, stage 6 17.3 ms for an edit and 142.0 ms cold; stage 90 failed there on a crash of the twin (a forge's answer kept for the process, allocated in one file's arena), fixed in 8a25fe0 (staged here, committed with haroport's change by another session), and stages 55 and 90 rerun on the rebuilt builds: PASS. Builds under `jobcap.py`, 6,000 MB, peaks 2,213 and 2,102 MB.
+
 ## The eighty-fourth rung -- Haro v0.84, TempName drawn afresh, hex and exponent literals -- 2026-12-04
 
 D102: TempName seeded in each process, never a taken name (TEMPNAME_TAKEN); a .haro file's hex literal an exact integer and its exponent literal by D64; a .ring file's exponent refused by name. HARO-TEMPNAME-01, HARO-HEXFLOAT-01. Fixtures first (a8d79c5); 19 of 19 on both builds; 8 plants caught; the 89-stage guard on v0.84's three builds, 2026-12-04 00:27 to 01:15, alone and fit to measure: PASS, 2920.7 s; stage 6 20.2 ms for an edit, 138.4 ms cold.

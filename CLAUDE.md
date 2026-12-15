@@ -576,7 +576,7 @@ every Softanza project; a record named below or in an older text by its bare nam
 decisions, D1 to D95; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-152, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
-`FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: PROPOSED 2026-12-10, HARO-PARSER-01; (a) RULED, in Zig, D103; nothing built).
+`FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 
 ## The neighbours
 
@@ -768,6 +768,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **D99, RULED 2026-12-02, nothing built**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
   ASK asks queries, Haro judges and the engine evaluates; Haro writes no evaluator of its own; one case file of refusals
   shared with the engine's court (codes proposed, HARO-LOGIC-CASES-01); pattern rules stay beside unification.
+  **P1 of PARSER.md is built** (D104, HF-193, stage 90): `vm/src/parse.zig`, Haro's own parser for `.haro` files, read only
+  when `HARO_PARSER=own` is set (off for every desk); `haro twin [--old|--own] <file>` parses with both and compares the trees.
+  Every `.haro` file of this machine, 1,662, gives the same tree on both wherever the old pipeline gives one; the GLR cuts the
+  compiler mends are counted apart. A build outside `vm/` needs `HARO_HOME` naming `spike` (the forge) and `STZ_ENGINE_DIR`
+  naming the engine for the guard. Next in PARSER.md: P2, its refusals by name.
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text

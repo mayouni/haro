@@ -1,7 +1,7 @@
 # Haro's own parser -- a proposal
 
 **HARO-PARSER-01. PROPOSED 2026-12-10; part (a) RULED the same day -- the parser is written in Zig (D103, the Principal: "Yes, in
-Zig"); parts (b) to (d) RULED as proposed, P1 first, before DOORS.md's rungs 4 and 5 (the Principal: "Yes, start P1").** Asked by the Principal in this desk's chat on 2026-12-10:
+Zig"); parts (b) to (d) RULED as proposed, P1 first, before DOORS.md's rungs 4 and 5 (the Principal: "Yes, start P1"). P1 BUILT 2026-12-15 (D104): `vm/src/parse.zig` behind `HARO_PARSER=own`, the twin clean on every `.haro` file of this machine; section 7.** Asked by the Principal in this desk's chat on 2026-12-10:
 "why should we depend of an external tree-sitter library? I think it's a main feature that should be internalised in written in
 Rust, as native part of the languge? What you think?", then "Push, then write the PARSER.md proposal".
 
@@ -117,3 +117,12 @@ every desk until the twin is clean on the whole corpus.
 - **HARO-PARSER-01**, one row with parts, for the Principal: (a) the parser in Zig, as recommended, or in Rust; (b) `.haro` files
   first, the vendored grammar kept for `.ring` files until the last is moved; (c) the twin of P1 as the gate of the switch; (d) its
   place in the order -- before DOORS.md's rungs 4 and 5, or after.
+
+## 7. P1, built (2026-12-15, D104)
+
+- **The parser**: `vm/src/parse.zig`, 1,700 lines of Zig, read only when `HARO_PARSER=own` is set (the loader, `haro check --facts` and `haro fmt` take its tree). It shares the lift's token pass (`lift.haroPlan`) and reads every later lift form directly.
+- **The twin**: `haro twin [--old|--own] <file>...`, `--list <file>`, `--quiet`; `spike/p1/court.py` runs it over the fixtures and every `.haro` file of this machine, on both builds; `spike/p1/plants.py` switches each protection off; stage 90 of the guard runs both.
+- **The count**: 1,662 files in 13 repositories; 1,569 the same tree, 0 differing; 65 the old grammar reads with an error (51 of them declarations, 14 refusal cases) and 28 the token pass refuses -- no tree to compare, P2's ground.
+- **Where the twin reads two trees as one**: the old grammar's GLR cuts a long statement and the compiler mends it -- a bare `return` and the chain after it on its row (62), a `+` or `-` tail or a call chain cut at a dot (70). The own parser gives the statement whole, the reading the compiler's repair restores; the twin compares a return and its value node for node, the rest by kind and span.
+- **Parse time**, over stzlib's 825 `.haro` files, one run each on a shared machine: 6.1 s old (the grammar and the lift), 1.0 s own.
+- **The switch runs programs**: v84's court 19 of 19 and v83's 12 of 12 with `HARO_PARSER=own`. The whole guard on the switch is P3's gate.
