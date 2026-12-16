@@ -4457,6 +4457,25 @@ def stage89():
     return 0
 
 
+V85_COURT = os.path.join(HERE, 'v85', 'court.py')
+
+
+def stage91():
+    """Haro v0.85 (D105; v85/GRAMMAR.md; HARO-CHECKEXIT-01, Takamba): `haro check` ends with 1 when its report counts an error and
+    with 0 when it counts none -- a warning alone does not change it, a file loaded from outside the named file's folder is not
+    counted unless --all, `check --facts` stays 0. v85/court.py on haro and its checked build."""
+    print('stage 91 -- check ends with 1 on an error: v85/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V85_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.85:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.85 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -4784,5 +4803,7 @@ if __name__ == '__main__':
         failures += stage89()
     if stage in (None, 90) and os.path.exists(P1_COURT):
         failures += stage90()
+    if stage in (None, 91) and os.path.exists(V85_COURT):
+        failures += stage91()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

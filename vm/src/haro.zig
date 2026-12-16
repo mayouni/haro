@@ -5832,6 +5832,10 @@ pub fn main() !void {
         // v0.78 (HARO-COMPILE-EXIT-01): the report above is what could be read; the compile behind it failed, and a gate that
         // reads this command's exit code must not take a part of a check for the whole of it
         if (compiler_silent) std.process.exit(1);
+        // v0.85 (HARO-CHECKEXIT-01, Takamba): an error in the report is a refusal, and a gate that reads this command's exit code
+        // must read it as one -- the run of the same file ends with 1 at the same line. A warning, a perf or a note does not change
+        // it; a file loaded from outside the named file's folder is not in the counts unless --all; `--facts` returned above
+        if (c.err > 0) std.process.exit(1);
         return;
     }
     if (std.mem.eql(u8, argv[1], "census")) {

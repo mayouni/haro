@@ -34,7 +34,8 @@ still reported, as A2 says the old shape is a finding (R4).
 
   python spike/v39/gen_fixtures.py      writes v39/cases/*.ring and v39/fixtures.json
 """
-import json, os
+import json
+import re, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = '\t'
@@ -194,7 +195,11 @@ for cid, line, why, prog, args, want in CASES:
     name = f'cases/{cid}.ring'
     with open(os.path.join(HERE, name), 'w', encoding='utf-8', newline='\n') as fh:
         fh.write('\n'.join(prog) + '\n')
-    out.append({'id': cid, 'kind': 'check', 'line': line, 'why': why, 'file': name, 'args': args, 'stdout': '\n'.join(want(cid)) + '\n'})
+    text = '\n'.join(want(cid)) + '\n'
+    # v0.85 (HARO-CHECKEXIT-01): check ends with 1 when its report counts an error -- read from the report's own count line. Added
+    # 2026-12-16, after this court spoke: T01, T04 and T05 were pinned at exit 0 with one error each, as v0.39 to v0.84 ended
+    errs = int(re.search(r'^  (\d+) error, ', text, re.M).group(1))
+    out.append({'id': cid, 'kind': 'check', 'line': line, 'why': why, 'file': name, 'args': args, 'stdout': text, 'exit': 1 if errs else 0})
 doc = {'rung': 'v0.39', 'decision': 'D52 rung (4): A5, the five checker rules',
        'lines': {'R1': 'last-error-read: every read of cCatchError is a note, worded in its handler or outside one',
                  'R2': 'text-run-as-code: eval of non-literal text is an error unless a named validator is called in the same body',

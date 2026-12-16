@@ -1,5 +1,6 @@
 """Haro v0.39, D52 rung (4): every case of v39/fixtures.json on haro and on its checked build. A `check` case runs `haro check <file> <args>`.
-A case passes when both builds print the pinned lines exactly, exit 0, and print the same bytes as each other in full (D41).
+A case passes when both builds print the pinned lines exactly, end with the case's exit (1 when its report counts an error, since
+v0.85; 0 before), and print the same bytes as each other in full (D41).
 
 The pinned lines are every line of the report but the detail paragraph under a finding -- the prose that explains it, which may be reworded:
 the file line, each finding's `row:col  severity  rule` line and its message line, the blank lines, the counts and the closing lines.
@@ -58,7 +59,7 @@ def main():
         want = c['stdout'] + ('doctored\n' if PLANT and c['id'] == 'L01' else '')
         path = os.path.join(HERE, c['file'])
         got = [run(exe, path, c['args']) for _, exe in builds]
-        bad = [f'{label}: {pinned(o)!r} (exit {rc})' for (label, _), (o, rc) in zip(builds, got) if pinned(o) != want or rc != 0]
+        bad = [f'{label}: {pinned(o)!r} (exit {rc})' for (label, _), (o, rc) in zip(builds, got) if pinned(o) != want or rc != c.get('exit', 0)]
         if len({o for o, _ in got}) > 1:
             bad.append('the builds differ')
         if bad:
