@@ -773,6 +773,9 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   Every `.haro` file of this machine, 1,662, gives the same tree on both wherever the old pipeline gives one; the GLR cuts the
   compiler mends are counted apart. A build outside `vm/` needs `HARO_HOME` naming `spike` (the forge) and `STZ_ENGINE_DIR`
   naming the engine for the guard. Next in PARSER.md: P2, its refusals by name.
+  **v0.85 is built** (D105, HF-194, stage 91): `haro check` ends with 1 when its report counts an error and 0 when it counts
+  none -- a warning alone does not change it, a file outside the named file's folder counts only under `--all`, `--facts`
+  stays 0 (HARO-CHECKEXIT-01, Takamba).
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text

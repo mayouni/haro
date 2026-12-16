@@ -1,0 +1,239 @@
+# HARO-CHECKEXIT-01, the estate count: `haro check <file>` of v0.85 on every .haro file of thirteen repositories, run 2026-12-16
+# 09:53 to 17:04, one file at a time. "NOW 1": the report counts an error and the compiler did not stop, so v0.84 ended with 0 and
+# v0.85 ends with 1. Paths are each repository's own; stzlib is its origin/main at 8421a10ac. The report's bytes are unchanged.
+
+  NOW 1      18 error(s)  stzlib:libraries/stzlib/base/agentic/stzFactSource.haro
+  NOW 1      11 error(s)  stzlib:libraries/stzlib/base/agentic/stzTargetClause.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/common/stzFuncs.haro
+  NOW 1      13 error(s)  stzlib:libraries/stzlib/base/common/stzNamedParams.haro
+  NOW 1      23 error(s)  stzlib:libraries/stzlib/base/common/stzNamedVars.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/common/stzSmallFuncs.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/common/stzValidator.haro
+  NOW 1     128 error(s)  stzlib:libraries/stzlib/base/data/stzBoxDrawCharsData.haro
+  NOW 1      65 error(s)  stzlib:libraries/stzlib/base/data/stzCharData.haro
+  NOW 1       4 error(s)  stzlib:libraries/stzlib/base/data/stzRandomData.haro
+  NOW 1       4 error(s)  stzlib:libraries/stzlib/base/data/stzSystemCallData.haro
+  NOW 1      28 error(s)  stzlib:libraries/stzlib/base/data/stzUnicodeData.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/base/doc/design/haroport_probes/h1b.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/base/doc/design/haroport_probes/k_Get.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/base/doc/design/haroport_probes/p1_local_vs_attr.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/base/doc/design/haroport_probes/q_GetQ.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/base/faculty/stzCalibration.haro
+  NOW 1      67 error(s)  stzlib:libraries/stzlib/base/faculty/stzFaculty.haro
+  NOW 1      51 error(s)  stzlib:libraries/stzlib/base/faculty/stzModelCatalog.haro
+  NOW 1      24 error(s)  stzlib:libraries/stzlib/base/faculty/stzModelPack.haro
+  NOW 1      87 error(s)  stzlib:libraries/stzlib/base/faculty/stzModelRegistry.haro
+  NOW 1      69 error(s)  stzlib:libraries/stzlib/base/faculty/stzModelRelease.haro
+  NOW 1       6 error(s)  stzlib:libraries/stzlib/base/linguistic/stzAdverb.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/linguistic/stzOrdinal.haro
+  NOW 1       5 error(s)  stzlib:libraries/stzlib/base/linguistic/stzPlural.haro
+  NOW 1       6 error(s)  stzlib:libraries/stzlib/base/linguistic/stzSingular.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/base/meta/stzCodeRule.haro
+  NOW 1      41 error(s)  stzlib:libraries/stzlib/base/meta/stzDocRecord.haro
+  NOW 1       4 error(s)  stzlib:libraries/stzlib/base/meta/stzPyCodeGraph.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/meta/stzRingCodeGraph.haro
+  NOW 1      44 error(s)  stzlib:libraries/stzlib/base/neural/stzModelJournal.haro
+  NOW 1     134 error(s)  stzlib:libraries/stzlib/base/neural/stzNeuralModel.haro
+  NOW 1       7 error(s)  stzlib:libraries/stzlib/base/number/stzBinaryNumber.haro
+  NOW 1      10 error(s)  stzlib:libraries/stzlib/base/number/stzHexNumber.haro
+  NOW 1     430 error(s)  stzlib:libraries/stzlib/base/number/stzRandom.haro
+  NOT READ (over 1200 s) stzlib:libraries/stzlib/base/object/stzObject.haro
+  NOW 1     113 error(s)  stzlib:libraries/stzlib/base/reflect/stzReflectFuncs.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/regex/stzGraphex.haro
+  NOW 1      12 error(s)  stzlib:libraries/stzlib/base/regex/stzRegex.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/regex/stzTablex.haro
+  NOW 1      11 error(s)  stzlib:libraries/stzlib/base/security/stzBrokerDoor.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/base/security/stzPiaCheck.haro
+  NOW 1      10 error(s)  stzlib:libraries/stzlib/base/security/stzTargetAdmission.haro
+  NOW 1      28 error(s)  stzlib:libraries/stzlib/base/sound/stzHearing.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/base/string/stzString.haro
+  NOW 1       5 error(s)  stzlib:libraries/stzlib/base/string/stzStringText.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/string/stzTextStream.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/base/test/_narrated.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/base/test/codebench/bench_lib.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/base/test/codebench/build.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/base/test/codebench/judge.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/base/test/codebench/local.haro
+  NOT READ (exit 4294967295) stzlib:libraries/stzlib/base/test/regex/softanzuter_s0_narrated.haro
+  NOT READ (exit 4294967295) stzlib:libraries/stzlib/base/test/security/kernel_records_narrated.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/test/string/stzStringCounter_defects_narrated.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/base/test/testoor/_narrate.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/base/testoor/golden/haro/reader/R1_narrated/tour.haro
+  NOW 1      48 error(s)  stzlib:libraries/stzlib/base/testoor/stzClock.haro
+  NOW 1      17 error(s)  stzlib:libraries/stzlib/base/testoor/stzCore.haro
+  NOW 1      13 error(s)  stzlib:libraries/stzlib/base/testoor/stzNodes.haro
+  NOW 1       5 error(s)  stzlib:libraries/stzlib/base/testoor/stzTour.haro
+  NOW 1      15 error(s)  stzlib:libraries/stzlib/core/common/stkNumberCommons.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/core/doc/stkNumberDoc.haro
+  NOW 1       5 error(s)  stzlib:libraries/stzlib/core/system/stkBuffer.haro
+  NOW 1       2 error(s)  stzlib:libraries/stzlib/core/system/stkPointer.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/core/temp/tempo.haro
+  NOW 1       5 error(s)  stzlib:libraries/stzlib/core/test/stkCharTest.haro
+  NOW 1       8 error(s)  stzlib:libraries/stzlib/core/test/stkListTest.haro
+  NOW 1      39 error(s)  stzlib:libraries/stzlib/core/test/stkNumberTest.haro
+  NOW 1       3 error(s)  stzlib:libraries/stzlib/core/test/stkStringTest.haro
+  NOW 1       1 error(s)  stzlib:libraries/stzlib/door/door_run.haro
+  NOW 1     369 error(s)  stzlib:libraries/stzlib/engine/rust/guard/gpu_guard_c.haro
+  NOW 1     281 error(s)  stzlib:libraries/stzlib/engine/rust/guard/neural_guard_c.haro
+  NOW 1     314 error(s)  stzlib:libraries/stzlib/engine/rust/guard/neural_guard_d.haro
+  NOW 1     155 error(s)  stzlib:libraries/stzlib/engine/rust/guard/neural_guard_f2.haro
+  NOW 1       4 error(s)  stzlib:libraries/stzlib/engine/stkEngine.haro
+  NOW 1      10 error(s)  stzlib:libraries/stzlib/engine/stzEngine.haro
+stzlib origin/main 8421a10ac: 845 files; 74 end with 1 now (0 on v0.84); 768 end with 0; 3 not read; 0 wrong
+  NOW 1    1279 error(s)  constitution worktree:spike/a_court.haro
+  NOW 1     192 error(s)  constitution worktree:spike/a_expr.haro
+  NOW 1      17 error(s)  constitution worktree:spike/a_v09.haro
+  NOW 1      25 error(s)  constitution worktree:spike/a_v16.haro
+  NOW 1     100 error(s)  constitution worktree:spike/ask_lib.haro
+  NOW 1    1052 error(s)  constitution worktree:spike/bank_court.haro
+  NOW 1      25 error(s)  constitution worktree:spike/bank_v24.haro
+  NOW 1     104 error(s)  constitution worktree:spike/block.haro
+  NOW 1     101 error(s)  constitution worktree:spike/block_lib.haro
+  NOW 1    1053 error(s)  constitution worktree:spike/clinic_court.haro
+  NOW 1      29 error(s)  constitution worktree:spike/clinic_v25.haro
+  NOW 1     322 error(s)  constitution worktree:spike/cond_lib.haro
+  NOW 1     379 error(s)  constitution worktree:spike/cond_rt.haro
+  NOW 1     896 error(s)  constitution worktree:spike/court_lib.haro
+  NOW 1     179 error(s)  constitution worktree:spike/expr_lib.haro
+  NOW 1    1250 error(s)  constitution worktree:spike/f_court.haro
+  NOW 1      19 error(s)  constitution worktree:spike/f_v08.haro
+  NOW 1      57 error(s)  constitution worktree:spike/f_v10.haro
+  NOW 1      51 error(s)  constitution worktree:spike/f_v11.haro
+  NOW 1      45 error(s)  constitution worktree:spike/f_v13.haro
+  NOW 1     972 error(s)  constitution worktree:spike/fleet_court.haro
+  NOW 1      55 error(s)  constitution worktree:spike/fleet_v04.haro
+  NOW 1    1376 error(s)  constitution worktree:spike/forge.haro
+  NOW 1      53 error(s)  constitution worktree:spike/form_expand.haro
+  NOW 1      84 error(s)  constitution worktree:spike/forms_lib.haro
+  NOW 1    1135 error(s)  constitution worktree:spike/grants_court.haro
+  NOW 1      11 error(s)  constitution worktree:spike/grants_v32.haro
+  NOW 1    1036 error(s)  constitution worktree:spike/haro.haro
+  NOW 1    1005 error(s)  constitution worktree:spike/haro_lib.haro
+  NOW 1    1051 error(s)  constitution worktree:spike/ledger_court.haro
+  NOW 1      24 error(s)  constitution worktree:spike/ledger_v23.haro
+  NOW 1     972 error(s)  constitution worktree:spike/machine_court.haro
+  NOW 1       6 error(s)  constitution worktree:spike/machine_current.haro
+  NOW 1      63 error(s)  constitution worktree:spike/machine_v02.haro
+  NOW 1     176 error(s)  constitution worktree:spike/machine_v03.haro
+  NOW 1     972 error(s)  constitution worktree:spike/medium_court.haro
+  NOW 1       8 error(s)  constitution worktree:spike/medium_v33.haro
+  NOW 1    1231 error(s)  constitution worktree:spike/n_court.haro
+  NOW 1     259 error(s)  constitution worktree:spike/n_lib.haro
+  NOW 1      44 error(s)  constitution worktree:spike/n_v17.haro
+  NOW 1      78 error(s)  constitution worktree:spike/narrate_lib.haro
+  NOW 1    1250 error(s)  constitution worktree:spike/notice_court.haro
+  NOW 1      37 error(s)  constitution worktree:spike/notice_v28.haro
+  NOW 1    1188 error(s)  constitution worktree:spike/panel_court.haro
+  NOW 1      24 error(s)  constitution worktree:spike/panel_v35.haro
+  NOW 1     283 error(s)  constitution worktree:spike/pattern.haro
+  NOW 1      18 error(s)  constitution worktree:spike/pattern_judge.haro
+  NOW 1     246 error(s)  constitution worktree:spike/pattern_lib.haro
+  NOW 1       9 error(s)  constitution worktree:spike/rfn.haro
+  NOW 1      51 error(s)  constitution worktree:spike/run_lib.haro
+  NOW 1      16 error(s)  constitution worktree:spike/severity_lib.haro
+  NOW 1    1056 error(s)  constitution worktree:spike/stzv_court.haro
+  NOW 1       4 error(s)  constitution worktree:spike/stzv_v12.haro
+  NOW 1       5 error(s)  constitution worktree:spike/v15/barrier.haro
+  NOW 1       7 error(s)  constitution worktree:spike/v15/cascade.haro
+  NOW 1       4 error(s)  constitution worktree:spike/v15/clean.haro
+  NOW 1       6 error(s)  constitution worktree:spike/v15/four.haro
+  NOW 1       8 error(s)  constitution worktree:spike/v15/relations.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v33/medium_expanded.haro
+  NOW 1      26 error(s)  constitution worktree:spike/v35/panel_errors.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F01.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F02.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F03.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v36/cases/F04.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F05.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F06.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F07.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F08.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v36/cases/F09.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F10.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F11.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F12.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F13.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F14.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F15.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F16.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F17.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v36/cases/F18.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F19.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v36/cases/F20.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F21.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F22.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v36/cases/F23.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v36/cases/F24.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G01.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G02.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v37/cases/G03.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G04.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G05.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G06.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G07.haro
+  NOW 1       4 error(s)  constitution worktree:spike/v37/cases/G08.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G09.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G10.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G11.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v37/cases/G12.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G13.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G14.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G15.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G16.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G17.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G18.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G19.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G20.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v37/cases/G21.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v37/cases/G22.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G23.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G24.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v37/cases/G25.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G26.haro
+  NOW 1       4 error(s)  constitution worktree:spike/v37/cases/G27.haro
+  NOW 1       1 error(s)  constitution worktree:spike/v37/cases/G28.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/G29.haro
+  NOW 1       3 error(s)  constitution worktree:spike/v37/cases/G30.haro
+  NOW 1       2 error(s)  constitution worktree:spike/v37/cases/K01.haro
+  NOW 1     192 error(s)  constitution worktree:spike/w_expr.haro
+  NOW 1       8 error(s)  constitution worktree:spike/w_v05.haro
+  NOW 1      29 error(s)  constitution worktree:spike/world_lib.haro
+  NOW 1       7 error(s)  constitution worktree:spike/world_stub.haro
+  NOW 1    1354 error(s)  constitution worktree:spike/z_court.haro
+  NOW 1     192 error(s)  constitution worktree:spike/z_expr.haro
+  NOW 1      15 error(s)  constitution worktree:spike/z_v06.haro
+  NOW 1      39 error(s)  constitution worktree:spike/z_v07.haro
+  NOW 1      43 error(s)  constitution worktree:spike/z_v10.haro
+  NOW 1      46 error(s)  constitution worktree:spike/z_v16.haro
+  NOW 1      33 error(s)  constitution worktree:spike/z_v26.haro
+  NOW 1      52 error(s)  constitution worktree:spike/z_v27.haro
+  NOW 1      56 error(s)  constitution worktree:spike/z_v34.haro
+_hwc: 128 files; 128 end with 1 now (0 on v0.84); 0 end with 0; 0 not read; 0 wrong
+aicha: 32 files; 0 end with 1 now (0 on v0.84); 32 end with 0; 0 not read; 0 wrong
+hardware-study: 3 files; 0 end with 1 now (0 on v0.84); 3 end with 0; 0 not read; 0 wrong
+harness-vision: 7 files; 0 end with 1 now (0 on v0.84); 7 end with 0; 0 not read; 0 wrong
+  NOW 1       4 error(s)  iris:declarations/mission.haro
+  NOW 1       2 error(s)  iris:declarations/p1_mission_judged.haro
+iris: 6 files; 2 end with 1 now (0 on v0.84); 4 end with 0; 0 not read; 0 wrong
+maqeen: 2 files; 0 end with 1 now (0 on v0.84); 2 end with 0; 0 not read; 0 wrong
+marbooha: 7 files; 0 end with 1 now (0 on v0.84); 7 end with 0; 0 not read; 0 wrong
+  NOW 1      91 error(s)  stzfoundry:foundry/console.haro
+  NOW 1      87 error(s)  stzfoundry:foundry/fleet.haro
+  NOW 1      24 error(s)  stzfoundry:foundry/pack.haro
+  NOW 1      59 error(s)  stzfoundry:foundry/page.haro
+  NOW 1      42 error(s)  stzfoundry:foundry/project.haro
+  NOW 1      60 error(s)  stzfoundry:foundry/record.haro
+  NOW 1      22 error(s)  stzfoundry:foundry/rehearse.haro
+  NOW 1       3 error(s)  stzfoundry:probes/af7_reach.haro
+stzfoundry: 38 files; 8 end with 1 now (0 on v0.84); 30 end with 0; 0 not read; 0 wrong
+stzradar: 5 files; 0 end with 1 now (0 on v0.84); 5 end with 0; 0 not read; 0 wrong
+takamba: 3 files; 0 end with 1 now (0 on v0.84); 3 end with 0; 0 not read; 0 wrong
+  NOW 1      16 error(s)  testoor-book:examples/evidence_v1.haro
+testoor-book: 28 files; 1 end with 1 now (0 on v0.84); 27 end with 0; 0 not read; 0 wrong
+  NOW 1       4 error(s)  zindara:campus/helper.haro
+zindara: 3 files; 1 end with 1 now (0 on v0.84); 2 end with 0; 0 not read; 0 wrong
+ALL: 214 end with 1 now; 890 end with 0; 3 not read; 0 wrong; 25839 s
+
+# The three NOT READ: softanzuter_s0_narrated.haro, run alone after the count, ends with 0 on v0.84 and on v0.85 (the crash came
+# under a loaded machine); kernel_records_narrated.haro is a program another desk was running at 1.6 GB during the count;
+# stzObject.haro went over 1,200 s. None is counted as changed.
