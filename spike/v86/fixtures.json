@@ -1,0 +1,198 @@
+{
+ "rung": "v0.86",
+ "rows": [
+  "HARO-MATHWHOLE-01"
+ ],
+ "about": "D107 (HARO-MATHWHOLE-01, stzlib-math 2026-12-17, routed by Central): in a .haro file Sin, Cos, Tan, ASin, ACos, ATan, ATan2, SinH, CosH, TanH, Sqrt, Exp, Log, Log10 and Pow answer a float whenever an argument is a float, whatever the value. An integer or decimal argument keeps its answer (an integer when whole), and a .ring file reads as Ring reads. Each case writes `files` into a folder of its own and runs `haro` with `args` there, on haro and on its checked build; it passes when the exit code is the fixture's and every `has` is in the output, and the two builds print the same bytes (D41). Measured on v0.85 before the change: F01 to F07 fail, the K cases pass.",
+ "cases": [
+  {
+   "id": "F01",
+   "what": "stzlib-math's case: `fS = Sin(0.0f)` is a float, and `2.0f * fS` multiplies (on v0.85: TYPE_LETTER, an integer)",
+   "files": {
+    "main.haro": "fS = Sin(0.0f)\nfT = 2.0f * fS\nprint fT\nprint \"ok\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "0\nok\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F02",
+   "what": "`2.0f * Sin(0.0f)` written in one expression (on v0.85: NUMBER_MIX)",
+   "files": {
+    "main.haro": "fT = 2.0f * Sin(0.0f) + 1.5f\nprint fT\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "1.5\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F03",
+   "what": "every function of the family, at a float argument where its answer is whole, gives a float: Sin, Cos, Tan, ASin, ACos, ATan, SinH, CosH, TanH, Sqrt, Exp, Log, Log10, Pow and ATan2 with a float on either side",
+   "files": {
+    "main.haro": "fSin = Sin(0.0f)\nfCos = Cos(0.0f)\nfTan = Tan(0.0f)\nfASin = ASin(0.0f)\nfACos = ACos(1.0f)\nfATan = ATan(0.0f)\nfSinH = SinH(0.0f)\nfCosH = CosH(0.0f)\nfTanH = TanH(0.0f)\nfSqrt = Sqrt(4.0f)\nfExp = Exp(0.0f)\nfLog = Log(1.0f)\nfLog10 = Log10(1.0f)\nfP = Pow(2.0f, 3.0f)\nfQ = Pow(2.0f, 3)\nfR = Pow(2, 3.0f)\nfA = ATan2(0.0f, 1.0f)\nfB = ATan2(0, 1.0f)\nprint \"all floats\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "all floats\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F04",
+   "what": "a float answer is no integer: `iN = Sin(0.0f)` is refused, a float given to an i name",
+   "files": {
+    "main.haro": "iN = Sin(0.0f)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given a float"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F05",
+   "what": "a float answer is no integer: `iN = Sqrt(4.0f)` is refused, a float given to an i name",
+   "files": {
+    "main.haro": "iN = Sqrt(4.0f)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given a float"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F06",
+   "what": "a float answer is no integer: `iN = Pow(2.0f, 3)` is refused, a float given to an i name",
+   "files": {
+    "main.haro": "iN = Pow(2.0f, 3)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given a float"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F07",
+   "what": "a float answer is no integer: `iN = ATan2(0.0f, 1)` is refused, a float given to an i name",
+   "files": {
+    "main.haro": "iN = ATan2(0.0f, 1)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given a float"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "K01",
+   "what": "an integer argument keeps its answer: `Sqrt(4)` is the integer 2, and `1 + Sqrt(4)` is 3 (D107 (b))",
+   "files": {
+    "main.haro": "iR = Sqrt(4)\niN = 1 + Sqrt(4)\nxP = Pow(2, 10)\niP = xP + 0\nprint iN\nprint iP\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "3\n1024\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K02",
+   "what": "an integer argument whose answer is whole is still no float: `fA = Sqrt(4)` is refused (D107 (b))",
+   "files": {
+    "main.haro": "fA = Sqrt(4)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given an integer"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "K03",
+   "what": "a decimal argument keeps its answer: `Sqrt(4.0)` is the integer 2 (D107 (b))",
+   "files": {
+    "main.haro": "iR = Sqrt(4.0)\nprint iR\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "2\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K04",
+   "what": "a fractional answer is a float as before: `Sin(0.5f)` and `Sqrt(2)`",
+   "files": {
+    "main.haro": "fA = Sin(0.5f)\nfB = Sqrt(2)\nprint fA\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "0.479425538604203\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K05",
+   "what": "a .ring file reads as Ring reads (D107 (c)): its `sin(x)` of a float passed from .haro is the integer 0, refused at an f name",
+   "files": {
+    "lib.ring": "func RSin x\n\treturn sin(x)\n",
+    "main.haro": "load \"lib.ring\"\nfA = RSin(0.0f)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given an integer"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "K06",
+   "what": "outside the domain is still R51: `Sqrt(-1.0f)`",
+   "files": {
+    "main.haro": "fA = Sqrt(-1.0f)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "R51"
+   ],
+   "exit": 1
+  }
+ ]
+}
