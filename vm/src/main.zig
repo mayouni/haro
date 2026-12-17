@@ -5399,6 +5399,14 @@ pub const VM = struct {
         return if (r <= INT_EXACT) Value.int(@intCast(r)) else Value.num(@floatFromInt(r));
     }
 
+    /// v0.86 (D107, HARO-MATHWHOLE-01): in .haro code a float argument keeps a float answer, whatever the value --
+    /// `Sin(0.0f)` is the float 0, so `2.0f * Sin(0.0f)` multiplies. An integer or decimal argument, and every
+    /// .ring file, keep `narrow`: a whole answer is an integer, as Ring reads a number.
+    inline fn mathOut(self: *VM, pc: u32, d: f64, float_in: bool) Value {
+        if (float_in and self.strictAt(pc)) return Value.num(d);
+        return narrow(d);
+    }
+
     inline fn narrow(d: f64) Value {
         if (d == @trunc(d) and @abs(d) < 9.007199254740992e15) {
             return Value.int(@intFromFloat(d));
@@ -8136,7 +8144,7 @@ pub const VM = struct {
                     },
                     .ceil => out = narrow(@ceil(asF64(regs[A]))),
                     .floor => out = narrow(@floor(asF64(regs[A]))),
-                    .sqrt => out = narrow(@sqrt(asF64(regs[A]))),
+                    .sqrt => out = self.mathOut(pc, @sqrt(asF64(regs[A])), regs[A].tag == .num),
                     .strcmp => {
                         const x = strOf(regs[A]);
                         if (regs[A + 1].tag != .str) {
@@ -8299,20 +8307,20 @@ pub const VM = struct {
                     },
                     .clock => out = Value.int(clock()),
                     .clockspersecond => out = Value.int(clocks_per_sec),
-                    .sin => out = narrow(libm1("sin", asF64(regs[A]))),
-                    .cos => out = narrow(libm1("cos", asF64(regs[A]))),
-                    .tan => out = narrow(libm1("tan", asF64(regs[A]))),
-                    .asin => out = narrow(libm1("asin", asF64(regs[A]))),
-                    .acos => out = narrow(libm1("acos", asF64(regs[A]))),
-                    .atan => out = narrow(libm1("atan", asF64(regs[A]))),
-                    .atan2 => out = narrow(libm2("atan2", asF64(regs[A]), asF64(regs[A + 1]))),
-                    .sinh => out = narrow(libm1("sinh", asF64(regs[A]))),
-                    .cosh => out = narrow(libm1("cosh", asF64(regs[A]))),
-                    .tanh => out = narrow(libm1("tanh", asF64(regs[A]))),
-                    .log => out = narrow(libm1("log", asF64(regs[A]))),
-                    .log10 => out = narrow(libm1("log10", asF64(regs[A]))),
-                    .exp => out = narrow(libm1("exp", asF64(regs[A]))),
-                    .pow => out = narrow(libm2("pow", asF64(regs[A]), asF64(regs[A + 1]))),
+                    .sin => out = self.mathOut(pc, libm1("sin", asF64(regs[A])), regs[A].tag == .num),
+                    .cos => out = self.mathOut(pc, libm1("cos", asF64(regs[A])), regs[A].tag == .num),
+                    .tan => out = self.mathOut(pc, libm1("tan", asF64(regs[A])), regs[A].tag == .num),
+                    .asin => out = self.mathOut(pc, libm1("asin", asF64(regs[A])), regs[A].tag == .num),
+                    .acos => out = self.mathOut(pc, libm1("acos", asF64(regs[A])), regs[A].tag == .num),
+                    .atan => out = self.mathOut(pc, libm1("atan", asF64(regs[A])), regs[A].tag == .num),
+                    .atan2 => out = self.mathOut(pc, libm2("atan2", asF64(regs[A]), asF64(regs[A + 1])), regs[A].tag == .num or regs[A + 1].tag == .num),
+                    .sinh => out = self.mathOut(pc, libm1("sinh", asF64(regs[A])), regs[A].tag == .num),
+                    .cosh => out = self.mathOut(pc, libm1("cosh", asF64(regs[A])), regs[A].tag == .num),
+                    .tanh => out = self.mathOut(pc, libm1("tanh", asF64(regs[A])), regs[A].tag == .num),
+                    .log => out = self.mathOut(pc, libm1("log", asF64(regs[A])), regs[A].tag == .num),
+                    .log10 => out = self.mathOut(pc, libm1("log10", asF64(regs[A])), regs[A].tag == .num),
+                    .exp => out = self.mathOut(pc, libm1("exp", asF64(regs[A])), regs[A].tag == .num),
+                    .pow => out = self.mathOut(pc, libm2("pow", asF64(regs[A]), asF64(regs[A + 1])), regs[A].tag == .num or regs[A + 1].tag == .num),
                     .direxists => out = Value.int(if (dirExists(self.zpath(strOf(regs[A])))) 1 else 0),
                     .currentdir => {
                         var buf: [4096]u8 = undefined;
