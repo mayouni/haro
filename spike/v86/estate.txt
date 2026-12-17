@@ -1,0 +1,68 @@
+# HARO-MATHWHOLE-01 (D107), the estate count, read from the text by runtime/v86/count_math.py: every call of the family in every
+# .haro file of the repositories of this machine that track .haro files. FLOAT: an argument is visibly a float, so a whole answer
+# was an integer and is a float now. OPEN: an n or x name or a call, a float only at run time. SAME: no float, no change.
+# D107 estate count, read from the text: stzlib origin/main 2b69ae212, the others at HEAD
+stzlib           FLOAT    50  OPEN    45  SAME   172
+harness-vision   FLOAT     3  OPEN     0  SAME     0
+maqeen           FLOAT     3  OPEN     0  SAME     0
+testoor-book     FLOAT     1  OPEN     0  SAME     0
+haro             FLOAT     0  OPEN    17  SAME    13
+
+# FLOAT calls
+stzlib:libraries/stzlib/base/gpu/stzGpu.haro:50: xX = Sin(Float(pnI) * 0.37f + Float(j) * 1.13f) + 0.5f * Cos(Float(pnI * j) * 0.071f)
+stzlib:libraries/stzlib/base/gpu/stzGpu.haro:50: xX = Sin(Float(pnI) * 0.37f + Float(j) * 1.13f) + 0.5f * Cos(Float(pnI * j) * 0.071f)
+stzlib:libraries/stzlib/base/linguistic/stzCorpus.haro:245: return Exp( - this.LogProbability(ptText) / Float(nW - 1) )
+stzlib:libraries/stzlib/base/list/stzSet.haro:653: return Pow(2.0f, Float(nSize))
+stzlib:libraries/stzlib/base/math/stzPlanePath.haro:409: return Float(Sqrt(fDx * fDx + fDy * fDy))
+stzlib:libraries/stzlib/base/neural/stzNeuralModel.haro:289: Add(vProb, [ pvtOptions[i], Exp(Float(StzEngineNeuralLogitAt(vIds[i])) - fLse) ])
+stzlib:libraries/stzlib/base/reflect/stzReflectFuncs.haro:843: nW = Log(Float(nT + 1) / Float(xDf))
+stzlib:libraries/stzlib/base/regex/stzNumbrex.haro:959: nCubeRoot = Pow(Float(pxNum), 1.0f / 3.0f)
+stzlib:libraries/stzlib/base/test/clusterbench/_rig/name_the_line.haro:209: fP = fP + Exp(Float(StzEngineNeuralLogitAt(vIds[nAt][nI])) - fLse)
+stzlib:libraries/stzlib/base/test/clusterbench/_rig/name_the_line.haro:312: return fDot / Sqrt(fA * fB)
+stzlib:libraries/stzlib/base/test/faculty/_measure_arc_escalate.haro:118: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_arc_escalate.haro:118: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_fabric.haro:355: fL = fW * Float(Log(Float(nV) / Float(10000)))
+stzlib:libraries/stzlib/base/test/faculty/_measure_fabric.haro:730: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_fabric.haro:730: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_fabric.haro:1210: fL = Float(Log(Float(nV) / Float(10000)))
+stzlib:libraries/stzlib/base/test/faculty/_measure_lowbit.haro:239: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_lowbit.haro:239: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_realreq.haro:729: fN = Float(Sqrt(fN))
+stzlib:libraries/stzlib/base/test/faculty/_measure_realreq.haro:748: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_realreq.haro:748: fP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - fLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - fLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_specialist.haro:488: fN = Float(Sqrt(fN))
+stzlib:libraries/stzlib/base/test/math/plane_path_narrated.haro:138: return Float(Cos(fA))
+stzlib:libraries/stzlib/base/test/math/plane_path_narrated.haro:142: return Float(Sin(fA))
+stzlib:libraries/stzlib/base/test/math/plane_path_narrated.haro:146: return Float(Tan(fA))
+stzlib:libraries/stzlib/base/test/math/plane_path_narrated.haro:154: return Float(Sqrt(5.0f))
+stzlib:libraries/stzlib/base/test/neural/decoder_lfm3_narrated.haro:88: nPpl = Exp(nSum / Float(nCount))
+stzlib:libraries/stzlib/engine/rust/guard/audiodev_guard.haro:291: stzenginesoundset(xB, nStart + i, 1, fAmp * fEnv * Float(Sin(fW * fI)))
+stzlib:libraries/stzlib/engine/rust/guard/geo_refusal.haro:64: xA = stzenginegeohexbin([Pow(10.0f, 300.0f), 0], 1)
+stzlib:libraries/stzlib/engine/rust/guard/gpu_guard_j.haro:430: if Float(vRad[i]) * (1.0f - Cos(3.141592653589793f / Float(nSeg))) <= 0.15f
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_a.haro:549: stzenginesoundset(xSin, i, 1, Sin(fW * Float(i - 1)))
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_b.haro:118: stzenginesoundset(xB, i, 1, fAmp * Float(Sin(2.0f * 3.141592653589793f * fHz * Float(i - 1) / 48000.0f)))
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_b.haro:143: fRa = Exp(0.0f - fPi * 100.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_b.haro:144: fRb = Exp(0.0f - fPi * 120.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_b.haro:145: fCa = 0.0f - 2.0f * fRa * Cos(2.0f * fPi * 700.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_b.haro:146: fCb = 0.0f - 2.0f * fRb * Cos(2.0f * fPi * 1200.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_b.haro:154: fPh = fPh + 180.0f * Float(Pow(140.0f / 180.0f, fT / 1.1f)) / fRate
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_c.haro:918: stzenginesoundset(xDec, i, 1, Pow(0.999f, Float(i - 1)))
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_d.haro:96: stzenginesoundset(xB, i, 1, fAmp * Float(Sin(fW * Float(i - 1))))
+stzlib:libraries/stzlib/engine/rust/guard/sound_guard_d.haro:110: stzenginesoundset(xB, nAt + i + 1, 1, 0.9f * fEnv * Float(Sin(2.0f * 3.141592653589793f * 1200.0f * fT)))
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:37: xA = stzenginesoundpluckof(200, 48000, Pow(10.0f, 300.0f), 0.996)
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:39: xA = stzenginesoundpluckof(1.0f / Pow(10.0f, 300.0f), 48000, 0.5, 0.996)
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:47: xA = stzenginesoundpitchof(xB, 1, 2048, 1.0f / Pow(10.0f, 300.0f), 2000)
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:77: fRa = Exp(0.0f - fPi * 100.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:78: fRb = Exp(0.0f - fPi * 120.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:79: fCa = 0.0f - 2.0f * fRa * Cos(2.0f * fPi * 700.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:80: fCb = 0.0f - 2.0f * fRb * Cos(2.0f * fPi * 1200.0f / fRate)
+stzlib:libraries/stzlib/engine/rust/guard/sound_refusal_b.haro:88: fPh = fPh + 180.0f * Float(Pow(140.0f / 180.0f, fT / 1.1f)) / fRate
+stzlib:libraries/stzlib/engine/rust/guard/stats_guard_e.haro:407: nWant = Float(Exp(0.1f - nX))
+stzlib:libraries/stzlib/engine/rust/guard/stats_guard_e.haro:409: nGot = 1f / (1f + nA * Float(Pow(nX, 2f * nB)))
+harness-vision:probes/board/board_judge.haro:272: return Float(Sqrt(fDx * fDx + fDy * fDy))
+harness-vision:probes/calibration/tie_by_codes.haro:233: return Float(Sqrt(fDx * fDx + fDy * fDy))
+harness-vision:probes/calibration/tie_picture.haro:65: fErr = Float(Sqrt(fDx * fDx + fDy * fDy))
+maqeen:lab/case_to_stl.haro:334: return Float(Cos(fA))
+maqeen:lab/case_to_stl.haro:338: return Float(Sin(fA))
+maqeen:lab/case_to_stl.haro:342: return Float(Sqrt(fA))
+testoor-book:examples/sound/tone.haro:20: nS = Floor(Float(Sin(Float(nI) * fStep)) * 8000.0f)

@@ -776,6 +776,9 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.85 is built** (D105, HF-194, stage 91): `haro check` ends with 1 when its report counts an error and 0 when it counts
   none -- a warning alone does not change it, a file outside the named file's folder counts only under `--all`, `--facts`
   stays 0 (HARO-CHECKEXIT-01, Takamba).
+  **v0.86 is built** (D107, HF-195, stage 92): in a `.haro` file `Sin`, `Cos`, `Sqrt`, `Pow` and the rest of the family answer
+  a float whenever an argument is a float, whatever the value -- `Sin(0.0f)` is the float 0; an integer or decimal argument
+  keeps its answer, a `.ring` file reads as Ring reads (HARO-MATHWHOLE-01, stzlib-math).
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text
