@@ -271,3 +271,30 @@ and others, *Mariposa* (2023). Sun and others, *Clover* (2023). Cutler and other
 Guaranteed Safe AI* (2024). Debenedetti and others, *Defeating Prompt Injections by Design* (2025). Odersky and others, *Tracking
 Capabilities for Safer Agents* (2026). The vericoding benchmark's figures are as its authors reported them in 2025; the desk ran
 none of it.
+
+## 10. Read again, 2026-12-19 -- two languages that ship their proofs (D108)
+
+RADAR-RATTLE-01 and RADAR-ALIENREAD-01, decided by this desk as D108. Nothing above is changed; this adds.
+
+| read | what it settled | what Haro takes |
+|---|---|---|
+| **Rattle** (Anthropic, research preview, 2026-12-17): Rust-like code with `requires` and `ensures`, obligations over its intermediate form (MIR) checked by its own proof assistant, backends proved down to x86-64 against a model of the machine | a verified system says what it guarantees only against a named trusted base, and lists its known holes on one page; the generator of obligations need not be trusted when a checker reads its output; a model is guided by naming the shortcuts it must not take | (a) `doc/THREAT.md` before the first `proved` verdict; (b) one named obligation per place a named refusal can arise; (c) a measure on a `while` in `total` code; (d) three of its holes closed by name; (e) the shortcuts named, and listed apart in `--facts` |
+| **Alien** (Yariv Sadan, MIT, 2026-12-02): an S-expression language whose compiler extracts Lean 4 definitions and theorems from pure code, with a proof-file audit and renderings in nine other syntaxes | an export to Lean is trustworthy only with an audit of what the proof rests on; a model of the code that gives a trapping path an arbitrary value proves nothing on that path; a rendering is checked only for parsing | (f) an export counts only on Lean's three standard axioms; (g) only a refusal-free function is exported; (h) the export tested against the VM on inputs from its contract |
+
+**Rattle's holes, and Haro's answer to each.**
+
+| Rattle's known hole | in Haro |
+|---|---|
+| a stale proof cache accepted a false statement | a certificate names every file's sha256, read before and after the proof; a difference is no certificate |
+| a file edited during a build | the same check |
+| a contract says less than it seems (a pattern binds a new name) | only `all` and `some` bind a name, and one already in scope is refused; EMPTY_CONTRACT (5.7 rule 1) refuses the vacuous clause |
+| a library that builds can hold an unproved contract | a proof lists what it rests on, carried forward (5.2) |
+| custom axioms whose meaning depends on build order | no `.haro` construct asserts without evidence (5.7 rule 2) |
+
+**Excluded.** Rattle's proof assistant, its dependent types and its machine model: Haro's claims stop at its VM (section 4).
+Alien's renderings in other syntaxes: nothing checks that a rendering means what its source means, and Haro is read in
+its one form (D67).
+
+**`doc/THREAT.md`, its headings.** What a proved verdict guarantees. What is trusted, by part. What is not guaranteed.
+Known holes. How it is tested. It is written with the first rung that emits `proved`, and a hole is added the day it is
+found.
