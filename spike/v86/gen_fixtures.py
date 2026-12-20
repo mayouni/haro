@@ -37,12 +37,8 @@ for k, fn in enumerate(['Sin', 'Sqrt', 'Pow', 'ATan2']):
     case(f'F{4 + k:02d}', f'a float answer is no integer: `iN = {call}` is refused, a float given to an i name',
          {'main.haro': f'iN = {call}\nprint "not reached"\n'}, ['TYPE_LETTER', 'given a float'], 1)
 
-case('K01', 'an integer argument keeps its answer: `Sqrt(4)` is the integer 2, and `1 + Sqrt(4)` is 3 (D107 (b))',
-     {'main.haro': 'iR = Sqrt(4)\niN = 1 + Sqrt(4)\nxP = Pow(2, 10)\niP = xP + 0\nprint iN\nprint iP\n'}, ['3\n1024\n'], 0)
-case('K02', 'an integer argument whose answer is whole is still no float: `fA = Sqrt(4)` is refused (D107 (b))',
-     {'main.haro': 'fA = Sqrt(4)\nprint "not reached"\n'}, ['TYPE_LETTER', 'given an integer'], 1)
-case('K03', 'a decimal argument keeps its answer: `Sqrt(4.0)` is the integer 2 (D107 (b))',
-     {'main.haro': 'iR = Sqrt(4.0)\nprint iR\n'}, ['2\n'], 0)
+# K01 to K03 pinned D107 (b), an integer or decimal argument keeping a whole answer as an integer. D109 (v0.87,
+# HARO-NUMBERFORMS-01 (a)) changed that answer to a float, and spike/v87/fixtures.json carries their new answers.
 case('K04', 'a fractional answer is a float as before: `Sin(0.5f)` and `Sqrt(2)`',
      {'main.haro': 'fA = Sin(0.5f)\nfB = Sqrt(2)\nprint fA\n'}, ['0.479425538604203\n'], 0)
 case('K05', 'a .ring file reads as Ring reads (D107 (c)): its `sin(x)` of a float passed from .haro is the integer 0, refused at an f name',
@@ -59,7 +55,8 @@ fx = {
               'value. An integer or decimal argument keeps its answer (an integer when whole), and a .ring file reads as Ring reads. '
               'Each case writes `files` into a folder of its own and runs `haro` with `args` there, on haro and on its checked build; '
               'it passes when the exit code is the fixture\'s and every `has` is in the output, and the two builds print the same '
-              'bytes (D41). Measured on v0.85 before the change: F01 to F07 fail, the K cases pass.'),
+              'bytes (D41). Measured on v0.85 before the change: F01 to F07 fail, the K cases pass. K01 to K03 were retired on '
+              '2026-12-21: D109 (v0.87) gives an integer or decimal argument a float answer, and v87/fixtures.json carries them.'),
     'cases': cases,
 }
 open(os.path.join(HERE, 'fixtures.json'), 'w', encoding='utf-8', newline='\n').write(json.dumps(fx, indent=1, ensure_ascii=False) + '\n')

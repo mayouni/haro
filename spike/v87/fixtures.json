@@ -1,0 +1,225 @@
+{
+ "rung": "v0.87",
+ "rows": [
+  "HARO-NUMBERFORMS-01"
+ ],
+ "about": "D109 (HARO-NUMBERFORMS-01 (a), stzlib-general 2026-12-20, routed by Central; the Principal 2026-12-21: \"Yes, build it\"): in a .haro file Sin, Cos, Tan, ASin, ACos, ATan, ATan2, SinH, CosH, TanH, Sqrt, Exp, Log, Log10 and Pow answer a float for every argument, whatever its value -- the type follows the call, never the value. One exception: Pow of an integer to a non-negative integer power is an exact integer, to 64 bits, then INTEGER_OVERFLOW. A .ring file reads as Ring reads. Supersedes v0.86's K01 to K03, which pinned the integer and decimal answers D107 kept. Each case writes `files` into a folder of its own and runs `haro` with `args` there, on haro and on its checked build; it passes when the exit code is the fixture's and every `has` is in the output, and the two builds print the same bytes (D41). Measured on v0.86 before the change: N01 to N06, P02, P03 and P05 fail; P01, P04 and K01 to K04 pass.",
+ "cases": [
+  {
+   "id": "N01",
+   "what": "stzlib-general's case: `fRatio * Sqrt(iN)` runs for every n from 2 to 16 (on v0.86: NUMBER_MIX at n = 4)",
+   "files": {
+    "main.haro": "fRatio = 0.5f\nfSum = 0.0f\nfor iN = 2 to 16\n    fSum = fSum + fRatio * Sqrt(iN)\nend\nprint \"ran to 16\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "ran to 16\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N02",
+   "what": "an integer argument whose answer is whole gives a float: `fA = Sqrt(4)` holds the float 2 (on v0.86: TYPE_LETTER)",
+   "files": {
+    "main.haro": "fA = Sqrt(4)\nfB = fA * 1.5f\nprint fB\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N03",
+   "what": "every function of the family gives a float at an integer or decimal argument where its answer is whole: Sin, Cos, Tan, ASin, ACos, ATan, SinH, CosH, TanH, Sqrt, Exp, Log, Log10, ATan2(0, 1), and Sqrt, Cos, Exp of a decimal (on v0.86: TYPE_LETTER at the first)",
+   "files": {
+    "main.haro": "fSin = Sin(0)\nfCos = Cos(0)\nfTan = Tan(0)\nfASin = ASin(0)\nfACos = ACos(1)\nfATan = ATan(0)\nfSinH = SinH(0)\nfCosH = CosH(0)\nfTanH = TanH(0)\nfSqrt = Sqrt(4)\nfExp = Exp(0)\nfLog = Log(1)\nfLog10 = Log10(1)\nfA = ATan2(0, 1)\nfD = Sqrt(4.0)\nfE = Cos(0.0)\nfG = Exp(0.0)\nprint \"all floats\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "all floats\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N04",
+   "what": "a float answer is no integer: `iN = Sqrt(4)` is refused, a float given to an i name (on v0.86: runs)",
+   "files": {
+    "main.haro": "iN = Sqrt(4)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given a float"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "N05",
+   "what": "a decimal argument gives a float: `iR = Sqrt(4.0)` is refused, a float given to an i name (on v0.86: runs)",
+   "files": {
+    "main.haro": "iR = Sqrt(4.0)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "TYPE_LETTER",
+    "given a float"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "N06",
+   "what": "an integer meets the answer only by asking: `1 + Sqrt(4)` is NUMBER_MIX, `1 + Integer(Sqrt(4))` is 3",
+   "files": {
+    "main.haro": "iN = 1 + Integer(Sqrt(4))\nprint iN\niM = 1 + Sqrt(4)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "3\n",
+    "NUMBER_MIX"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "P01",
+   "what": "Pow of an integer to a non-negative integer power stays an exact integer: `Pow(2, 10)` is 1024, `Pow(-2, 3)` is -8, `Pow(7, 0)` is 1, `Pow(0, 0)` is 1",
+   "files": {
+    "main.haro": "iA = Pow(2, 10)\niB = Pow(-2, 3)\niC = Pow(7, 0)\niD = Pow(0, 0)\nprint iA\nprint iB\nprint iC\nprint iD\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "1024\n-8\n1\n1\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "P02",
+   "what": "the exact integer reaches 64 bits: `Pow(2, 62)` is 4611686018427387904 and `Pow(3, 39)` 4052555153018976267 (on v0.86: floats, past 2^53)",
+   "files": {
+    "main.haro": "iA = Pow(2, 62)\niB = Pow(3, 39)\nprint iA\nprint iB\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "4611686018427387904\n4052555153018976267\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "P03",
+   "what": "past 64 bits is INTEGER_OVERFLOW: `Pow(2, 63)` (on v0.86: a float)",
+   "files": {
+    "main.haro": "iA = Pow(2, 63)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "INTEGER_OVERFLOW"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "P04",
+   "what": "an integer to a negative power is a float: `Pow(2, -1)` is 0.5, and `Pow(4, -1)` is no integer",
+   "files": {
+    "main.haro": "fA = Pow(2, -1)\nprint fA\niB = Pow(4, -1)\nprint \"not reached\"\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "0.5\n",
+    "TYPE_LETTER"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "P05",
+   "what": "a decimal base gives a float: `fA = Pow(2.0, 3)` holds the float 8 (on v0.86: TYPE_LETTER, an integer)",
+   "files": {
+    "main.haro": "fA = Pow(2.0, 3)\nprint fA\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "8\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K01",
+   "what": "a float argument gives a float as D107 ruled: `Sqrt(4.0f)` and `Pow(2.0f, 3)`",
+   "files": {
+    "main.haro": "fA = Sqrt(4.0f)\nfB = Pow(2.0f, 3)\nprint fA\nprint fB\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "2\n8\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K02",
+   "what": "a fractional answer is a float as before: `Sqrt(2)`",
+   "files": {
+    "main.haro": "fA = Sqrt(2)\nprint fA\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "1.4142135623730951\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K03",
+   "what": "a .ring file reads as Ring reads: its `sqrt(x)` of 4 answers the integer 2, given to an i name",
+   "files": {
+    "lib.ring": "func RSqrt x\n\treturn sqrt(x)\n",
+    "main.haro": "load \"lib.ring\"\niA = RSqrt(4)\nprint iA\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "2\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K04",
+   "what": "outside the domain is still R51: `Sqrt(-1)` and `Pow(0, -1)`",
+   "files": {
+    "main.haro": "try\n    fA = Sqrt(-1)\ncatch e\n    print \"one \" + e.Message()\nend\nfB = Pow(0, -1)\n"
+   },
+   "args": [
+    "main.haro"
+   ],
+   "has": [
+    "one ",
+    "R51"
+   ],
+   "exit": 1
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  "rows": [
   "HARO-MATHWHOLE-01"
  ],
- "about": "D107 (HARO-MATHWHOLE-01, stzlib-math 2026-12-17, routed by Central): in a .haro file Sin, Cos, Tan, ASin, ACos, ATan, ATan2, SinH, CosH, TanH, Sqrt, Exp, Log, Log10 and Pow answer a float whenever an argument is a float, whatever the value. An integer or decimal argument keeps its answer (an integer when whole), and a .ring file reads as Ring reads. Each case writes `files` into a folder of its own and runs `haro` with `args` there, on haro and on its checked build; it passes when the exit code is the fixture's and every `has` is in the output, and the two builds print the same bytes (D41). Measured on v0.85 before the change: F01 to F07 fail, the K cases pass.",
+ "about": "D107 (HARO-MATHWHOLE-01, stzlib-math 2026-12-17, routed by Central): in a .haro file Sin, Cos, Tan, ASin, ACos, ATan, ATan2, SinH, CosH, TanH, Sqrt, Exp, Log, Log10 and Pow answer a float whenever an argument is a float, whatever the value. An integer or decimal argument keeps its answer (an integer when whole), and a .ring file reads as Ring reads. Each case writes `files` into a folder of its own and runs `haro` with `args` there, on haro and on its checked build; it passes when the exit code is the fixture's and every `has` is in the output, and the two builds print the same bytes (D41). Measured on v0.85 before the change: F01 to F07 fail, the K cases pass. K01 to K03 were retired on 2026-12-21: D109 (v0.87) gives an integer or decimal argument a float answer, and v87/fixtures.json carries them.",
  "cases": [
   {
    "id": "F01",
@@ -106,49 +106,6 @@
     "given a float"
    ],
    "exit": 1
-  },
-  {
-   "id": "K01",
-   "what": "an integer argument keeps its answer: `Sqrt(4)` is the integer 2, and `1 + Sqrt(4)` is 3 (D107 (b))",
-   "files": {
-    "main.haro": "iR = Sqrt(4)\niN = 1 + Sqrt(4)\nxP = Pow(2, 10)\niP = xP + 0\nprint iN\nprint iP\n"
-   },
-   "args": [
-    "main.haro"
-   ],
-   "has": [
-    "3\n1024\n"
-   ],
-   "exit": 0
-  },
-  {
-   "id": "K02",
-   "what": "an integer argument whose answer is whole is still no float: `fA = Sqrt(4)` is refused (D107 (b))",
-   "files": {
-    "main.haro": "fA = Sqrt(4)\nprint \"not reached\"\n"
-   },
-   "args": [
-    "main.haro"
-   ],
-   "has": [
-    "TYPE_LETTER",
-    "given an integer"
-   ],
-   "exit": 1
-  },
-  {
-   "id": "K03",
-   "what": "a decimal argument keeps its answer: `Sqrt(4.0)` is the integer 2 (D107 (b))",
-   "files": {
-    "main.haro": "iR = Sqrt(4.0)\nprint iR\n"
-   },
-   "args": [
-    "main.haro"
-   ],
-   "has": [
-    "2\n"
-   ],
-   "exit": 0
   },
   {
    "id": "K04",
