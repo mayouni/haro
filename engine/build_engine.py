@@ -30,8 +30,26 @@ is done (2026-11-13: a branch build made there by the default was taken for the 
   python engine/build_engine.py --staging --build                 the Haro desk's staging copy, runtime/engine
 
 Each batch checks the free space on the drive first and stops below 11 GB (this machine freezes under pressure; a hook refuses builds
-under 10). What built and what did not is written to BUILT.txt in the folder, one line a domain.
+under 10). What built and what did not is written to BUILT.txt in the folder, one line a domain; a run rewrites the lines of what it
+built and keeps the others, so the file says what the folder holds.
+
+RUST GROUPS (HARO-ENGINE-RUSTBUILD-01, 2026-12-20; stzlib's engine/rust/S2-BUILD-SPEC.md, the stzlib-rust desk's specification):
+
+  python engine/build_engine.py --staging --build --rust=stz_text,stz_bits     these two from their Rust crates, every other domain by Zig
+  python engine/build_engine.py --staging --build --rust=all                   every group of engine/rust/GROUPS.tsv from Rust
+  python engine/build_engine.py --staging --build --rust=stz_bits stz_bits     this group alone, from Rust: a name after --build says
+                                                                               what the run builds, in either language
+
+The groups are read from the copy's engine/rust/GROUPS.tsv (group, crate folder, rustc target); a name not there is refused, and so is
+a toolchain whose rustc -V is not the pin (rustc 1.99.1), before anything is built. The Zig batches run first, over the domains not
+named in --rust; then one cargo build per group (--release --offline -j2, CARGO_TARGET_DIR=<folder>/rust-target, a gnullvm group
+linked by rust/tools/zig-cc-gnullvm.cmd). The library goes to zig-out/bin/<group>.dll; the Zig library it replaces is kept once in
+zig-out/zig-replaced/. BUILT.txt reads `built rust <sha256>` for it. GOING BACK: a build that does not name a group in --rust, and
+builds it (it is named after --build, or nothing is), moves its kept Zig library back to zig-out/bin, or deletes the Rust one where no
+Zig library was kept, so Zig's install writes its own; a group with no Zig domain (stz_agentslots) is then simply absent. Run the whole
+under a memory cap (jobcap.py): cargo starts compilers of its own.
 """
+import hashlib
 import io, os, shutil, subprocess, sys, tarfile, time
 
 STZLIB = r'D:\GitHub\stzlib'
@@ -39,9 +57,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DST = os.path.join(ROOT, 'runtime', 'engine')
 BACKEND = os.path.join(HERE, 'ring_api_haro.zig')
-KEEP = ('.zig-cache', 'zig-out', 'BUILT.txt', 'REF.txt')
+KEEP = ('.zig-cache', 'zig-out', 'BUILT.txt', 'REF.txt', 'rust-target')
 BATCH = 12
 FLOOR_GB = 11.0
+GNULLVM = 'x86_64-pc-windows-gnullvm'
+RUST_PIN = 'rustc 1.99.1'
 
 RPP_A = """
 
@@ -192,7 +212,127 @@ def patch_copy():
     return domains
 
 
-def build(domains):
+def read_built():
+    """BUILT.txt as it stands: group -> its record"""
+    p = os.path.join(DST, 'BUILT.txt')
+    out = {}
+    if os.path.exists(p):
+        for line in open(p, encoding='utf-8'):
+            if '\t' in line:
+                g, rec = line.rstrip('\r\n').split('\t', 1)
+                out[g] = rec
+    return out
+
+
+def write_built(results, order):
+    """this run's records over the ones it did not touch"""
+    rec = read_built()
+    rec.update(results)
+    with open(os.path.join(DST, 'BUILT.txt'), 'w', encoding='utf-8', newline='\n') as fh:
+        for g in order + sorted(k for k in rec if k not in order):
+            if g in rec:
+                fh.write(f'{g}\t{rec[g]}\n')
+
+
+def rust_groups():
+    """the copy's engine/rust/GROUPS.tsv: group -> (crate folder, target)"""
+    p = os.path.join(DST, 'rust', 'GROUPS.tsv')
+    table = {}
+    if os.path.exists(p):
+        for line in open(p, encoding='utf-8'):
+            if line.startswith('#') or not line.strip():
+                continue
+            g, folder, target = line.rstrip('\r\n').split('\t')
+            table[g] = (folder, target)
+    return table
+
+
+def rust_env():
+    env = dict(os.environ)
+    env['RUSTUP_TOOLCHAIN'] = env.get('STZ_RUST_TOOLCHAIN', 'stable')
+    env['RUSTUP_AUTO_INSTALL'] = '0'
+    env['CARGO_TARGET_DIR'] = os.path.join(DST, 'rust-target')
+    return env
+
+
+def cargo_bin(name):
+    return os.path.join(os.environ.get('USERPROFILE', ''), '.cargo', 'bin', name)
+
+
+def rust_toolchain():
+    """rustc -V, or None when it cannot run"""
+    try:
+        return subprocess.run([cargo_bin('rustc'), '-V'], env=rust_env(), capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return None
+
+
+def go_back(groups, before):
+    """S2-BUILD-SPEC section 4: each group that was built by Rust and is now built without it returns to Zig"""
+    bindir = os.path.join(DST, 'zig-out', 'bin')
+    kept = os.path.join(DST, 'zig-out', 'zig-replaced')
+    back = {}
+    for g in groups:
+        k = os.path.join(kept, g + '.dll')
+        live = os.path.join(bindir, g + '.dll')
+        if os.path.exists(k):
+            if os.path.exists(live):
+                os.remove(live)
+            shutil.move(k, live)
+            back[g] = 'kept Zig library restored'
+        elif before.get(g, '').startswith('built rust') and os.path.exists(live):
+            os.remove(live)
+            back[g] = 'Rust library deleted'
+    for g, what in back.items():
+        print(f'{g}\tback to Zig: {what}', flush=True)
+    return back
+
+
+def rust_build(groups, before):
+    """S2-BUILD-SPEC section 3, its appendix's function, one cargo build a group; a Rust library over a Rust one is not kept as Zig"""
+    rust = os.path.join(DST, 'rust')
+    table = rust_groups()
+    env = rust_env()
+    bindir = os.path.join(DST, 'zig-out', 'bin')
+    kept = os.path.join(DST, 'zig-out', 'zig-replaced')
+    os.makedirs(kept, exist_ok=True)
+    results = {}
+    for g in groups:
+        folder, target = table[g]
+        gb = free_gb(DST)
+        if gb < FLOOR_GB:
+            print(f'STOPPED before {g}: {gb:.1f} GB free, under the {FLOOR_GB:.0f} GB floor', flush=True)
+            results[g] = 'not built (disk)'
+            continue
+        cmd = [cargo_bin('cargo'), 'build', '--release', '--offline', '-j2', '-p', g]
+        genv = dict(env)
+        if target == GNULLVM:
+            cmd += ['--target', GNULLVM]
+            genv['CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER'] = os.path.join(rust, 'tools', 'zig-cc-gnullvm.cmd')
+            out = os.path.join(DST, 'rust-target', GNULLVM, 'release', g + '.dll')
+        else:
+            out = os.path.join(DST, 'rust-target', 'release', g + '.dll')
+        t0 = time.time()
+        r = subprocess.run(cmd, cwd=rust, env=genv, capture_output=True, timeout=7200)
+        dt = time.time() - t0
+        if r.returncode != 0 or not os.path.exists(out):
+            results[g] = 'FAILED'
+            print(f'{g}\tFAILED\t{dt:.0f} s\n' + r.stderr.decode('utf-8', 'replace')[-800:], flush=True)
+            continue
+        live = os.path.join(bindir, g + '.dll')
+        was_rust = before.get(g, '').startswith('built rust')
+        if os.path.exists(live) and not was_rust and not os.path.exists(os.path.join(kept, g + '.dll')):
+            shutil.move(live, os.path.join(kept, g + '.dll'))
+        shutil.copyfile(out, live)
+        sha = hashlib.sha256(open(live, 'rb').read()).hexdigest()
+        results[g] = 'built rust ' + sha
+        print(f'{g}\tbuilt rust {sha}\t{dt:.0f} s', flush=True)
+    return results
+
+
+def build(domains, rust=(), back=()):
+    before = read_built()
+    went = go_back(back, before)
     zig_env = dict(os.environ)
     zig_env['ZIG_GLOBAL_CACHE_DIR'] = os.path.join(ROOT, 'runtime', 'zig-global')
     results = {}
@@ -217,12 +357,19 @@ def build(domains):
         tail = r.stderr.decode('utf-8', 'replace')[-600:] if r.returncode != 0 else ''
         print(f'batch {k // BATCH + 1}: {",".join(batch)} -- exit {r.returncode}, {dt:.0f} s, {free_gb(DST):.1f} GB free'
               + (f'\n{tail}' if tail else ''), flush=True)
-    with open(os.path.join(DST, 'BUILT.txt'), 'w') as fh:
-        for d in domains:
-            fh.write(f'{d}\t{results.get(d, "not built")}\n')
+    for d in domains:
+        results.setdefault(d, 'not built')
+    for g in went:
+        if g not in domains:
+            results[g] = 'absent (back to Zig: no Zig domain)'
     nb = sum(1 for v in results.values() if v == 'built')
-    print(f'ENGINE {nb} of {len(domains)} domains built in {time.time() - t_all:.0f} s; ' + os.path.join(DST, 'BUILT.txt'))
-    return 0 if nb == len(domains) else 1
+    rres = rust_build(list(rust), before) if rust else {}
+    results.update(rres)
+    write_built(results, list(domains) + list(rust))
+    nr = sum(1 for v in rres.values() if v.startswith('built rust'))
+    print(f'ENGINE {nb} of {len(domains)} domains built by Zig, {nr} of {len(rust)} groups by Rust, in {time.time() - t_all:.0f} s; '
+          + os.path.join(DST, 'BUILT.txt'))
+    return 0 if nb == len(domains) and nr == len(rust) else 1
 
 
 def a_folder(text):
@@ -240,7 +387,8 @@ def main():
     if any(a in ('-h', '--help', '/?') for a in sys.argv[1:]):
         print(__doc__)
         return 0
-    unknown = [a for a in sys.argv[1:] if a.startswith('-') and a not in ('--build', '--staging') and not a.startswith(('--ref=', '--dst='))]
+    unknown = [a for a in sys.argv[1:] if a.startswith('-') and a not in ('--build', '--staging')
+               and not a.startswith(('--ref=', '--dst=', '--rust='))]
     if unknown:
         print('build_engine: not an option here: ' + ' '.join(unknown) + ' -- `--help` lists them; nothing was done')
         return 2
@@ -263,15 +411,38 @@ def main():
         print('build_engine: --dst= names no folder, or names the staging folder (say --staging for that); nothing was done')
         return 2
     names = [a for a in sys.argv[1:] if not a.startswith('--')]
+    rust_arg = [a[7:] for a in sys.argv[1:] if a.startswith('--rust=')]
+    if rust_arg and '--build' not in sys.argv[1:]:
+        print('build_engine: --rust is read with --build; nothing was done')
+        return 2
     if not os.path.isdir(STZLIB):
         print('SKIP: no stzlib at ' + STZLIB)
         return 0
     copy_sources(ref)
     domains = patch_copy()
+    table = rust_groups()
+    rust = []
+    for a in rust_arg:
+        rust += [g.strip() for g in a.split(',') if g.strip()]
+    if rust == ['all']:
+        rust = sorted(table)
+    unknown = [g for g in rust if g not in table]
+    if unknown:
+        print('build_engine: not a Rust group of engine/rust/GROUPS.tsv: ' + ' '.join(unknown) + '; nothing was built')
+        return 2
+    if rust:
+        v = rust_toolchain()
+        if not v or not v.startswith(RUST_PIN + ' '):
+            print(f'build_engine: the toolchain reports {v!r}, not {RUST_PIN}; nothing was built')
+            return 2
     if names:
-        domains = [d for d in domains if d in names]
+        rust = [g for g in rust if g in names]
+    every = list(dict.fromkeys(domains + sorted(table)))
+    built_here = [g for g in every if not names or g in names]
+    back = [g for g in built_here if g not in rust]
+    domains = [d for d in domains if d in built_here and d not in rust]
     if '--build' in sys.argv:
-        return build(domains)
+        return build(domains, rust, back)
     print('copy at: ' + DST)
     return 0
 
