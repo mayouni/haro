@@ -1,0 +1,122 @@
+# HARO-NUMBERFORMS-01 (a) (D109), the estate count. Read from the text by spike/v87/count_math.py; see its docstring for the kinds.
+# Run-time check (spike/v87/estate_run.py): eight stzlib narrated tests that reach a changed call, v0.86 against v0.87, the same exit code and last line on all eight.
+# D109 estate count, read from the text: stzlib origin/main 66cd931e9, the others at HEAD
+stzlib           UNCHANGED  253  TO_I    0  EQ    0  TO_F    1  WRAPPED    3  OPEN   46
+harness-vision   UNCHANGED    3  TO_I    0  EQ    0  TO_F    0  WRAPPED    0  OPEN    0
+maqeen           UNCHANGED    3  TO_I    0  EQ    0  TO_F    0  WRAPPED    0  OPEN    0
+testoor-book     UNCHANGED    1  TO_I    0  EQ    0  TO_F    0  WRAPPED    0  OPEN    0
+haro             UNCHANGED    4  TO_I    0  EQ    0  TO_F    0  WRAPPED    0  OPEN   26
+
+# TO_I calls
+
+
+# EQ calls
+
+
+# TO_F calls
+stzlib:libraries/stzlib/engine/rust/guard/neural_guard_c.haro:476: fNorm = Sqrt(NcDot(vMean, vMean))
+
+# WRAPPED calls
+stzlib:libraries/stzlib/base/number/stzMatrix.haro:4676: nLenCf = Float(Sqrt(nLenCf))
+stzlib:libraries/stzlib/base/test/math/plane_path_narrated.haro:158: return Float(Sqrt(vP[1] * vP[1] + vP[2] * vP[2]))
+stzlib:libraries/stzlib/engine/rust/guard/stats_guard_e.haro:377: nD = Float(Sqrt(nDx * nDx + nDy * nDy))
+
+# OPEN calls
+stzlib:libraries/stzlib/base/common/stzFuncs.haro:5381: return Sqrt(nS)
+stzlib:libraries/stzlib/base/common/stzSmallFuncs.haro:769: nFactor = Pow(10, nDec)
+stzlib:libraries/stzlib/base/gpu/stzGpu.haro:54: nN = Sqrt(nSs)
+stzlib:libraries/stzlib/base/gpu/stzGpu.haro:2503: nDm = Floor(Sqrt(pxDims[1] * pxDims[2]))
+stzlib:libraries/stzlib/base/gpu/stzGpu.haro:2504: nNm = Floor(Sqrt(pxCounts[1] * pxCounts[2]))
+stzlib:libraries/stzlib/base/list/stzWCondition.haro:894: return Sqrt(this._Num(xArgs[1]))
+stzlib:libraries/stzlib/base/number/stzMatrix.haro:1253: return Sqrt(nS)
+stzlib:libraries/stzlib/base/number/stzMatrix.haro:1579: @xContent[i][j] = Pow(@xContent[i][j], xN)
+stzlib:libraries/stzlib/base/number/stzRandom.haro:1057: return Pow(10, $nRandomRound)
+stzlib:libraries/stzlib/base/regex/stzNumbrex.haro:830: nSqrt = Sqrt(pxNum)
+stzlib:libraries/stzlib/base/regex/stzNumbrex.haro:851: nSqrt = Sqrt(pxNum)
+stzlib:libraries/stzlib/base/regex/stzNumbrex.haro:882: nSqrt = Sqrt(pxNum)
+stzlib:libraries/stzlib/base/regex/stzNumbrex.haro:1184: nSqrt = Sqrt(pxNum)
+stzlib:libraries/stzlib/base/regex/stzNumbrex.haro:1261: nFactor = Pow(10, nDecimals)
+stzlib:libraries/stzlib/base/string/stzStringEncoder.haro:257: if xN & Pow(2, b)
+stzlib:libraries/stzlib/base/string/stzStringEncoder.haro:287: nVal += Pow(2, nByteLen - j)
+stzlib:libraries/stzlib/base/test/faculty/_measure_d1shape.haro:79: nP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - nLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - nLse)
+stzlib:libraries/stzlib/base/test/faculty/_measure_d1shape.haro:79: nP = Exp(StzEngineNeuralLogitAt(FirstId(vOpt[i])) - nLse) + Exp(StzEngineNeuralLogitAt(FirstId(tCap)) - nLse)
+stzlib:libraries/stzlib/base/test/gpu/gpu_convolve_narrated.haro:79: vSig + (_A(_A(_A(_A(Sin(_A(i, "*", 0.0137)), "*", 0.6), "+", _A(Sin(_A(i, "*", 0.211)), "*", 0.3)), "+", _Q(((i * 7919) % 101), 101.0)), "-", 0.5))
+stzlib:libraries/stzlib/base/test/gpu/gpu_convolve_narrated.haro:79: vSig + (_A(_A(_A(_A(Sin(_A(i, "*", 0.0137)), "*", 0.6), "+", _A(Sin(_A(i, "*", 0.211)), "*", 0.3)), "+", _Q(((i * 7919) % 101), 101.0)), "-", 0.5))
+stzlib:libraries/stzlib/base/test/gpu/gpu_f16_narrated.haro:135: return _Q(nN, Sqrt(_A(nNa, "*", nNb)))
+stzlib:libraries/stzlib/base/test/gpu/gpu_ops_narrated.haro:391: xE = Exp(_A(xS[i], "-", nMax))
+stzlib:libraries/stzlib/base/test/gpu/gpu_scene_narrated.haro:93: nSag = _A(25, "*", (_A(1, "-", Cos(_Q(3.14159265358979, nSegC)))))
+stzlib:libraries/stzlib/base/test/gpu/gpu_umap_knn_foundry_narrated.haro:106: xX + _A(_A(_A(((i - 1) % 4), "*", 4), "*", ((_A(t, "+", (i - 1) % 4)) % 2)), "+", _A(Sin(_A(_A(i, "*", 0.731), "+", _A(t, "*", 1.37))), "*", 0.5))
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:155: return Log10(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:158: return Log(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:161: return TanH(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:164: return ATan(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:167: return CosH(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:170: return SinH(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:173: return ATan2(xY, xX)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:176: return ACos(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:179: return ASin(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:182: return Tan(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:185: return Cos(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:188: return Sin(xN)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:191: return Exp(xN) # #TODO What's the difference with pow() ?
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:194: return Pow(xN, nPower)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:197: return Pow(xN, nPower)
+stzlib:libraries/stzlib/core/common/stkRingFuncs.haro:276: return Sqrt(xN)
+stzlib:libraries/stzlib/core/common/stkRingStdFuncs.haro:93: for i = 2 to Sqrt(nNum)
+stzlib:libraries/stzlib/core/number/stkSciNumber.haro:92: nResult = @nBase * Pow(10, @nExp)
+stzlib:libraries/stzlib/core/test/stkNumberTest.haro:285: ? Log10(10)
+stzlib:libraries/stzlib/engine/rust/guard/graph_force_gpu_probe.haro:44: nSum = nSum + Sqrt(nDx * nDx + nDy * nDy)
+stzlib:libraries/stzlib/engine/rust/guard/neural_guard_g.haro:310: return Sqrt(nS)
+stzlib:libraries/stzlib/engine/rust/tools/perceive_sound.haro:28: nHz = Floor(Sqrt(nLow * nHigh))
+haro:spike/v44/cases/Q02.haro:3: for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]
+haro:spike/v44/cases/Q02.haro:3: for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]
+haro:spike/v44/cases/Q02.haro:3: for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]
+haro:spike/v44/cases/Q02.haro:3: for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]
+haro:spike/v44/cases/Q02.haro:3: for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]
+haro:spike/v44/cases/Q02.haro:3: for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]
+haro:spike/v44/cases/Q02.haro:3: for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]
+haro:spike/v44/cases/Q02.haro:11: ? Sqrt(0)
+haro:spike/v44/cases/Q02.haro:14: ? Sqrt(-0.0)
+haro:spike/v44/cases/Q02.haro:16: ? ACos(1)
+haro:spike/v44/cases/Q04.haro:3: nX = Exp(1000)
+haro:spike/v79/cases/b/b05.haro:4: xR = ACos(xA)
+haro:spike/v79/cases/b/b05.haro:10: xR = ASin(xA)
+haro:spike/v79/cases/b/b05.haro:12: xR = ATan(xA)
+haro:spike/v79/cases/b/b05.haro:13: xR = ATan2(xA, xA)
+haro:spike/v79/cases/b/b05.haro:34: xR = Cos(xA)
+haro:spike/v79/cases/b/b05.haro:35: xR = CosH(xA)
+haro:spike/v79/cases/b/b05.haro:51: xR = Exp(xA)
+haro:spike/v79/cases/b/b05.haro:140: xR = Log(xA)
+haro:spike/v79/cases/b/b05.haro:141: xR = Log10(xA)
+haro:spike/v79/cases/b/b05.haro:170: xR = Pow(xA, xA)
+haro:spike/v79/cases/b/b05.haro:240: xR = Sin(xA)
+haro:spike/v79/cases/b/b05.haro:241: xR = SinH(xA)
+haro:spike/v79/cases/b/b05.haro:244: xR = Sqrt(xA)
+haro:spike/v79/cases/b/b05.haro:259: xR = Tan(xA)
+haro:spike/v79/cases/b/b05.haro:260: xR = TanH(xA)
+
+# run-time check
+excursions/invariants_narrated.haro: AGREE
+    v0.86 exit 0: STATUS: FAILED
+    v0.87 exit 0: STATUS: FAILED
+gpu/gpu_f16_narrated.haro: AGREE
+    v0.86 exit 0: Executed in 3.161 second(s)
+    v0.87 exit 0: Executed in 2.438 second(s)
+gpu/gpu_fuzz_narrated.haro: AGREE
+    v0.86 exit 0: Executed in 6.14 second(s)
+    v0.87 exit 0: Executed in 5.057 second(s)
+graphics/graph_force_gpu_narrated.haro: AGREE
+    v0.86 exit 0: Executed in 15.029 second(s)
+    v0.87 exit 0: Executed in 14.183 second(s)
+math/m7_engine_narrated.haro: AGREE
+    v0.86 exit 0: ==============================================================
+    v0.87 exit 0: ==============================================================
+math/plane_path_narrated.haro: AGREE
+    v0.86 exit 0: ==============================================================
+    v0.87 exit 0: ==============================================================
+regex/softanzuter_s1_narrated.haro: AGREE
+    v0.86 exit 0: STATUS: OK
+    v0.87 exit 0: STATUS: OK
+stats/spc_narrated.haro: AGREE
+    v0.86 exit 0: STATUS: OK
+    v0.87 exit 0: STATUS: OK

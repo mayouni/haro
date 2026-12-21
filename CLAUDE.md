@@ -779,6 +779,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.86 is built** (D107, HF-195, stage 92): in a `.haro` file `Sin`, `Cos`, `Sqrt`, `Pow` and the rest of the family answer
   a float whenever an argument is a float, whatever the value -- `Sin(0.0f)` is the float 0; an integer or decimal argument
   keeps its answer, a `.ring` file reads as Ring reads (HARO-MATHWHOLE-01, stzlib-math).
+  **v0.87 is built** (D109, HF-196, stage 93): in a `.haro` file the family answers a float for every argument, whatever
+  its value -- `Sqrt(4)` is the float 2; `Pow` of an integer to a non-negative integer power is the exact integer, to 64
+  bits, then INTEGER_OVERFLOW; a `.ring` file reads as Ring reads (HARO-NUMBERFORMS-01 (a), stzlib-general). Ask for an
+  integer: `Integer(Sqrt(16))`. Write `iN += 1`, not `iN++`: `++` at a line's end is read with the next line (HARO-PLUSPLUS-01).
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text
