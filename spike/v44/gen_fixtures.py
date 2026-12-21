@@ -62,9 +62,12 @@ CASES = [
         T + 'for tE in ["Log(-1)", "Log(0)", "Log10(0)", "ACos(2)", "ASin(2)", "Pow(-8, 0.5)", "Pow(0, -1)", "Sqrt(-3)"]',
         T * 2 + 'try', T * 3 + 'Eval("x = " + tE)', T * 3 + '? tE + " answered"', T * 2 + 'catch e', T * 3 + '? tE + " " + e.Code()', T * 2 + 'done',
         T + 'next',
-        T + '? Sqrt(0)', T + '? Pow(-8, 3)', T + '? Pow(0, 0)', T + '? Sqrt(-0.0)', T + '? Pow(2, 2000)', T + '? ACos(1)'],
+        T + '? Sqrt(0)', T + '? Pow(-8, 3)', T + '? Pow(0, 0)', T + '? Sqrt(-0.0)', T + '? Pow(2.0f, 2000)', T + '? ACos(1)'],
      ['Log(-1) R51', 'Log(0) R51', 'Log10(0) R51', 'ACos(2) R51', 'ASin(2) R51', 'Pow(-8, 0.5) R51', 'Pow(0, -1) R51', 'Sqrt(-3) R51',
       '0', '-512', '1', '0', 'inf', '0']),
+    # Q02 CHANGED AFTER ITS COURT SPOKE, 2026-12-21 (v0.87, D109): `Pow(2, 2000)` became `Pow(2.0f, 2000)`. Two integers to a
+    # non-negative power are an exact integer in .haro code now, so 2^2000 is INTEGER_OVERFLOW (v87's P03); the case asks what it
+    # asked -- a float past its range is inf -- with a float base. cases/Q02.haro is edited by hand, as this generator writes an older form.
     # Q02 RE-SPELLED AFTER ITS COURT SPOKE, 2026-11-09 (v0.48): its expressions are eval'd in a .haro program, which spells a built-in as
     # the Principal ruled (Log, ACos, Pow); the case asks what it asked.
     ('Q03', 'P2', 'a NaN is unordered in a .ring file: Ring\'s answers', '.ring', [

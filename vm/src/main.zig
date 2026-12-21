@@ -5399,12 +5399,35 @@ pub const VM = struct {
         return if (r <= INT_EXACT) Value.int(@intCast(r)) else Value.num(@floatFromInt(r));
     }
 
-    /// v0.86 (D107, HARO-MATHWHOLE-01): in .haro code a float argument keeps a float answer, whatever the value --
-    /// `Sin(0.0f)` is the float 0, so `2.0f * Sin(0.0f)` multiplies. An integer or decimal argument, and every
-    /// .ring file, keep `narrow`: a whole answer is an integer, as Ring reads a number.
-    inline fn mathOut(self: *VM, pc: u32, d: f64, float_in: bool) Value {
-        if (float_in and self.strictAt(pc)) return Value.num(d);
+    /// v0.87 (D109, HARO-NUMBERFORMS-01 (a)): in .haro code the family answers a float for every argument, whatever
+    /// its value -- `Sqrt(4)` is the float 2 as `Sqrt(2)` is a float, so the type follows the call and never the value
+    /// (v0.86, D107, had done so for a float argument only). Pow of an integer to a non-negative integer power is
+    /// the one exception, answered exactly by `powExact`. Every .ring file keeps `narrow`: a whole answer is an
+    /// integer, as Ring reads a number.
+    inline fn mathOut(self: *VM, pc: u32, d: f64) Value {
+        if (self.strictAt(pc)) return Value.num(d);
         return narrow(d);
+    }
+
+    /// v0.87 (D109): in .haro code `Pow(i, j)` of two integers with j >= 0 is the exact integer, to 64 bits; past
+    /// them null, for INTEGER_OVERFLOW. Not called for a .ring file or any other pair of arguments.
+    fn powExact(base: i64, exp: i64) ?i64 {
+        var r: i64 = 1;
+        var b = base;
+        var e = exp;
+        while (e > 0) : (e >>= 1) {
+            if (e & 1 == 1) {
+                const m = @mulWithOverflow(r, b);
+                if (m[1] != 0) return null;
+                r = m[0];
+            }
+            if (e > 1) {
+                const q = @mulWithOverflow(b, b);
+                if (q[1] != 0) return null;
+                b = q[0];
+            }
+        }
+        return r;
     }
 
     inline fn narrow(d: f64) Value {
@@ -8144,7 +8167,7 @@ pub const VM = struct {
                     },
                     .ceil => out = narrow(@ceil(asF64(regs[A]))),
                     .floor => out = narrow(@floor(asF64(regs[A]))),
-                    .sqrt => out = self.mathOut(pc, @sqrt(asF64(regs[A])), regs[A].tag == .num),
+                    .sqrt => out = self.mathOut(pc, @sqrt(asF64(regs[A]))),
                     .strcmp => {
                         const x = strOf(regs[A]);
                         if (regs[A + 1].tag != .str) {
@@ -8307,20 +8330,28 @@ pub const VM = struct {
                     },
                     .clock => out = Value.int(clock()),
                     .clockspersecond => out = Value.int(clocks_per_sec),
-                    .sin => out = self.mathOut(pc, libm1("sin", asF64(regs[A])), regs[A].tag == .num),
-                    .cos => out = self.mathOut(pc, libm1("cos", asF64(regs[A])), regs[A].tag == .num),
-                    .tan => out = self.mathOut(pc, libm1("tan", asF64(regs[A])), regs[A].tag == .num),
-                    .asin => out = self.mathOut(pc, libm1("asin", asF64(regs[A])), regs[A].tag == .num),
-                    .acos => out = self.mathOut(pc, libm1("acos", asF64(regs[A])), regs[A].tag == .num),
-                    .atan => out = self.mathOut(pc, libm1("atan", asF64(regs[A])), regs[A].tag == .num),
-                    .atan2 => out = self.mathOut(pc, libm2("atan2", asF64(regs[A]), asF64(regs[A + 1])), regs[A].tag == .num or regs[A + 1].tag == .num),
-                    .sinh => out = self.mathOut(pc, libm1("sinh", asF64(regs[A])), regs[A].tag == .num),
-                    .cosh => out = self.mathOut(pc, libm1("cosh", asF64(regs[A])), regs[A].tag == .num),
-                    .tanh => out = self.mathOut(pc, libm1("tanh", asF64(regs[A])), regs[A].tag == .num),
-                    .log => out = self.mathOut(pc, libm1("log", asF64(regs[A])), regs[A].tag == .num),
-                    .log10 => out = self.mathOut(pc, libm1("log10", asF64(regs[A])), regs[A].tag == .num),
-                    .exp => out = self.mathOut(pc, libm1("exp", asF64(regs[A])), regs[A].tag == .num),
-                    .pow => out = self.mathOut(pc, libm2("pow", asF64(regs[A]), asF64(regs[A + 1])), regs[A].tag == .num or regs[A + 1].tag == .num),
+                    .sin => out = self.mathOut(pc, libm1("sin", asF64(regs[A]))),
+                    .cos => out = self.mathOut(pc, libm1("cos", asF64(regs[A]))),
+                    .tan => out = self.mathOut(pc, libm1("tan", asF64(regs[A]))),
+                    .asin => out = self.mathOut(pc, libm1("asin", asF64(regs[A]))),
+                    .acos => out = self.mathOut(pc, libm1("acos", asF64(regs[A]))),
+                    .atan => out = self.mathOut(pc, libm1("atan", asF64(regs[A]))),
+                    .atan2 => out = self.mathOut(pc, libm2("atan2", asF64(regs[A]), asF64(regs[A + 1]))),
+                    .sinh => out = self.mathOut(pc, libm1("sinh", asF64(regs[A]))),
+                    .cosh => out = self.mathOut(pc, libm1("cosh", asF64(regs[A]))),
+                    .tanh => out = self.mathOut(pc, libm1("tanh", asF64(regs[A]))),
+                    .log => out = self.mathOut(pc, libm1("log", asF64(regs[A]))),
+                    .log10 => out = self.mathOut(pc, libm1("log10", asF64(regs[A]))),
+                    .exp => out = self.mathOut(pc, libm1("exp", asF64(regs[A]))),
+                    .pow => {
+                        if (regs[A].tag == .int and regs[A + 1].tag == .int and regs[A + 1].p.i >= 0 and self.strictAt(pc)) {
+                            const r = powExact(regs[A].p.i, regs[A + 1].p.i) orelse {
+                                self.pending = self.haroMsg("Error (INTEGER_OVERFLOW) : Pow({d}, {d}) leaves 64 bits", .{ regs[A].p.i, regs[A + 1].p.i });
+                                continue :dispatch .raise;
+                            };
+                            out = Value.int(r);
+                        } else out = self.mathOut(pc, libm2("pow", asF64(regs[A]), asF64(regs[A + 1])));
+                    },
                     .direxists => out = Value.int(if (dirExists(self.zpath(strOf(regs[A])))) 1 else 0),
                     .currentdir => {
                         var buf: [4096]u8 = undefined;

@@ -12,6 +12,6 @@ func f
 	? Pow(-8, 3)
 	? Pow(0, 0)
 	? Sqrt(-0.0)
-	? Pow(2, 2000)
+	? Pow(2.0f, 2000)
 	? ACos(1)
 end

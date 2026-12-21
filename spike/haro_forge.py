@@ -4494,6 +4494,26 @@ def stage92():
     return 0
 
 
+V87_COURT = os.path.join(HERE, 'v87', 'court.py')
+
+
+def stage93():
+    """Haro v0.87 (D109; v87/GRAMMAR.md; HARO-NUMBERFORMS-01 (a), stzlib-general): in a .haro file the math family answers a float
+    for every argument, whatever its value -- the type follows the call, never the value; Pow of an integer to a non-negative
+    integer power is an exact integer to 64 bits, then INTEGER_OVERFLOW; a .ring file reads as Ring reads. v87/court.py on haro
+    and its checked build."""
+    print('stage 93 -- the family answers a float whatever the value: v87/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V87_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.87:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.87 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -4825,5 +4845,7 @@ if __name__ == '__main__':
         failures += stage91()
     if stage in (None, 92) and os.path.exists(V86_COURT):
         failures += stage92()
+    if stage in (None, 93) and os.path.exists(V87_COURT):
+        failures += stage93()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)
