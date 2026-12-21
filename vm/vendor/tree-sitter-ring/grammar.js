@@ -730,11 +730,26 @@ module.exports = grammar({
 				seq(choice("-", "+", "~", "!", keyword("not")), $._expression),
 			),
 
+		// Haro's change (HARO-PLUSPLUS-01, v0.88): a name the scanner demotes from `to`, `in`, `from` or `step` -- in any case, so
+		// `iN` -- is a postfix target as it is an assignment's, a call's and a subscript's. Without it `iN++` had no postfix
+		// reading, and GLR read the two `+` apart with the next line's first word: `iN++` then `else` was `iN + +else`.
 		postfix_expression: ($) =>
-			prec.left(PREC.CALL, seq(choice($.identifier, $.member_expression, $.subscript_expression), choice("++", "--"))),
+			prec.left(
+				PREC.CALL,
+				seq(
+					choice($.identifier, alias($._demoted_ident, $.identifier), $.member_expression, $.subscript_expression),
+					choice("++", "--"),
+				),
+			),
 
 		_stmt_postfix_expression: ($) =>
-			prec.left(PREC.CALL, seq(choice($.identifier, $.member_expression, $.subscript_expression), choice("++", "--"))),
+			prec.left(
+				PREC.CALL,
+				seq(
+					choice($.identifier, alias($._demoted_ident, $.identifier), $.member_expression, $.subscript_expression),
+					choice("++", "--"),
+				),
+			),
 
 		// The `call` keyword — used as an expression to call an anonymous
 		// function or execute a block (ring_parser_factor in

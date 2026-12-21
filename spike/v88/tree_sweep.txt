@@ -1,0 +1,14 @@
+# tree sweep: stzlib origin/main 5c7b290f2 and the others at HEAD; old D:/GitHub/haro/runtime/v88/haro087.exe; new D:/GitHub/haro/runtime/v88/fast/bin/haro.exe
+DIFFER D:\GitHub\_hwc\spike/f_v08.haro
+  old 97:   expression_statement 249..258
+  new 97:   expression_statement 249..254
+DIFFER D:\GitHub\_hwc\spike/f_v10.haro
+  old 97:   expression_statement 606..615
+  new 97:   expression_statement 606..611
+DIFFER D:\GitHub\haro\spike/f_v08.haro
+  old 97:   expression_statement 249..258
+  new 97:   expression_statement 249..254
+DIFFER D:\GitHub\haro\spike/f_v10.haro
+  old 97:   expression_statement 606..615
+  new 97:   expression_statement 606..611
+files 8887: same 8882, differ 4, unread by both 1

@@ -32,3 +32,11 @@ which until then lexed as a name (`1e3`) or as a number and a name (`1.5e3`), an
 by D64 and a `.ring` file refuses it by name (`vm/src/numlit.zig`). `src/` was regenerated with tree-sitter 0.25.10 (release
 tree-sitter-windows-x64.gz, 5,413,120 bytes, sha256 c940b471683b9cd89b9efbe8697e14b5244cc09d2e2b889d04c9c76eea1a8db3), which first
 regenerated the unchanged grammar byte for byte. `spike/v84/GRAMMAR.md` has the rule.
+
+## Haro's change: a demoted name takes `++` and `--` (2026-12-21, HARO-PLUSPLUS-01, v0.88)
+
+The scanner demotes a word that lowercases to `to`, `in`, `from` or `step` into a name (`_demoted_ident`), and every rule that takes a
+name took it -- except `postfix_expression` and `_stmt_postfix_expression`. So `iN++` had no postfix reading, and GLR read the two `+`
+apart with the next line's first word: `iN++` then `else` was `iN + +else`. Both rules now take `alias($._demoted_ident, $.identifier)`.
+`src/` was regenerated with tree-sitter 0.25.10 (runtime/tools/tree-sitter.exe, sha256 742f962b7ba2c50c...), which first regenerated
+the unchanged grammar byte for byte. `spike/v88/fixtures.json` has the cases.
