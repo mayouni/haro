@@ -1,5 +1,10 @@
 """Haro v0.89 (S1 of doc/SYMBOLS.md, D111 (b), HARO-SYMBOL-RETIRE-01): named arguments and defaults. The fixtures, written before any code.
 
+Changed after the court spoke, said so: F04 named an object `oK`, the keyword `ok` in another case, and F15 wrote `def N()`, which has no
+parentheses since v0.55. Both refused the case before what it asks. Added with the code: F30, which
+reading an Eval's text by a file's rules gave, F31, F32 (memory), and in F21 the call shown as it
+was written; F24 runs without its root's own image, since a second run of the court found one.
+
   python spike/v89/gen_fixtures.py
 """
 import json
@@ -12,8 +17,9 @@ J = ('func J(pvParts)\n\ttAll = ""\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 
      '\tend\n\treturn tAll\nend\n')
 
 
-def case(cid, what, main, has, exit_code=0, files=None, runs=None, lacks=None, env=None):
-    """`runs`: the commands, in order, in the case's folder (one run of main.haro when absent); the exit code is the last one's"""
+def case(cid, what, main, has, exit_code=0, files=None, runs=None, lacks=None, env=None, peak_mb=None):
+    """`runs`: the commands, in order, in the case's folder (one run of main.haro when absent); the exit code is the last one's; `peak_mb`: the
+    most memory it may have held"""
     if 'J([' in main + ''.join((files or {}).values()):
         home = 'lib.haro' if files and 'J([' in files.get('lib.haro', '') else None
         if home:
@@ -24,6 +30,8 @@ def case(cid, what, main, has, exit_code=0, files=None, runs=None, lacks=None, e
          'exit': exit_code}
     if lacks:
         c['lacks'] = lacks
+    if peak_mb:
+        c['peak_mb'] = peak_mb
     if env:
         c['env'] = env
     cases.append(c)
@@ -64,7 +72,7 @@ case('F04', 'the same defaults through a late call',
      'class K\n\tdef D(piA = 7, pdC = 1.50, pfD = 0.5f, ptE = "a, b", pbF = false, pvG = [], pmH = [:])\n'
      '\t\tAdd(pvG, piA)\n\t\tpmH["k"] = 1\n'
      '\t\treturn J([piA, pdC, pfD, ptE, pbF, Len(pvG), Len(Keys(pmH))])\n\tend\nend\n'
-     + ANY + 'oK = Any(new K)\nprint oK.D()\nprint oK.D()\nprint oK.D(F: true)\n',
+     + ANY + 'oD = Any(new K)\nprint oD.D()\nprint oD.D()\nprint oD.D(F: true)\n',
      ['7|1.50|0.5|a, b|false|1|1\n7|1.50|0.5|a, b|false|1|1\n7|1.50|0.5|a, b|true|1|1\n'])
 case('F05', 'a name the function does not have is refused when compiling, and the words list the names it has',
      FIND + 'print "before"\nprint FindNext("x", Foo: 5)\n',
@@ -104,7 +112,7 @@ case('F14', 'a whole expression after the name: `and`, `=`, `else`, a nested cal
 case('F15', 'a method of the class itself called bare, and a parent\'s through super',
      'class P\n\tdef M(piA, piB = 2)\n\t\treturn J([piA, piB])\n\tend\nend\n'
      'class Q from P\n\tdef M(piA, piB = 3)\n\t\treturn super.M(B: 8, A: piA) + super.M(piA) + "/" + String(piB)\n\tend\n'
-     '\tdef N()\n\t\treturn M(A: 5) + " " + this.M(5, B: 6)\n\tend\nend\noQ = new Q\nprint oQ.N()\n', ['5|85|2/3 5|85|2/6\n'])
+     '\tdef N\n\t\treturn M(A: 5) + " " + this.M(5, B: 6)\n\tend\nend\noQ = new Q\nprint oQ.N()\n', ['5|85|2/3 5|85|2/6\n'])
 case('F16', '`Eval` and a call by a function\'s name: the same rules, the same codes',
      FIND + 'print Eval("return FindNext(CaseSensitive: false, Sub: \'a\' + \'b\')")\ntF = "FindNext"\n'
      'print call tF("x", StartingAt: 4)\nprint call tF("x")\n' + caught('call tF("x", Foo: 4)'),
@@ -118,7 +126,7 @@ case('F19', 'a default of another type than its parameter\'s letter is refused',
      'func F(piA, piB = "abc")\n\treturn piA\nend\nprint F(1)\n', ['i is the letter of an integer, and this default is a text', 'piB'], 1)
 case('F20', 'a name is spelled as it is declared',
      FIND + 'print FindNext("x", StartingAT: 5)\n', ['UNKNOWN_NAMED_ARGUMENT', 'StartingAT', 'StartingAt'], 1)
-case('F21', 'a built-in takes its arguments by position', 'print Len(Text: "abc")\n', ['UNKNOWN_NAMED_ARGUMENT', '`Len`', 'by position'], 1)
+case('F21', 'a built-in takes its arguments by position', 'print Len(Text: "abc")\n', ['UNKNOWN_NAMED_ARGUMENT', '`Len`', 'by position', '`Len(Text: "abc")`'], 1)
 case('F22', 'two parameters with one name after their letters (`piAt`, `ptAt`): the program runs, a call that names it is refused',
      'func F(piAt, ptAt)\n\treturn J([piAt, ptAt])\nend\nprint F(1, "a")\nprint F(At: 1, At: "b")\n', ['1|a\n', 'ARGUMENT_AMBIGUOUS', 'At'], 1)
 case('F23', 'the kept image of a program answers as the first run did', CLASS + ANY + FIND +
@@ -127,7 +135,7 @@ case('F23', 'the kept image of a program answers as the first run did', CLASS + 
 case('F24', 'a library kept compiled: a root on top of it names its parameters and leaves its defaults out',
      'load "lib.haro"\noF = Any(new Finder)\nprint oF.FindNext("x", CaseSensitive: false)\nprint FindNext("y", StartingAt: 2)\nprint FindNext("w")\n',
      ['x|1|false\ny|2|true\nw|1|true\n', 'path: kept library'], files={'lib.haro': CLASS + ANY + FIND},
-     runs=[['prefix', 'lib.haro'], ['main.haro']], env={'HARO_NOIMAGE': None, 'HARO_PATH': '1'})
+     runs=[['prefix', 'lib.haro'], ['main.haro']], env={'HARO_PATH': '1'})
 case('F25', 'a record is built by its fields\' names',
      'record User\n\ttName\n\tiAge\nend\nrA = User(Age: 36, Name: "ada")\nprint J([rA.tName, rA.iAge])\nrB = User("bob", Age: 4)\nprint J([rB.tName, rB.iAge])\n',
      ['ada|36\nbob|4\n'])
@@ -139,6 +147,15 @@ case('F28', 'Haro\'s own parser gives the same tree', FIND + 'print FindNext("x"
 
 case('F29', 'a long chain of `+` in a .ring file is read by a .ring file\'s rules, whatever was compiled before it (found writing K03)',
      'load "old.ring"\nprint OldF(["a", "b"])\n', ['x-b 2\n'], files={'old.ring': 'func OldF(p)\n\treturn "x-" + p[2] + " " + len(p)\n'})
+case('F30', 'an `Eval` reads `print` and a map literal as a file does (on v0.88: R24 and a bad parameter); an `else` there is refused by name',
+     'mA = ["k": 1]\nEval("print 5")\nprint Eval("return Len(Keys([\'a\': 1, \'b\': 2]))")\n' + caught('Eval("return mA[\'z\'] else 9")'),
+     ['5\n2\n', 'is not read in an Eval'])
+case('F31', 'a name an argument is given by, where a method asks another object: `This` fields, a call on a call, a statement of its own',
+     'class Log\n\tiLines = 0\n\ttLast = ""\n\tdef Put2(ptLine, piTimes = 1)\n\t\tiLines += piTimes\n\t\ttLast = ptLine\n\t\treturn this\n\tend\nend\n'
+     'class Holder\n\toLog = new Log\n\tdef init(poLog)\n\t\toLog = poLog\n\tend\n\tdef Say(ptLine)\n\t\toLog.Put2(Times: 2, Line: ptLine)\n\tend\nend\n'
+     'oL = new Log\noH = new Holder(Log: oL)\noH.Say(Line: "a")\noL.Put2("b").Put2(Line: "c", Times: 3)\nprint String(oL.iLines) + oL.tLast + String(oH.oLog.iLines) + oH.oLog.tLast\n', ['4c2a\n'])
+case('F32', 'a parameter that every call by position gives an integer, and a default gives a vector, lets each vector go (one million calls)',
+     'func Q(xA, xB = [])\n\treturn 1\nend\niSum = Q(1, 2)\nfor iAt = 1 to 1000000\n\tiSum += Q(iAt)\nend\nprint iSum\n', ['1000001\n'], peak_mb=100)
 case('K01', 'a range is a range: between values, between variables, between a call and a number, in an argument',
      'iA = 2\nprint Len(1:3)\nprint Len(iA:5)\nprint Len(iA : iA + 2)\nfunc Last(pvR)\n\treturn pvR[Len(pvR)]\nend\nprint Last(Len("ab"):6)\n',
      ['3\n4\n', '6\n'])

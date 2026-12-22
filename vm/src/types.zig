@@ -231,7 +231,13 @@ fn literalOf(n: ts.Node) Lit {
     return .none;
 }
 
-pub const Param = struct { ty: []const u8, name: []const u8 };
+/// `optional`: the header gives it a default (v0.89), so a call may leave it out
+pub const Param = struct { ty: []const u8, name: []const u8, optional: bool = false };
+
+fn anyOptional(ps: []const Param) bool {
+    for (ps) |p| if (p.optional) return true;
+    return false;
+}
 
 /// One top-level function signature, every string arena-owned (safe to keep
 /// after the source and the tree are gone — the project layer relies on it).
@@ -292,6 +298,7 @@ fn walkClasses(arena: std.mem.Allocator, n: ts.Node, out: *std.ArrayList(ClassIn
                 for (raw, 0..) |pp, k| params[k] = .{
                     .ty = try arena.dupe(u8, pp.ty),
                     .name = try arena.dupe(u8, pp.name),
+                    .optional = pp.optional,
                 };
                 try methods.append(arena, .{
                     .display = try arena.dupe(u8, mn.text()),
@@ -341,6 +348,7 @@ pub fn collectTopSigs(arena: std.mem.Allocator, root: ts.Node) ![]Collected {
         for (raw, 0..) |p, k| params[k] = .{
             .ty = try arena.dupe(u8, p.ty),
             .name = try arena.dupe(u8, p.name),
+            .optional = p.optional,
         };
 
         try out.append(arena, .{
@@ -1092,6 +1100,8 @@ const Walker = struct {
             };
             const nargs = argCount(n);
             const nparams: u32 = @intCast(sig.params.len);
+            // v0.89: an argument left out may have a default, and the compiler refuses the call when one has none
+            if (nargs < nparams and anyOptional(sig.params)) return;
             if (nargs != nparams) {
                 const code = if (nargs < nparams) "R19" else "R20";
                 if (from.len == 0) {
@@ -1116,6 +1126,7 @@ const Walker = struct {
         // RULE 2. Arity. Ring DOES enforce this: R19 too few, R20 too many.
         const nargs = argCount(n);
         const nparams: u32 = @intCast(sig.params.len);
+        if (nargs < nparams and anyOptional(sig.params)) return;
         if (nargs != nparams) {
             const code = if (nargs < nparams) "R19" else "R20";
             if (from.len == 0) {
@@ -1715,6 +1726,7 @@ fn paramsOf(arena: std.mem.Allocator, fn_node: ts.Node) ![]Param {
         } else {
             out[i] = .{ .ty = "", .name = p.text() };
         }
+        out[i].optional = lift.defaultAt(p) != null;
     }
     return out;
 }

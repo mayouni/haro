@@ -61,7 +61,7 @@ const Tok = struct {
     head: bool = false,
 };
 
-const Act = enum { end_brace, print_q, else_or, record_class, maybe_blank, map_comma, map_blank };
+const Act = enum { end_brace, print_q, else_or, record_class, maybe_blank, map_comma, map_blank, skip };
 
 const Last = enum { none, word, sub, call };
 
@@ -178,6 +178,8 @@ const Parser = struct {
     heads: []const u32 = &.{},
     hi: usize = 0,
     acts: std.AutoHashMapUnmanaged(u32, Act) = .{},
+    /// v0.89: where each blanked span ends, by its first byte of code
+    skips: std.AutoHashMapUnmanaged(u32, u32) = .{},
     peeked: ?Tok = null,
     last: Last = .none,
     comments: std.ArrayListUnmanaged(*Own) = .{},
@@ -279,6 +281,11 @@ const Parser = struct {
                         i = e;
                         continue;
                     },
+                    // v0.89: an argument's name with its `:`
+                    .skip => {
+                        i = p.skips.get(@intCast(i)) orelse e;
+                        continue;
+                    },
                     .end_brace => {
                         t.k = .punct;
                         t.e = t.s + 1;
@@ -327,6 +334,11 @@ const Parser = struct {
                     else => {},
                 };
             }
+            // v0.89: a parameter's default, ` = literal`, from the blank before its `=` or the `=` itself
+            if (ch == '=') if (p.skips.get(@intCast(i))) |to| {
+                i = to;
+                continue;
+            };
             for (puncts3) |q| if (std.mem.startsWith(u8, s[i..], q)) {
                 t.k = .punct;
                 t.e = @intCast(i + 3);
@@ -1653,6 +1665,13 @@ fn parseInner(alloc: std.mem.Allocator, text: []const u8, name: []const u8) Err!
         for (pl.maybes) |x| try p.acts.put(alloc, x, .maybe_blank);
         for (pl.map_commas) |x| try p.acts.put(alloc, x, .map_comma);
         for (pl.map_blanks) |x| try p.acts.put(alloc, x, .map_blank);
+        for (pl.blanks) |x| {
+            // the span's first byte of code: a name, or the default's `=`
+            var at = x[0];
+            while (at < x[1] and (text[at] == ' ' or text[at] == '\t')) at += 1;
+            try p.skips.put(alloc, at, x[1]);
+            if (text[at] != '=') try p.acts.put(alloc, at, .skip);
+        }
     }
     const root = try p.sourceFile();
     // the comments past the last statement

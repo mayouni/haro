@@ -14,6 +14,7 @@
 
 const std = @import("std");
 const numlit = @import("numlit.zig");
+const sigs = @import("sig.zig");
 const decimal = @import("decimal.zig");
 const ts = @import("ts.zig");
 const vm = @import("main.zig");
@@ -509,6 +510,11 @@ pub const Func = struct {
     is_main: bool = false,
     /// v0.58 (D70): the definition's header ends with `maybe`: it may return none
     maybe: bool = false,
+    /// v0.89 (D111 (b)): a .haro function's signature -- its parameters' names as a caller writes them, and their defaults (sig.zig);
+    /// null when it has none, and for a function restored from a prefix, whose `sig` word stands before its code (sigOf)
+    sig: ?[]const u8 = null,
+    /// a default its parameter's letter refuses: why, and the parameter
+    sig_fault: ?[2][]const u8 = null,
     /// The function's statements, reconstructed BY POSITION.
     ///
     /// The grammar does not reliably nest them inside the function node: a
@@ -1762,7 +1768,7 @@ pub const EvalOut = struct { code: []vm.Instr, konst: []const vm.Value, high: u8
 pub fn relocate(code: []vm.Instr, base: u32) void {
     for (code) |*in| {
         switch (in.op) {
-            .jmp, .jlt, .jle, .jgt, .jge, .jeq, .jne, .jeqi, .jnei, .jgti, .jfalsy, .jtruthy, .forloop, .forloops, .ptry, .jmpl, .lnhi => in.d += @intCast(base),
+            .jmp, .jlt, .jle, .jgt, .jge, .jeq, .jne, .jeqi, .jnei, .jgti, .jfalsy, .jtruthy, .jnone, .forloop, .forloops, .ptry, .jmpl, .lnhi => in.d += @intCast(base),
             else => {},
         }
     }
@@ -2949,9 +2955,196 @@ pub const Compiler = struct {
 
     /// the lift's marks for the file `n` stands in
     fn marksOf(self: *Compiler, n: ts.Node) ?lift.Marks {
+        if (self.eval != null) return if (lift.haro_root) lift.eval_marks else null;
         const fi = self.fileOf(self.rereadSrc(n).ptr) orelse return null;
         if (fi >= load_paths.len) return null;
         return lift.marks.get(load_paths[fi]);
+    }
+
+    // ---- v0.89 (D111 (b)): named arguments and defaults. The words, and where an argument goes, are sig.zig's.
+
+    /// The mark a list of marks holds where `n` begins, brought from a re-read piece to the file's text
+    fn markOn(self: *Compiler, n: ts.Node, comptime which: []const u8) ?[]const u8 {
+        var at: i64 = n.startByte();
+        var in_src = n.src;
+        var hops: u32 = 0;
+        while (self.reread_origin.get(@intFromPtr(in_src.ptr))) |o| : (hops += 1) {
+            if (hops == 16) return null;
+            at += o.shift;
+            in_src = o.src;
+        }
+        if (at < 0) return null;
+        const m: lift.Marks = if (self.eval != null) (if (lift.haro_root) lift.eval_marks else return null) else blk: {
+            const fi = self.fileOf(in_src.ptr) orelse return null;
+            if (fi >= load_paths.len) return null;
+            break :blk lift.marks.get(load_paths[fi]) orelse return null;
+        };
+        return lift.markAt(m, @field(m, which), @intCast(at));
+    }
+
+    /// Whether an argument of this call is given by a name
+    fn hasNames(self: *Compiler, args: ts.Node, argc: u32) bool {
+        var a: u32 = 0;
+        while (a < argc) : (a += 1) {
+            if (self.markOn(args.namedChild(a), "labels") != null) return true;
+        }
+        return false;
+    }
+
+    /// The names a call's arguments are given by, one part each, or null when all are given by position. One given by position after
+    /// a named one is refused.
+    fn labelText(self: *Compiler, args: ts.Node, argc: u32) Error!?[]const u8 {
+        if (argc == 0 or !self.hasNames(args, argc)) return null;
+        var out = std.ArrayListUnmanaged(u8){};
+        var seen = false;
+        var a: u32 = 0;
+        while (a < argc) : (a += 1) {
+            const an = args.namedChild(a);
+            if (a > 0) try out.append(self.alloc, sigs.SEP);
+            if (self.markOn(an, "labels")) |l| {
+                seen = true;
+                try out.appendSlice(self.alloc, l);
+            } else if (seen) return self.nopeKind(an, "POSITIONAL_AFTER_NAMED -- an argument given by its position stands before the named ones; written");
+        }
+        return out.items;
+    }
+
+    /// The `labels` word before a late call whose arguments have names; answers the flag the call carries
+    fn labelWord(self: *Compiler, args: ts.Node, argc: u32) Error!u8 {
+        const t = (try self.labelText(args, argc)) orelse return 0;
+        _ = try self.emit(.labels, 0, 0, 0, try self.konstIndex(t));
+        return 1;
+    }
+
+    /// A function's signature: its own, or the one its code carries when it came compiled
+    fn sigOf(self: *Compiler, f: *const Func) ?[]const u8 {
+        if (f.sig) |t| return t;
+        if (self.eval != null or !f.emitted) return null;
+        const k = vm.sigWord(self.code.items, f.entry) orelse return null;
+        if (k >= self.konst.items.len or self.konst.items[k].tag != .str) return null;
+        const v = self.konst.items[k].p.s;
+        return v.ptr[0..v.len];
+    }
+
+    fn placeFault(self: *Compiler, n: ts.Node, ft: sigs.Fault) Error {
+        return self.nopeKind(n, std.fmt.allocPrint(std.heap.page_allocator, "{s} -- {s}; written", .{ ft.code, ft.words }) catch "the arguments do not fit");
+    }
+
+    /// Whether a call of a function the compiler knows is placed by its signature: an argument has a name, or one is left out that may be
+    fn placed(self: *Compiler, f: *const Func, args: ts.Node, argc: u32) bool {
+        if (argc > 0 and self.hasNames(args, argc)) return true;
+        if (argc >= declaredArity(f)) return false;
+        return sigs.read(self.sigOf(f) orelse return false).defaults;
+    }
+
+    /// The window of a placed call: the arguments stand in the registers from `from`, in the order they were written, and the window is
+    /// built above them -- the receiver first when the function is a method -- each parameter given its argument or its default.
+    fn placeWindow(self: *Compiler, n: ts.Node, f: *const Func, from: u8, argc: u32, names: ?[]const u8, recv: ?u8) Error!u8 {
+        const text = self.sigOf(f) orelse
+            return self.nopeKind(n, "UNKNOWN_NAMED_ARGUMENT -- this function names no parameter to a caller: its arguments are given by position; written");
+        const s = sigs.read(text);
+        var slots: [sigs.MAX]i16 = undefined;
+        var buf: [1024]u8 = undefined;
+        if (sigs.place(&s, argc, names, &slots, &buf)) |ft| return self.placeFault(n, ft);
+        const win = self.temp;
+        if (recv) |r| _ = try self.emit(.move, try self.tmp(), r, 1, 0);
+        for (0..s.n) |q| {
+            const r = try self.tmp();
+            if (slots[q] >= 0) {
+                _ = try self.emit(.move, r, from + @as(u8, @intCast(slots[q])), 1, 0);
+            } else try self.defaultInto(r, s.specs[q]);
+        }
+        _ = self.reg(self.temp);
+        return win;
+    }
+
+    fn defaultInto(self: *Compiler, r: u8, spec: []const u8) Error!void {
+        switch (spec[0]) {
+            'i' => _ = try self.emit(.loadi, r, 0, 0, std.fmt.parseInt(i32, spec[1..], 10) catch 0),
+            'k' => _ = try self.emit(.loadk, r, 0, 0, std.fmt.parseInt(i32, spec[1..], 10) catch 0),
+            'v' => _ = try self.emit(.vnew, r, 0, 1, 0),
+            else => {
+                const save = self.temp;
+                defer self.temp = save;
+                const flat = try self.tmp();
+                _ = try self.emit(.vnew, flat, 0, 1, 0);
+                _ = try self.emit(.bcall, r, flat, 1, @intFromEnum(vm.Builtin.mapof1));
+            },
+        }
+    }
+
+    /// A placed call of a function the compiler knows, its arguments not yet evaluated: they are, in the order they are written
+    fn placedCall(self: *Compiler, n: ts.Node, f: *Func, args: ts.Node, argc: u32, recv: ?u8, dst: u8) Error!void {
+        const names = try self.labelText(args, argc);
+        const save = self.temp;
+        defer self.temp = save;
+        const from = self.temp;
+        var a: u32 = 0;
+        while (a < argc) : (a += 1) try self.expr(args.namedChild(a), try self.tmp());
+        const win = try self.placeWindow(n, f, from, argc, names, recv);
+        self.atNodeStart(n);
+        const site = try self.emit(.call, win, 0, 0, 0);
+        try self.fixups.append(self.alloc, .{ .site = site, .fidx = self.funcIndex(f), .from = self.funcIndex(self.cur) });
+        _ = try self.emit(.move, dst, win, if (recv != null or f.ret.boxed() or self.resident) 1 else 0, 0);
+    }
+
+    /// A .haro definition's signature, from its parameter list; its `sig_fault` when a default is not of its parameter's type
+    fn signature(self: *Compiler, alloc: std.mem.Allocator, name: []const u8, pl: ts.Node, fault: *?[2][]const u8) Error!?[]const u8 {
+        if (pl.namedChildCount() == 0 or !self.haroNode(pl)) return null;
+        var out = std.ArrayListUnmanaged(u8){};
+        try out.appendSlice(alloc, name);
+        var i: u32 = 0;
+        while (i < pl.namedChildCount()) : (i += 1) {
+            const pn = pl.namedChild(i);
+            if (std.mem.eql(u8, pn.kind(), "comment")) continue;
+            const pname = if (std.mem.eql(u8, pn.kind(), "typed_parameter")) pn.namedChild(1).text() else pn.text();
+            try out.append(alloc, sigs.SEP);
+            try out.appendSlice(alloc, sigs.label(pname));
+            const lit = self.markOn(pn, "defaults") orelse continue;
+            try out.append(alloc, sigs.DEF);
+            const k = self.defaultKind(lit);
+            if (letterOf(pname)) |l| {
+                if (l != 'x' and l != 'k' and !(k == '0' and l == 't') and !letterTakes(l, if (k == '0') 't' else k) and fault.* == null) {
+                    const w: []const u8 = switch (k) {
+                        'i' => "an integer",
+                        'd' => "a decimal",
+                        'f' => "a float",
+                        't', '0' => "a text",
+                        'b' => "a boolean",
+                        'v' => "a vector",
+                        else => "a map",
+                    };
+                    fault.* = .{ std.fmt.allocPrint(alloc, "{c} is the letter of {s}, and this default is {s}; written", .{ l, letterWordC(l), w }) catch "a default of another type; written", pname };
+                }
+            }
+            try self.defaultSpec(alloc, &out, lit, k);
+        }
+        return out.items;
+    }
+
+    fn defaultKind(self: *Compiler, lit: []const u8) u8 {
+        _ = self;
+        if (lit[0] == '"' or lit[0] == '\'' or lit[0] == '`') return if (lit.len == 2) '0' else 't';
+        if (std.mem.eql(u8, lit, "true") or std.mem.eql(u8, lit, "false")) return 'b';
+        if (lit[0] == '[') return if (std.mem.indexOfScalar(u8, lit, ':') != null) 'm' else 'v';
+        const s = numlit.plain(std.mem.trimLeft(u8, if (lit[0] == '-') lit[1..] else lit, " "));
+        if (floatLiteral(s) != null) return 'f';
+        _ = std.fmt.parseInt(i64, s, 10) catch return 'd';
+        return 'i';
+    }
+
+    fn defaultSpec(self: *Compiler, alloc: std.mem.Allocator, out: *std.ArrayListUnmanaged(u8), lit: []const u8, k: u8) Error!void {
+        const val: ConstVal = switch (k) {
+            'v', 'm' => return out.append(alloc, k),
+            'b' => .{ .konst = try self.konstBool(lit[0] == 't') },
+            't', '0' => .{ .konst = try self.konstIndex(try self.literalText(lit)) },
+            else => (try constNumber(self, std.mem.trimLeft(u8, if (lit[0] == '-') lit[1..] else lit, " "), lit[0] == '-', true)) orelse ConstVal{ .int = 0 },
+        };
+        switch (val) {
+            .int => |v| try out.writer(alloc).print("i{d}", .{v}),
+            .konst => |ki| try out.writer(alloc).print("k{d}", .{ki}),
+            else => try out.appendSlice(alloc, "i0"),
+        }
     }
 
     /// v0.64 (D76): `n` begins on a line the lift read as `record Name`
@@ -3006,6 +3199,20 @@ pub const Compiler = struct {
         const argc: u32 = if (have) args.namedChildCount() else 0;
         const rc = &self.classes.items[rcid];
         const fields = rc.attrs.items;
+        // v0.89: built by its fields' names
+        var slots: [sigs.MAX]i16 = undefined;
+        const names = if (have) try self.labelText(args, argc) else null;
+        if (names) |nt| {
+            var st = std.ArrayListUnmanaged(u8){};
+            try st.appendSlice(self.alloc, rc.name);
+            for (fields) |f| {
+                try st.append(self.alloc, sigs.SEP);
+                try st.appendSlice(self.alloc, sigs.label(f.name));
+            }
+            const s = sigs.read(st.items);
+            var buf: [1024]u8 = undefined;
+            if (sigs.place(&s, argc, nt, &slots, &buf)) |ft| return self.placeFault(n, ft);
+        }
         if (argc != fields.len) {
             if (self.spellIn(n.text())) {
                 var list = std.ArrayListUnmanaged(u8){};
@@ -3025,10 +3232,16 @@ pub const Compiler = struct {
         defer self.temp = save;
         const objr = try self.tmp();
         _ = try self.emit(.newobj, objr, @intCast(mark & 0xFF), @intCast(mark >> 8), @intCast(rcid));
-        for (fields, 0..) |f, k| {
+        for (0..fields.len) |a| {
+            // the arguments are evaluated in the order they are written: the field each one is for, by its place or its name
+            var k: usize = a;
+            if (names != null) for (slots[0..fields.len], 0..) |sl, fi| {
+                if (sl == a) k = fi;
+            };
+            const f = fields[k];
             const s2 = self.temp;
             defer self.temp = s2;
-            const arg = args.namedChild(@intCast(k));
+            const arg = args.namedChild(@intCast(a));
             const t = try self.tmp();
             try self.expr(arg, t);
             if (self.needsCopyAssign(arg)) _ = try self.emit(.copyv, t, 0, 0, 0);
@@ -3508,7 +3721,8 @@ pub const Compiler = struct {
             }
             _ = self.reg(win + @as(u8, @intCast(argc)) + 8);
             self.atNodeStart(n);
-            _ = try self.emit(.callm, win, @intCast(argc), 0, try self.nameIndex(callee));
+            const lw = try self.labelWord(args, argc);
+            _ = try self.emit(.callm, win, @intCast(argc), lw, try self.nameIndex(callee));
             _ = try self.emit(.move, dst, win, 1, 0);
             return true;
         }
@@ -3534,7 +3748,8 @@ pub const Compiler = struct {
         }
         _ = self.reg(win + @as(u8, @intCast(argc)) + 8);
         self.atNodeStart(n);
-        _ = try self.emit(.calli, win, @intCast(argc), 0, 0);
+        const lt = try self.labelText(args, argc);
+        _ = try self.emit(.calli, win, @intCast(argc), 0, if (lt) |t| 1 + try self.konstIndex(t) else 0);
         _ = try self.emit(.move, dst, win, 1, 0);
     }
 
@@ -3699,7 +3914,8 @@ pub const Compiler = struct {
                 try self.expr(args.namedChild(a), r);
             }
             _ = self.reg(win + @as(u8, @intCast(argc)) + 8);
-            _ = try self.emit(.callmq, win, @intCast(argc), 0, try self.nameIndex("init"));
+            const lw = try self.labelWord(args, argc);
+            _ = try self.emit(.callmq, win, @intCast(argc), lw, try self.nameIndex("init"));
         }
         _ = try self.emit(.move, dst, objr, 1, 0);
     }
@@ -4811,6 +5027,10 @@ pub const Compiler = struct {
     fn binary(self: *Compiler, n: ts.Node, dst: u8) Error!void {
         // v0.58 (D70): `E else D` -- E into dst; when it holds none, D
         if (self.haroNode(n) and self.isElse(n)) {
+            // v0.89: an Eval's code runs by a .ring file's rules (HARO-EVAL-RULES-01), where a missing key reads as the empty text: the
+            // `else` would never be taken, and nothing would say so
+            if (self.eval != null)
+                return self.nopeKind(n, "an `else` that resolves a maybe is not read in an Eval's text: resolve it in the program and give Eval the value; written");
             try self.expr(n.namedChild(0), dst);
             const has = try self.emit(.jnone, dst, 0, 0, 0);
             const over = try self.emit(.jmp, 0, 0, 0, 0);
@@ -5011,6 +5231,10 @@ pub const Compiler = struct {
                 }
             }
             const argc: u32 = if (have) ar.namedChildCount() else 0;
+            if (self.placed(&self.funcs.items[mi], ar, argc)) {
+                try self.cur.calls_static.append(self.alloc, mi);
+                return self.placedCall(n, &self.funcs.items[mi], ar, argc, 0, dst);
+            }
 
             const save = self.temp;
             defer self.temp = save;
@@ -5117,7 +5341,12 @@ pub const Compiler = struct {
                 // builtins compiled inline, len and add are covered (add as
                 // its inline form appends to a list held in a temporary); del,
                 // insert, substr, classname and the rest are not: named.
-                if (mi_static == null and fallback == null and self.eval == null) {
+                const names = try self.labelText(args, argc);
+                const lw: u8 = if (names) |t| blk: {
+                    _ = try self.emit(.labels, 0, 0, 0, try self.konstIndex(t));
+                    break :blk 1;
+                } else 0;
+                if (mi_static == null and fallback == null and self.eval == null and names == null) {
                     var tab: ?vm.Builtin = null;
                     for (builtin_table) |bi| {
                         if (std.ascii.eqlIgnoreCase(callee, bi.name) and bi.argc == argc) tab = bi.id;
@@ -5142,11 +5371,18 @@ pub const Compiler = struct {
                         return;
                     }
                 }
-                if (mi_static == null and (fallback != null or !builtinNamed(callee))) {
-                    _ = try self.emit(.callmf, win, @intCast(argc), 0, ni);
+                if (mi_static == null and (fallback != null or (!builtinNamed(callee) and names == null))) {
+                    _ = try self.emit(.callmf, win, @intCast(argc), lw, ni);
                     const hit = try self.emit(.jmp, 0, 0, 0, 0);
                     if (fallback) |uf| {
-                        if (argc != uf.params.len) {
+                        if (names != null or self.placed(uf, args, argc)) {
+                            const s9 = self.temp;
+                            defer self.temp = s9;
+                            const pw = try self.placeWindow(n, uf, win + 1, argc, names, null);
+                            const site = try self.emit(.call, pw, 0, 0, 0);
+                            try self.fixups.append(self.alloc, .{ .site = site, .fidx = self.funcIndex(uf), .from = self.funcIndex(self.cur) });
+                            _ = try self.emit(.move, win, pw, 1, 0);
+                        } else if (argc != uf.params.len) {
                             const er = try self.tmp();
                             const msg = if (argc < uf.params.len)
                                 "\"Error (R19) : Calling function with less number of parameters\""
@@ -5175,7 +5411,7 @@ pub const Compiler = struct {
                     _ = try self.emit(.move, dst, win, 1, 0);
                     return;
                 }
-                _ = try self.emit(.callm, win, @intCast(argc), 0, ni);
+                _ = try self.emit(.callm, win, @intCast(argc), lw, ni);
                 _ = try self.emit(.move, dst, win, 1, 0);
                 return;
             }
@@ -5216,7 +5452,8 @@ pub const Compiler = struct {
             _ = self.reg(win + @as(u8, @intCast(argc)) + 8);
             try self.cur.calls_static.append(self.alloc, mi);
             self.atNodeStart(n);
-            _ = try self.emit(.callm, win, @intCast(argc), 0, try self.nameIndex(callee));
+            const lw = try self.labelWord(args, argc);
+            _ = try self.emit(.callm, win, @intCast(argc), lw, try self.nameIndex(callee));
             _ = try self.emit(.move, dst, win, 1, 0);
             return;
         }
@@ -5239,6 +5476,9 @@ pub const Compiler = struct {
             try self.predeclareEval(args.namedChild(0));
         }
         if (self.findFunc(callee)) |uf| return self.userCall(n, uf, args, argc, dst);
+        // v0.89: a built-in, or a function a library of the machine publishes, names no parameter
+        if (argc > 0 and self.hasNames(args, argc))
+            return self.nopeKind(n, std.fmt.allocPrint(std.heap.page_allocator, "UNKNOWN_NAMED_ARGUMENT -- `{s}` is a built-in, and a built-in's arguments are given by position; written", .{written}) catch "a built-in's arguments are given by position");
         // v0.79 (HARO-GRAPH-LATEEVAL-01): Eval's text may call any function, so no edge can be drawn: it counts with the
         // calls by a name built when the program runs, and `haro graph` prints the caller's late line
         if (std.ascii.eqlIgnoreCase(callee, "eval")) self.cur.late_calls += 1;
@@ -5827,6 +6067,8 @@ pub const Compiler = struct {
     fn userCall(self: *Compiler, n: ts.Node, f: *Func, args: ts.Node, argc: u32, dst: u8) Error!void {
         // `n` is the call expression: its START is the row the call frame
         // reports (atNodeStart, before the emit below).
+        // v0.89: an argument given by its name, or a default for one left out
+        if (self.placed(f, args, argc)) return self.placedCall(n, f, args, argc, null, dst);
         if (argc != f.params.len) {
             // RING CHECKS ARGUMENT COUNT AT RUN TIME, NOT COMPILE TIME.
             // Measured on 1.27: a file containing a bad call compiles and
@@ -6955,7 +7197,8 @@ pub const Compiler = struct {
                 try self.expr(args.namedChild(a), r);
             }
             _ = self.reg(win + @as(u8, @intCast(argc)) + 8);
-            _ = try self.emit(.callm, win, @intCast(argc), 0, try self.nameIndex("init"));
+            const lw = try self.labelWord(args, argc);
+            _ = try self.emit(.callm, win, @intCast(argc), lw, try self.nameIndex("init"));
         }
         if (bfrom) |f| try self.braceBlock(objr, ci.id, n, f);
         _ = try self.emit(.move, dst, objr, 1, 0);
@@ -6982,6 +7225,7 @@ pub const Compiler = struct {
 
     fn appCall(self: *Compiler, mexp: ts.Node, args: ts.Node, argc: u32, dst: u8) Error!void {
         if (argc > 16) return self.nope(mexp);
+        if (argc > 0 and self.hasNames(args, argc)) return self.nopeKind(mexp, "UNKNOWN_NAMED_ARGUMENT -- another program's function is given its arguments by position; written");
         const q = try std.fmt.allocPrint(self.alloc, "{s}.{s}", .{ mexp.namedChild(0).text(), mexp.namedChild(1).text() });
         const ni = try self.nameIndex(q);
         try self.natives.append(self.alloc, ni);
@@ -7040,7 +7284,8 @@ pub const Compiler = struct {
         if (!edged and std.mem.indexOfScalar(u16, self.cur.calls_named.items, ni) == null)
             try self.cur.calls_named.append(self.alloc, ni);
         self.atNodeStart(mexp);
-        _ = try self.emit(.callm, win, @intCast(argc), 0, ni);
+        const lw = try self.labelWord(args, argc);
+        _ = try self.emit(.callm, win, @intCast(argc), lw, ni);
         _ = try self.emit(.move, dst, win, 1, 0);
     }
 
@@ -9069,6 +9314,7 @@ pub const Compiler = struct {
                     self.reread_byte = st.startByte();
                     self.reread_row = st.start().row + 1 + piece.row_off;
                     defer self.reread_src = null;
+                    self.cur_file = self.fileOf(st.src.ptr) orelse self.cur_file;
                     if (piece.as_return) {
                         self.lnStmtStart(piece.node);
                         try self.returnExpr(piece.node);
@@ -9167,7 +9413,8 @@ pub const Compiler = struct {
         }
         _ = self.reg(win + @as(u8, @intCast(argc)) + 8);
         self.cur.late_calls += 1;
-        _ = try self.emit(.calli, win, @intCast(argc), 0, 0);
+        const lt = try self.labelText(ar, argc);
+        _ = try self.emit(.calli, win, @intCast(argc), 0, if (lt) |t| 1 + try self.konstIndex(t) else 0);
         _ = try self.emit(.move, dst, win, 1, 0);
     }
 
@@ -11958,11 +12205,18 @@ fn lowerOneLambda(c: *Compiler, owner_fi: u32, n: ts.Node, alloc: std.mem.Alloca
     const nm = std.fmt.bufPrint(&nm_buf, "@@lambda{d}", .{n.startByte()}) catch
         return Error.OutOfMemory;
     const owned = alloc.dupe(u8, nm) catch return Error.OutOfMemory;
+    // v0.89: a function written in place names its parameters too, to `call f(...)`
+    var sig: ?[]const u8 = null;
+    var sig_fault: ?[2][]const u8 = null;
+    if (body_from > 0 and body_from <= n.namedChildCount() and std.mem.eql(u8, n.namedChild(body_from - 1).kind(), "param_list"))
+        sig = try c.signature(alloc, "the function", n.namedChild(body_from - 1), &sig_fault);
 
     const idx: u32 = @intCast(c.funcs.items.len);
     try c.funcs.append(alloc, .{
         .name = owned,
         .node = n,
+        .sig = sig,
+        .sig_fault = sig_fault,
         .params = try params.toOwnedSlice(alloc),
         .id = idx,
         .body_from = std.math.maxInt(u32),
@@ -12272,6 +12526,9 @@ fn startFunc(c: *Compiler, n: ts.Node, owner: ?u16, alloc: std.mem.Allocator) !v
         }
         from = 2;
     }
+    // v0.89 (D111 (b)): the names a caller gives its arguments by, and the defaults
+    var sig_fault: ?[2][]const u8 = null;
+    const sig: ?[]const u8 = if (from == 2) try c.signature(alloc, name, n.namedChild(1), &sig_fault) else null;
     // The body arrives entirely from collectAll's positional pass, so a
     // statement the tree DID nest is not also added here and compiled twice.
     const stmts = std.ArrayListUnmanaged(ts.Node){};
@@ -12292,6 +12549,8 @@ fn startFunc(c: *Compiler, n: ts.Node, owner: ?u16, alloc: std.mem.Allocator) !v
         .name_idx = try c.nameIndex(name),
         // v0.58 (D70): a .haro definition whose header ends with `maybe`
         .maybe = is_maybe,
+        .sig = sig,
+        .sig_fault = sig_fault,
         // A METHOD IS NEVER "CALLED" AS FAR AS INFERENCE CAN SEE, and this
         // said the opposite. `called` has exactly one reader: the rule that
         // widens a parameter to `.ref` when no call site was observed. Only
@@ -13153,7 +13412,9 @@ pub fn compileEval(c: *Compiler, src: []const u8, ev: *EvalCtx, locals: []const 
     const snippet = std.mem.concat(c.scratch, u8, &.{ "func __eval()\n", src, "\n" }) catch return Error.OutOfMemory;
     if (c.eval_parser == null) c.eval_parser = ts.Parser.init();
     // an eval reads its text by the rules of the program's root file (HARO-SURFACE-01, S5)
-    var tree = (lift.parse(c.scratch, c.eval_parser.?, snippet, lift.haro_root) orelse return Error.Unsupported).tree;
+    const first = (if (lift.haro_root) lift.parseHaro(c.scratch, c.eval_parser.?, snippet, "eval") else lift.parse(c.scratch, c.eval_parser.?, snippet, false)) orelse
+        return Error.Unsupported;
+    var tree = first.tree;
     defer tree.deinit();
     // A STRING THAT DOES NOT PARSE is Ring's compile report, then R42 (F-108)
     if (tree.root().hasError()) {
@@ -13162,7 +13423,9 @@ pub fn compileEval(c: *Compiler, src: []const u8, ev: *EvalCtx, locals: []const 
         return Error.Unsupported;
     }
     // a `not` that leads a chain is read as Ring reads it, here as in a file (C-32)
-    tree = lift.apply(c.scratch, c.eval_parser.?, tree, snippet, "eval", &.{}, false).tree;
+    const lf = lift.apply(c.scratch, c.eval_parser.?, tree, first.src, "eval", first.inserts, lift.haro_root);
+    tree = lf.tree;
+    lift.placeMarks("eval", &.{}, lf.inserts, lf.src, "");
     const root = tree.root();
 
     // ONE Func, reused: its lists keep their buffers
@@ -13339,7 +13602,7 @@ fn refusalTrap(c: *Compiler, st: ts.Node, mark: u32, fxmark: usize) void {
         std.fmt.allocPrint(
             c.alloc,
             "Haro refused this statement ({s} `{s}`, line {d} of {s}) and did not compile it -- running past it would give a wrong answer",
-            .{ kind, c.last_text, row, where },
+            .{ kind, lift.written(said.src, c.last_text), row, where },
         )
     else
         std.fmt.allocPrint(
@@ -14095,6 +14358,10 @@ fn emitOne(c: *Compiler, f: *Func) Error!void {
         for (f.params) |p| _ = try c.define(p);
         c.temp = c.localsTop();
         const code_start = c.here();
+        // v0.89: the signature stands before the code, where a late call finds it (vm.sigWord)
+        if (f.sig) |t| {
+            if (c.eval == null) _ = try c.emit(.sig, 0, 0, 0, try c.konstIndex(t));
+        }
         f.entry = c.here();
         f.emitted = true;
         // DEFINITE ASSIGNMENT starts with the parameters (F-89). The entry
@@ -14143,7 +14410,8 @@ fn emitOne(c: *Compiler, f: *Func) Error!void {
         // v0.47 (D55 T2): a .haro function's lettered parameters are checked on entry, at its own line; a parameter's shape refused is
         // its first statement's fault
         c.entry_fault = null;
-        if (!f.is_main and c.eval == null and f.params.len > 0 and c.haroNode(f.node)) {
+        // (a function whose default is refused runs nothing: its fault stands before its first statement)
+        if (!f.is_main and c.eval == null and f.params.len > 0 and f.sig_fault == null and c.haroNode(f.node)) {
             c.atNodeStart(f.node);
             for (f.params) |p| {
                 if (p.len == 0 or p[0] == '@' or std.mem.eql(u8, p, "this")) continue;
@@ -14164,6 +14432,10 @@ fn emitOne(c: *Compiler, f: *Func) Error!void {
                 if (c.code.items[c.code.items.len - 1].c == 0) c.code.items[c.code.items.len - 1].c = 1;
             }
         }
+        if (c.entry_fault == null and c.eval == null) if (f.sig_fault) |ff| {
+            c.entry_fault = ff[0];
+            c.entry_use = ff[1];
+        };
         // v0.56 (D68): a .haro file with a definition that has no end -- the program refuses its first statement, naming it
         if (f.is_main and c.eval == null) if (c.file_fault) |ff| {
             c.entry_fault = ff[0];
@@ -14202,6 +14474,9 @@ fn emitOne(c: *Compiler, f: *Func) Error!void {
                     c.reread_byte = st.startByte();
                     c.reread_row = st.start().row + 1 + piece.row_off;
                     defer c.reread_src = null;
+                    // v0.89: the piece is of its statement's file -- a `return` re-read took the file of whatever was compiled before it,
+                    // and a .ring function's was judged by a .haro file's rules
+                    c.cur_file = c.fileOf(st.src.ptr) orelse c.cur_file;
                     c.ln_has_next = true; // a piece: assumed followed
                     if (piece.as_return) c.lnStmtStart(piece.node);
                     if (c.census or c.lenient) {
@@ -14959,7 +15234,17 @@ fn promoteCallArgs(c: *Compiler, f: *Func, n: ts.Node) Error!bool {
                     found = true;
                 }
             }
-            if (found) {
+            // v0.89: an argument given by a name, or one left out, says nothing of the parameter it stands at -- every parameter may hold
+            // any value (a call that is refused too: widening is always sound)
+            const cnt: u32 = if (found) n.namedChild(args_idx).namedChildCount() else 0;
+            if (cnt < g.params.len or (found and c.hasNames(n.namedChild(args_idx), cnt))) {
+                for (g.params) |pn| for (g.locals.items) |*l| {
+                    if (std.ascii.eqlIgnoreCase(l.name, pn) and l.class != .ref) {
+                        l.class = .ref;
+                        changed = true;
+                    }
+                };
+            } else if (found) {
                 const args = n.namedChild(args_idx);
                 while (a < g.params.len) : (a += 1) {
                     const an = argAt(args, a) orelse break;

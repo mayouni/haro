@@ -1124,6 +1124,8 @@ fn loadUnit(
             t_parse_ns += tp.read();
             break :blk if (u.lift) lift.apply(alloc, parser, pl.tree, pl.src, p, mergeInserts(alloc, pre_inserts, pl.inserts), braced) else pl;
         };
+        // v0.89: where the names of arguments and the defaults stand, in the text the compiler holds
+        lift.placeMarks(p, pre_inserts, lf.inserts, lf.src, src);
         // a declaration the meta-court refused, a literal its court refused, an `of` that names no language: the program is refused
         // with those words (after the lift, which keeps a file's fault)
         if (decl_fault) |f| lift.faults.put(std.heap.page_allocator, p, f) catch {};
@@ -1267,7 +1269,7 @@ fn addRefusedAt(alloc: std.mem.Allocator, report: *check.Report, path: []const u
         .col = col,
         .severity = .err,
         .rule = "haro/refused-form",
-        .message = if (t.named) try std.fmt.allocPrint(a, "{s} `{s}`", .{ t.kind, t.text }) else try a.dupe(u8, t.kind),
+        .message = if (t.named) try std.fmt.allocPrint(a, "{s} `{s}`", .{ t.kind, lift.written(t.src, t.text) }) else try a.dupe(u8, t.kind),
         .detail = "The compiler refuses this form and does not compile the statement: a run stops at this line, or raises when the " ++
             "function that holds it is called. The run gives the same line and the same words.",
     });
@@ -3145,7 +3147,7 @@ fn checkVmTables(m: *vm.VM, c: *co.Compiler, prog: co.Program, a: std.mem.Alloca
     // only for a jump.
     if (m.fn_of.len != fo.len) S.bad("fn_of's length");
     var lo = prog.code_base;
-    while (lo < fo.len and m.fn_of[lo] == std.math.maxInt(u32) and fo[lo] < prog.fn_base and prog.code[lo].op == .jmp) lo += 1;
+    while (lo < fo.len and m.fn_of[lo] == std.math.maxInt(u32) and fo[lo] < prog.fn_base and (prog.code[lo].op == .jmp or prog.code[lo].op == .sig)) lo += 1;
     if (!std.mem.eql(u32, m.fn_of[lo..], fo[lo..])) S.bad("fn_of");
     if (!std.mem.eql(u32, m.rows, prog.rows)) S.bad("rows");
     if (!std.mem.eql(u16, m.files, prog.files)) S.bad("files");

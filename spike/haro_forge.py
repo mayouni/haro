@@ -4515,6 +4515,7 @@ def stage93():
 
 
 V88_COURT = os.path.join(HERE, 'v88', 'court.py')
+V89_COURT = os.path.join(HERE, 'v89', 'court.py')
 
 
 def stage94():
@@ -4529,6 +4530,22 @@ def stage94():
             print('  ' + line)
     if p.returncode != 0:
         print(f'  FAIL the v0.88 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
+def stage95():
+    """Haro v0.89 (S1 of doc/SYMBOLS.md, D111 (b)): an argument given by its parameter's name (`StartingAt: 5`) and a parameter's
+    default in the header (`piStartingAt = 1`), for a function the compiler knows and for a call found when the program runs, by one rule
+    (vm/src/sig.zig). v89/court.py on haro and its checked build."""
+    print('stage 95 -- named arguments and defaults: v89/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V89_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.89:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.89 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
         return 1
     return 0
 
@@ -4868,5 +4885,7 @@ if __name__ == '__main__':
         failures += stage93()
     if stage in (None, 94) and os.path.exists(V88_COURT):
         failures += stage94()
+    if stage in (None, 95) and os.path.exists(V89_COURT):
+        failures += stage95()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

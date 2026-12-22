@@ -15,6 +15,7 @@
 // Kill criterion (study 4.6/8): any compute row worse than 3x Lua -> stop.
 
 const std = @import("std");
+const sigs = @import("sig.zig");
 const decimal = @import("decimal.zig");
 const plat = @import("plat.zig");
 const web = if (plat.wasi) plat.web_none else @import("web.zig");
@@ -850,6 +851,14 @@ pub fn fmtPlaces(buf: []u8, f: f64, p: usize) []const u8 {
 /// builds, 2026-09-30, for a method, `init`, `super` and a brace hook).
 /// `unchecked_arity` for an entry whose count the VM does not know -- one
 /// that addmethod builds at run time.
+/// v0.89: the constant a function's `sig` word names, or null when it has none. The word stands before the function's code; when the
+/// function clears no local its entry has moved one past the placeholder jump that begins it.
+pub fn sigWord(code: []const Instr, entry: u32) ?u32 {
+    if (entry > 0 and entry <= code.len and code[entry - 1].op == .sig) return @intCast(code[entry - 1].d);
+    if (entry > 1 and entry <= code.len and code[entry - 1].op == .jmp and code[entry - 2].op == .sig) return @intCast(code[entry - 2].d);
+    return null;
+}
+
 pub const MethodEnt = struct { entry: u32, frame: u8, id: u8, shift: bool = false, nparams: u8 = unchecked_arity };
 pub const unchecked_arity: u8 = 0xff;
 pub var method_tab: []MethodEnt = &.{};
@@ -2029,6 +2038,11 @@ pub const Op = enum(u8) {
     /// `ncall` after it reads one slot where it scanned the registered
     /// names in order -- 2,495 in the engine's census of 2026-09-09.
     nchk,
+    /// v0.89 (D111 (b)): the signature of the function whose code follows -- d a text constant (sig.zig) -- read by a late call and by a
+    /// compile on top of a kept library; it runs as nothing
+    sig,
+    /// v0.89: the names the next call's arguments are given by -- d a text constant (sig.zig); it runs as nothing
+    labels,
     /// A LOCAL read that the compiler could not prove assigned on every
     /// path to it: R24 naming it (d, a name index) if the register still
     /// holds nil. Ring raises R24 the moment an unassigned variable is read
@@ -2798,6 +2812,48 @@ pub const VM = struct {
 
     /// `e.Message()`, `e.Code()`, `e.Span()`, `e.Cause()` on an error (D52, A4), any case, no arguments: the answer in the call's window.
     /// False for anything else, which then refuses as a string always has.
+    /// v0.89 (D111 (b)): the arguments of a late call, standing from register `first` in the order they were written, put where the
+    /// function's signature says, a default where one is left out. Answers how many the window now holds -- `argc` when the call is by
+    /// position and the signature has nothing to add -- or null with `pending` set.
+    noinline fn fitArgs(self: *VM, first: u32, argc: u32, entry: u32, names: ?[]const u8, callee: []const u8) ?u32 {
+        const k = sigWord(self.code, entry) orelse {
+            if (names == null) return argc;
+            self.pending = std.fmt.bufPrint(&self.pending_buf, "Error (UNKNOWN_NAMED_ARGUMENT) : `{s}` names no parameter to a caller: its arguments are given by position", .{callee}) catch "Error (UNKNOWN_NAMED_ARGUMENT)";
+            return null;
+        };
+        const s = sigs.read(strOf(konst[k]));
+        if (names == null and (!s.defaults or argc >= s.n)) return argc;
+        var slots: [sigs.MAX]i16 = undefined;
+        var buf: [1024]u8 = undefined;
+        if (sigs.place(&s, argc, names, &slots, &buf)) |ft| {
+            self.pending = std.fmt.bufPrint(&self.pending_buf, "Error ({s}) : {s}", .{ ft.code, ft.words }) catch
+                (std.fmt.bufPrint(&self.pending_buf, "Error ({s}) : the call does not fit the function's parameters", .{ft.code}) catch "Error (ARGUMENTS)");
+            return null;
+        }
+        if (first + s.n + 16 > self.regs.len) @panic("register overflow");
+        var held: [sigs.MAX]Value = undefined;
+        for (0..argc) |a| {
+            held[a] = self.regs[first + a];
+            self.regs[first + a] = Value.nil();
+        }
+        for (0..s.n) |p| {
+            const at = first + @as(u32, @intCast(p));
+            if (slots[p] >= 0) {
+                self.setRegB(at, held[@intCast(slots[p])], true);
+            } else switch (s.specs[p][0]) {
+                'i' => self.setRegB(at, Value.int(std.fmt.parseInt(i64, s.specs[p][1..], 10) catch 0), true),
+                'k' => self.setRegB(at, konst[std.fmt.parseInt(u32, s.specs[p][1..], 10) catch 0], true),
+                else => |w| {
+                    const v = self.newVec(8);
+                    v.map = w == 'm';
+                    self.setRegB(at, Value.vec(v), true);
+                },
+            }
+        }
+        for (held[0..argc]) |v| self.release(v);
+        return s.n;
+    }
+
     noinline fn errMethod(self: *VM, win: u32, argc: u8, name: i32) bool {
         const rv = self.regs[win];
         if (rv.tag != .str or rv.p.s.err == 0 or argc != 0 or name < 0 or name >= self.names.len) return false;
@@ -7005,6 +7061,9 @@ pub const VM = struct {
                     fid = @intCast(raw - closure_bias);
                 }
                 if (fid >= self.fn_entry.len) @panic("call: no such function");
+                // v0.89: arguments given by name, or left to their defaults
+                _ = self.fitArgs(base + in.a + @intFromBool(cv.tag != .str), in.b, self.fn_entry[fid], if (in.d != 0) strOf(konst[@intCast(in.d - 1)]) else null, if (fid < self.fn_names.len) self.fn_names[fid] else "the function") orelse
+                    continue :dispatch .raise;
                 if (fsp >= max_frames_ring) {
                     self.pending = R4;
                     continue :dispatch .raise;
@@ -7258,6 +7317,10 @@ pub const VM = struct {
                 }
                 var r: u32 = 0;
                 while (r < in.b) : (r += 1) regs[base + in.a + r] = Value.nil();
+                pc += 1;
+                continue :dispatch code[pc].op;
+            },
+            .sig, .labels => {
                 pc += 1;
                 continue :dispatch code[pc].op;
             },
@@ -10201,17 +10264,22 @@ pub const VM = struct {
                 // A HIT with the wrong count is Ring's R19/R20, not a miss:
                 // a brace hook declaring a parameter it is never given
                 // raises R19 on both 1.27 builds.
-                if (m.nparams != in.b and m.nparams != unchecked_arity) {
+                var ac: u32 = in.b;
+                if (in.c != 0 or (m.nparams != in.b and m.nparams != unchecked_arity)) {
                     @branchHint(.cold);
-                    self.pending = if (in.b < m.nparams) R19 else R20;
-                    continue :dispatch .raise;
+                    ac = self.fitArgs(win + 1, in.b, m.entry, if (in.c != 0) strOf(konst[@intCast(code[pc - 1].d)]) else null, self.names[@intCast(in.d)]) orelse
+                        continue :dispatch .raise;
+                    if (m.nparams != ac and m.nparams != unchecked_arity) {
+                        self.pending = if (ac < m.nparams) R19 else R20;
+                        continue :dispatch .raise;
+                    }
                 }
                 if (fsp >= max_frames_ring) {
                     self.pending = R4;
                     continue :dispatch .raise;
                 }
                 if (win + m.frame + 16 > regs.len) @panic("register overflow");
-                if (m.shift and in.b > 0) {
+                if (m.shift and ac > 0) {
                     // a plain function attached by addmethod: its parameters
                     // start at r0. The arguments move down one register, each
                     // still held once; the receiver's reference is dropped,
@@ -10220,8 +10288,8 @@ pub const VM = struct {
                     // in r0 -- which is what `This` in the function reads.
                     const recv = regs[win];
                     var ai: u32 = 0;
-                    while (ai < in.b) : (ai += 1) regs[win + ai] = regs[win + 1 + ai];
-                    regs[win + in.b] = Value.nil();
+                    while (ai < ac) : (ai += 1) regs[win + ai] = regs[win + 1 + ai];
+                    regs[win + ac] = Value.nil();
                     self.release(recv);
                 }
                 self.frames[fsp] = .{
@@ -10363,17 +10431,22 @@ pub const VM = struct {
                     continue :dispatch .raise;
                 }
                 const m = method_tab[slot - 1];
-                if (m.nparams != in.b and m.nparams != unchecked_arity) {
+                var ac: u32 = in.b;
+                if (in.c != 0 or (m.nparams != in.b and m.nparams != unchecked_arity)) {
                     @branchHint(.cold);
-                    self.pending = if (in.b < m.nparams) R19 else R20;
-                    continue :dispatch .raise;
+                    ac = self.fitArgs(win + 1, in.b, m.entry, if (in.c != 0) strOf(konst[@intCast(code[pc - 1].d)]) else null, self.names[@intCast(in.d)]) orelse
+                        continue :dispatch .raise;
+                    if (m.nparams != ac and m.nparams != unchecked_arity) {
+                        self.pending = if (ac < m.nparams) R19 else R20;
+                        continue :dispatch .raise;
+                    }
                 }
                 if (fsp >= max_frames_ring) {
                     self.pending = R4;
                     continue :dispatch .raise;
                 }
                 if (win + m.frame + 16 > regs.len) @panic("register overflow");
-                if (m.shift and in.b > 0) {
+                if (m.shift and ac > 0) {
                     // a plain function attached by addmethod: its parameters
                     // start at r0. The arguments move down one register, each
                     // still held once; the receiver's reference is dropped,
@@ -10382,8 +10455,8 @@ pub const VM = struct {
                     // in r0 -- which is what `This` in the function reads.
                     const recv = regs[win];
                     var ai: u32 = 0;
-                    while (ai < in.b) : (ai += 1) regs[win + ai] = regs[win + 1 + ai];
-                    regs[win + in.b] = Value.nil();
+                    while (ai < ac) : (ai += 1) regs[win + ai] = regs[win + 1 + ai];
+                    regs[win + ac] = Value.nil();
                     self.release(recv);
                 }
                 self.frames[fsp] = .{

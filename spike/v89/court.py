@@ -1,14 +1,16 @@
 """Haro v0.89 (S1 of doc/SYMBOLS.md, D111 (b)): every case of v89/fixtures.json on haro and on its checked build, the same bytes on both. A case's
 folder is runtime/v89/court/<build>/<id>/; its files are written there, `haro <args>` runs there for each of `runs` in order, and the case
 passes when the last run's exit code is the fixture's, every `has` is in its output (standard output and standard error together) and no
-`lacks` is. A case's `env` sets a variable, or takes it away (null).
+`lacks` is, and it held no more memory than `peak_mb` when the case says one. A case's `env` sets a variable, or takes it away (null).
 
   python spike/v89/court.py                haro and the checked build, as paths.py finds them
   python spike/v89/court.py --vm X.exe      one build only (the plants)
   python spike/v89/court.py --plant         the guard's own plant: one fixture's exit doctored, so the court must fail
 """
+import ctypes
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,6 +34,28 @@ def write(d, files):
         open(p, 'w', encoding='utf-8', newline='\n').write(text)
 
 
+def run(cmd, env, d):
+    """the finished process and the most memory it held, in MB (Windows; 0 elsewhere)"""
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=d)
+    try:
+        out, err = p.communicate(timeout=300)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        p.communicate()
+        raise
+    peak = 0
+    if os.name == 'nt':
+        class Counters(ctypes.Structure):
+            _fields_ = [('cb', ctypes.c_uint32), ('faults', ctypes.c_uint32)] + [(n, ctypes.c_size_t) for n in ('peak', 'now', 'a', 'b', 'c', 'e', 'f', 'g')]
+        k = Counters()
+        k.cb = ctypes.sizeof(k)
+        fn = ctypes.windll.kernel32.K32GetProcessMemoryInfo
+        fn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
+        if fn(int(p._handle), ctypes.byref(k), k.cb):
+            peak = k.peak >> 20
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err), peak
+
+
 def judge(exe, tag, fx):
     out = {}
     base = os.path.join(WORK, tag)
@@ -50,22 +74,25 @@ def judge(exe, tag, fx):
                 cenv[k] = v
         try:
             for args in c['runs']:
-                r = subprocess.run([exe] + args, capture_output=True, env=cenv, timeout=300, cwd=d)
+                r, peak = run([exe] + args, cenv, d)
             said = (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n')
             rc = r.returncode
         except subprocess.TimeoutExpired:
-            said, rc = 'TIMEOUT', None
+            said, rc, peak = 'TIMEOUT', None, 0
         missing = [h for h in c['has'] if h not in said]
         bad = []
         if rc != c['exit']:
             bad.append(f'ended with {rc}, not {c["exit"]}')
         if missing:
             bad.append('lacks ' + ', '.join(repr(m) for m in missing))
+        if peak > c.get('peak_mb', 1 << 20):
+            bad.append(f'held {peak} MB, over {c["peak_mb"]}')
         if any(x in said for x in c.get('lacks', [])):
             bad.append('holds what it must not')
         # the checker's commit is baked into --facts; the case folder differs between the builds
         shown = said.replace(d, '<case>').replace(d.replace('\\', '/'), '<case>')
         shown = '\n'.join(l for l in shown.split('\n') if '"checker":' not in l)
+        shown = re.sub(r'parse \d+ ms old, \d+ ms own', 'parse', shown)   # `haro twin` says how long it took
         out[c['id']] = (not bad, '; '.join(bad) + ('' if not bad else f' -- said {said[-300:]!r}'), f'{rc}|{shown}')
     return out
 

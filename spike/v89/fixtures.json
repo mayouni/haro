@@ -57,7 +57,7 @@
    "id": "F04",
    "what": "the same defaults through a late call",
    "files": {
-    "main.haro": "class K\n\tdef D(piA = 7, pdC = 1.50, pfD = 0.5f, ptE = \"a, b\", pbF = false, pvG = [], pmH = [:])\n\t\tAdd(pvG, piA)\n\t\tpmH[\"k\"] = 1\n\t\treturn J([piA, pdC, pfD, ptE, pbF, Len(pvG), Len(Keys(pmH))])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\noK = Any(new K)\nprint oK.D()\nprint oK.D()\nprint oK.D(F: true)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+    "main.haro": "class K\n\tdef D(piA = 7, pdC = 1.50, pfD = 0.5f, ptE = \"a, b\", pbF = false, pvG = [], pmH = [:])\n\t\tAdd(pvG, piA)\n\t\tpmH[\"k\"] = 1\n\t\treturn J([piA, pdC, pfD, ptE, pbF, Len(pvG), Len(Keys(pmH))])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\noD = Any(new K)\nprint oD.D()\nprint oD.D()\nprint oD.D(F: true)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
    },
    "runs": [
     [
@@ -243,7 +243,7 @@
    "id": "F15",
    "what": "a method of the class itself called bare, and a parent's through super",
    "files": {
-    "main.haro": "class P\n\tdef M(piA, piB = 2)\n\t\treturn J([piA, piB])\n\tend\nend\nclass Q from P\n\tdef M(piA, piB = 3)\n\t\treturn super.M(B: 8, A: piA) + super.M(piA) + \"/\" + String(piB)\n\tend\n\tdef N()\n\t\treturn M(A: 5) + \" \" + this.M(5, B: 6)\n\tend\nend\noQ = new Q\nprint oQ.N()\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+    "main.haro": "class P\n\tdef M(piA, piB = 2)\n\t\treturn J([piA, piB])\n\tend\nend\nclass Q from P\n\tdef M(piA, piB = 3)\n\t\treturn super.M(B: 8, A: piA) + super.M(piA) + \"/\" + String(piB)\n\tend\n\tdef N\n\t\treturn M(A: 5) + \" \" + this.M(5, B: 6)\n\tend\nend\noQ = new Q\nprint oQ.N()\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
    },
    "runs": [
     [
@@ -354,7 +354,8 @@
    "has": [
     "UNKNOWN_NAMED_ARGUMENT",
     "`Len`",
-    "by position"
+    "by position",
+    "`Len(Text: \"abc\")`"
    ],
    "exit": 1
   },
@@ -422,7 +423,6 @@
    ],
    "exit": 0,
    "env": {
-    "HARO_NOIMAGE": null,
     "HARO_PATH": "1"
    }
   },
@@ -510,6 +510,56 @@
     "x-b 2\n"
    ],
    "exit": 0
+  },
+  {
+   "id": "F30",
+   "what": "an `Eval` reads `print` and a map literal as a file does (on v0.88: R24 and a bad parameter); an `else` there is refused by name",
+   "files": {
+    "main.haro": "mA = [\"k\": 1]\nEval(\"print 5\")\nprint Eval(\"return Len(Keys(['a': 1, 'b': 2]))\")\ntry\n\tprint Eval(\"return mA['z'] else 9\")\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "5\n2\n",
+    "is not read in an Eval"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F31",
+   "what": "a name an argument is given by, where a method asks another object: `This` fields, a call on a call, a statement of its own",
+   "files": {
+    "main.haro": "class Log\n\tiLines = 0\n\ttLast = \"\"\n\tdef Put2(ptLine, piTimes = 1)\n\t\tiLines += piTimes\n\t\ttLast = ptLine\n\t\treturn this\n\tend\nend\nclass Holder\n\toLog = new Log\n\tdef init(poLog)\n\t\toLog = poLog\n\tend\n\tdef Say(ptLine)\n\t\toLog.Put2(Times: 2, Line: ptLine)\n\tend\nend\noL = new Log\noH = new Holder(Log: oL)\noH.Say(Line: \"a\")\noL.Put2(\"b\").Put2(Line: \"c\", Times: 3)\nprint String(oL.iLines) + oL.tLast + String(oH.oLog.iLines) + oH.oLog.tLast\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4c2a\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F32",
+   "what": "a parameter that every call by position gives an integer, and a default gives a vector, lets each vector go (one million calls)",
+   "files": {
+    "main.haro": "func Q(xA, xB = [])\n\treturn 1\nend\niSum = Q(1, 2)\nfor iAt = 1 to 1000000\n\tiSum += Q(iAt)\nend\nprint iSum\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1000001\n"
+   ],
+   "exit": 0,
+   "peak_mb": 100
   },
   {
    "id": "K01",
