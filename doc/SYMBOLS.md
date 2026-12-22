@@ -19,35 +19,48 @@ ignored. So a value compares differently depending on where the symbol was writt
 **A value that answers differently depending on how it reached a comparison is the defect.** The rule exists so that a `.ring`
 caller's `:to`, which arrives lowered as `"to"`, still matches a `.haro` file's `:To`.
 
-**Counted on 2026-12-22**, by `study/symbols/count_symbols.py` (`study/symbols/count.txt`), at origin/main of every repository of
-this machine that tracks `.haro` files (HEAD where a repository has no remote). It reads the text with comments and texts blanked,
-and places each symbol by the first pattern that holds where it stands. The job is read from the place, not from the intent, and
-every figure is to be recounted from the parse tree at rung S0:
+**Counted from the parse tree, rung S0, 2026-12-23** (`study/symbols/count_tree.py`, `study/symbols/s0.txt`): each `.haro` file of
+the 14 repositories of this machine that track them, at origin/main (HEAD where a repository has no remote), parsed by
+`haro twin --old`, each symbol placed by its parent node. 56 declarations are not code and are counted apart; 3 files (stzlib's
+`core/doc` and `core/test`) hold a parse error, and what their tree holds is counted.
 
-| job | written | stzlib 760c77342 | all 14 repositories | what does the job better |
+| job | written | stzlib 4760d0adf | all 14 repositories | what does the job better |
 |---|---|---:|---:|---|
-| keyed read | `vMeta[:source]` | 4,799 | 5,683 | a map read, `mMeta["source"]`, or a record field, `rMeta.tSource` |
-| a pair's key | `[:id, 7]` | 5,348 | 5,716 | a map, `["id": 7]`, or a record |
-| a named-parameter test | `pxNew[1] = :with` | 1,541 | 1,541 | a named argument, checked when compiling |
-| compared | `pxReturnNth = :last` | 593 | 612 | a choice, compared with a value of its own type |
-| a call's argument | `AddCharacterClass(:word)` | 745 | 765 | a choice value, or a named argument |
-| a list's item | `[:multiline, :dotmatchesall]` | 1,758 | 1,766 | a vector of choice values |
-| a case | `case :slow` | 309 | 309 | a case on a choice |
-| assigned | `tMode = :slow` | 98 | 106 | a choice value, or a text |
-| other | returned, joined | 454 | 457 | a text |
-| **all** | | **15,645** | **16,955** | |
+| keyed read | `vMeta[:source]` | 5,423 | 6,317 | a map read, `mMeta["source"]`, or a record field, `rMeta.tSource` |
+| a pair's key | `[:id, 7]` | 5,421 | 5,781 | a map, `["id": 7]`, or a record |
+| two symbols in a list | `[:kind, :slow]` | 608 | 624 | a pair or a set of two: the tree cannot say which |
+| a list's item | `[:a, :b, :c]` | 2,009 | 2,009 | a vector of choice values, or of texts |
+| a named-parameter test | `pxNew[1] = :with` | 1,556 | 1,556 | a named argument, checked when compiling |
+| compared | `pxReturnNth = :last` | 567 | 579 | a choice, compared with a value of its own type |
+| a case | `case :slow` | 312 | 312 | a case on a choice |
+| a call's argument | `HasKey(mX, :id)` | 841 | 861 | a text, a choice value, or a named argument |
+| returned | `return :ascending` | 95 | 95 | a choice value, or a text |
+| assigned | `tMode = :slow` | 73 | 82 | a choice value, or a text |
+| other | the refused `:key = value`, joined, printed | 7 | 17 | -- |
+| **all** | | **16,912** | **18,233** | |
 
-Eight repositories write none. Two thirds of all symbols (11,399) do a map's work: lists of pairs read by a key. 3,934 distinct
-words are written, case ignored.
+Eight repositories write none. Two thirds of all symbols (12,098) do a map's work: lists of pairs read by a key.
+
+**The named parameters are gathered in one place.** stzlib has 1,224 helper functions that test for one
+(`StzIsUsingOrWithOrByOrWhereNamedParamList`), called 1,184 times. **410 functions, in 61 files, accept a named parameter**, by a
+helper or by a test of their own: those headers are the library desks' work at S1, and the calls of the helpers go with it. stzTable (73), stzList (71) and stzFuncs (33) hold the most.
 
 **And `:` has five meanings in a `.haro` file today**, each measured on haro.exe v0.88:
 
-| written | meaning | stzlib |
-|---|---|---:|
-| `:Name` | a symbol | 15,645 |
-| `["ada": 36]`, `[:]` | a map's key and its value; the empty map (D79) | -- |
-| `1:4` | a range | about 600 (a rough count; S0 recounts) |
-| `class B : A` | the parent class, also written `from` and `<` | 0 (`from` 238, `<` 0) |
+| written | meaning | stzlib | all 14 |
+|---|---|---:|---:|
+| `:Name` | a symbol | 16,912 | 18,233 |
+| `["ada": 36]` | a map's key and its value (D79) | 5 | 24 |
+| `[:]` | the empty map | 30 | 39 |
+| `1:4` | a range | 74 | 75 |
+| `class B : A` | the parent class, also written `from` | 0 (`from` 259) | 1 (`from` 268) |
+
+`class B < A` is accepted too, and nobody writes it.
+
+*What S0 corrected.* The proposal's own figures were read from the text (`count_symbols.py`): 16,955 symbols, of which stzlib 15,645
+at an earlier commit (760c77342), and "about 600" ranges in stzlib. **The range figure was wrong**: its pattern also took `case :last`
+for a range. On the same bytes the two ways of counting symbols differ by 361 in 27 files, and the tree is right in the ones read:
+the text count took symbols inside `/* */` comments of several lines, and missed `:@number`.
 
 ---
 
@@ -106,7 +119,7 @@ is named by its name without `p` and its letter, followed by `:`:
 The other two meanings go:
 
 - **a range is written with `to`**, the word a `for` loop already uses: `vR = 1 to 4`, `for iI = 1 to Len(vRows)`. `1:4` is refused.
-- **a class's parent is written with `from`**, the one spelling stzlib uses (238 times). `class B : A` and `class B < A` are
+- **a class's parent is written with `from`**, the one spelling stzlib uses (259 times). `class B : A` and `class B < A` are
   refused (D67, one form per construct).
 
 **(e) The declaration altitude.** TYPES.md section 5 maps the seat types `ident` and `name` to `symbol`, `namelist` to `vector of
@@ -123,16 +136,16 @@ notice in each affected desk's mailbox.
 
 | rung | what | what it refuses |
 |---|---|---|
-| S0 | the exact count, from the parse tree (`haro twin --old` gives it), by job, per repository; the figures above replaced | nothing |
+| S0 | the exact count, from the parse tree, by job, per repository. **DONE 2026-12-23**, section 1 | nothing |
 | S1 | named arguments and defaults, (b) | nothing that runs today: `Name: value` in a call is new |
 | S2 | choice types, (c) | nothing that runs today: `choice` is new |
 | S3 | ranges with `to`, a parent with `from` only, (d) | `a:b`, `class B : A`, `class B < A` |
 | S4 | the symbol retired, (a); haroport converts what is mechanical | `:Name` |
 
 **S3 and S4 are installed only when the estate is ready for them.** haroport (`port/haroport.py`) converts what is mechanical:
-a range to `to`, a parent to `from`, and a symbol whose job is a key, a pair's key, a list's item, an assignment or "other" to its
+a range to `to`, a parent to `from`, and a symbol whose job is a key, a pair's key, a list's item, an assignment, an argument or a returned value to its
 text, `"Name"` -- the same value, since D54 keeps a symbol as written. **It does not convert a comparison, a named-parameter test or
-a case**, about 2,500 places: each of those is a choice or a named argument, and only the library's desks can say which. Until
+a case**, 2,447 places: each of those is a choice or a named argument, and only the library's desks can say which. Until
 they have, S4's refusal is counted and announced, not installed.
 
 **The work this gives the library's desks**, said plainly: stzlib's named-parameter style becomes named arguments in its functions'

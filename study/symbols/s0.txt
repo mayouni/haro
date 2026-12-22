@@ -1,0 +1,87 @@
+S0, doc/SYMBOLS.md (D111): every `:` of a .haro file, from the parse tree (haro twin --old)
+
+stzlib at origin/main 4760d0adf: 989 .haro files, 989 parsed
+  symbols 16912: KEY_READ 5423, PAIR_KEY 5421, PAIR_OR_SET 608, LIST_ITEM 2009, CASE 312, NAMED_TEST 1556, COMPARED 567, ASSIGNED 73, ARGUMENT 841, RETURNED 95, OTHER 7
+  other colons: empty map [:] 30, map literal 5, parent from 259, range elsewhere 74
+haro at origin/main cf52e62: 699 .haro files, 645 parsed
+  symbols 42: KEY_READ 9, PAIR_KEY 2, PAIR_OR_SET 2, COMPARED 12, ASSIGNED 7, PAIR_FORM 7, OTHER 3
+  other colons: empty map [:] 6, map literal 19, parent : 1, parent from 5, range elsewhere 1
+aicha at origin/main 9cc3ad5: 34 .haro files, 34 parsed
+  symbols 210: KEY_READ 143, PAIR_KEY 67
+  other colons: empty map [:] 3
+hardware-study at HEAD 126d471: 3 .haro files, 3 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+harness-vision at HEAD 6f92777: 15 .haro files, 15 parsed
+  symbols 19: KEY_READ 13, PAIR_KEY 6
+  other colons: empty map [:] 0
+iris at HEAD 2c352de: 6 .haro files, 5 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+maqeen at HEAD 409b37c: 10 .haro files, 10 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+marbooha at HEAD 625fff8: 10 .haro files, 10 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+stzfoundry at origin/main 26c5b51: 43 .haro files, 43 parsed
+  symbols 87: KEY_READ 87
+  other colons: empty map [:] 0
+stzradar at origin/main cd62dbe: 5 .haro files, 5 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+takamba at origin/main e40b55e: 3 .haro files, 3 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+testoor-book at origin/main 69d6c60: 28 .haro files, 27 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+testoor at origin/main 53d5de7: 21 .haro files, 21 parsed
+  symbols 963: KEY_READ 642, PAIR_KEY 285, PAIR_OR_SET 14, ASSIGNED 2, ARGUMENT 20
+  other colons: empty map [:] 0, parent from 4
+zindara at origin/main 9ead8a7: 3 .haro files, 3 parsed
+  symbols 0: 
+  other colons: empty map [:] 0
+
+ALL symbols 18233
+  KEY_READ       6317   647 distinct words; id 172, claims 164, stops 155, run 133, state 121, kind 107, vertical 106, label 99
+  PAIR_KEY       5781   1891 distinct words; message 113, a 110, english 102, line 101, english_latin 98, where 91, why 73, value 68
+  PAIR_OR_SET     624   275 distinct words; severity 60, rule 40, warning 27, error 26, subject 21, returnedas 17, returnas 17, return 16
+  LIST_ITEM      2009   1128 distinct words; of 25, last 22, subvalue 22, cellpart 22, cell 21, value 21, first 16, using 15
+  MAP_KEY           0   0 distinct words; 
+  CASE            312   118 distinct words; stzlist 51, stzlistoflists 26, stzlistofpairs 25, stzlistofstrings 21, stzlistofnumbers 17, stzhashlist 14, infile 5, stzlistofobjects 5
+  NAMED_TEST     1556   1161 distinct words; with 36, by 35, to 18, using 16, of 15, startingat 15, from 11, and 10
+  COMPARED        579   201 distinct words; first 40, last 39, to 23, lastitem 20, walkeditems 13, from 11, backward 10, lastwalkeditem 10
+  ASSIGNED         82   47 distinct words; warning 7, error 5, last 4, walkedpositions 4, forward 3, left 3, name 3, mustnotberemoved 2
+  ARGUMENT        861   282 distinct words; stzlist 100, c 44, a 42, incorrectparamtype 32, properties 28, last 23, error 15, child_killed 15
+  RETURNED         95   68 distinct words; unsorted 6, ascending 3, descending 3, active 3, lowercase 3, uppercase 3, stzstring 2, stzchar 2
+  PAIR_FORM         7   2 distinct words; a 4, name 3
+  OTHER            10   6 distinct words; any 3, name 3, is 1, ascending 1, descending 1, unsorted 1
+ALL other colons: empty map [:] 39, map literal 24, parent : 1, parent from 268, range elsewhere 75
+OTHER, by parent node: binary_expression 7, see_statement 3
+ARGUMENT, by the function called: HasKey 158, TakesVector 51, ReturnsVector 45, StkError 38, _ManifestOpt 24, ClockTo 21, Weather 20, Stz 19, MapIndexed 16, _StzOutputFinding 15, MatchXT 15, AddRange 15, Reduce 14, Map 13, SetAuthority 13, TakesScalar 13, _UpdateRegion 12, SetKeepingHistoryToXT 10, _NNLSetExpect 10, stzSetError 9, StzBoundaryPlanText 9, Filter 8, AlignXT 8, ScriptIs 8, AddBackend 8
+NAMED_TEST stands in 1251 functions of 12 files; most: ReplaceNthOccurrenceCS 10, ReplacePreviousNthOccurrenceCS 10, ReplaceAt 6, SplitCS 6, ReplaceElement 6, StzIsUsingOrWithOrByOrWhereNamedParamList 4, StzIsNodeOrNodesOrFromOrFromNodeNamedParamList 4, StzIsOfOrOfPlanOrInOrInPlanNamedParamList 4
+S1: 1224 helper functions hold a NAMED_TEST; 1184 calls of a helper; 410 functions of 61 files accept a named parameter; 124 pairs opening with a symbol given to a call
+  most: stzTable.haro 73, stzList.haro 71, stzFuncs.haro 33, stzGraph.haro 22, stzMatrix.haro 22, stzObject.haro 16, stzListOfLists.haro 15, stzHashList.haro 14, stzGraphPlanner.haro 10, stzListFinder.haro 10, stzStringBounder.haro 9, stzListFunc.haro 7
+
+declarations, not code, counted apart: 56
+files not read whole: 3
+  stzlib:libraries/stzlib/core/doc/stkNumberDoc.haro (an ERROR node; what the tree holds is counted)
+  stzlib:libraries/stzlib/core/test/stkListTest.haro (an ERROR node; what the tree holds is counted)
+  stzlib:libraries/stzlib/core/test/stkNumberTest.haro (an ERROR node; what the tree holds is counted)
+files where the text count and the tree count differ: 27, by 361 symbols; the largest:
+  stzlib:libraries/stzlib/base/table/stzTable.haro tree 812, text 901
+  stzlib:libraries/stzlib/base/list/stzHashList.haro tree 85, text 154
+  stzlib:libraries/stzlib/base/object/stzObject.haro tree 189, text 239
+  stzlib:libraries/stzlib/base/neural/stzOutputSchema.haro tree 270, text 304
+  stzlib:libraries/stzlib/base/common/stzFuncs.haro tree 294, text 268
+  stzlib:libraries/stzlib/base/list/stzListNamedParams.haro tree 1350, text 1368
+  stzlib:libraries/stzlib/base/list/stzList.haro tree 289, text 298
+  stzlib:libraries/stzlib/base/graph/stzRuleReport.haro tree 27, text 36
+  stzlib:libraries/stzlib/base/math/stzMatrixFigure.haro tree 110, text 118
+  stzlib:libraries/stzlib/base/meta/stzCodeRule.haro tree 23, text 29
+  stzlib:libraries/stzlib/base/stats/stzControlChart.haro tree 101, text 106
+  stzlib:libraries/stzlib/base/list/stzListOfLists.haro tree 64, text 59
+  stzlib:libraries/stzlib/base/graph/stzPlasticRule.haro tree 7, text 12
+  stzlib:libraries/stzlib/base/common/stzSmallFuncs.haro tree 23, text 28
+  stzlib:libraries/stzlib/base/list/stzSection.haro tree 119, text 115
