@@ -1,7 +1,6 @@
 # Symbols leave the language -- `:` keeps one meaning
 
-**HARO-SYMBOL-RETIRE-01. PROPOSED 2026-12-22, nothing ruled, nothing built.** Asked by the Principal the same day, in this desk's
-chat: "I don't want the Ring heritage to be a constraint against buidling a clean new languge made for clarity and precision !",
+**HARO-SYMBOL-RETIRE-01. RULED by the Principal 2026-12-22, "Yes to SYMBOLS.md as proposed" (D111); nothing built.** Asked by the Principal the same day, in this desk's chat: "I don't want the Ring heritage to be a constraint against buidling a clean new languge made for clarity and precision !",
 then "Yes, write the proposal". The spellings are this desk's to choose (D84); they are written here so that the design can be
 ruled whole. It revises D55's row `k` (TYPES.md) and D72, and spells D4.
 

@@ -190,7 +190,7 @@ answer. SENTENCE_EXPECTED is an answer's: a text given to an `s` parameter is TY
 | `n` | any number: `integer`, `decimal` or `float` (decision (f)) | `n` |
 | `t` | `text`: valid UTF-8 | `c`, C's char; Haro has no char type |
 | `x` | `bytes`: raw, from a file or a socket | `c`, the same string type as text |
-| `k` | `symbol`: an interned name, `:Name`, kept as written (v0.41) | none; symbols were strings |
+| `k` | `choice`: a value of a declared closed set, `Direction.Up` (D111, 2026-12-22, revising the symbol this row named; `doc/SYMBOLS.md`) | none; symbols were strings |
 | `v` | `vector of T` | `a`, C's array; it grows, so it is no array -- and not `l`, which reads as `1` and `I` in the fonts people read Haro in |
 | `m` | `map of K to V` | `a`, a list of pairs |
 | `r` | `record` | `a`, a list of pairs |
