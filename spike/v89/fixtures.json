@@ -1,0 +1,599 @@
+{
+ "rung": "v0.89",
+ "rows": [
+  "HARO-SYMBOL-RETIRE-01 (b)"
+ ],
+ "about": "S1 of doc/SYMBOLS.md (D111 (b), D4 carried out): a parameter's default in the header, `piStartingAt = 1`, and an argument given by its parameter's name without `p` and its letter, `StartingAt: 5`. Each case writes `files` into a folder of its own and makes `runs` there in order, on haro and on its checked build; it passes when the last run ends with `exit`, every `has` is in the last run's output and no `lacks` is, and the two builds print the same bytes (D41).",
+ "cases": [
+  {
+   "id": "F01",
+   "what": "a function: named after positional, in any order, a default where one is left out",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(\"x\", StartingAt: 5)\nprint FindNext(\"x\", CaseSensitive: false, StartingAt: 7)\nprint FindNext(\"x\")\nprint FindNext(StartingAt: 3, Sub: \"y\")\nprint FindNext(\"x\", 2, false)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "x|5|true\nx|7|false\nx|1|true\ny|3|true\nx|2|false\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F02",
+   "what": "a method of an object whose class is known only when the program runs: the same rules",
+   "files": {
+    "main.haro": "class Finder\n\ttName = \"f\"\n\tdef FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\t\treturn J([ptSub, piStartingAt, pbCaseSensitive])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\noF = Any(new Finder)\nprint oF.FindNext(\"x\", StartingAt: 5)\nprint oF.FindNext(\"x\", CaseSensitive: false, StartingAt: 7)\nprint oF.FindNext(\"x\")\nprint oF.FindNext(StartingAt: 3, Sub: \"y\")\nprint oF.FindNext(\"x\", 2, false)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "x|5|true\nx|7|false\nx|1|true\ny|3|true\nx|2|false\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F03",
+   "what": "every literal a default may be, and a vector or a map made new at each call",
+   "files": {
+    "main.haro": "func D(piA = 7, piB = -2, pdC = 1.50, pfD = 0.5f, ptE = \"a, b = (c)\", pbF = false, pvG = [], pmH = [:], ptI = \"\")\n\tAdd(pvG, piA)\n\tpmH[\"k\"] = 1\n\treturn J([piA, piB, pdC, pfD, ptE, pbF, Len(pvG), Len(Keys(pmH)), ptI])\nend\nprint D()\nprint D(B: 4)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "7|-2|1.50|0.5|a, b = (c)|false|1|1|\n7|4|1.50|0.5|a, b = (c)|false|1|1|\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F04",
+   "what": "the same defaults through a late call",
+   "files": {
+    "main.haro": "class K\n\tdef D(piA = 7, pdC = 1.50, pfD = 0.5f, ptE = \"a, b\", pbF = false, pvG = [], pmH = [:])\n\t\tAdd(pvG, piA)\n\t\tpmH[\"k\"] = 1\n\t\treturn J([piA, pdC, pfD, ptE, pbF, Len(pvG), Len(Keys(pmH))])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\noK = Any(new K)\nprint oK.D()\nprint oK.D()\nprint oK.D(F: true)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "7|1.50|0.5|a, b|false|1|1\n7|1.50|0.5|a, b|false|1|1\n7|1.50|0.5|a, b|true|1|1\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F05",
+   "what": "a name the function does not have is refused when compiling, and the words list the names it has",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint \"before\"\nprint FindNext(\"x\", Foo: 5)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "UNKNOWN_NAMED_ARGUMENT",
+    "`FindNext` has no parameter Foo",
+    "Sub, StartingAt, CaseSensitive"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F06",
+   "what": "the same through a late call is raised, and caught by its code",
+   "files": {
+    "main.haro": "class Finder\n\ttName = \"f\"\n\tdef FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\t\treturn J([ptSub, piStartingAt, pbCaseSensitive])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\noF = Any(new Finder)\ntry\n\tprint oF.FindNext(\"x\", Foo: 5)\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "UNKNOWN_NAMED_ARGUMENT\n",
+    "has no parameter Foo",
+    "Sub, StartingAt, CaseSensitive"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F07",
+   "what": "a parameter given twice, by two names: refused when compiling",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(\"x\", StartingAt: 5, StartingAt: 6)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ARGUMENT_TWICE",
+    "StartingAt"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F08",
+   "what": "a parameter given by position and by name: a function when compiling, a late call when it runs",
+   "files": {
+    "main.haro": "class Finder\n\ttName = \"f\"\n\tdef FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\t\treturn J([ptSub, piStartingAt, pbCaseSensitive])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\noF = Any(new Finder)\ntry\n\tprint oF.FindNext(\"x\", 2, StartingAt: 5)\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\nfunc FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(\"x\", Sub: \"y\")\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ARGUMENT_TWICE\n",
+    "StartingAt",
+    "`FindNext` is given Sub twice"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F09",
+   "what": "a parameter without a default left out: a function when compiling, naming it",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(StartingAt: 5)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ARGUMENT_MISSING",
+    "`FindNext`",
+    "Sub"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F10",
+   "what": "the same through a late call",
+   "files": {
+    "main.haro": "class Finder\n\ttName = \"f\"\n\tdef FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\t\treturn J([ptSub, piStartingAt, pbCaseSensitive])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\noF = Any(new Finder)\ntry\n\tprint oF.FindNext(StartingAt: 5)\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\ntry\n\tprint oF.FindNext()\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ARGUMENT_MISSING\n",
+    "Sub"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F11",
+   "what": "a positional argument after a named one is refused when compiling",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(Sub: \"x\", 5)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "POSITIONAL_AFTER_NAMED"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F12",
+   "what": "a constructor: `new Box(Width: 3)`, and a default of init",
+   "files": {
+    "main.haro": "class Box\n\tiWidth = 0\n\tiHeight = 0\n\tdef init(piWidth, piHeight = 9)\n\t\tiWidth = piWidth\n\t\tiHeight = piHeight\n\tend\nend\noA = new Box(Width: 3)\nprint J([oA.iWidth, oA.iHeight])\noB = new Box(Height: 4, Width: 5)\nprint J([oB.iWidth, oB.iHeight])\noC = new Box(6)\nprint J([oC.iWidth, oC.iHeight])\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3|9\n5|4\n6|9\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F13",
+   "what": "the arguments are evaluated in the order they are written, for a function and for a late call",
+   "files": {
+    "main.haro": "func Say(piN)\n\tprint \"said \" + String(piN)\n\treturn piN\nend\nfunc Two(piA, piB)\n\treturn J([piA, piB])\nend\nclass T\n\tdef Two(piA, piB)\n\t\treturn J([piA, piB])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\nprint Two(B: Say(2), A: Say(1))\noT = Any(new T)\nprint oT.Two(B: Say(4), A: Say(3))\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "said 2\nsaid 1\n1|2\nsaid 4\nsaid 3\n3|4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F14",
+   "what": "a whole expression after the name: `and`, `=`, `else`, a nested call with its own names, a range",
+   "files": {
+    "main.haro": "func Pick(pbYes, piN = 0, pvR = [])\n\treturn J([pbYes, piN, Len(pvR)])\nend\nfunc Add2(piA, piB = 10)\n\treturn piA + piB\nend\niX = 3\nmA = [\"k\": 5]\nprint Pick(Yes: iX = 3 and iX < 4, N: mA[\"z\"] else 8)\nprint Pick(N: Add2(1, B: Add2(A: 2)), Yes: not iX = 3)\nprint Pick(\n\tYes: true,\n\tR: 1:4\n)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true|8|0\nfalse|13|0\ntrue|0|4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F15",
+   "what": "a method of the class itself called bare, and a parent's through super",
+   "files": {
+    "main.haro": "class P\n\tdef M(piA, piB = 2)\n\t\treturn J([piA, piB])\n\tend\nend\nclass Q from P\n\tdef M(piA, piB = 3)\n\t\treturn super.M(B: 8, A: piA) + super.M(piA) + \"/\" + String(piB)\n\tend\n\tdef N()\n\t\treturn M(A: 5) + \" \" + this.M(5, B: 6)\n\tend\nend\noQ = new Q\nprint oQ.N()\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "5|85|2/3 5|85|2/6\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F16",
+   "what": "`Eval` and a call by a function's name: the same rules, the same codes",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint Eval(\"return FindNext(CaseSensitive: false, Sub: 'a' + 'b')\")\ntF = \"FindNext\"\nprint call tF(\"x\", StartingAt: 4)\nprint call tF(\"x\")\ntry\n\tprint call tF(\"x\", Foo: 4)\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab|1|false\nx|4|true\nx|1|true\nUNKNOWN_NAMED_ARGUMENT\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F17",
+   "what": "a .ring caller gives its arguments by position, and a default fills what it leaves out, for a function and a method",
+   "files": {
+    "main.haro": "load \"old.ring\"\nfunc FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nclass Finder\n\ttName = \"f\"\n\tdef FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\t\treturn J([ptSub, piStartingAt, pbCaseSensitive])\n\tend\nend\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n",
+    "old.ring": "? OldCall()\nfunc OldCall\n\tsee FindNext(\"r\") + nl\n\tsee FindNext(\"r\", 6) + nl\n\to = new Finder\n\treturn o.FindNext(\"s\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "r|1|true\nr|6|true\ns|1|true\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F18",
+   "what": "a default is a literal: anything else is refused, by name",
+   "files": {
+    "main.haro": "func F(piA, piB = Len(\"abc\"))\n\treturn piA + piB\nend\nprint F(1)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a default is a literal",
+    "piB"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F19",
+   "what": "a default of another type than its parameter's letter is refused",
+   "files": {
+    "main.haro": "func F(piA, piB = \"abc\")\n\treturn piA\nend\nprint F(1)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "i is the letter of an integer, and this default is a text",
+    "piB"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F20",
+   "what": "a name is spelled as it is declared",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(\"x\", StartingAT: 5)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "UNKNOWN_NAMED_ARGUMENT",
+    "StartingAT",
+    "StartingAt"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F21",
+   "what": "a built-in takes its arguments by position",
+   "files": {
+    "main.haro": "print Len(Text: \"abc\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "UNKNOWN_NAMED_ARGUMENT",
+    "`Len`",
+    "by position"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F22",
+   "what": "two parameters with one name after their letters (`piAt`, `ptAt`): the program runs, a call that names it is refused",
+   "files": {
+    "main.haro": "func F(piAt, ptAt)\n\treturn J([piAt, ptAt])\nend\nprint F(1, \"a\")\nprint F(At: 1, At: \"b\")\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1|a\n",
+    "ARGUMENT_AMBIGUOUS",
+    "At"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F23",
+   "what": "the kept image of a program answers as the first run did",
+   "files": {
+    "main.haro": "class Finder\n\ttName = \"f\"\n\tdef FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\t\treturn J([ptSub, piStartingAt, pbCaseSensitive])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\nfunc FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\noF = Any(new Finder)\nprint oF.FindNext(\"x\", CaseSensitive: false)\nprint FindNext(\"y\", StartingAt: 2)\ntF = \"FindNext\"\nprint call tF(\"z\")\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "x|1|false\ny|2|true\nz|1|true\n",
+    "path: kept image"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null,
+    "HARO_PATH": "1"
+   }
+  },
+  {
+   "id": "F24",
+   "what": "a library kept compiled: a root on top of it names its parameters and leaves its defaults out",
+   "files": {
+    "main.haro": "load \"lib.haro\"\noF = Any(new Finder)\nprint oF.FindNext(\"x\", CaseSensitive: false)\nprint FindNext(\"y\", StartingAt: 2)\nprint FindNext(\"w\")\n",
+    "lib.haro": "class Finder\n\ttName = \"f\"\n\tdef FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\t\treturn J([ptSub, piStartingAt, pbCaseSensitive])\n\tend\nend\nfunc Any(poAny)\n\treturn poAny\nend\nfunc FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "x|1|false\ny|2|true\nw|1|true\n",
+    "path: kept library"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null,
+    "HARO_PATH": "1"
+   }
+  },
+  {
+   "id": "F25",
+   "what": "a record is built by its fields' names",
+   "files": {
+    "main.haro": "record User\n\ttName\n\tiAge\nend\nrA = User(Age: 36, Name: \"ada\")\nprint J([rA.tName, rA.iAge])\nrB = User(\"bob\", Age: 4)\nprint J([rB.tName, rB.iAge])\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ada|36\nbob|4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F26",
+   "what": "`haro check` counts no error on a right call and one on a wrong one",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(\"x\", StartingAt: 5)\nprint FindNext(\"x\")\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F27",
+   "what": "and names the wrong one",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(\"x\", Foo: 5)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "UNKNOWN_NAMED_ARGUMENT",
+    "1 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F28",
+   "what": "Haro's own parser gives the same tree",
+   "files": {
+    "main.haro": "func FindNext(ptSub, piStartingAt = 1, pbCaseSensitive = true)\n\treturn J([ptSub, piStartingAt, pbCaseSensitive])\nend\nprint FindNext(\"x\", StartingAt: 5 + 1)\nprint FindNext(Sub: \"a\", CaseSensitive: 1 = 1)\nfunc J(pvParts)\n\ttAll = \"\"\n\tfor iAt = 1 to Len(pvParts)\n\t\tif iAt > 1\n\t\t\ttAll += \"|\"\n\t\tend\n\t\ttAll += String(pvParts[iAt])\n\tend\n\treturn tAll\nend\n"
+   },
+   "runs": [
+    [
+     "twin",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1 same, 0 differ"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F29",
+   "what": "a long chain of `+` in a .ring file is read by a .ring file's rules, whatever was compiled before it (found writing K03)",
+   "files": {
+    "main.haro": "load \"old.ring\"\nprint OldF([\"a\", \"b\"])\n",
+    "old.ring": "func OldF(p)\n\treturn \"x-\" + p[2] + \" \" + len(p)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "x-b 2\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K01",
+   "what": "a range is a range: between values, between variables, between a call and a number, in an argument",
+   "files": {
+    "main.haro": "iA = 2\nprint Len(1:3)\nprint Len(iA:5)\nprint Len(iA : iA + 2)\nfunc Last(pvR)\n\treturn pvR[Len(pvR)]\nend\nprint Last(Len(\"ab\"):6)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n4\n",
+    "6\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K02",
+   "what": "a call by position of a function that has no default keeps its errors",
+   "files": {
+    "main.haro": "func F(piA, piB)\n\treturn piA + piB\nend\ntry\n\tprint F(1)\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\ntry\n\tprint F(1, 2, 3)\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "R19",
+    "R20"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K03",
+   "what": "a .ring file keeps its pair: `F(:With = \"b\")` gives a list of two",
+   "files": {
+    "main.haro": "load \"old.ring\"\nprint 1\n",
+    "old.ring": "? OldF(:With = \"b\")\nfunc OldF(p)\n\treturn p[1] + p[2] + len(p)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "withb2\n",
+    "1\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K04",
+   "what": "a map literal in an argument is a map",
+   "files": {
+    "main.haro": "func F(pmA)\n\treturn pmA[\"a\"] else 0\nend\nprint F([\"a\": 7])\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "7\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K05",
+   "what": "a group in parentheses is no call: a range there is a range",
+   "files": {
+    "main.haro": "iA = 1\nvR = (iA:4)\nprint Len(vR)\nif (iA < 2)\n\tprint \"y\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\ny\n"
+   ],
+   "exit": 0
+  }
+ ]
+}
