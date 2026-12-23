@@ -1764,6 +1764,8 @@ pub const EvalCtx = struct {
     next_reg: u8 = 0,
     /// lower-cased class name -> id, built once from the VM's tables
     classes: *std.StringHashMapUnmanaged(u16),
+    /// v0.94 (D117): a .haro program's, called from a .haro file's code: its text is read and run by a .haro file's rules
+    haro: bool,
 };
 pub const LocalSpec = struct { name: []const u8, reg: u8, boxed: bool };
 pub const EvalOut = struct { code: []vm.Instr, konst: []const vm.Value, high: u8 };
@@ -2965,7 +2967,7 @@ pub const Compiler = struct {
 
     /// the lift's marks for the file `n` stands in
     fn marksOf(self: *Compiler, n: ts.Node) ?lift.Marks {
-        if (self.eval != null) return if (lift.haro_root) lift.eval_marks else null;
+        if (self.eval) |ev| return if (ev.haro) lift.eval_marks else null;
         const fi = self.fileOf(self.rereadSrc(n).ptr) orelse return null;
         if (fi >= load_paths.len) return null;
         return lift.marks.get(load_paths[fi]);
@@ -3058,7 +3060,7 @@ pub const Compiler = struct {
             in_src = o.src;
         }
         if (at < 0) return null;
-        const m: lift.Marks = if (self.eval != null) (if (lift.haro_root) lift.eval_marks else return null) else blk: {
+        const m: lift.Marks = if (self.eval) |ev| (if (ev.haro) lift.eval_marks else return null) else blk: {
             const fi = self.fileOf(in_src.ptr) orelse return null;
             if (fi >= load_paths.len) return null;
             break :blk lift.marks.get(load_paths[fi]) orelse return null;
@@ -5154,10 +5156,6 @@ pub const Compiler = struct {
     fn binary(self: *Compiler, n: ts.Node, dst: u8) Error!void {
         // v0.58 (D70): `E else D` -- E into dst; when it holds none, D
         if (self.haroNode(n) and self.isElse(n)) {
-            // v0.89: an Eval's code runs by a .ring file's rules (HARO-EVAL-RULES-01), where a missing key reads as the empty text: the
-            // `else` would never be taken, and nothing would say so
-            if (self.eval != null)
-                return self.nopeKind(n, "an `else` that resolves a maybe is not read in an Eval's text: resolve it in the program and give Eval the value; written");
             try self.expr(n.namedChild(0), dst);
             const has = try self.emit(.jnone, dst, 0, 0, 0);
             const over = try self.emit(.jmp, 0, 0, 0, 0);
@@ -6515,7 +6513,7 @@ pub const Compiler = struct {
     }
 
     fn haroNode(self: *Compiler, n: ts.Node) bool {
-        if (self.eval != null) return lift.haro_root;
+        if (self.eval) |ev| return ev.haro;
         const fi = self.fileOf(self.rereadSrc(n).ptr) orelse return lift.haro_root;
         if (fi >= load_paths.len) return lift.haro_root;
         return lift.isHaro(load_paths[fi]);
@@ -13529,11 +13527,11 @@ fn evalSyntaxReport(c: *Compiler, root: ts.Node, src: []const u8) Error!void {
 }
 
 /// The text an Eval was given, read by the vendored grammar and lifted, as a file is
-fn evalByGrammar(c: *Compiler, src: []const u8) Error!ts.Tree {
+fn evalByGrammar(c: *Compiler, src: []const u8, haro: bool) Error!ts.Tree {
     const snippet = std.mem.concat(c.scratch, u8, &.{ "func __eval()\n", src, "\n" }) catch return Error.OutOfMemory;
     if (c.eval_parser == null) c.eval_parser = ts.Parser.init();
-    // an eval reads its text by the rules of the program's root file (HARO-SURFACE-01, S5)
-    const first = (if (lift.haro_root) lift.parseHaro(c.scratch, c.eval_parser.?, snippet, "eval") else lift.parse(c.scratch, c.eval_parser.?, snippet, false)) orelse
+    // by a .haro file's rules in a .haro program's .haro files alone (v0.94, D117; it was the program's root, HARO-SURFACE-01 S5)
+    const first = (if (haro) lift.parseHaro(c.scratch, c.eval_parser.?, snippet, "eval") else lift.parse(c.scratch, c.eval_parser.?, snippet, false)) orelse
         return Error.Unsupported;
     var tree = first.tree;
     // A STRING THAT DOES NOT PARSE is Ring's compile report, then R42 (F-108)
@@ -13543,7 +13541,7 @@ fn evalByGrammar(c: *Compiler, src: []const u8) Error!ts.Tree {
         return Error.Unsupported;
     }
     // a `not` that leads a chain is read as Ring reads it, here as in a file (C-32)
-    const lf = lift.apply(c.scratch, c.eval_parser.?, tree, first.src, "eval", first.inserts, lift.haro_root);
+    const lf = lift.apply(c.scratch, c.eval_parser.?, tree, first.src, "eval", first.inserts, haro);
     tree = lf.tree;
     lift.placeMarks("eval", &.{}, lf.inserts, lf.src, snippet);
     return tree;
@@ -13590,9 +13588,9 @@ pub fn compileEval(c: *Compiler, src: []const u8, ev: *EvalCtx, locals: []const 
     c.reread_src = null;
 
     var tree: ts.Tree = undefined;
-    // the text given to an Eval in a .haro program is read by Haro's own parser. A text it does not read goes to the grammar below,
-    // which still reads the old forms there (HARO-EVAL-RULES-01)
-    const own_text = if (lift.haro_root and parse.enabled())
+    // v0.94 (HARO-EVAL-RULES-01, D117): the text of an Eval written in a .haro file is read by Haro's own parser, and what it does not read
+    // is refused in its words, as the file's own text is; that of an Eval written in a .ring file is read as that file is
+    const own_text = if (ev.haro and parse.enabled())
         std.mem.concat(c.scratch, u8, &.{ "func __eval()\n", src, "\nend\n" }) catch return Error.OutOfMemory
     else
         "";
@@ -13603,14 +13601,12 @@ pub fn compileEval(c: *Compiler, src: []const u8, ev: *EvalCtx, locals: []const 
         _ = lift.faults.remove("eval");
         if (tree.root().hasError()) {
             own = false;
-            if (!ts.grammar) {
-                try evalRefusal(c, fault, tree.root());
-                c.fail_kind = "eval-syntax";
-                return Error.Unsupported;
-            }
+            try evalRefusal(c, fault, tree.root());
+            c.fail_kind = "eval-syntax";
+            return Error.Unsupported;
         } else lift.placeMarks("eval", &.{}, &.{}, own_text, own_text);
     }
-    if (!own) tree = try evalByGrammar(c, src);
+    if (!own) tree = try evalByGrammar(c, src, ev.haro);
     defer tree.deinit();
     const root = tree.root();
 

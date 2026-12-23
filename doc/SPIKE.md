@@ -1917,6 +1917,17 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-fourth rung -- Haro v0.94, an `Eval` follows its file, and `haro version` -- 2026-12-24
+
+HARO-EVAL-RULES-01, found writing v0.89, and HARO-VERSION-01, asked by stzradar for the public release (D117, HF-203). In a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules; one written in a `.ring` file by that file's; a `.ring` program is as it was.
+
+    v94/fixtures.json, gen_fixtures.py   22 cases (f3bf8fe: 16, 13 failing on v0.93; F06 and F08 corrected and F14 to F16, V01 to V03 added, each said in the file)
+    v94/court.py                         on haro and its checked build
+    v94/plants.py                        7 protections switched off in turn
+    v94/estate_run.py, ring_run.py       stzlib's own tests on v0.93 and v0.94: 273 .haro, 325 .ring
+
+**Results.** 22 of 22 on both builds, 7 plants of 7. The full guard: 98 stages of 100 at the first run, 1,253 s in four lanes, stage 6 (speed) among them; the two others held an older reading each (v89's F30, an `else` refused in an `Eval`; p2's K15, the older reader's words, and its court, which took any refusal for the end of the program), corrected and green. stzlib f6c43374b's `.haro` tests: 238 the same, 9 that differ from run to run on v0.93, 26 over 20 s; its `.ring` tests: 319 the same, 2 random by design, 4 over 20 s.
+
 ## The ninety-third rung -- Haro v0.93, Haro's own parser reads every `.haro` file -- 2026-12-23
 
 P2 of `doc/PARSER.md` and the first half of P3 (D116, HF-202). `vm/src/parse.zig` is the reader of a `.haro` file on every path: a run, an `Eval`, `haro check`, `haro fmt`, `haro prefix`, haro.wasm. What it cannot read is refused by name.

@@ -1,0 +1,40 @@
+stzlib f6c43374b: 273 .haro tests on v0.93 and v0.94; ended with 0 on v0.93: 187
+the same bytes 174, the same but for numbers 63, unstable on v0.93 itself 9, over 20 s 26, DIFFER 1
+  gpu\gpu_compact_narrated.haro: exit 1 / 1
+    v0.93 '  adapter NVIDIA GeForce RTX 3050 6GB Laptop GPU, flat line at 5000 (crossover)'
+    v0.94 '  adapter NVIDIA GeForce RTX 3050 6GB Laptop GPU, flat line at 0 (confounded)'
+  unstable: gpu\backbone_spine_spike.haro
+  unstable: gpu\gk1_shape_probe.haro
+  unstable: gpu\gpu_calibration_shaped_narrated.haro
+  unstable: gpu\gpu_foundry_attention_narrated.haro
+  unstable: gpu\gpu_foundry_matmul_narrated.haro
+  unstable: gpu\gpu_spmv_lanes.haro
+  unstable: gpu\gpu_umap_knn_foundry_narrated.haro
+  unstable: list\list_handles_freed_narrated.haro
+  unstable: security\plan_approval_narrated.haro
+  over 20 s: agentic\agent_guard_narrated.haro
+  over 20 s: clusterbench\pictures.haro (on one build only)
+  over 20 s: clusterbench\run.haro
+  over 20 s: codebench\build.haro
+  over 20 s: codebench\judge.haro
+  over 20 s: codebench\local.haro
+  over 20 s: color\stzColorName_nearest.haro
+  over 20 s: gpu\gc0\gc0_ours.haro
+  over 20 s: gpu\gpu_soak_narrated.haro
+  over 20 s: gpu\gpu_sort_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_spmv_binned.haro
+  over 20 s: gpu\gpu_spmv_narrated.haro
+  over 20 s: gpu\gpu_yield_cost.haro
+  over 20 s: gpu\gq1_backbone_ab.haro
+  over 20 s: gpu\gq1_merge_qkv.haro
+  over 20 s: harness\stzHarnessDrawing_scale.haro
+  over 20 s: harness\stzHarnessPlan_derived.haro
+  over 20 s: harness\stzHarness_report.haro
+  over 20 s: network\stzUrl_defects_narrated.haro
+  over 20 s: regex\_measure_softanzuter_s3.haro
+  over 20 s: regex\_softanzuter_time.haro
+  over 20 s: regex\softanzuter_s0_narrated.haro
+  over 20 s: security\boundary_env_narrated.haro
+  over 20 s: security\federation_admission_narrated.haro
+  over 20 s: security\identity_bound_narrated.haro
+  over 20 s: security\kernel_records_narrated.haro

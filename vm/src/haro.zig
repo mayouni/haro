@@ -1870,6 +1870,7 @@ fn isSubcommand(a: []const u8) bool {
         "call",    "time",  "poison", "usable", "migrate",
         "shadows", "attrs", "bench",  "run",    "prefix",
         "fmt",     "graph", "resident", "twin",
+        "version", "--version",
     }) |c| {
         if (std.mem.eql(u8, a, c)) return true;
     }
@@ -2069,13 +2070,18 @@ fn evalHook(m: *vm.VM, src: []const u8, caller_fid: u32, base: u32, fsp: u32, hs
     // eval's truncation. Keyed on the RECEIVER'S CLASS too, since what the
     // string compiles to depends on it: the same IfQ on another subclass
     // must not reuse code compiled against this one's methods.
+    // v0.94 (D117): the text is read and run by a .haro file's rules when the program is one and this Eval is written in one, so they are
+    // part of the key. A .ring program gives a library its conditions as text, in its own forms (`:CS = FALSE`): read by a .haro file's
+    // rules because the library's Eval stands in one, stzlib's answered 0 0 0 0 0 for 1 0 1 0 1 and said nothing (spike/v94/ring_run.py)
+    const by_haro = lift.haro_root and m.evalCaller();
     const cacheable = !g_eval.no_cache and caller_fid != vm.EVAL_NESTED and g_eval.depth == 0;
     var key: []u8 = &.{};
     if (cacheable) {
-        key = g_eval.c.scratch.alloc(u8, 6 + src.len) catch return m.evalEscapePub("Error (E1) : eval: out of memory");
+        key = g_eval.c.scratch.alloc(u8, 7 + src.len) catch return m.evalEscapePub("Error (E1) : eval: out of memory");
         std.mem.writeInt(u32, key[0..4], fid, .little);
         std.mem.writeInt(u16, key[4..6], owner orelse 0xFFFF, .little);
-        @memcpy(key[6..], src);
+        key[6] = @intFromBool(by_haro);
+        @memcpy(key[7..], src);
         if (g_eval.cache.get(key)) |hit| {
             if (@as(usize, base) + hit.high + 16 >= m.regs.len) return m.evalEscapePub("Error (E1) : eval: register overflow");
             return runEval(m, fid, base, fsp, hsp, frame, hit.entry, hit.high, null);
@@ -2102,6 +2108,7 @@ fn evalHook(m: *vm.VM, src: []const u8, caller_fid: u32, base: u32, fsp: u32, hs
         .is_main = fid == m.main_fn,
         .konst_base = @intCast(vm.konst.len),
         .classes = &g_eval.classes,
+        .haro = by_haro,
     };
     const out = co.compileEval(&g_eval.c, src, &ctx, specs) catch {
         // A STRING THAT DOES NOT PARSE (F-108): Ring prints its compile report
@@ -2131,6 +2138,7 @@ fn evalHook(m: *vm.VM, src: []const u8, caller_fid: u32, base: u32, fsp: u32, hs
     const code0 = m.code.len;
     co.relocate(out.code, @intCast(code0));
     const entry = m.appendCode(out.code);
+    m.markEval(entry, by_haro);
 
     // RESIDENT, when the cache has room: the code and its constants stay
     // where they were appended, and the next call with this string from
@@ -4639,6 +4647,15 @@ pub fn main() !void {
         argv = re.items;
     }
 
+    // `haro version` (v0.94, HARO-VERSION-01): which haro this is, for a person who downloaded it and for a memo that names its runtime
+    if (argv.len == 2 and (std.mem.eql(u8, argv[1], "version") or std.mem.eql(u8, argv[1], "--version"))) {
+        var vbuf: [256]u8 = undefined;
+        var vw = std.fs.File.stdout().writerStreaming(&vbuf);
+        try vw.interface.print("haro {s}, built from {s}\n", .{ @import("version.zig").number, @import("config").commit });
+        try vw.interface.flush();
+        return;
+    }
+
     // `haro check --facts <file>` is `haro check <file> --facts` (v0.51): the file is argv[2] from here on
     if (argv.len >= 4 and std.mem.eql(u8, argv[1], "check") and std.mem.eql(u8, argv[2], "--facts")) {
         const t = argv[2];
@@ -4692,7 +4709,7 @@ pub fn main() !void {
     }
 
     if (argv.len < 3) {
-        std.debug.print("usage: haro <file.haro>            run it\n", .{});
+        std.debug.print("usage: haro <file.haro>            run it\n       haro version                which haro this is\n", .{});
         std.debug.print("       haro <command> <file.haro>  exec, dis, dump [--json], fmt, graph, census,\n", .{});
         std.debug.print("                                   check, call, time, poison,\n", .{});
         std.debug.print("                                   migrate, shadows, attrs\n", .{});

@@ -147,9 +147,9 @@ case('F28', 'Haro\'s own parser gives the same tree', FIND + 'print FindNext("x"
 
 case('F29', 'a long chain of `+` in a .ring file is read by a .ring file\'s rules, whatever was compiled before it (found writing K03)',
      'load "old.ring"\nprint OldF(["a", "b"])\n', ['x-b 2\n'], files={'old.ring': 'func OldF(p)\n\treturn "x-" + p[2] + " " + len(p)\n'})
-case('F30', 'an `Eval` reads `print` and a map literal as a file does (on v0.88: R24 and a bad parameter); an `else` there is refused by name',
+case('F30', 'an `Eval` reads `print` and a map literal as a file does (on v0.88: R24 and a bad parameter); and an `else` there resolves a maybe since v0.94 (D117; it was refused by name)',
      'mA = ["k": 1]\nEval("print 5")\nprint Eval("return Len(Keys([\'a\': 1, \'b\': 2]))")\n' + caught('Eval("return mA[\'z\'] else 9")'),
-     ['5\n2\n', 'is not read in an Eval'])
+     ['5\n2\n9\n'])
 case('F31', 'a name an argument is given by, where a method asks another object: `This` fields, a call on a call, a statement of its own',
      'class Log\n\tiLines = 0\n\ttLast = ""\n\tdef Put2(ptLine, piTimes = 1)\n\t\tiLines += piTimes\n\t\ttLast = ptLine\n\t\treturn this\n\tend\nend\n'
      'class Holder\n\toLog = new Log\n\tdef init(poLog)\n\t\toLog = poLog\n\tend\n\tdef Say(ptLine)\n\t\toLog.Put2(Times: 2, Line: ptLine)\n\tend\nend\n'

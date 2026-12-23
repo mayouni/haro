@@ -1,0 +1,12 @@
+stzlib f6c43374b: 325 .ring tests, 63 of them reach an Eval; ended with 0 on v0.93: 130
+the same but for numbers 319, over 20 s 4, DIFFER 2
+  grid\stzGrid_defects_narrated.ring: exit 0 / 0
+    v0.93 '1 > x N . . . ■ │'
+    v0.94 '1 > x N . . . . │'
+  perf\log_trace_narrated.ring: exit 0 / 0
+    v0.93 "  trip 8cf92967d1f1db9c58d584d1ba1e368b -> 2 log line(s): 'taking the order'"
+    v0.94 "  trip 4888817046430638114f26354e0a4e4f -> 2 log line(s): 'taking the order'"
+  over 20 s: graphics\showcase_living_material.ring
+  over 20 s: hexnumbert\08_this_is_an_update_of_the_next_narration_of_the_sol.ring
+  over 20 s: sound\sound_mu4_demo.ring
+  over 20 s: string\_diagnostics\test_finder_extended.ring

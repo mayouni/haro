@@ -792,7 +792,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.89 is built** (S1 of D111; D112, HF-198, stage 95): in a `.haro` file an argument is given by its parameter's name without
   `p` and its letter, `FindNext("x", StartingAt: 5)`, and a parameter has a default, `piStartingAt = 1`, a literal only; codes
   UNKNOWN_NAMED_ARGUMENT, ARGUMENT_TWICE, ARGUMENT_MISSING, ARGUMENT_AMBIGUOUS, POSITIONAL_AFTER_NAMED; `vm/src/sig.zig`. Open:
-  HARO-EVAL-RULES-01 (an Eval runs by `.ring` rules).
+  nothing (HARO-EVAL-RULES-01 closed by v0.94).
   **v0.90 is built** (D113, HF-199, stage 96): `haro fmt` on a `.haro` file sets the blanks at the two ends of each line -- a tab a
   level, `case` at its `switch`'s -- and nothing else (`vm/src/layout.zig`), or prints nothing and says why; `--write`, `--check`.
   **v0.91 is built** (S2 of D111; D114, HF-200, stage 97): `choice Direction`, one capital name a line, `end`; `Direction.Up`;
@@ -805,11 +805,15 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   Eval's text too; what it cannot read is refused by name, at its line, and nothing of the program runs; `haro check` names a
   function named by a text (haro/nameless-function). `HARO_PARSER=old` reads through the grammar and the lift, and a run that
   names its parser uses no kept image. haro.wasm holds no grammar and reads `.haro` files alone. Next: the lift's `.haro` half
-  goes when HARO-EVAL-RULES-01 closes; P4 waits for stzlib's last `.ring` file.
+  goes after the desks have worked on v0.93 for some days, with its own notice (doc/PARSER.md); P4 waits for stzlib's last `.ring` file.
   **The shared haro.exe is v0.93** since 2026-12-23 22:10:31 (haro 93b2fcd; the checked build and haro.wasm with it), its notice in twelve desks'
   mailboxes; a kept image says its parser (image version 11, library version 7).
   **The shared engine is stzlib e3d77d24a since 2026-12-23 16:43**, 73 of its 96 libraries from Rust (RUST-WAVE3A-SHARE-01, the
   Principal's "Yes, share it"); the all-Zig one of before is kept in runtime/engine-6113ab594-shared.
+  **v0.94 is built** (D117, HF-203, stage 100): in a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules, one
+  written in a `.ring` file by that file's, and a `.ring` program is as it was, the `.haro` libraries it loads included (its text is its
+  own); `haro version` prints the version and the commit. A rung raises `vm/src/version.zig`. A change to what an `Eval` or a library
+  does with a caller's text is counted on stzlib's `.ring` tests too (`spike/v94/ring_run.py`).
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text

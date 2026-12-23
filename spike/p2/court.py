@@ -67,7 +67,7 @@ def refusal(exe, c):
 def keep(exe, c):
     name = c['id'] + '.haro'
     code, out = call(exe, [name], 'own')
-    if c['out'] is not None and 'Haro refused' in c['out']:
+    if c['out'] is not None and 'Haro refused this statement' in c['out']:   # an Eval's text refused (v0.94) is an error the program may catch
         return ([] if code == 1 and out.startswith(c['out']) else ['got %r' % ((code, out),)]), out
     if c['out'] is not None:
         want = (0, c['out'] + '\n--stderr--\n')

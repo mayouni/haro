@@ -13,7 +13,7 @@ LICENSE is MIT, "Copyright (c) 2020-<year> Mansour Ayouni", the year read from t
 stzlib's LICENSE (release/licenses/MIT-LICENSE, from stzlib origin/main), its copyright line rewritten. The notices are assembled from
 the licence files themselves -- the vendored ones, Zig's own and its C runtime's from the Zig that builds, and tree-sitter's
 (release/licenses/, fetched at v0.25.10, the version that regenerated the vendored parser) -- never typed. Output:
-runtime/release/<version>/ (gitignored); <version> is the latest rung and the commit that built it.
+runtime/release/<version>/ (gitignored); <version> is the latest rung and the last commit that touched vm/, the one `haro version` prints.
 """
 import datetime, glob, hashlib, io, os, re, shutil, subprocess, sys, tarfile, zipfile
 
@@ -65,8 +65,12 @@ def rung():
 
 
 def version():
-    head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-    return f'{rung()}-{head}'  # the rung, and the commit that built it
+    # the last commit that touched vm/, which is what `haro version` prints (build.zig): the archive, its tag and the program name one commit
+    head = subprocess.run(['git', 'log', '-1', '--format=%h', '--', 'vm'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    held = subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no', '--', 'vm'], cwd=ROOT, capture_output=True, text=True, check=True)
+    if held.stdout.strip():
+        sys.exit('vm/ holds uncommitted work: a release is built from a commit')
+    return f'{rung()}-{head}'
 
 
 def licence():
@@ -119,6 +123,7 @@ def public(ver, out_dir, which):
         'haro prog.haro                    runs a program',
         'haro check prog.haro              checks it without running it',
         'haro check --facts prog.haro      prints what the checker establishes, per function, as JSON',
+        'haro version                      says which haro this is',
         '```',
         '',
         '## Licence',
@@ -134,6 +139,11 @@ def public(ver, out_dir, which):
     open(os.path.join(pub, 'README.md'), 'w', encoding='utf-8', newline='\n').write(page)
     open(os.path.join(pub, 'SHA256SUMS'), 'w', encoding='utf-8', newline='\n').write('\n'.join(sums) + '\n')
     open(os.path.join(pub, 'LICENSE'), 'w', encoding='utf-8', newline='\n').write(licence())
+    # the release's own text (release/notes/<rung>.md), the table of archives put in its place; release/check_notes.py runs its programs
+    notes = os.path.join(HERE, 'notes', ver.split('-')[0] + '.md')
+    if os.path.exists(notes):
+        text = read(notes).replace('@@TABLE@@', '\n'.join(['| platform | archive | SHA-256 |', '|---|---|---|', *rows]))
+        open(os.path.join(pub, 'RELEASE.md'), 'w', encoding='utf-8', newline='\n').write(text)
     print('public page written to', pub)
     return 0
 

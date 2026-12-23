@@ -2537,6 +2537,10 @@ pub const VM = struct {
     /// value met inside is pinned (Vec.rref = 2), as Ring leaves it (F-118).
     pin_refs: bool = false,
     code_cap: usize = 0,
+    /// v0.94 (HARO-EVAL-RULES-01, D117): where the code of each Eval stands past the program's own, in order, and whether it was called
+    /// from a .haro file's code -- by whose rules it runs (strictAt); `eval_pc` is the call the hook is asked about
+    eval_spans: std.ArrayListUnmanaged(EvalSpan) = .{},
+    eval_pc: u32 = 0,
     /// The eval calls in progress, innermost last: each `eval`'s own pc and
     /// the frame depth it runs in. Eval'd code is appended past `rows`, so
     /// an error inside it had no line and no function -- `Line 0`, `in
@@ -4396,7 +4400,8 @@ pub const VM = struct {
     // already; a condition the program wrote carries its own flag from the
     // compiler (c = 1), so Ring's truth tests pay nothing.
     fn strictAt(self: *VM, pc: u32) bool {
-        if (pc >= self.files.len) return false;
+        // past the program's code stands what its Evals compiled: each by the rules of the file that called it (v0.94)
+        if (pc >= self.files.len) return self.evalHaro(pc);
         const fi = self.files[pc];
         if (fi >= self.file_names.len) return false;
         return std.mem.endsWith(u8, self.file_names[fi], ".haro");
@@ -5805,7 +5810,32 @@ pub const VM = struct {
         return at;
     }
 
+    pub const EvalSpan = struct { from: u32, to: u32, haro: bool };
+
+    /// Marks code an Eval appended with the rules it runs by
+    pub fn markEval(self: *VM, from: u32, haro: bool) void {
+        self.eval_spans.append(self.alloc, .{ .from = from, .to = @intCast(self.code.len), .haro = haro }) catch @panic("oom");
+    }
+
+    /// Whether an Eval's code at `pc` runs by a .haro file's rules
+    noinline fn evalHaro(self: *const VM, pc: u32) bool {
+        const l = self.eval_spans.items;
+        var lo: usize = 0;
+        var hi: usize = l.len;
+        while (lo < hi) {
+            const mid = (lo + hi) / 2;
+            if (l[mid].to <= pc) lo = mid + 1 else hi = mid;
+        }
+        return lo < l.len and pc >= l[lo].from and l[lo].haro;
+    }
+
+    /// Whether the Eval being asked for is called by a .haro file's rules
+    pub fn evalCaller(self: *VM) bool {
+        return self.strictAt(self.eval_pc);
+    }
+
     pub fn truncateCode(self: *VM, len: usize) void {
+        while (self.eval_spans.items.len > 0 and self.eval_spans.items[self.eval_spans.items.len - 1].to > len) _ = self.eval_spans.pop();
         self.code = self.code.ptr[0..len];
     }
 
@@ -9531,6 +9561,7 @@ pub const VM = struct {
                             self.eval_sites[self.eval_nsites] = .{ .pc = pc, .fsp = fsp };
                             self.eval_nsites += 1;
                         }
+                        self.eval_pc = pc;
                         const v = hook(self, strOf(regs[A]), caller, base, fsp, hsp);
                         if (pushed) self.eval_nsites -= 1;
                         if (self.eval_escaped) {

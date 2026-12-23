@@ -134,8 +134,8 @@ K = [
     ('K15', "Eval('iX = 5  if iX = 5 print \"five\" end')\nEval('for iI = 1 to 2 print iI end')\n"
      "Eval('iK = 7 # seven' + Char(10) + 'print iK + # more' + Char(10) + ' 1')\n"
      "try\n\tEval('print (1 +')\ncatch e\n\tprint e.Message()\nend\n",
-     'five\n1\n2\n8\n\neval Line (1) Error (C8) : Parentheses \')\' is missing\n\neval errors count : 1 \nError (R42) : Error in eval() function\n',
-     'an Eval reads its text with the own parser (the old pipeline refused a comment among operands there)'),
+     'five\n1\n2\n8\n\neval Line (1) Haro refused this text (a value is missing after this; written `+`)\n\neval errors count : 1 \nError (R42) : Error in eval() function\n',
+     'an Eval reads its text with the own parser (the old pipeline refused a comment among operands there); what it refuses is in its own words since v0.94 (D117)'),
     ('K16', 'print Len(1 to 4)\niN = 2\nvA = iN to iN * 3\nprint Len(vA)\nfor iI = 1 to 2\n\tprint iI\nend\n', '4\n5\n1\n2\n',
      'a range is written with its own word (v0.92), and is no shift: `to` in a value, and in a `for`'),
     # found counting the refusals on every repository before an install: stzlib's library loads a file that writes one

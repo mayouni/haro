@@ -513,7 +513,7 @@
   },
   {
    "id": "F30",
-   "what": "an `Eval` reads `print` and a map literal as a file does (on v0.88: R24 and a bad parameter); an `else` there is refused by name",
+   "what": "an `Eval` reads `print` and a map literal as a file does (on v0.88: R24 and a bad parameter); and an `else` there resolves a maybe since v0.94 (D117; it was refused by name)",
    "files": {
     "main.haro": "mA = [\"k\": 1]\nEval(\"print 5\")\nprint Eval(\"return Len(Keys(['a': 1, 'b': 2]))\")\ntry\n\tprint Eval(\"return mA['z'] else 9\")\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\n"
    },
@@ -523,8 +523,7 @@
     ]
    ],
    "has": [
-    "5\n2\n",
-    "is not read in an Eval"
+    "5\n2\n9\n"
    ],
    "exit": 0
   },

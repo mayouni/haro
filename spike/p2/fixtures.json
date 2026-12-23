@@ -601,8 +601,8 @@
   {
    "id": "K15",
    "text": "Eval('iX = 5  if iX = 5 print \"five\" end')\nEval('for iI = 1 to 2 print iI end')\nEval('iK = 7 # seven' + Char(10) + 'print iK + # more' + Char(10) + ' 1')\ntry\n\tEval('print (1 +')\ncatch e\n\tprint e.Message()\nend\n",
-   "out": "five\n1\n2\n8\n\neval Line (1) Error (C8) : Parentheses ')' is missing\n\neval errors count : 1 \nError (R42) : Error in eval() function\n",
-   "note": "an Eval reads its text with the own parser (the old pipeline refused a comment among operands there)"
+   "out": "five\n1\n2\n8\n\neval Line (1) Haro refused this text (a value is missing after this; written `+`)\n\neval errors count : 1 \nError (R42) : Error in eval() function\n",
+   "note": "an Eval reads its text with the own parser (the old pipeline refused a comment among operands there); what it refuses is in its own words since v0.94 (D117)"
   },
   {
    "id": "K16",

@@ -1,9 +1,10 @@
 {
  "rung": "v0.94",
  "rows": [
-  "HARO-EVAL-RULES-01"
+  "HARO-EVAL-RULES-01",
+  "HARO-VERSION-01"
  ],
- "about": "HARO-EVAL-RULES-01 (D117, found writing v0.89): the text given to an Eval is read and run by the rules of the file the Eval is written in. It was read by the rules of the program's first file (D54) and run by a .ring file's, so Eval(\"return 'a' + 1\") gave a1 in a .haro program. Each case writes `files` into a folder of its own and makes `runs` there in order, on haro and on its checked build; it passes when the last run ends with `exit`, every `has` is in its output and no `lacks` is, and the two builds print the same bytes (D41).",
+ "about": "HARO-EVAL-RULES-01 (D117, found writing v0.89): in a .haro program the text given to an Eval is read and run by the rules of the file the Eval is written in; a .ring program is as it was. It was read by the rules of the program's first file (D54) and run by a .ring file's, so Eval(\"return 'a' + 1\") gave a1 in a .haro program. Each case writes `files` into a folder of its own and makes `runs` there in order, on haro and on its checked build; it passes when the last run ends with `exit`, every `has` is in its output and no `lacks` is, and the two builds print the same bytes (D41).",
  "cases": [
   {
    "id": "F01",
@@ -89,7 +90,7 @@
    "id": "F06",
    "what": "a form of the older surface is refused in it, in the words the file gives",
    "files": {
-    "main.haro": "try\n\tEval(\"if true\" + Char(10) + \"print 1\" + Char(10) + \"ok\")\ncatch e\n\tprint \"refused\"\nend\n"
+    "main.haro": "try\n\tEval(\"if true\" + Char(10) + \"print 1\" + Char(10) + \"ok\")\ncatch e\n\tprint e.Message()\nend\n"
    },
    "runs": [
     [
@@ -97,12 +98,11 @@
     ]
    ],
    "has": [
-    "refused\n",
-    "`ok`"
+    "a block ends with `end`; written `ok`"
    ],
    "exit": 0,
    "lacks": [
-    "1\nrefused"
+    "1\n"
    ]
   },
   {
@@ -124,10 +124,10 @@
   },
   {
    "id": "F08",
-   "what": "and one written in a .haro file by a .haro file's rules, in a program that begins with a .ring file",
+   "what": "a .ring program is as it was, a .haro library in it included: the text it gives the library is its own, `:CS = FALSE` in it",
    "files": {
-    "main.haro": "func Join(ptA)\n\treturn Eval(\"return ptA + 1\")\nend\nfunc Same(piA)\n\treturn Eval(\"return piA = 1\")\nend\n",
-    "root.ring": "load \"main.haro\"\n? Same(1)\ntry\n\t? Join(\"a\")\ncatch\n\t? cCatchError\ndone\n"
+    "main.haro": "func Join(ptA)\n\treturn Eval(\"return ptA + 1\")\nend\nfunc Is(ptCond)\n\treturn Eval(\"return \" + ptCond)\nend\n",
+    "root.ring": "load \"main.haro\"\n? Join(\"a\")\n? Is(\"Same(1, :CS = FALSE)\")\n? Is(\"TRUE = FALSE\")\nfunc Same a, b\n\treturn b[2] = 0\n"
    },
    "runs": [
     [
@@ -135,8 +135,7 @@
     ]
    ],
    "has": [
-    "NO_COERCION",
-    "1\n"
+    "a1\n1\n0\n"
    ],
    "exit": 0
   },
@@ -277,6 +276,123 @@
     "a1\n1\n"
    ],
    "exit": 0
+  },
+  {
+   "id": "F14",
+   "what": "the same with no Eval kept (HARO_EVAL_NOCACHE=1): the code of one is where the code of the last one was",
+   "files": {
+    "main.haro": "load \"old.ring\"\nfunc Fresh(ptX)\n\ttry\n\t\treturn String(Eval(\"return ptX + 1\"))\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\nfor i = 1 to 3\n\tprint Old(\"a\") + \" \" + Fresh(\"a\")\nend\n",
+    "old.ring": "func Old ptX\n\treturn eval(\"return ptX + 1\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a1 NO_COERCION\na1 NO_COERCION\na1 NO_COERCION\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_EVAL_NOCACHE": "1"
+   }
+  },
+  {
+   "id": "F15",
+   "what": "the same text at the top level of a .ring file and of the .haro file that loads it: a kept Eval serves its own kind of file",
+   "files": {
+    "main.haro": "load \"top.ring\"\ntry\n\tprint Eval(\"return 'a' + 1\")\ncatch e\n\tprint e.Code()\nend\n",
+    "top.ring": "? eval(\"return 'a' + 1\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a1\nNO_COERCION\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F16",
+   "what": "what the older reader passed over is refused in it too: an `else` that belongs to nothing",
+   "files": {
+    "main.haro": "try\n\tEval(\"print 1\" + Char(10) + \"else\" + Char(10) + \"print 2\")\ncatch e\n\tprint \"refused\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "refused\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "1\n",
+    "2\n"
+   ]
+  },
+  {
+   "id": "V01",
+   "what": "`haro version` says the version, which is the latest rung, and the commit it was built from",
+   "files": {
+    "main.haro": "print 1\n"
+   },
+   "runs": [
+    [
+     "version"
+    ]
+   ],
+   "has": [
+    "haro 0.94, built from "
+   ],
+   "exit": 0,
+   "lacks": [
+    "usage",
+    "unknown"
+   ]
+  },
+  {
+   "id": "V02",
+   "what": "`haro --version` says the version, which is the latest rung, and the commit it was built from",
+   "files": {
+    "main.haro": "print 1\n"
+   },
+   "runs": [
+    [
+     "--version"
+    ]
+   ],
+   "has": [
+    "haro 0.94, built from "
+   ],
+   "exit": 0,
+   "lacks": [
+    "usage",
+    "unknown"
+   ]
+  },
+  {
+   "id": "V03",
+   "what": "a program is still given the word as its argument",
+   "files": {
+    "main.haro": "print SysArgv[Len(SysArgv)]\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "version"
+    ]
+   ],
+   "has": [
+    "version\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "built from"
+   ]
   }
  ]
 }
