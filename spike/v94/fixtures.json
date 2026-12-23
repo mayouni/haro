@@ -1,0 +1,282 @@
+{
+ "rung": "v0.94",
+ "rows": [
+  "HARO-EVAL-RULES-01"
+ ],
+ "about": "HARO-EVAL-RULES-01 (D117, found writing v0.89): the text given to an Eval is read and run by the rules of the file the Eval is written in. It was read by the rules of the program's first file (D54) and run by a .ring file's, so Eval(\"return 'a' + 1\") gave a1 in a .haro program. Each case writes `files` into a folder of its own and makes `runs` there in order, on haro and on its checked build; it passes when the last run ends with `exit`, every `has` is in its output and no `lacks` is, and the two builds print the same bytes (D41).",
+ "cases": [
+  {
+   "id": "F01",
+   "what": "no value changes type unasked in the text of an Eval, as in the file that calls it",
+   "files": {
+    "main.haro": "try\n\tprint Eval(\"return 'a' + 1\")\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint Eval(\"return 1 = '1'\")\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint Eval(\"return 0.5f + 1\")\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "NO_COERCION\nTYPE_MISMATCH\nNUMBER_MIX\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F02",
+   "what": "a comparison gives a boolean, a condition takes one",
+   "files": {
+    "main.haro": "print Eval(\"return 1 = 1\")\nprint Type(Eval(\"return 2 > 3\"))\niOne = 1\ntry\n\tprint Eval(\"if iOne\" + Char(10) + \"return 2\" + Char(10) + \"end\")\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\nBOOLEAN\nBOOLEAN_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F03",
+   "what": "numbers are the file's: exact decimals, and floats that are never claimed equal",
+   "files": {
+    "main.haro": "print Eval(\"return 0.1 + 0.2 = 0.3\")\ntry\n\tprint Eval(\"return 0.5f = 0.5f\")\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\nFLOAT_EQUALITY\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F04",
+   "what": "a choice equals no text there",
+   "files": {
+    "main.haro": "choice Direction\n\tUp\n\tDown\nend\nkDir = Direction.Up\nprint Eval(\"return kDir = Direction.Up\")\ntry\n\tprint Eval(\"return kDir = 'Up'\")\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\nTYPE_MISMATCH\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F05",
+   "what": "`else` resolves a maybe there, a key that is not in the map with it",
+   "files": {
+    "main.haro": "mA = [\"k\": 1]\nprint Eval(\"return mA['z'] else 9\")\nprint Eval(\"return mA['k'] else 9\")\nEval(\"tB = mA['z'] else 'none'\")\nprint tB\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "9\n1\nnone\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F06",
+   "what": "a form of the older surface is refused in it, in the words the file gives",
+   "files": {
+    "main.haro": "try\n\tEval(\"if true\" + Char(10) + \"print 1\" + Char(10) + \"ok\")\ncatch e\n\tprint \"refused\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "refused\n",
+    "`ok`"
+   ],
+   "exit": 0,
+   "lacks": [
+    "1\nrefused"
+   ]
+  },
+  {
+   "id": "F07",
+   "what": "an Eval written in a .ring file is read and run as a .ring file is, whatever file the program begins with",
+   "files": {
+    "main.haro": "load \"old.ring\"\nprint \"end\"\n",
+    "old.ring": "? eval(\"return 'a' + 1\")\n? eval(\"return 1 = 1\")\neval(\"if 1 SEE 'yes' + nl ok\")\neval(\"x = 1  x++  ? x\")\nF()\nfunc F\n\ty = 5\n\teval(\"y = y + '1'\")\n\t? y\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a1\n1\nyes\n2\n6\nend\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F08",
+   "what": "and one written in a .haro file by a .haro file's rules, in a program that begins with a .ring file",
+   "files": {
+    "main.haro": "func Join(ptA)\n\treturn Eval(\"return ptA + 1\")\nend\nfunc Same(piA)\n\treturn Eval(\"return piA = 1\")\nend\n",
+    "root.ring": "load \"main.haro\"\n? Same(1)\ntry\n\t? Join(\"a\")\ncatch\n\t? cCatchError\ndone\n"
+   },
+   "runs": [
+    [
+     "root.ring"
+    ]
+   ],
+   "has": [
+    "NO_COERCION",
+    "1\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F09",
+   "what": "the same text, evaluated from the two kinds of file, answers each by its own rules, again and again",
+   "files": {
+    "main.haro": "load \"old.ring\"\nfunc Fresh(ptX)\n\ttry\n\t\treturn String(Eval(\"return ptX + 1\"))\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\nfor i = 1 to 3\n\tprint Old(\"a\") + \" \" + Fresh(\"a\")\nend\n",
+    "old.ring": "func Old ptX\n\treturn eval(\"return ptX + 1\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a1 NO_COERCION\na1 NO_COERCION\na1 NO_COERCION\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F10",
+   "what": "an Eval in the text of an Eval has its rules",
+   "files": {
+    "main.haro": "try\n\tprint Eval(\"return Eval('return 2 = Char(50)')\")\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "TYPE_MISMATCH\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F11",
+   "what": "a call from it is a .haro file's: a parameter lettered b takes no 1",
+   "files": {
+    "main.haro": "func Is(pbA)\n\treturn pbA\nend\nprint Eval(\"return Is(true)\")\ntry\n\tprint Eval(\"return Is(1)\")\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\nTYPE_LETTER\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F12",
+   "what": "a kept image, run again",
+   "files": {
+    "main.haro": "mA = [\"k\": 1]\nprint Eval(\"return mA['z'] else 9\")\nprint Eval(\"return 1 = 1\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "9\ntrue\n",
+    "path: kept image"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null,
+    "HARO_PATH": "1"
+   }
+  },
+  {
+   "id": "F13",
+   "what": "a W condition of a library: its text decides a boolean, and a text that decides none is refused where it is tested",
+   "files": {
+    "main.haro": "func Keep(pvAll, ptCond)\n\tvOut = []\n\tfor xOne in pvAll\n\t\tif Eval(\"return \" + ptCond)\n\t\t\tAdd(vOut, xOne)\n\t\tend\n\tend\n\treturn vOut\nend\nprint Len(Keep([1, 5, 9], \"xOne > 2 and xOne < 9\"))\ntry\n\tprint Len(Keep([1, 5], \"xOne\"))\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\nBOOLEAN_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K01",
+   "what": "names: it reads and writes the names of the place that calls it",
+   "files": {
+    "main.haro": "iA = 4\nEval(\"iA = iA + 1\")\nprint iA\nfunc F(piB)\n\tEval(\"piB = piB * 2\")\n\treturn piB\nend\nprint F(3)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "5\n6\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K02",
+   "what": "what it gave already: a range, a named argument, a map, print",
+   "files": {
+    "main.haro": "func F(piA, piB = 2)\n\treturn piA * 10 + piB\nend\nprint Len(Eval(\"return 1 to 4\"))\nprint Eval(\"return F(B: 3, A: 1)\")\nprint Len(Keys(Eval(\"return ['a': 1]\")))\nEval(\"print 5\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n13\n1\n5\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K03",
+   "what": "a program of .ring files alone is as it was",
+   "files": {
+    "main.haro": "print 1\n",
+    "old.ring": "? eval(\"return 'a' + 1\")\n? eval(\"return 1 = 1\")\n"
+   },
+   "runs": [
+    [
+     "old.ring"
+    ]
+   ],
+   "has": [
+    "a1\n1\n"
+   ],
+   "exit": 0
+  }
+ ]
+}
