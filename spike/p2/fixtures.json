@@ -1,0 +1,590 @@
+{
+ "refusals": [
+  {
+   "id": "R01",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "+",
+   "note": "an operator at the end of a line, a statement on the next",
+   "text": "print \"BEFORE\"\nx = 1 +\nprint 3\n"
+  },
+  {
+   "id": "R02",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "if",
+   "note": "an `if` without its condition",
+   "text": "print \"BEFORE\"\nif\n\tprint 1\nend\n"
+  },
+  {
+   "id": "R03",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "while",
+   "note": "a `while` without its condition",
+   "text": "print \"BEFORE\"\nwhile\n\tprint 1\nend\n"
+  },
+  {
+   "id": "R04",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "=",
+   "note": "nothing given",
+   "text": "print \"BEFORE\"\nxA = \n"
+  },
+  {
+   "id": "R05",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "print",
+   "note": "a print of nothing",
+   "text": "print \"BEFORE\"\nprint\n"
+  },
+  {
+   "id": "R06",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": ",",
+   "note": "a call ends at a comma",
+   "text": "print \"BEFORE\"\nprint Len(\"a\",)\n"
+  },
+  {
+   "id": "R07",
+   "line": 3,
+   "why": "a value is missing after this; written",
+   "word": "[",
+   "note": "an index without its value",
+   "text": "print \"BEFORE\"\nvA = [1, 2]\nprint vA[]\n"
+  },
+  {
+   "id": "R08",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "*",
+   "note": "two operators",
+   "text": "print \"BEFORE\"\nxA = 1 * / 2\n"
+  },
+  {
+   "id": "R09",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "not",
+   "note": "a `not` of nothing",
+   "text": "print \"BEFORE\"\nbA = not\nprint bA\n"
+  },
+  {
+   "id": "R10",
+   "line": 2,
+   "why": "a value is missing after this; written",
+   "word": "and",
+   "note": "an `and` at the end of a line, a block after it",
+   "text": "print \"BEFORE\"\nbA = true and\nif bA\n\tprint 1\nend\n"
+  },
+  {
+   "id": "R11",
+   "line": 2,
+   "why": "this bracket is never closed; written",
+   "word": "(1 + 2",
+   "note": "ran and printed 3 on the old pipeline",
+   "text": "print \"BEFORE\"\nprint (1 + 2\nprint 3\n"
+  },
+  {
+   "id": "R12",
+   "line": 2,
+   "why": "this bracket is never closed; written",
+   "word": "[1, 2",
+   "note": "a list",
+   "text": "print \"BEFORE\"\nvA = [1, 2\nprint vA\n"
+  },
+  {
+   "id": "R13",
+   "line": 2,
+   "why": "this bracket is never closed; written",
+   "word": "(\"abc\"",
+   "note": "a call",
+   "text": "print \"BEFORE\"\nprint Len(\"abc\"\nprint 3\n"
+  },
+  {
+   "id": "R14",
+   "line": 3,
+   "why": "this bracket is never closed; written",
+   "word": "[1",
+   "note": "an index",
+   "text": "print \"BEFORE\"\nvA = [1, 2]\nprint vA[1\nprint 3\n"
+  },
+  {
+   "id": "R15",
+   "line": 2,
+   "why": "this bracket is never closed; written",
+   "word": "{ return iA * iA",
+   "note": "a function written in place",
+   "text": "print \"BEFORE\"\nfSq = func(iA) { return iA * iA\nprint 3\n"
+  },
+  {
+   "id": "R16",
+   "line": 2,
+   "why": "a comma is missing before this; written",
+   "word": "2",
+   "note": "a list",
+   "text": "print \"BEFORE\"\nvA = [1 2]\n"
+  },
+  {
+   "id": "R17",
+   "line": 2,
+   "why": "a comma is missing before this; written",
+   "word": "2",
+   "note": "a call",
+   "text": "print \"BEFORE\"\nprint SubStr(\"abc\" 2)\n"
+  },
+  {
+   "id": "R18",
+   "line": 4,
+   "why": "a comma is missing before this; written",
+   "word": "3",
+   "note": "a list over lines: the line that lacks it",
+   "text": "print \"BEFORE\"\nvA = [1,\n\t2\n\t3]\n"
+  },
+  {
+   "id": "R19",
+   "line": 2,
+   "why": "parentheses hold one value, and this is a second; written",
+   "word": "2",
+   "note": "parentheses round two values",
+   "text": "print \"BEFORE\"\nprint (1 2)\n"
+  },
+  {
+   "id": "R20",
+   "line": 3,
+   "why": "this bracket closes nothing; written",
+   "word": ")",
+   "note": "",
+   "text": "print \"BEFORE\"\nprint 1\n)\n"
+  },
+  {
+   "id": "R21",
+   "line": 3,
+   "why": "this bracket closes nothing; written",
+   "word": "]",
+   "note": "",
+   "text": "print \"BEFORE\"\nprint 1\n]\n"
+  },
+  {
+   "id": "R22",
+   "line": 3,
+   "why": "this bracket closes nothing; written",
+   "word": "}",
+   "note": "",
+   "text": "print \"BEFORE\"\nprint 1\n}\n"
+  },
+  {
+   "id": "R23",
+   "line": 2,
+   "why": "this bracket closes nothing; written",
+   "word": ")",
+   "note": "one more than was opened",
+   "text": "print \"BEFORE\"\nprint (1 + 2))\n"
+  },
+  {
+   "id": "R24",
+   "line": 2,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "if true",
+   "note": "",
+   "text": "print \"BEFORE\"\nif true\n\tprint 1\n"
+  },
+  {
+   "id": "R25",
+   "line": 2,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "while true",
+   "note": "the comment is not part of what is written",
+   "text": "print \"BEFORE\"\nwhile true  # for ever\n\tprint 1\n"
+  },
+  {
+   "id": "R26",
+   "line": 2,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "for iN = 1 to 3",
+   "note": "",
+   "text": "print \"BEFORE\"\nfor iN = 1 to 3\n\tprint iN\n"
+  },
+  {
+   "id": "R27",
+   "line": 2,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "switch 1",
+   "note": "",
+   "text": "print \"BEFORE\"\nswitch 1\ncase 1\n\tprint 1\n"
+  },
+  {
+   "id": "R28",
+   "line": 2,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "try",
+   "note": "",
+   "text": "print \"BEFORE\"\ntry\n\tprint 1\ncatch e\n\tprint 2\n"
+  },
+  {
+   "id": "R29",
+   "line": 2,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "if true",
+   "note": "the outer block is the one left open",
+   "text": "print \"BEFORE\"\nif true\n\tif false\n\t\tprint 1\nend\nprint 2\n"
+  },
+  {
+   "id": "R30",
+   "line": 2,
+   "why": "a `do` ends with `again` and its condition, and this one does not; written",
+   "word": "do",
+   "note": "",
+   "text": "print \"BEFORE\"\ndo\n\tprint 1\nend\n"
+  },
+  {
+   "id": "R31",
+   "line": 2,
+   "why": "a `try` has a `catch` or a `finally`, and this one has neither; written",
+   "word": "try",
+   "note": "",
+   "text": "print \"BEFORE\"\ntry\n\tprint 1\nend\n"
+  },
+  {
+   "id": "R32",
+   "line": 3,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "within $iA = 2",
+   "note": "",
+   "text": "print \"BEFORE\"\n$iA = 1\nwithin $iA = 2\n\tprint 1\n"
+  },
+  {
+   "id": "R33",
+   "line": 3,
+   "why": "this word belongs to a block, and none it belongs to is open here; written",
+   "word": "else",
+   "note": "",
+   "text": "print \"BEFORE\"\nprint 1\nelse\nprint 2\n"
+  },
+  {
+   "id": "R34",
+   "line": 2,
+   "why": "this word belongs to a block, and none it belongs to is open here; written",
+   "word": "elseif",
+   "note": "",
+   "text": "print \"BEFORE\"\nelseif true\n"
+  },
+  {
+   "id": "R35",
+   "line": 2,
+   "why": "this word belongs to a block, and none it belongs to is open here; written",
+   "word": "case",
+   "note": "",
+   "text": "print \"BEFORE\"\ncase 1\n"
+  },
+  {
+   "id": "R36",
+   "line": 2,
+   "why": "this word belongs to a block, and none it belongs to is open here; written",
+   "word": "catch",
+   "note": "",
+   "text": "print \"BEFORE\"\ncatch e\n"
+  },
+  {
+   "id": "R37",
+   "line": 2,
+   "why": "this word belongs to a block, and none it belongs to is open here; written",
+   "word": "finally",
+   "note": "",
+   "text": "print \"BEFORE\"\nfinally\n"
+  },
+  {
+   "id": "R38",
+   "line": 2,
+   "why": "this word belongs to a block, and none it belongs to is open here; written",
+   "word": "again",
+   "note": "",
+   "text": "print \"BEFORE\"\nagain true\n"
+  },
+  {
+   "id": "R39",
+   "line": 6,
+   "why": "this word belongs to a block, and none it belongs to is open here; written",
+   "word": "elseif",
+   "note": "after the else",
+   "text": "print \"BEFORE\"\nif true\n\tprint 1\nelse\n\tprint 2\nelseif false\n\tprint 3\nend\n"
+  },
+  {
+   "id": "R40",
+   "line": 3,
+   "why": "a `switch` holds its cases, and this stands before the first; written",
+   "word": "print 1",
+   "note": "",
+   "text": "print \"BEFORE\"\nswitch 1\n\tprint 1\ncase 1\n\tprint 2\nend\n"
+  },
+  {
+   "id": "R41",
+   "line": 2,
+   "why": "this word is a keyword and no value; written",
+   "word": "if",
+   "note": "",
+   "text": "print \"BEFORE\"\nxA = if\n"
+  },
+  {
+   "id": "R42",
+   "line": 2,
+   "why": "this word is a keyword and no value; written",
+   "word": "while",
+   "note": "",
+   "text": "print \"BEFORE\"\nprint Len(while)\n"
+  },
+  {
+   "id": "R43",
+   "line": 2,
+   "why": "a `for` is written `for iN = 1 to 10` or `for xItem in vItems`; written",
+   "word": "for iA = 1",
+   "note": "",
+   "text": "print \"BEFORE\"\nfor iA = 1\n\tprint iA\nend\n"
+  },
+  {
+   "id": "R44",
+   "line": 2,
+   "why": "a `for` is written `for iN = 1 to 10` or `for xItem in vItems`; written",
+   "word": "for",
+   "note": "",
+   "text": "print \"BEFORE\"\nfor\n\tprint 1\nend\n"
+  },
+  {
+   "id": "R45",
+   "line": 2,
+   "why": "a `for` is written `for iN = 1 to 10` or `for xItem in vItems`; written",
+   "word": "for iA from 1 to 3",
+   "note": "",
+   "text": "print \"BEFORE\"\nfor iA from 1 to 3\n\tprint iA\nend\n"
+  },
+  {
+   "id": "R46",
+   "line": 4,
+   "why": "no statement begins with this; written",
+   "word": "*",
+   "note": "after a block: after a value the line would go on",
+   "text": "print \"BEFORE\"\nif true\nend\n* 2\n"
+  },
+  {
+   "id": "R47",
+   "line": 4,
+   "why": "no statement begins with this; written",
+   "word": "=",
+   "note": "",
+   "text": "print \"BEFORE\"\nif true\nend\n= 3\n"
+  },
+  {
+   "id": "R48",
+   "line": 2,
+   "why": "no statement begins with this; written",
+   "word": ",",
+   "note": "a statement may end with one comma",
+   "text": "print \"BEFORE\"\nxA = 1, , 2\n"
+  },
+  {
+   "id": "R49",
+   "line": 2,
+   "why": "`load` takes the name of a file, in quotes; written",
+   "word": "load other.haro",
+   "note": "",
+   "text": "print \"BEFORE\"\nload other.haro\n"
+  },
+  {
+   "id": "R50",
+   "line": 2,
+   "why": "`give` takes the name that receives the line; written",
+   "word": "give 5",
+   "note": "",
+   "text": "print \"BEFORE\"\ngive 5\n"
+  },
+  {
+   "id": "R51",
+   "line": 2,
+   "why": "a name is missing after this; written",
+   "word": "class",
+   "note": "",
+   "text": "print \"BEFORE\"\nclass\nend\n"
+  },
+  {
+   "id": "R52",
+   "line": 2,
+   "why": "a name is missing after this; written",
+   "word": "new",
+   "note": "",
+   "text": "print \"BEFORE\"\noA = new\n"
+  },
+  {
+   "id": "R53",
+   "line": 3,
+   "why": "a name is missing after this; written",
+   "word": ".",
+   "note": "a member without its name",
+   "text": "print \"BEFORE\"\ntA = \"a\"\nprint tA.\n"
+  },
+  {
+   "id": "R54",
+   "line": 2,
+   "why": "a parameter is a name; written",
+   "word": "1",
+   "note": "",
+   "text": "print \"BEFORE\"\nfA = func(1) { return 1 }\n"
+  },
+  {
+   "id": "R55",
+   "line": 2,
+   "why": "a function written in place has its body in braces; written",
+   "word": "func(iA)",
+   "note": "",
+   "text": "print \"BEFORE\"\nfA = func(iA)\n\treturn iA\n"
+  },
+  {
+   "id": "R56",
+   "line": 2,
+   "why": "a text is never closed; written",
+   "word": "\"abc",
+   "note": "",
+   "text": "print \"BEFORE\"\ntA = \"abc\nprint tA\n"
+  },
+  {
+   "id": "R57",
+   "line": 3,
+   "why": "a comment is never closed; written",
+   "word": "/* a note",
+   "note": "",
+   "text": "print \"BEFORE\"\nprint 1\n/* a note\nprint 2\n"
+  },
+  {
+   "id": "R58",
+   "line": 3,
+   "why": "a text is never closed; written",
+   "word": "'it",
+   "note": "inside a definition",
+   "text": "print \"BEFORE\"\nfunc F\n\tprint 'it\nend\n"
+  },
+  {
+   "id": "R59",
+   "line": 3,
+   "why": "this bracket is never closed; written",
+   "word": "(1",
+   "note": "inside a definition",
+   "text": "print \"BEFORE\"\nfunc F\n\treturn (1\nend\nF()\n"
+  },
+  {
+   "id": "R60",
+   "line": 2,
+   "why": "a definition ends with `end`, and this one has none; written",
+   "word": "F",
+   "note": "v0.56: the definition whose `end` closed the block",
+   "text": "print \"BEFORE\"\nfunc F\n\tif true\n\t\tprint 1\nend\n"
+  },
+  {
+   "id": "R62",
+   "line": 2,
+   "why": "a block ends with `end`, and this one has none; written",
+   "word": "if true  print 1 }",
+   "note": "the brace is the function's, not the block's",
+   "text": "print \"BEFORE\"\nfA = func(iA) { if true  print 1 }\n"
+  },
+  {
+   "id": "R63",
+   "line": 3,
+   "why": "an index is one value, and this is a second; written",
+   "word": "2",
+   "note": "",
+   "text": "print \"BEFORE\"\nvA = [1, 2]\nprint vA[1 2]\n"
+  },
+  {
+   "id": "R64",
+   "line": 2,
+   "why": "this nests deeper than 1,000 levels; written",
+   "word": null,
+   "note": "a sum of fifty thousand terms",
+   "chain": 50000
+  },
+  {
+   "id": "R61",
+   "line": 2,
+   "why": "this nests deeper than 1,000 levels; written",
+   "word": null,
+   "note": "a program no person wrote ends in words, not in a crash",
+   "deep": 50000
+  }
+ ],
+ "keeps": [
+  {
+   "id": "K01",
+   "text": "vA = [1,\n\t2,\n\t3,\n]\nprint Len(vA)\n",
+   "out": "3\n",
+   "note": "a list over lines, a comma at its end"
+  },
+  {
+   "id": "K02",
+   "text": "iA = 1 +\n\t2\nprint iA\n",
+   "out": "3\n",
+   "note": "an operator at the end of a line, its value on the next"
+  },
+  {
+   "id": "K03",
+   "text": "print Len(\n\t\"abc\"\n)\n",
+   "out": "3\n",
+   "note": "a call over lines"
+  },
+  {
+   "id": "K04",
+   "text": "if true  print 1  end\n",
+   "out": "1\n",
+   "note": "a block on one line"
+  },
+  {
+   "id": "K05",
+   "text": "do\n\tprint 1\nagain false\n",
+   "out": "1\n",
+   "note": ""
+  },
+  {
+   "id": "K06",
+   "text": "try\n\tRaise(\"no\")\ncatch e\n\tprint 2\nfinally\n\tprint 3\nend\n",
+   "out": "2\n3\n",
+   "note": ""
+  },
+  {
+   "id": "K07",
+   "text": "fSq = func(iA) { return iA * iA }\nprint Call(fSq, 3)\n",
+   "out": null,
+   "note": "judged by the two parsers: the same run"
+  },
+  {
+   "id": "K08",
+   "text": "iA = 3\niB = -iA\nprint iB\nprint (iA)\n",
+   "out": "-3\n3\n",
+   "note": ""
+  },
+  {
+   "id": "K09",
+   "text": "tA = \"a ) ] } end\"\nprint tA  # ( [ {\n",
+   "out": "a ) ] } end\n",
+   "note": "brackets in texts and comments"
+  },
+  {
+   "id": "K10",
+   "text": "print 1\niA = 1\nif iA == 1\n\tprint 2\nend\n",
+   "out": null,
+   "note": "`==` keeps its own refusal of the one statement (v0.46): the same run as the old pipeline"
+  },
+  {
+   "id": "K11",
+   "text": "print 1\niA = 1\niA == 1\nprint 2\n",
+   "out": null,
+   "note": "`==` as a statement"
+  },
+  {
+   "id": "K12",
+   "text": "print 1  print 2\niA = 3, iB = 4\nprint iA + iB\n",
+   "out": "1\n2\n7\n",
+   "note": "two statements on a line"
+  }
+ ]
+}
