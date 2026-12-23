@@ -210,9 +210,9 @@
    "id": "O22",
    "kind": "run",
    "line": "F3",
-   "why": "a parent after : is refused: from",
+   "why": "a parent after : is refused: from. Amended with v0.92 (D115): the program is refused before it starts, whatever the class holds",
    "file": "cases/O22.haro",
-   "stdout": "before\n\nLine 4 Haro refused this statement (one spelling: `from`; written `:`, line 4 of O22.haro) and did not compile it -- running past it would give a wrong answer \nIn method f() in file O22.haro\n\nCalled from line 3 in file O22.haro ",
+   "stdout": "\nLine 4 Haro refused this statement (one spelling: `from`; written `:`, line 4 of O22.haro) and did not compile it -- running past it would give a wrong answer \nin file O22.haro ",
    "exit": 1
   },
   {

@@ -61,7 +61,7 @@ const Tok = struct {
     head: bool = false,
 };
 
-const Act = enum { end_brace, print_q, else_or, record_class, maybe_blank, map_comma, map_blank, skip };
+const Act = enum { end_brace, print_q, else_or, record_class, maybe_blank, map_comma, map_blank, skip, range_to };
 
 const Last = enum { none, word, sub, call };
 
@@ -295,6 +295,11 @@ const Parser = struct {
                         t.k = .punct;
                         t.e = t.s + 1;
                         t.t = "?";
+                    },
+                    // v0.92: a range's word, the token the grammar is given for it
+                    .range_to => {
+                        t.k = .punct;
+                        t.t = "<<";
                     },
                     .else_or => {
                         t.e = t.s + 2;
@@ -1665,6 +1670,7 @@ fn parseInner(alloc: std.mem.Allocator, text: []const u8, name: []const u8) Err!
         for (pl.maybes) |x| try p.acts.put(alloc, x, .maybe_blank);
         for (pl.map_commas) |x| try p.acts.put(alloc, x, .map_comma);
         for (pl.map_blanks) |x| try p.acts.put(alloc, x, .map_blank);
+        for (pl.tos) |x| try p.acts.put(alloc, x, .range_to);
         for (pl.blanks) |x| {
             // the span's first byte of code: a name, or the default's `=`
             var at = x[0];

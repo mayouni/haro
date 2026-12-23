@@ -550,6 +550,19 @@ const Walker = struct {
         while (i < n.childCount()) : (i += 1) try self.findArityClash(n.child(i), methods);
     }
 
+    /// v0.92 (D111 (d)): a range written `1:4`, which Haro refuses once the estate has none
+    fn oldRange(self: *Walker, n: ts.Node) !void {
+        if (!lift.isHaro(self.file) or n.namedChildCount() < 2) return;
+        var i: u32 = 0;
+        while (i < n.childCount()) : (i += 1) {
+            const ch = n.child(i);
+            if (ch.isNamed()) continue;
+            if (!std.mem.eql(u8, ch.kind(), ":")) return;
+            try self.report.add(self.gpa, self.file, n, .note, "haro/old-range", "a range is written `{s} to {s}`; written `{s}`", .{ n.namedChild(0).text(), n.namedChild(1).text(), n.text() }, "`:` is to mean one thing in a .haro file, a label and its value. It still runs, and is refused once no file writes it (HARO-SYMBOL-RETIRE-01, S3). `to` takes whole expressions at its ends: `1 to n - 1`, where `1:n - 1` was (1:n) - 1. port/ranges.py converts a tree.");
+            return;
+        }
+    }
+
     /// v0.91 (D111 (c)): a switch whose every case is a value of one choice, that names some of them and has no else
     fn choiceLeftOut(self: *Walker, n: ts.Node) !void {
         if (!lift.isHaro(self.file)) return;
@@ -588,6 +601,7 @@ const Walker = struct {
     fn visit(self: *Walker, n: ts.Node) !void {
         const kind = n.kind();
         if (std.mem.eql(u8, kind, "switch_statement")) try self.choiceLeftOut(n);
+        if (std.mem.eql(u8, kind, "binary_expression")) try self.oldRange(n);
 
         // A5's five rules (D52 rung 4)
         if (std.mem.eql(u8, kind, "identifier")) try self.lastErrorRead(n);

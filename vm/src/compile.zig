@@ -4186,7 +4186,8 @@ pub const Compiler = struct {
         var i: u32 = 0;
         while (i < n.childCount()) : (i += 1) {
             const ch = n.child(i);
-            if (!ch.isNamed()) return ch.kind();
+            // v0.92 (D111 (d)): a range's `to` reaches the grammar as `<<`, and its text says which it is
+            if (!ch.isNamed()) return if (std.mem.eql(u8, ch.kind(), "<<") and std.mem.eql(u8, ch.text(), "to")) ":" else ch.kind();
         }
         return "";
     }
@@ -5189,6 +5190,10 @@ pub const Compiler = struct {
         // `a : b` builds an inclusive integer list -- 701 sites remained
         // after and/or, and this is what they are.
         if (std.mem.eql(u8, op, ":")) {
+            for ([_]ts.Node{ ln, rn }) |x| {
+                if (self.haroNode(n) and std.mem.eql(u8, x.kind(), "binary_expression") and std.mem.eql(u8, opText(x), ":"))
+                    return self.nopeKind(n, "a range has two ends; written");
+            }
             const lo = try self.tmp();
             const hi = try self.tmp();
             try self.expr(ln, lo);
@@ -11963,6 +11968,19 @@ fn collectAll(c: *Compiler, root: ts.Node, alloc: std.mem.Allocator) Error!void 
             .id = @intCast(c.classes.items.len),
         };
         ci.is_record = c.recordRow(p.node);
+        // v0.92 (D111 (d)): a parent is written with `from`, whatever the class holds -- defForm said so of a class with a method alone
+        if (c.eval == null and c.file_fault == null and c.haroNode(p.node)) {
+            var pk: u32 = 0;
+            while (pk < p.node.childCount()) : (pk += 1) {
+                const ch = p.node.child(pk);
+                if (!std.mem.eql(u8, ch.kind(), "class_parent") or ch.childCount() == 0) continue;
+                const m = ch.child(0);
+                if (std.mem.eql(u8, m.kind(), ":") or std.mem.eql(u8, m.kind(), "<")) {
+                    c.file_fault = .{ "one spelling: `from`; written", m.text() };
+                    c.file_fault_src = root.src;
+                }
+            }
+        }
         // Attributes are declared between `class C` and its first `def` --
         // and AGAIN after a `private` marker that follows methods: probed on
         // 1.27, `@d@ = 7` written after `private` after two defs is a real
@@ -13551,7 +13569,7 @@ pub fn compileEval(c: *Compiler, src: []const u8, ev: *EvalCtx, locals: []const 
     // a `not` that leads a chain is read as Ring reads it, here as in a file (C-32)
     const lf = lift.apply(c.scratch, c.eval_parser.?, tree, first.src, "eval", first.inserts, lift.haro_root);
     tree = lf.tree;
-    lift.placeMarks("eval", &.{}, lf.inserts, lf.src, "");
+    lift.placeMarks("eval", &.{}, lf.inserts, lf.src, snippet);
     const root = tree.root();
 
     // ONE Func, reused: its lists keep their buffers

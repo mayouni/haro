@@ -3,7 +3,7 @@
  "rows": [
   "HARO-SYMBOL-RETIRE-01 (d)"
  ],
- "about": "S3 of doc/SYMBOLS.md (D111 (d)), its first half: a range is written `1 to 4`, and `haro check` names a range written `1:4`. The old range is refused when the estate is ready (D111 (e)); until then K01 holds. A parent written with `:` or `<` was refused already (v0.55, K04). Each case writes `files` into a folder of its own and makes `runs` there in order, on haro and on its checked build; it passes when the last run ends with `exit`, every `has` is in its output and no `lacks` is, and the two builds print the same bytes (D41).",
+ "about": "S3 of doc/SYMBOLS.md (D111 (d)), its first half: a range is written `1 to 4`, and `haro check` names a range written `1:4`. The old range is refused when the estate is ready (D111 (e)); until then K01 holds. A parent written with `:` or `<` is refused in every class (F14, F15). Each case writes `files` into a folder of its own and makes `runs` there in order, on haro and on its checked build; it passes when the last run ends with `exit`, every `has` is in its output and no `lacks` is, and the two builds print the same bytes (D41).",
  "cases": [
   {
    "id": "F01",
@@ -17,7 +17,7 @@
     ]
    ],
    "has": [
-    "4\n1\n2\n3\n4\n4\n2\n3\n"
+    "4\n1\n2\n3\n4\n\n4\n2\n3\n"
    ],
    "exit": 0
   },
@@ -65,7 +65,7 @@
     ]
    ],
    "has": [
-    "3\n2\n1\na\nb\nc\n"
+    "3\n2\n1\n\na\nb\nc\n\n"
    ],
    "exit": 0
   },
@@ -246,8 +246,8 @@
    "exit": 0
   },
   {
-   "id": "K04",
-   "what": "a parent written with `:` or `<` is refused, as it has been since v0.55",
+   "id": "F14",
+   "what": "a parent written with `:` or `<` is refused whatever the class holds: since v0.55 it was only where a method stood in it",
    "files": {
     "main.haro": "class P\nend\nclass Q : P\nend\noQ = new Q\n"
    },
@@ -257,7 +257,23 @@
     ]
    ],
    "has": [
-    "one spelling"
+    "one spelling: `from`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F15",
+   "what": "and with `<`",
+   "files": {
+    "main.haro": "class P\nend\nclass Q < P\n\tiA = 1\nend\noQ = new Q\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "one spelling: `from`"
    ],
    "exit": 1
   },

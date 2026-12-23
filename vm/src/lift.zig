@@ -609,7 +609,7 @@ const Open = struct { def: bool, row: u32, head_end: u32, name: []const u8, brac
 /// v0.58 (D70, TYPES.md T5): what the token pass found of absence in a .haro file -- the rows that end with `maybe` (a definition's
 /// header, or an attribute's declaration), blanked for the parser; and the place (row, column) of each `else` that resolves a maybe,
 /// given to the parser as `or`, which the compiler then reads as the resolution
-pub const Marks = struct { maybe_rows: []const u32 = &.{}, else_at: []const [2]u32 = &.{}, record_rows: []const u32 = &.{}, map_at: []const [2]u32 = &.{}, labels: []const Mark = &.{}, defaults: []const Mark = &.{}, ofs: []const Mark = &.{}, choices: []const Choice = &.{}, pre: []const Insert = &.{}, total: []const Insert = &.{} };
+pub const Marks = struct { maybe_rows: []const u32 = &.{}, else_at: []const [2]u32 = &.{}, record_rows: []const u32 = &.{}, map_at: []const [2]u32 = &.{}, labels: []const Mark = &.{}, defaults: []const Mark = &.{}, ofs: []const Mark = &.{}, tos: bool = false, choices: []const Choice = &.{}, pre: []const Insert = &.{}, total: []const Insert = &.{} };
 
 /// v0.89 (D111 (b)): a name an argument is given by (`StartingAt: 5`: `pos` is where the value begins), or a parameter's default
 /// (`piStartingAt = 1`: `pos` is where the parameter's name begins, `text` the literal). Places are bytes of the text the token pass
@@ -696,7 +696,21 @@ pub fn defaultAt(n: ts.Node) ?[]const u8 {
 /// What the loader put into the file's text before the token pass, and what the compiler's text has in all: kept with the marks.
 pub fn placeMarks(name: []const u8, pre: []const Insert, total: []const Insert, text: []const u8, file: []const u8) void {
     const m = if (eq(name, "eval")) &eval_marks else (marks.getPtr(name) orelse return);
-    if (m.labels.len == 0 and m.defaults.len == 0 and m.ofs.len == 0) return;
+    // v0.92: the `to` of a range, given to the grammar as `<<`, stands in the compiler's text as it was written -- which is how it is told
+    // from a shift (compile.zig, opText)
+    if (m.tos) {
+        const t = @constCast(text);
+        var i: u32 = 0;
+        while (i + 1 < t.len) : (i += 1) {
+            if (t[i] != '<' or t[i + 1] != '<') continue;
+            const b = fileByte(total, i);
+            if (b + 2 <= file.len and eq(file[b .. b + 2], "to")) {
+                t[i] = 't';
+                t[i + 1] = 'o';
+            }
+        }
+    }
+    if (m.labels.len == 0 and m.defaults.len == 0 and m.ofs.len == 0 and !m.tos) return;
     const keep = std.heap.page_allocator;
     if (!eq(name, "eval")) texts.put(keep, @intFromPtr(text.ptr), .{ .name = name, .len = text.len, .file = file }) catch {};
     m.pre = if (eq(name, "eval")) pre else keep.dupe(Insert, pre) catch &.{};
@@ -766,10 +780,13 @@ pub const Plan = struct {
     records: []const u32 = &.{},
     /// v0.89: `StartingAt:` before an argument and ` = 1` after a parameter, each from a byte to a byte on one line: blank
     blanks: []const [2]u32 = &.{},
+    /// v0.92 (D111 (d)): the `to` of each range, given to the parser as `<<`, which binds as a range's word should: looser than arithmetic,
+    /// tighter than a comparison
+    tos: []const u32 = &.{},
 
     pub fn empty(p: Plan) bool {
         return p.heads.len == 0 and p.prints.len == 0 and p.maybes.len == 0 and p.elses.len == 0 and p.map_commas.len == 0 and
-            p.map_blanks.len == 0 and p.blanks.len == 0;
+            p.map_blanks.len == 0 and p.blanks.len == 0 and p.tos.len == 0;
     }
 };
 
@@ -839,6 +856,14 @@ fn bracesText(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Brac
             if (h <= e) shift += 2;
         }
         text[e + shift] = ' ';
+    }
+    // v0.92: a range's `to`
+    for (pl.tos) |e| {
+        var shift: usize = 0;
+        for (heads) |h| {
+            if (h <= e) shift += 2;
+        }
+        @memcpy(text[e + shift .. e + shift + 2], "<<");
     }
     // v0.89: an argument's name and a parameter's default, blank
     for (pl.blanks) |e| {
@@ -1022,6 +1047,10 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
     defer chosen.deinit(alloc);
     var values = std.ArrayListUnmanaged([]const u8){};
     defer values.deinit(alloc);
+    // v0.92: the ranges' `to`, and the bracket depth of a `for` whose own `to` is still to come
+    var tos = std.ArrayListUnmanaged(u32){};
+    defer tos.deinit(alloc);
+    var for_to: ?usize = null;
     var solid: u8 = 0; // the last byte of code before this one, blanks and line ends left out
     var word: []const u8 = ""; // the last word, when it is the last thing read, and the byte of code before it
     var word_after: u8 = 0;
@@ -1137,6 +1166,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         const w = src[s..i];
         last_code = @intCast(i - 1);
         const line_prev = prev; // '\n' when the word begins its line
+        const before = word;
         word_after = solid;
         word = w;
         solid = 'a';
@@ -1169,6 +1199,26 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
             continue;
         }
         if (!named) continue;
+        if (eq(w, "for") or eq(w, "foreach")) for_to = brackets.items.len;
+        if (eq(w, "in") and for_to != null and for_to.? == brackets.items.len) for_to = null;
+        if (eq(w, "to")) {
+            if (for_to != null and for_to.? == brackets.items.len) {
+                for_to = null;
+            } else {
+                // between two values it is a range's; after a keyword, or before what no value begins with, it is a name
+                var q = i;
+                while (q < n and (src[q] == ' ' or src[q] == '\t')) q += 1;
+                const valued = line_prev == ')' or line_prev == ']' or line_prev == '"' or line_prev == '\'' or line_prev == '`' or
+                    (line_prev == 'a' and before.len > 0 and !(groupWord(before) and !eq(before, "true") and !eq(before, "false") and !eq(before, "this") and !eq(before, "self")));
+                if (valued and !(q < n and std.mem.indexOfScalar(u8, "=,)].:", src[q]) != null)) {
+                    tos.append(alloc, @intCast(s)) catch return null;
+                    word = "";
+                    solid = '<';
+                    prev = '<';
+                    continue;
+                }
+            }
+        }
         if (eq(w, "choice") and line_prev == '\n') {
             var k = i;
             while (k < n and (src[k] == ' ' or src[k] == '\t')) k += 1;
@@ -1401,10 +1451,11 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         .defaults = alloc.dupe(Mark, defaults.items) catch &.{},
         .else_at = alloc.dupe([2]u32, else_at.items) catch &.{},
         .map_at = alloc.dupe([2]u32, map_at.items) catch &.{},
+        .tos = tos.items.len > 0,
     };
     if (keep) {
         if (maybe_rows.items.len > 0 or else_at.items.len > 0 or record_rows.items.len > 0 or map_at.items.len > 0 or labels.items.len > 0 or
-            defaults.items.len > 0 or ofs.items.len > 0 or chosen.items.len > 0)
+            defaults.items.len > 0 or ofs.items.len > 0 or chosen.items.len > 0 or tos.items.len > 0)
         {
             marks.put(std.heap.page_allocator, name, .{
                 .maybe_rows = std.heap.page_allocator.dupe(u32, maybe_rows.items) catch &.{},
@@ -1414,6 +1465,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
                 .labels = keptMarks(labels.items),
                 .defaults = keptMarks(defaults.items),
                 .ofs = keptMarks(ofs.items),
+                .tos = tos.items.len > 0,
                 .choices = std.heap.page_allocator.dupe(Choice, chosen.items) catch &.{},
             }) catch {};
         } else _ = marks.remove(name);
@@ -1429,6 +1481,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         .map_blanks = alloc.dupe(u32, map_blanks.items) catch return null,
         .records = alloc.dupe(u32, records.items) catch return null,
         .blanks = alloc.dupe([2]u32, blanks.items) catch return null,
+        .tos = alloc.dupe(u32, tos.items) catch return null,
     };
 }
 

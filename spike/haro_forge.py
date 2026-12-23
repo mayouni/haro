@@ -4518,6 +4518,8 @@ V88_COURT = os.path.join(HERE, 'v88', 'court.py')
 V89_COURT = os.path.join(HERE, 'v89', 'court.py')
 V90_COURT = os.path.join(HERE, 'v90', 'court.py')
 V91_COURT = os.path.join(HERE, 'v91', 'court.py')
+V92_COURT = os.path.join(HERE, 'v92', 'court.py')
+V92_RANGES = os.path.join(HERE, 'v92', 'ranges_court.py')
 
 
 def stage94():
@@ -4580,6 +4582,23 @@ def stage97():
         print(f'  FAIL the v0.91 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
         return 1
     return 0
+
+
+def stage98():
+    """Haro v0.92 (S3 of doc/SYMBOLS.md, D111 (d)): a range written `1 to 4`, `haro check` naming one written `1:4`, a parent written with
+    `from` alone, and port/ranges.py, which converts a tree. v92/court.py on haro and its checked build, and v92/ranges_court.py."""
+    print('stage 98 -- ranges with `to`: v92/court.py on haro and its checked build, v92/ranges_court.py')
+    bad = 0
+    for court in (V92_COURT, V92_RANGES):
+        p = subprocess.run([sys.executable, court] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900)
+        out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+        for line in out.splitlines():
+            if ' FAIL ' in line + ' ' or line.startswith(('v0.92:', 'RANGES COURT')):
+                print('  ' + line)
+        if p.returncode != 0:
+            bad = 1
+            print(f'  FAIL {os.path.basename(court)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+    return bad
 
 
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
@@ -4923,5 +4942,7 @@ if __name__ == '__main__':
         failures += stage96()
     if stage in (None, 97) and os.path.exists(V91_COURT):
         failures += stage97()
+    if stage in (None, 98) and os.path.exists(V92_COURT):
+        failures += stage98()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)
