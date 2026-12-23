@@ -97,7 +97,7 @@ fn impuritiesOwn(a: Alloc, n: ts.Node, fns: []const Fn, out: []?types.Impurity) 
 fn impurities(a: Alloc, root: ts.Node, fns: []const Fn, out: []?types.Impurity) void {
     if (fns.len == 0) return;
     // the own parser's tree (HARO_PARSER=own): each node reaches its children directly, so the walk is a plain recursion
-    if (root.own() != null) return impuritiesOwn(a, root, fns, out);
+    if (!ts.grammar or root.own() != null) return impuritiesOwn(a, root, fns, out);
     var cur = ts.c.ts_tree_cursor_new(root.raw);
     defer ts.c.ts_tree_cursor_delete(&cur);
     while (true) {

@@ -67,11 +67,19 @@ def refusal(exe, c):
 def keep(exe, c):
     name = c['id'] + '.haro'
     code, out = call(exe, [name], 'own')
+    if c['out'] is not None and 'Haro refused' in c['out']:
+        return ([] if code == 1 and out.startswith(c['out']) else ['got %r' % ((code, out),)]), out
     if c['out'] is not None:
         want = (0, c['out'] + '\n--stderr--\n')
     else:
         want = call(exe, [name], 'old')
-    return ([] if (code, out) == want else ['got %r, want %r' % ((code, out), want)]), out
+    bad = [] if (code, out) == want else ['got %r, want %r' % ((code, out), want)]
+    if 'check' in c:
+        _, chk = call(exe, ['check', name], 'own')
+        if c['check'] not in chk:
+            bad.append('check does not name it %s: %r' % (c['check'], chk[:300]))
+        out += chk
+    return bad, out
 
 
 def main():

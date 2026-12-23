@@ -19,6 +19,7 @@ const decimal = @import("decimal.zig");
 const ts = @import("ts.zig");
 const vm = @import("main.zig");
 const lift = @import("lift.zig");
+const parse = @import("parse.zig");
 const builtins = @import("builtins.zig");
 
 pub const Error = error{ Unsupported, OutOfMemory, BadNumber, PrefixInapplicable, Refused };
@@ -604,7 +605,9 @@ fn gatherPieces(n: ts.Node, out: *std.ArrayListUnmanaged(Piece), alloc: std.mem.
             // v0.56: an end word the grammar read as a bare name closes nothing -- inert on Ring after a definition (v18/probes/
             // closers.py), and in a .haro file the lift has already given each definition its braces
             if (inertCloser(ch)) continue;
-            try out.append(alloc, .{ .node = ch, .off = ch.startByte(), .kind = .stmt });
+            // a check the own parser wrote for an `of` stands in a text of its own: its place in the file is the one it was given
+            const at = if (ch.own()) |o| if (o.twin) |t| t[0] else o.start else ch.startByte();
+            try out.append(alloc, .{ .node = ch, .off = at, .kind = .stmt });
         }
     }
 }
@@ -2306,6 +2309,8 @@ pub const Compiler = struct {
     /// alive, because a node compiled from one may be quoted in a refusal
     /// message long after this statement is done.
     rejoin_parser: ?ts.Parser = null,
+    /// the statement read again is the own parser's (parse.zig)
+    reread_own: bool = false,
     rejoin_trees: std.ArrayListUnmanaged(ts.Tree) = .{},
     /// WHERE EACH RE-READ SNIPPET CAME FROM, keyed by the snippet's buffer.
     /// A snippet is parsed behind a `func __reread()` header, so its byte
@@ -4321,7 +4326,8 @@ pub const Compiler = struct {
             var at = n;
             while (true) {
                 const p = at.parent();
-                if (p.isNull() or !std.mem.eql(u8, p.kind(), "binary_expression")) break;
+                // (the own parser gives `iA == 1` standing as a statement whole: an assignment, its value missing)
+                if (p.isNull() or !(std.mem.eql(u8, p.kind(), "binary_expression") or (n.own() != null and std.mem.eql(u8, p.kind(), "assignment_expression")))) break;
                 at = p;
             }
             const why = if (std.mem.indexOf(u8, at.text(), "==") != null)
@@ -13522,6 +13528,36 @@ fn evalSyntaxReport(c: *Compiler, root: ts.Node, src: []const u8) Error!void {
     try w.print("\neval errors count : {d} \n", .{count});
 }
 
+/// The text an Eval was given, read by the vendored grammar and lifted, as a file is
+fn evalByGrammar(c: *Compiler, src: []const u8) Error!ts.Tree {
+    const snippet = std.mem.concat(c.scratch, u8, &.{ "func __eval()\n", src, "\n" }) catch return Error.OutOfMemory;
+    if (c.eval_parser == null) c.eval_parser = ts.Parser.init();
+    // an eval reads its text by the rules of the program's root file (HARO-SURFACE-01, S5)
+    const first = (if (lift.haro_root) lift.parseHaro(c.scratch, c.eval_parser.?, snippet, "eval") else lift.parse(c.scratch, c.eval_parser.?, snippet, false)) orelse
+        return Error.Unsupported;
+    var tree = first.tree;
+    // A STRING THAT DOES NOT PARSE is Ring's compile report, then R42 (F-108)
+    if (tree.root().hasError()) {
+        try evalSyntaxReport(c, tree.root(), src);
+        c.fail_kind = "eval-syntax";
+        return Error.Unsupported;
+    }
+    // a `not` that leads a chain is read as Ring reads it, here as in a file (C-32)
+    const lf = lift.apply(c.scratch, c.eval_parser.?, tree, first.src, "eval", first.inserts, lift.haro_root);
+    tree = lf.tree;
+    lift.placeMarks("eval", &.{}, lf.inserts, lf.src, snippet);
+    return tree;
+}
+
+/// Why Haro's own parser did not read the text an Eval was given: its words, at the text's own line
+fn evalRefusal(c: *Compiler, fault: ?lift.Fault, root: ts.Node) Error!void {
+    _ = root;
+    c.eval_report.clearRetainingCapacity();
+    const w = c.eval_report.writer(c.alloc);
+    const f = fault orelse lift.Fault{ .why = "its blocks, texts or words are not Haro's", .word = "", .row = 1 };
+    try w.print("\neval Line ({d}) Haro refused this text ({s} `{s}`)\n\neval errors count : 1 \n", .{ @max(f.row, 1), f.why, f.word });
+}
+
 pub fn compileEval(c: *Compiler, src: []const u8, ev: *EvalCtx, locals: []const LocalSpec) Error!EvalOut {
     // THE SCRATCH ARENA IS THE CALLER'S TO RESET, before it allocates
     // `locals` from it. This reset it here, so the snippet below landed on
@@ -13553,23 +13589,29 @@ pub fn compileEval(c: *Compiler, src: []const u8, ev: *EvalCtx, locals: []const 
     c.depth = 0;
     c.reread_src = null;
 
-    const snippet = std.mem.concat(c.scratch, u8, &.{ "func __eval()\n", src, "\n" }) catch return Error.OutOfMemory;
-    if (c.eval_parser == null) c.eval_parser = ts.Parser.init();
-    // an eval reads its text by the rules of the program's root file (HARO-SURFACE-01, S5)
-    const first = (if (lift.haro_root) lift.parseHaro(c.scratch, c.eval_parser.?, snippet, "eval") else lift.parse(c.scratch, c.eval_parser.?, snippet, false)) orelse
-        return Error.Unsupported;
-    var tree = first.tree;
-    defer tree.deinit();
-    // A STRING THAT DOES NOT PARSE is Ring's compile report, then R42 (F-108)
-    if (tree.root().hasError()) {
-        try evalSyntaxReport(c, tree.root(), src);
-        c.fail_kind = "eval-syntax";
-        return Error.Unsupported;
+    var tree: ts.Tree = undefined;
+    // the text given to an Eval in a .haro program is read by Haro's own parser. A text it does not read goes to the grammar below,
+    // which still reads the old forms there (HARO-EVAL-RULES-01)
+    const own_text = if (lift.haro_root and parse.enabled())
+        std.mem.concat(c.scratch, u8, &.{ "func __eval()\n", src, "\nend\n" }) catch return Error.OutOfMemory
+    else
+        "";
+    var own = own_text.len > 0;
+    if (own) {
+        tree = parse.parseProgram(c.scratch, own_text, "eval");
+        const fault = lift.faults.get("eval");
+        _ = lift.faults.remove("eval");
+        if (tree.root().hasError()) {
+            own = false;
+            if (!ts.grammar) {
+                try evalRefusal(c, fault, tree.root());
+                c.fail_kind = "eval-syntax";
+                return Error.Unsupported;
+            }
+        } else lift.placeMarks("eval", &.{}, &.{}, own_text, own_text);
     }
-    // a `not` that leads a chain is read as Ring reads it, here as in a file (C-32)
-    const lf = lift.apply(c.scratch, c.eval_parser.?, tree, first.src, "eval", first.inserts, lift.haro_root);
-    tree = lf.tree;
-    lift.placeMarks("eval", &.{}, lf.inserts, lf.src, snippet);
+    if (!own) tree = try evalByGrammar(c, src);
+    defer tree.deinit();
     const root = tree.root();
 
     // ONE Func, reused: its lists keep their buffers
@@ -13945,18 +13987,27 @@ fn parseOne(c: *Compiler, piece: []const u8, src: []const u8, at: u32) ?Parsed {
     return parseSnippet(c, wrapped, src, rest_at - @as(i64, @intCast(kw + 2)));
 }
 
+/// the name a piece read again is parsed under: no file's, so its token pass keeps nothing of a file's
+const REREAD = "a statement read again";
+
 /// `body_at`: the byte of `src` that byte 0 of `piece` stands for.
 fn parseSnippet(c: *Compiler, piece: []const u8, src: []const u8, body_at: i64) ?Parsed {
     const head = "func __reread()\n";
-    const snippet = std.mem.concat(c.alloc, u8, &.{ head, piece, "\n" }) catch return null;
-    if (c.rejoin_parser == null) c.rejoin_parser = ts.Parser.init();
-    const tree = c.rejoin_parser.?.parse(snippet) orelse return null;
+    // a statement of the own parser's tree is read again by the own parser: its text is the file's, never the grammar's
+    const snippet = std.mem.concat(c.alloc, u8, &.{ head, piece, if (c.reread_own) "\nend\n" else "\n" }) catch return null;
+    if (!c.reread_own and c.rejoin_parser == null) c.rejoin_parser = ts.Parser.init();
+    const tree = if (c.reread_own) blk: {
+        const t = parse.parseProgram(c.alloc, snippet, REREAD);
+        _ = lift.faults.remove(REREAD);
+        if (t.root().hasError()) return null;
+        break :blk t;
+    } else c.rejoin_parser.?.parse(snippet) orelse return null;
     c.rejoin_trees.append(c.alloc, tree) catch return null;
     c.reread_origin.put(c.alloc, @intFromPtr(snippet.ptr), .{
         .src = src,
         .shift = body_at - @as(i64, head.len),
     }) catch return null;
-    const want_end: u32 = @intCast(snippet.len - 1);
+    const want_end: u32 = @intCast(head.len + piece.len);
     const root = tree.root();
     // Every statement-shaped node, in order, inside the func or fallen out
     // beside it. One spanning the text is the answer; a bare `return`
@@ -14058,6 +14109,7 @@ fn misreadTarget(st: ts.Node) ?ts.Node {
 /// comparison.
 fn rereadAssign(c: *Compiler, st: ts.Node) ?ts.Node {
     const eq = misreadEq(st) orelse return null;
+    c.reread_own = st.own() != null;
     const a = st.startByte();
     if (st.endByte() <= a or st.endByte() > st.src.len) return null;
     var text = st.src[a..st.endByte()];
@@ -14154,8 +14206,11 @@ fn rereadSpan(c: *Compiler, stmts: []const ts.Node, si: usize) ?struct { pieces:
     // chain -- the grammar cut it into a bare `Know(...)`, R3 "know", and
     // the capstone stopped there (2026-09-24). The other joins stay on one
     // row, as Ring's newline rule says.
+    const own = st.own() != null;
+    c.reread_own = own;
     var j = si + 1;
-    while (j < stmts.len and
+    // (the own parser cuts no statement, so nothing is joined back)
+    while (!own and j < stmts.len and
         (danglingDot(stmts[j - 1]) or
             (stmts[j].start().row == stmts[j - 1].end().row and
                 (isSplitTail(stmts[j]) or
@@ -14176,7 +14231,10 @@ fn rereadSpan(c: *Compiler, stmts: []const ts.Node, si: usize) ?struct { pieces:
     // kept, so every row still maps -- and the span is read again. The byte
     // test first: nearly no statement holds a `#` or a `/` at all.
     var blanked = false;
-    if (std.mem.indexOfAny(u8, text, "#/") != null and exprComment(st, 0)) {
+    if (own) {
+        if (std.mem.indexOfScalar(u8, text, '\n') == null) return null;
+        text = parse.blanked(c.scratch, text);
+    } else if (std.mem.indexOfAny(u8, text, "#/") != null and exprComment(st, 0)) {
         const copy = c.alloc.dupe(u8, text) catch return null;
         blankComments(st, a, copy, 0);
         text = copy;

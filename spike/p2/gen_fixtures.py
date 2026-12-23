@@ -120,8 +120,27 @@ K = [
     ('K09', 'tA = "a ) ] } end"\nprint tA  # ( [ {\n', 'a ) ] } end\n', 'brackets in texts and comments'),
     ('K10', 'print 1\niA = 1\nif iA == 1\n\tprint 2\nend\n', None,
      '`==` keeps its own refusal of the one statement (v0.46): the same run as the old pipeline'),
-    ('K11', 'print 1\niA = 1\niA == 1\nprint 2\n', None, '`==` as a statement'),
+    ('K11', 'print 1\niA = 1\niA == 1\nprint 2\n',
+     '1\n\nLine 3 Haro refused this statement (`==` is no operator: equality is `=`; written `iA == 1`, line 3 of K11.haro)',
+     '`==` as a statement: exit 1, and the old pipeline said ERROR `=` (corrected after the first run, which said `= 1`)'),
     ('K12', 'print 1  print 2\niA = 3, iB = 4\nprint iA + iB\n', '1\n2\n7\n', 'two statements on a line'),
+    # written with P3's work (HARO-PARSER-01): a statement over lines read again, and the text an Eval is given
+    ('K13', 'func Count(piA)\n\treturn piA + # one\n\t\t1\nend\nprint "a" + # first\n\t"b" + /* second */ "c"\nprint Count(2)\n'
+     'vL = [1, # one\n\t2]\nprint Len(vL) + # z\n\t1\nbB = Count(1) = 2 and # c\n\tCount(2) = 3\nprint bB\n',
+     'abc\n3\n3\ntrue\n', 'a comment among operands is none of them'),
+    ('K14', 'class Box\n\tiN = 0\n\tdef Up(piBy)\n\t\tthis.iN = this.iN + /* by */ piBy # more\n\t\treturn this\n\tend\nend\n'
+     'iN = 1\n\t+ 2 # a line of its own\nprint iN\noB = new Box\noB.Up(1)  # and\n\t.Up(2)\nprint oB.iN\n', '1\n3\n',
+     'a call goes on at `.` past a comment (the old pipeline: R14, a method named by the comment); a statement whose next line begins with + ends before it, as with the old pipeline'),
+    ('K15', "Eval('iX = 5  if iX = 5 print \"five\" end')\nEval('for iI = 1 to 2 print iI end')\n"
+     "Eval('iK = 7 # seven' + Char(10) + 'print iK + # more' + Char(10) + ' 1')\n"
+     "try\n\tEval('print (1 +')\ncatch e\n\tprint e.Message()\nend\n",
+     'five\n1\n2\n8\n\neval Line (1) Error (C8) : Parentheses \')\' is missing\n\neval errors count : 1 \nError (R42) : Error in eval() function\n',
+     'an Eval reads its text with the own parser (the old pipeline refused a comment among operands there)'),
+    ('K16', 'print Len(1 to 4)\niN = 2\nvA = iN to iN * 3\nprint Len(vA)\nfor iI = 1 to 2\n\tprint iI\nend\n', '4\n5\n1\n2\n',
+     'a range is written with its own word (v0.92), and is no shift: `to` in a value, and in a `for`'),
+    # found counting the refusals on every repository before an install: stzlib's library loads a file that writes one
+    ('K17', 'class K\nend\n\tfunc A\n\t\treturn 1\n\tend\n\tfunc ""\n\t\treturn 2\n\tend\n\tfunc B\n\t\treturn 3\n\tend\nprint A() + B()\n', '4\n',
+     'a definition named by a text is read and left alone, and `haro check` names it', 'haro/nameless-function'),
 ]
 
 
@@ -135,8 +154,8 @@ def main():
         else:
             c['text'] = 'print "BEFORE"\n' + text
         out['refusals'].append(c)
-    for i, text, want, note in K:
-        out['keeps'].append({'id': i, 'text': text, 'out': want, 'note': note})
+    for i, text, want, note, *chk in K:
+        out['keeps'].append({'id': i, 'text': text, 'out': want, 'note': note, **({'check': chk[0]} if chk else {})})
     with open(os.path.join(here, 'fixtures.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
         f.write('\n')

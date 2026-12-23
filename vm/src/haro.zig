@@ -261,10 +261,6 @@ fn tryPrefix(
     on_top: *Unit,
 ) ?*co.Compiler {
     const src0 = std.fs.cwd().readFileAlloc(alloc, root_path, 64 << 20) catch return null;
-    const pl = lift.parse(alloc, parser, src0, lift.isHaro(root_path)) orelse return null;
-    const tree = pl.tree;
-    const rt = tree.root();
-
     // THE ONE THING A PREFIX CANNOT DO IS COME SECOND. Ring runs a loaded
     // file's top level AT the load statement, so the library's block is
     // first only if its load is the first thing in the file. Anything else
@@ -278,18 +274,23 @@ fn tryPrefix(
     // ON TOP, in the order the splice gives -- which is exact, because
     // those files are parsed here.
     var lib_lit: ?[]const u8 = null;
-    var i: u32 = 0;
-    while (i < rt.namedChildCount()) : (i += 1) {
-        const ch = rt.namedChild(i);
-        const k = ch.kind();
-        if (std.mem.eql(u8, k, "comment")) continue;
-        if (!std.mem.eql(u8, k, "load_statement")) break;
-        if (ch.namedChildCount() == 0) return null;
-        var lit = ch.namedChild(0).text();
-        if (lit.len >= 2 and (lit[0] == '"' or lit[0] == '\'' or lit[0] == '`')) lit = lit[1 .. lit.len - 1];
-        if (lit.len == 0) return null;
-        lib_lit = lit;
-        break; // the FIRST load is the only one that can be the library
+    if (lift.isHaro(root_path) and parse.enabled()) {
+        lib_lit = parse.firstLoad(src0);
+    } else {
+        const rt = (lift.parse(alloc, parser, src0, lift.isHaro(root_path)) orelse return null).tree.root();
+        var i: u32 = 0;
+        while (i < rt.namedChildCount()) : (i += 1) {
+            const ch = rt.namedChild(i);
+            const k = ch.kind();
+            if (std.mem.eql(u8, k, "comment")) continue;
+            if (!std.mem.eql(u8, k, "load_statement")) break;
+            if (ch.namedChildCount() == 0) return null;
+            var lit = ch.namedChild(0).text();
+            if (lit.len >= 2 and (lit[0] == '"' or lit[0] == '\'' or lit[0] == '`')) lit = lit[1 .. lit.len - 1];
+            if (lit.len == 0) return null;
+            lib_lit = lit;
+            break; // the FIRST load is the only one that can be the library
+        }
     }
     const lit = lib_lit orelse return null;
 
@@ -414,12 +415,12 @@ fn refuseMissingLoads(alloc: std.mem.Allocator, parser: ts.Parser, root_path: []
     if (normalisePath(alloc, root_path)) |k| seen.put(alloc, k, {}) catch {} else |_| {}
     // the ROOT is scanned whole before anything else is read (F-109)
     if (std.fs.cwd().readFileAlloc(alloc, root_path, 64 << 20)) |rsrc| {
-        if (ringScanError(rsrc)) |e| {
+        if (ringScanError(rsrc)) |e| if (!(lift.isHaro(root_path) and parse.enabled())) {
             printScanError(w, e, root_path, false) catch {};
             w.flush() catch {};
             std.debug.print("refused: the file does not scan (an unclosed literal or comment), and Ring runs nothing then either\n", .{});
             std.process.exit(1);
-        }
+        };
     } else |_| {}
     _ = loadReport(alloc, parser, root_path, root_path, true, cwd, &seen, w) catch {};
     w.flush() catch {};
@@ -448,9 +449,12 @@ fn loadReport(
             return true;
         }
     }
-    const tree = (lift.parse(alloc, parser, src, lift.isHaro(path)) orelse return false).tree;
-    defer tree.deinit();
     const dir = std.fs.path.dirname(path) orelse ".";
+    const tree = if (lift.isHaro(path) and parse.enabled())
+        parse.parseHaro(alloc, languageSugar(alloc, path, src, dir, is_root).text, path)
+    else
+        (lift.parse(alloc, parser, src, lift.isHaro(path)) orelse return false).tree;
+    defer tree.deinit();
     var errs: u32 = 0;
     var loads = std.ArrayListUnmanaged(ts.Node){};
     try collectLoads(alloc, tree.root(), &loads);
@@ -958,6 +962,7 @@ fn twinMain(args: []const []const u8) !u8 {
     var n_same: u32 = 0;
     var n_diff: u32 = 0;
     var n_err: u32 = 0;
+    var n_named: u32 = 0;
     var n_fault: u32 = 0;
     var n_unread: u32 = 0;
     var ns_old: u64 = 0;
@@ -976,6 +981,11 @@ fn twinMain(args: []const []const u8) !u8 {
         // literal_memo), and a file's arena would free it under the next file
         if (!isDeclaration(src)) text = languageSugar(ga, p, src, std.fs.path.dirname(p) orelse ".", true).text;
         lift.haro_root = true;
+        if (mode == .own) { // alone: the old parse of a long chain takes minutes
+            const t = parse.parseHaro(al, text, p);
+            try twin.print(w, .{ .root = t.root() }, text);
+            continue;
+        }
         var t0 = std.time.Timer.start() catch unreachable;
         const pl = lift.parseHaro(al, parser, text, p) orelse {
             try w.print("unread {s} (the grammar gave no tree)\n", .{p});
@@ -985,6 +995,7 @@ fn twinMain(args: []const []const u8) !u8 {
         const lf = lift.apply(al, parser, pl.tree, pl.src, p, pl.inserts, true);
         defer lf.tree.deinit();
         ns_old += t0.read();
+        const pass_fault = lift.faults.contains(p); // the token pass's refusal, kept before the own parser adds its own
         const old = twin.Side{ .root = lf.tree.root(), .inserts = lf.inserts };
         if (mode == .old) {
             try twin.print(w, old, text);
@@ -994,18 +1005,24 @@ fn twinMain(args: []const []const u8) !u8 {
         const mine = parse.parseHaro(al, text, p);
         ns_own += t1.read();
         const own = twin.Side{ .root = mine.root() };
-        if (mode == .own) {
-            try twin.print(w, own, text);
-            continue;
-        }
-        if (lift.faults.contains(p)) {
+        if (pass_fault) {
             try w.print("fault {s}\n", .{p});
             n_fault += 1;
             continue;
         }
+        const refusal = lift.faults.get(p);
         if (old.root.hasError()) {
-            try w.print("error {s}\n", .{p});
+            if (refusal) |f| {
+                try w.print("error {s}:{d} refused by name: {s} `{s}`\n", .{ p, f.row + 1, f.why, f.word });
+                n_named += 1;
+            } else try w.print("error {s}{s}\n", .{ p, if (own.root.hasError()) "" else " (the own parser reads it)" });
             n_err += 1;
+            continue;
+        }
+        // P2: a program today's pipeline reads and the own parser refuses
+        if (refusal) |f| {
+            try w.print("differs {s}:{d}\n  at   source_file\n  old  reads it [0 children]\n  own  refuses it: {s} `{s}` [0 children]\n", .{ p, f.row + 1, f.why, f.word });
+            n_diff += 1;
             continue;
         }
         if (try twin.compare(al, old, own, text)) |d| {
@@ -1018,8 +1035,8 @@ fn twinMain(args: []const []const u8) !u8 {
         try w.flush();
     }
     if (mode == .compare) {
-        try w.print("twin: {d} files -- {d} same, {d} differ, {d} the grammar read with an error, {d} refused by the token pass, {d} unread; {d} returns and {d} tails the compiler mends; parse {d} ms old, {d} ms own\n", .{
-            files.items.len, n_same, n_diff, n_err, n_fault, n_unread, twin.joined_returns, twin.mended_tails, ns_old / 1_000_000, ns_own / 1_000_000,
+        try w.print("twin: {d} files -- {d} same, {d} differ, {d} the grammar read with an error, {d} refused by the token pass, {d} unread; {d} returns and {d} tails the compiler mends; parse {d} ms old, {d} ms own; of the errors {d} refused by name\n", .{
+            files.items.len, n_same, n_diff, n_err, n_fault, n_unread, twin.joined_returns, twin.mended_tails, ns_old / 1_000_000, ns_own / 1_000_000, n_named,
         });
     }
     try w.flush();
@@ -1099,7 +1116,13 @@ fn loadUnit(
                 decl_fault = sg.fault;
             }
         }
-        if (ringScanError(text) != null) u.scan_bad += 1;
+        // P2: a text or a comment a .haro file never closes is the own parser's refusal, in Haro's words
+        if (!ts.grammar and !lift.isHaro(p)) {
+            std.debug.print("haro: {s} is no .haro file, and this haro reads .haro files alone\n", .{p});
+            std.process.exit(1);
+        }
+        const by_own = !ts.grammar or (u.lift and lift.isHaro(p) and !isDeclaration(src) and parse.enabled());
+        if (!by_own and ringScanError(text) != null) u.scan_bad += 1;
         // C-28: a syntax file beside this one, which Ring would read first
         if (u.implicit == null and !std.ascii.eqlIgnoreCase(std.fs.path.basename(p), "ringsyntax.ring")) {
             const fdir = std.fs.path.dirname(p) orelse ".";
@@ -1113,11 +1136,11 @@ fn loadUnit(
         if (qi == 0) lift.haro_root = lift.isHaro(p);
         // v0.56 (D68): a .haro file's definitions reach its one parse in braces (lift.parseHaro); a dump reads the file as written
         const braced = u.lift and lift.isHaro(p);
-        // HARO-PARSER-01 P1: HARO_PARSER=own reads a .haro file with Haro's own parser (parse.zig), which builds the tree the lift gives;
-        // off unless set, while the twin (`haro twin`) is judging it
-        const own = braced and !isDeclaration(src) and parse.enabled();
+        // HARO-PARSER-01: a .haro file is read by Haro's own parser (parse.zig), which builds the tree the lift gives (`haro twin`
+        // compares the two); HARO_PARSER=old reads it through the grammar and the lift
+        const own = by_own;
         const lf: lift.Lifted = if (own) blk: {
-            const t = parse.parseHaro(alloc, text, p);
+            const t = parse.parseProgram(alloc, text, p);
             t_parse_ns += tp.read();
             break :blk .{ .tree = t, .src = text, .inserts = pre_inserts };
         } else blk: {
@@ -1220,11 +1243,14 @@ fn addRefused(
     trapped: []const co.Trapped,
     placed: []bool,
 ) !void {
+    // P2: a file its parser refused has that one refusal
+    const refused: ?lift.Fault = if (root.own() != null and root.hasError()) lift.faults.get(path) else null;
     // this file's, one a statement (the compiler visits a statement more than once and traps it each time), in line order
     var mine = std.ArrayListUnmanaged(usize){};
     for (trapped, 0..) |t, k| {
         if (placed[k] or t.src != root.src.ptr) continue;
         placed[k] = true;
+        if (refused) |f| if (!std.mem.eql(u8, f.why, t.kind)) continue;
         var twice = false;
         for (mine.items) |j| {
             const u = trapped[j];
@@ -1259,6 +1285,8 @@ fn addRefused(
         }
         const col = lift.fileByte(inserts, at) - lift.fileByte(inserts, ls) + 1;
         try addRefusedAt(alloc, report, path, t, col);
+        if (refused != null) report.findings.items[report.findings.items.len - 1].detail = "The file could not be read past this form, so nothing " ++
+            "of the program runs. The run gives the same line and the same words.";
     }
 }
 
@@ -1888,8 +1916,8 @@ fn runImage(p: image.Parts, root_as_typed: []const u8) !void {
     status("files {d}   functions+methods {d}   (compiled image)\n", .{ p.file_names.len, p.fn_names.len });
     if (p.poisoned_own) {
         std.debug.print("note: a statement in the top level did not compile. It runs to\n", .{});
-        std.debug.print("      that statement and stops there, as Ring stops at a line it\n", .{});
-        std.debug.print("      cannot execute. Nothing past it is certified correct.\n", .{});
+        std.debug.print("      that statement and stops there. Nothing past it is certified\n", .{});
+        std.debug.print("      correct.\n", .{});
     } else if (p.poisoned) {
         std.debug.print("note: the top level's own body compiled, but it calls functions\n", .{});
         std.debug.print("      that did not. Running it measures how far it gets, and a\n", .{});
@@ -4851,6 +4879,18 @@ pub fn main() !void {
         std.debug.print("prefix: NOT written -- {d} file(s) in this library do not scan (an unclosed literal or comment), and Ring refuses every program that loads one\n", .{unit.scan_bad});
         std.process.exit(1);
     }
+    if (std.mem.eql(u8, argv[1], "prefix") and parse.chosen()) {
+        std.debug.print("prefix: NOT written -- a library is kept for every run, and this one names its parser (HARO_PARSER)\n", .{});
+        std.process.exit(1);
+    }
+    // a file refused by name refuses every program that loads it, so the library is not kept either
+    if (std.mem.eql(u8, argv[1], "prefix")) {
+        for (unit.paths.items) |p| {
+            const f = lift.faults.get(p) orelse continue;
+            std.debug.print("prefix: NOT written -- {s} line {d}: {s} `{s}`\n", .{ p, f.row + 1, f.why, f.word });
+            std.process.exit(1);
+        }
+    }
     if (std.mem.eql(u8, argv[1], "prefix") and unit.missing > 0) {
         std.debug.print("prefix: NOT written -- {d} load(s) in this library name a file that cannot be opened, and Ring refuses every program that loads it\n", .{unit.missing});
         std.process.exit(1);
@@ -5079,8 +5119,8 @@ pub fn main() !void {
             // hid which statement was at fault behind a summary
             // (2026-09-12, reactive/62_reactive_timer_surface).
             std.debug.print("note: a statement in the top level did not compile. It runs to\n", .{});
-            std.debug.print("      that statement and stops there, as Ring stops at a line it\n", .{});
-            std.debug.print("      cannot execute. Nothing past it is certified correct.\n", .{});
+            std.debug.print("      that statement and stops there. Nothing past it is certified\n", .{});
+            std.debug.print("      correct.\n", .{});
         } else if (tl_poisoned) {
             // Poisoned by SPREAD, not by its own body. The spread rule is a
             // correctness guarantee for shipping; for measuring how far the
@@ -5768,7 +5808,8 @@ pub fn main() !void {
             }
             const path = unit.paths.items[i];
             const read = unit.origs.items[i].len != 0;
-            if (read) check.checkLifted(alloc, r, path, &report, ctx, opts, unit.inserts.items[i]) catch {};
+            // P2: a file its parser refused has its refusal and no other finding: the rest of it was not read
+            if (read and !(r.own() != null and r.hasError() and lift.faults.contains(path))) check.checkLifted(alloc, r, path, &report, ctx, opts, unit.inserts.items[i]) catch {};
             try addRefused(alloc, &report, r, path, if (read) unit.inserts.items[i] else &.{}, trapped, placed);
         }
         // a refused statement in text no file of the unit holds: named all the same, under the unit's first file

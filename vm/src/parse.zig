@@ -11,8 +11,8 @@
 //! now share. What the lift's later passes rewrite -- `within` and `using` onto `try ... finally`, `catch e` as `catch(e)`, a leading
 //! `not` over its chain, the checks `of` asks for -- is read here directly.
 //!
-//! Behind the switch HARO_PARSER=own (haro.zig, loadUnit), off for every desk until `haro twin` finds the two trees the same on
-//! every .haro file of this machine.
+//! It reads every .haro file since v0.93 (P3), what it cannot read refused by name (P2); `HARO_PARSER=old` reads them through the
+//! vendored grammar and the lift, and `haro twin` compares the two trees.
 
 const std = @import("std");
 const ts = @import("ts.zig");
@@ -20,8 +20,7 @@ const lift = @import("lift.zig");
 
 const Own = ts.Own;
 
-/// HARO_PARSER=own: .haro files are read by this parser (read once, by the loader)
-/// The court's plants (spike/p1/plants.py): HARO_P1_PLANT names one protection of this parser to switch off, so that the court must
+/// The courts' plants (spike/p1/plants.py, spike/p2/plants.py): HARO_P1_PLANT names one protection of this parser to switch off, so that the court must
 /// fail for the fixture it exists for. Unset, every protection holds.
 var plant_name: ?[]const u8 = null;
 var plant_read = false;
@@ -33,10 +32,127 @@ pub fn planted(name: []const u8) bool {
     return if (plant_name) |n| std.mem.eql(u8, n, name) else false;
 }
 
+/// Does this parser read .haro files? Yes since v0.93 (P3); `HARO_PARSER=old` reads them with the vendored grammar and the lift.
 pub fn enabled() bool {
+    if (!ts.grammar) return true;
+    const S = struct {
+        var on: ?bool = null;
+    };
+    return S.on orelse {
+        const v = std.process.getEnvVarOwned(std.heap.page_allocator, "HARO_PARSER") catch "";
+        S.on = !std.mem.eql(u8, v, "old");
+        return S.on.?;
+    };
+}
+
+/// Is a parser named for this run (HARO_PARSER)?
+pub fn chosen() bool {
     const v = std.process.getEnvVarOwned(std.heap.page_allocator, "HARO_PARSER") catch return false;
     defer std.heap.page_allocator.free(v);
-    return std.mem.eql(u8, v, "own");
+    return v.len > 0;
+}
+
+/// The file a program loads first, as it writes it, when that is its first statement; null for any other. A program's first
+/// statement says whether a kept library stands under it, and that is asked before the program is parsed.
+pub fn firstLoad(src: []const u8) ?[]const u8 {
+    var i: usize = if (std.mem.startsWith(u8, src, "\xEF\xBB\xBF")) 3 else 0;
+    while (i < src.len) {
+        const ch = src[i];
+        const two = i + 1 < src.len and ch == '/';
+        if (ch == ' ' or ch == '\t' or ch == '\r' or ch == '\n') {
+            i += 1;
+        } else if (ch == '#' or (two and src[i + 1] == '/')) {
+            i = std.mem.indexOfScalarPos(u8, src, i, '\n') orelse return null;
+        } else if (two and src[i + 1] == '*') {
+            i = (std.mem.indexOfPos(u8, src, i + 2, "*/") orelse return null) + 2;
+        } else break;
+    }
+    if (!std.mem.startsWith(u8, src[i..], "load")) return null;
+    i += 4;
+    while (i < src.len and (src[i] == ' ' or src[i] == '\t')) i += 1;
+    if (i >= src.len) return null;
+    const q = src[i];
+    if (q != '"' and q != '\'' and q != '`') return null;
+    const e = std.mem.indexOfScalarPos(u8, src, i + 1, q) orelse return null;
+    return if (e > i + 1) src[i + 1 .. e] else null;
+}
+
+// ---------------------------------------------------------------- the refusals (P2)
+//
+// What this parser cannot read it refuses by name, at its line: the first form that goes wrong, in Haro's words, with what was written.
+// The program does not run (lift.faults: the compiler refuses its first statement, as it does for a definition without its `end`), and
+// `haro check` gives the one line. Reading stops there: nothing after a form that was not read can be read for certain.
+
+const W_VALUE = "a value is missing after this; written";
+const W_CLOSED = "this bracket is never closed; written";
+const W_COMMA = "a comma is missing before this; written";
+const W_SECOND = "parentheses hold one value, and this is a second; written";
+const W_INDEX = "an index is one value, and this is a second; written";
+const W_STRAY = "this bracket closes nothing; written";
+const W_BLOCK = "a block ends with `end`, and this one has none; written";
+const W_AGAIN = "a `do` ends with `again` and its condition, and this one does not; written";
+const W_TRY = "a `try` has a `catch` or a `finally`, and this one has neither; written";
+const W_FOR = "a `for` is written `for iN = 1 to 10` or `for xItem in vItems`; written";
+const W_CLAUSE = "this word belongs to a block, and none it belongs to is open here; written";
+const W_KEYWORD = "this word is a keyword and no value; written";
+const W_STMT = "no statement begins with this; written";
+const W_LOAD = "`load` takes the name of a file, in quotes; written";
+const W_GIVE = "`give` takes the name that receives the line; written";
+const W_NAME = "a name is missing after this; written";
+const W_PARAM = "a parameter is a name; written";
+const W_PLACE = "a function written in place has its body in braces; written";
+const W_SWITCH = "a `switch` holds its cases, and this stands before the first; written";
+const W_TEXT = "a text is never closed; written";
+const W_COMMENT = "a comment is never closed; written";
+const W_DEEP = "this nests deeper than 1,000 levels; written";
+
+const max_depth = 1000;
+/// a chain of operators or of members is read in a loop, and its tree is as deep as it is long
+const max_chain = 10_000;
+
+/// the words that open, divide or close a block or a statement: none is a value
+const hard_words = [_][]const u8{
+    "if", "elseif", "else", "while", "for", "do", "again", "switch", "case", "try", "catch", "finally", "return", "exit", "loop", "end", "load",
+};
+/// the words that belong to an open block
+const clause_words = [_][]const u8{ "elseif", "else", "case", "catch", "finally", "again", "end" };
+
+/// What stands on the line from `s`, its comment and the blanks at its end left out
+fn lineText(src: []const u8, s: u32) []const u8 {
+    var i: usize = s;
+    if (std.mem.startsWith(u8, src[i..], "/*")) i += 2;
+    while (i < src.len and src[i] != '\n') {
+        const ch = src[i];
+        if (ch == '#' or (ch == '/' and i + 1 < src.len and (src[i + 1] == '/' or src[i + 1] == '*'))) break;
+        if (ch == '"' or ch == '\'' or ch == '`') {
+            const le = std.mem.indexOfScalarPos(u8, src, i, '\n') orelse src.len;
+            i = if (std.mem.indexOfScalarPos(u8, src[0..le], i + 1, ch)) |c| c + 1 else le;
+            continue;
+        }
+        i += 1;
+    }
+    return std.mem.trimRight(u8, src[s..i], " \t\r");
+}
+
+/// The text or the comment the file never closes: where it begins
+fn unclosed(s: []const u8) ?u32 {
+    var i: usize = 0;
+    while (i < s.len) {
+        const ch = s[i];
+        if (ch == '"' or ch == '\'' or ch == '`') {
+            i = (std.mem.indexOfScalarPos(u8, s, i + 1, ch) orelse return @intCast(i)) + 1;
+        } else if (ch == '#' or (ch == '/' and i + 1 < s.len and s[i + 1] == '/')) {
+            i = std.mem.indexOfScalarPos(u8, s, i, '\n') orelse return null;
+        } else if (ch == '/' and i + 1 < s.len and s[i + 1] == '*') {
+            i = (std.mem.indexOfPos(u8, s, i + 2, "*/") orelse return @intCast(i)) + 2;
+        } else i += 1;
+    }
+    return null;
+}
+
+/// The refusal kept for the compiler, which reads it by the file's name; a word that is no part of a line is given whole
+fn keepFault(name: []const u8, f: lift.Fault) void {
+    lift.faults.put(std.heap.page_allocator, name, f) catch {};
 }
 
 // ---------------------------------------------------------------- tokens
@@ -186,6 +302,73 @@ const Parser = struct {
     comment_upto: u32 = 0,
     lines: []const u32 = &.{},
     bad: bool = false,
+    /// P2: the first form that could not be read. Once it is set the file ends: `peek` answers the end of the file
+    fault: ?lift.Fault = null,
+    /// the last token taken: a value or a name missing is missing after it
+    prev: ?Tok = null,
+    depth: u32 = 0,
+
+    /// Refuse the file: `why`, and what was written from byte `s`
+    fn refuse(p: *Parser, why: []const u8, s: u32, word: []const u8, kids: []const *Own) Err!*Own {
+        if (p.fault == null and !planted("refuse")) {
+            p.fault = .{ .why = why, .word = word, .row = p.point(s).row };
+            p.peeked = null;
+        }
+        return p.errorNode(kids);
+    }
+
+    fn refuseTok(p: *Parser, why: []const u8, t: Tok, kids: []const *Own) Err!*Own {
+        return p.refuse(why, t.s, p.src[t.s..@max(t.next, t.s)], kids);
+    }
+
+    /// ... with the rest of the line from `s`: a block's header, an open bracket and what follows it
+    fn refuseLine(p: *Parser, why: []const u8, s: u32, kids: []const *Own) Err!*Own {
+        return p.refuse(why, s, lineText(p.src, s), kids);
+    }
+
+    /// something is missing after the last token taken
+    fn refuseAfter(p: *Parser, why: []const u8, kids: []const *Own) Err!*Own {
+        const t = p.prev orelse p.peek();
+        return p.refuseTok(why, t, kids);
+    }
+
+    /// The bracket opened at `s` stops at a token that neither closes nor goes on: when its closer still comes, the token itself is
+    /// refused (`why`); when none comes, the bracket is
+    fn refuseBracket(p: *Parser, why: []const u8, s: u32, close: []const u8, kids: []const *Own) Err!*Own {
+        const t = p.peek();
+        if (p.closesLater(close)) return p.refuseTok(why, t, kids);
+        return p.refuseLine(W_CLOSED, s, kids);
+    }
+
+    /// whether `close` comes before a line that begins a statement, brackets between them matched
+    fn closesLater(p: *Parser, close: []const u8) bool {
+        if (p.fault != null) return false;
+        const save = p.pos;
+        const sp = p.peeked;
+        const shi = p.hi;
+        const slast = p.last;
+        const sprev = p.prev;
+        defer {
+            p.pos = save;
+            p.peeked = sp;
+            p.hi = shi;
+            p.last = slast;
+            p.prev = sprev;
+        }
+        var open: u32 = 0;
+        while (true) {
+            const t = p.peek();
+            if (t.k == .eof or t.k == .bad or t.head) return false;
+            if (t.nl and ((t.k == .word and oneOf(t.t, &hard_words)) or isPunct(t, "?"))) return false;
+            if (open == 0 and isPunct(t, close)) return true;
+            if (t.k == .punct and oneOf(t.t, &.{ "(", "[", "{" })) open += 1;
+            if (t.k == .punct and oneOf(t.t, &.{ ")", "]", "}" })) {
+                if (open == 0) return false;
+                open -= 1;
+            }
+            _ = p.advance();
+        }
+    }
 
     fn point(p: *Parser, at: u32) ts.Point {
         var lo: usize = 0;
@@ -200,6 +383,7 @@ const Parser = struct {
     // ---- lexing
 
     fn peek(p: *Parser) Tok {
+        if (p.fault != null) return .{ .k = .eof, .s = @intCast(p.src.len), .e = @intCast(p.src.len), .next = @intCast(p.src.len), .t = "" };
         if (p.peeked) |t| return t;
         const t = p.lex(p.pos);
         p.peeked = t;
@@ -377,7 +561,7 @@ const Parser = struct {
         const t = p.peek();
         p.peeked = null;
         p.pos = t.next;
-        if (t.head) p.hi += 1;
+        if (t.head) p.hi += 1 else if (t.k != .eof) p.prev = t;
         // the scanner's state moves only on a token the scanner itself emits: a demoted or for-loop `to`, `in`, `from`, `step`
         // (an ordinary word or number is the grammar's own and leaves it as it was)
         if (planted("scanlast")) {
@@ -403,7 +587,9 @@ const Parser = struct {
         const o = try p.leaf(kind, named, t.s, t.e);
         // a token the token pass rewrote answers the text the lift wrote there
         if (t.k == .punct or t.k == .word) {
-            if (!std.mem.eql(u8, t.t, p.src[t.s..t.e])) o.txt = t.t;
+            // a range's `to` keeps its own word: that is what tells it from a shift (compile.zig, opText)
+            const range = t.t.len == 2 and t.t[0] == '<' and t.t[1] == '<' and !planted("rangeword");
+            if (!range and !std.mem.eql(u8, t.t, p.src[t.s..t.e])) o.txt = t.t;
         }
         return o;
     }
@@ -524,7 +710,10 @@ const Parser = struct {
         }
         _ = p.advance();
         const n = p.peek();
-        return n.k == .word;
+        if (n.k == .word) return true;
+        // `func ""`, a definition named by a text, ended by its `end`: nothing can call it. stzlib's library holds one (stzNullObject.haro),
+        // so it is read, and `haro check` names it (haro/nameless-function) until no file writes one
+        return n.k == .string and p.hi < p.heads.len and p.heads[p.hi] == n.e and !planted("nameless");
     }
 
     fn functionDefinition(p: *Parser) Err!*Own {
@@ -538,7 +727,7 @@ const Parser = struct {
             _ = p.advance();
             p.last = .call;
             if (!p.atPunct(")")) try kids.append(p.a, field(try p.paramList(), "parameters"));
-            if (p.atPunct(")")) try kids.append(p.a, try p.take()) else return p.errorNode(kids.items);
+            if (p.atPunct(")")) try kids.append(p.a, try p.take()) else return p.refuseTok(W_PARAM, p.peek(), kids.items);
         } else if (t.k == .word and t.ws and !t.nl and !t.semi and !t.cr and !t.cmt and !(isKeyword(t.t) and !oneOf(t.t, &.{ "to", "in", "from", "step" }))) {
             try kids.append(p.a, field(try p.paramList(), "parameters"));
             p.last = .word; // `_func_param_ident`, the scanner's
@@ -577,7 +766,10 @@ const Parser = struct {
         var kids = std.ArrayListUnmanaged(*Own){};
         while (true) {
             const t = p.peek();
-            if (t.k != .word) break;
+            if (t.k != .word) {
+                _ = try p.refuseTok(W_PARAM, t, &.{});
+                break;
+            }
             const a1 = p.advance();
             const n2 = p.peek();
             if (n2.k == .word and !n2.nl) {
@@ -594,6 +786,7 @@ const Parser = struct {
     fn classDefinition(p: *Parser) Err!*Own {
         var kids = std.ArrayListUnmanaged(*Own){};
         try kids.append(p.a, try p.take());
+        if (p.peek().k != .word or p.peek().nl) return p.refuseAfter(W_NAME, kids.items);
         const nm = p.advance();
         try kids.append(p.a, field(try p.tokNode(nm, "identifier", true), "name"));
         const t = p.peek();
@@ -661,6 +854,7 @@ const Parser = struct {
 
     fn qualifiedIdentifier(p: *Parser) Err!*Own {
         var kids = std.ArrayListUnmanaged(*Own){};
+        if (p.peek().k != .word) return p.refuseAfter(W_NAME, &.{});
         const f = p.advance();
         try kids.append(p.a, try p.tokNode(f, "identifier", true));
         while (p.atPunct(".")) {
@@ -697,6 +891,9 @@ const Parser = struct {
 
     fn statementNode(p: *Parser) Err!*Own {
         const t = p.peek();
+        p.depth += 1;
+        defer p.depth -= 1;
+        if (p.depth > max_depth and !planted("deep")) return p.refuseTok(W_DEEP, t, &.{});
         if (t.k == .word) {
             const w = t.t;
             if (eq(w, "if")) return p.ifStatement();
@@ -716,6 +913,8 @@ const Parser = struct {
             if ((eq(w, "within") or eq(w, "using")) and p.blockAhead()) return p.blockStatement();
         }
         if (isPunct(t, "?")) return p.node("see_statement", &.{ try p.take(), try p.expression(.expr) });
+        // a word that divides or closes a block, where no block takes it
+        if (t.k == .word and oneOf(t.t, &clause_words)) return p.refuseTok(W_CLAUSE, t, &.{});
         if (t.k == .eof) return p.errorNode(&.{});
         return p.expressionStatement();
     }
@@ -723,8 +922,8 @@ const Parser = struct {
     fn expressionStatement(p: *Parser) Err!*Own {
         const t = p.peek();
         if (!p.startsExpression(t)) {
-            const bad = try p.take();
-            return p.errorNode(&.{bad});
+            const stray = t.k == .punct and oneOf(t.t, &.{ ")", "]", "}" });
+            return p.refuseTok(if (stray) W_STRAY else W_STMT, t, &.{});
         }
         const e = try p.expression(.stmt);
         // `f().`: a call that stands as the statement may end with a dot (the grammar's second form of expression_statement)
@@ -743,14 +942,17 @@ const Parser = struct {
         }
     }
 
-    /// a block's closing word, or a `}` -- or nothing, when the file ends first
+    /// a block's closing word, or the `}` of a block opened with a brace -- or nothing, when the file ends first
     fn closer(p: *Parser, kids: *std.ArrayListUnmanaged(*Own), words: []const []const u8) Err!bool {
         const t = p.peek();
-        if (isPunct(t, "}") or (t.k == .word and oneOf(t.t, words))) {
+        const braced = for (kids.items) |k| {
+            if (!k.named and eq(k.kind, "{")) break true;
+        } else planted("brace");
+        if ((braced and isPunct(t, "}")) or (t.k == .word and oneOf(t.t, words))) {
             try kids.append(p.a, try p.take());
             return true;
         }
-        p.bad = true;
+        _ = try p.refuseLine(W_BLOCK, kids.items[0].start, &.{});
         return false;
     }
 
@@ -795,17 +997,19 @@ const Parser = struct {
     fn forStatement(p: *Parser) Err!*Own {
         var kids = std.ArrayListUnmanaged(*Own){};
         try kids.append(p.a, try p.take());
+        const at = kids.items[0].start;
+        if (p.peek().k != .word or p.peek().nl) return p.refuseLine(W_FOR, at, kids.items);
         const v = p.advance();
         try kids.append(p.a, field(try p.tokNode(v, "identifier", true), "variable"));
         if (p.atPunct("=")) {
             try kids.append(p.a, try p.take());
             try kids.append(p.a, try p.expression(.simple));
-            if (p.atWord("to")) try kids.append(p.a, try p.take()) else return p.errorNode(kids.items);
+            if (p.atWord("to")) try kids.append(p.a, try p.take()) else return p.refuseLine(W_FOR, at, kids.items);
             try kids.append(p.a, try p.expression(.simple));
         } else if (p.atWord("in")) {
             try kids.append(p.a, try p.take());
             try kids.append(p.a, try p.expression(.simple));
-        } else return p.errorNode(kids.items);
+        } else return p.refuseLine(W_FOR, at, kids.items);
         if (p.atWord("step")) {
             try kids.append(p.a, try p.take());
             try kids.append(p.a, try p.expression(.simple));
@@ -819,8 +1023,8 @@ const Parser = struct {
     fn doStatement(p: *Parser) Err!*Own {
         var kids = std.ArrayListUnmanaged(*Own){};
         try kids.append(p.a, try p.take());
-        try p.block(&kids, &.{"again"});
-        if (!p.atWord("again")) return p.errorNode(kids.items);
+        try p.block(&kids, &.{ "again", "end" });
+        if (!p.atWord("again")) return p.refuseLine(W_AGAIN, kids.items[0].start, kids.items);
         try kids.append(p.a, try p.take());
         try kids.append(p.a, try p.expression(.simple));
         return p.node("do_again_statement", kids.items);
@@ -851,6 +1055,9 @@ const Parser = struct {
             try p.block(&ok, &.{ "off", "end", "endswitch" });
             try kids.append(p.a, try p.node("other_clause", ok.items));
         }
+        const nx = p.peek();
+        if (kids.items.len <= 3 and nx.k != .eof and !(nx.k == .word and oneOf(nx.t, &.{ "off", "end", "endswitch" })) and !isPunct(nx, "}"))
+            return p.refuseLine(W_SWITCH, nx.s, kids.items);
         if (!try p.closer(&kids, &.{ "off", "end", "endswitch" })) return p.errorNode(kids.items);
         return p.node("switch_statement", kids.items);
     }
@@ -873,7 +1080,10 @@ const Parser = struct {
             try p.block(&fk, &.{ "done", "end", "endtry" });
             try kids.append(p.a, try p.node("finally_clause", fk.items));
         }
-        if (!any) return p.errorNode(kids.items);
+        if (!any) {
+            const why = if (p.peek().k == .eof) W_BLOCK else W_TRY;
+            return p.refuseLine(why, kids.items[0].start, kids.items);
+        }
         if (!try p.closer(&kids, &.{ "done", "end", "endtry" })) return p.errorNode(kids.items);
         return p.node("try_statement", kids.items);
     }
@@ -961,7 +1171,7 @@ const Parser = struct {
         // a `catch` the block holds is the catch of the try the lift writes
         if (p.atWord("catch")) try kids.append(p.a, try p.catchClause(&.{ "end", "done" }));
         const t = p.peek();
-        if (!(t.k == .word and (eq(t.t, "end") or eq(t.t, "done")))) return p.errorNode(kids.items);
+        if (!(t.k == .word and (eq(t.t, "end") or eq(t.t, "done")))) return p.refuseLine(W_BLOCK, w.s, kids.items);
         try kids.append(p.a, try p.node("finally_clause", &.{try p.leaf("finally", false, t.s, t.s)}));
         try kids.append(p.a, try p.take());
         return p.node("try_statement", kids.items);
@@ -972,13 +1182,15 @@ const Parser = struct {
         try kids.append(p.a, try p.take());
         if (p.atWordIn(&.{ "package", "again" })) try kids.append(p.a, try p.take());
         const t = p.peek();
-        if (t.k != .string) return p.errorNode(kids.items);
+        if (t.k != .string) return p.refuseLine(W_LOAD, kids.items[0].start, kids.items);
         try kids.append(p.a, try p.stringNode());
         return p.node("load_statement", kids.items);
     }
 
     fn giveStatement(p: *Parser) Err!*Own {
         const kw = try p.take();
+        const n = p.peek();
+        if (n.k != .word or oneOf(n.t, &hard_words)) return p.refuseLine(W_GIVE, kw.start, &.{kw});
         const e = try p.expression(.give);
         return p.node("give_statement", &.{ kw, e });
     }
@@ -1053,7 +1265,7 @@ const Parser = struct {
     }
 
     fn expression(p: *Parser, mode: Mode) Err!*Own {
-        if (mode == .give) return p.postfixChain(try p.primary(.give), .give);
+        if (mode == .give) return p.postfixChain(try p.primary(), .give);
         var lhs = try p.binary(0, mode);
         if (mode == .stmt or mode == .expr) {
             const t = p.peek();
@@ -1069,8 +1281,11 @@ const Parser = struct {
     /// binary operators of precedence above `min`, left-associative; at a statement's top `=` is no operator (it assigns)
     fn binary(p: *Parser, min: u8, mode: Mode) Err!*Own {
         var lhs = try p.unary(mode);
+        var links: u32 = 0;
         while (true) {
             const t = p.peek();
+            links += 1;
+            if (links > max_chain and !planted("deep")) return p.refuseTok(W_DEEP, t, &.{lhs});
             const pr = binPrec(t);
             if (pr == 0 or pr <= min) break;
             if (mode == .stmt and min == 0 and eq(t.t, "=")) break;
@@ -1083,21 +1298,30 @@ const Parser = struct {
 
     fn unary(p: *Parser, mode: Mode) Err!*Own {
         const t = p.peek();
+        p.depth += 1;
+        defer p.depth -= 1;
+        if (p.depth > max_depth and !planted("deep")) return p.refuseTok(W_DEEP, t, &.{});
         if ((t.k == .punct and oneOf(t.t, &.{ "-", "+", "~", "!" })) or isWord(t, "not")) {
             const op = try p.take();
             const operand = try p.unary(if (mode == .stmt) .expr else mode);
             return p.node("unary_expression", &.{ op, operand });
         }
-        return p.postfixChain(try p.primary(mode), mode);
+        return p.postfixChain(try p.primary(), mode);
     }
 
-    fn primary(p: *Parser, mode: Mode) Err!*Own {
+    fn primary(p: *Parser) Err!*Own {
         const t = p.peek();
         switch (t.k) {
             .number => return p.tokNode(p.advance(), "number", true),
             .string => return p.stringNode(),
             .word => {
                 const w = t.t;
+                // a keyword is no value: named on the line that needs one, and the value missing when the word begins the next statement
+                if (oneOf(w, &hard_words) and !planted("keyword")) {
+                    if (t.nl or t.semi) return p.refuseAfter(W_VALUE, &.{});
+                    return p.refuseTok(W_KEYWORD, t, &.{});
+                }
+                if (eq(w, "and") or eq(w, "or")) return p.refuseAfter(W_VALUE, &.{});
                 if (eq(w, "self") or eq(w, "this")) return p.node("self", &.{try p.take()});
                 if (eq(w, "super")) return p.node("super", &.{try p.take()});
                 if (eq(w, "true") or eq(w, "false")) return p.node("boolean", &.{try p.take()});
@@ -1116,7 +1340,7 @@ const Parser = struct {
                     var kids = std.ArrayListUnmanaged(*Own){};
                     try kids.append(p.a, try p.take());
                     if (!p.atPunct(")")) try kids.append(p.a, try p.expression(.expr));
-                    if (!try p.closePunct(&kids, ")")) return p.errorNode(kids.items);
+                    if (!try p.closePunct(&kids, ")")) return p.refuseBracket(W_SECOND, t.s, ")", kids.items);
                     return p.node("parenthesized_expression", kids.items);
                 }
                 if (eq(t.t, "[")) return p.listLiteral();
@@ -1125,14 +1349,19 @@ const Parser = struct {
                     const n = p.peek();
                     if (n.k == .number) return p.node("symbol", &.{ colon, try p.tokNode(p.advance(), "number", true) });
                     if (n.k == .word) return p.node("symbol", &.{ colon, try p.tokNode(p.advance(), "identifier", true) });
-                    return p.errorNode(&.{colon});
+                    return p.refuseAfter(W_NAME, &.{colon});
                 }
             },
             else => {},
         }
-        _ = mode;
-        const bad = try p.take();
-        return p.errorNode(&.{bad});
+        // `==` (HARO-SYSTEMCMD-01 (b)): the value between its two signs is a node that is missing, and the compiler refuses the one
+        // statement in the words v0.46 gave it
+        if (isPunct(t, "=")) if (p.prev) |b| if (isPunct(b, "=") and b.next == t.s) {
+            const m = try p.leaf("identifier", true, t.s, t.s);
+            m.missing = true;
+            return m;
+        };
+        return p.refuseAfter(W_VALUE, &.{});
     }
 
     fn closePunct(p: *Parser, kids: *std.ArrayListUnmanaged(*Own), x: []const u8) Err!bool {
@@ -1158,8 +1387,11 @@ const Parser = struct {
     /// calls, members, subscripts, `{ ... }` after a value, `++` and `--`
     fn postfixChain(p: *Parser, base: *Own, mode: Mode) Err!*Own {
         var e = base;
+        var links: u32 = 0;
         while (true) {
             const t = p.peek();
+            links += 1;
+            if (links > max_chain and !planted("deep")) return p.refuseTok(W_DEEP, t, &.{e});
             if (isPunct(t, ".") and memberBase(e.kind)) {
                 const save = p.pos;
                 const sp = p.peeked;
@@ -1174,6 +1406,8 @@ const Parser = struct {
                     e = try p.node("member_expression", &.{ e, try p.tokNode(dot, ".", false), try p.stringNode() });
                     continue;
                 }
+                // `f().` ends a statement (the compiler refuses its period, v0.55); after anything else a name is missing
+                if (!eq(e.kind, "call_expression")) return p.refuseAfter(W_NAME, &.{e});
                 p.pos = save;
                 p.peeked = sp;
                 break;
@@ -1195,7 +1429,7 @@ const Parser = struct {
                 try kids.append(p.a, try p.take());
                 p.last = .call;
                 if (!p.atPunct(")")) try kids.append(p.a, try p.arguments());
-                if (!try p.closePunct(&kids, ")")) return p.errorNode(kids.items);
+                if (!try p.closePunct(&kids, ")")) return p.refuseBracket(W_COMMA, t.s, ")", kids.items);
                 e = try p.node("call_expression", kids.items);
                 continue;
             }
@@ -1212,7 +1446,7 @@ const Parser = struct {
                 try kids.append(p.a, e);
                 try kids.append(p.a, try p.take());
                 try p.block(&kids, &.{});
-                if (!try p.closePunct(&kids, "}")) return p.errorNode(kids.items);
+                if (!try p.closePunct(&kids, "}")) return p.refuseLine(W_CLOSED, t.s, kids.items);
                 e = try p.node("brace_expression", kids.items);
                 continue;
             }
@@ -1227,12 +1461,12 @@ const Parser = struct {
 
     fn subscript(p: *Parser, base: *Own) Err!*Own {
         // `_subscript_open`: hidden in the tree
-        _ = p.advance();
+        const open = p.advance();
         p.last = .sub;
         var kids = std.ArrayListUnmanaged(*Own){};
         try kids.append(p.a, base);
         try kids.append(p.a, try p.expression(.expr));
-        if (!try p.closePunct(&kids, "]")) return p.errorNode(kids.items);
+        if (!try p.closePunct(&kids, "]")) return p.refuseBracket(W_INDEX, open.s, "]", kids.items);
         return p.node("subscript_expression", kids.items);
     }
 
@@ -1250,13 +1484,12 @@ const Parser = struct {
         var kids = std.ArrayListUnmanaged(*Own){};
         try kids.append(p.a, try p.take());
         while (!p.atPunct("]")) {
-            const t = p.peek();
-            if (t.k == .eof) return p.errorNode(kids.items);
+            if (p.peek().k == .eof) break;
             try kids.append(p.a, try p.listItem());
             if (!p.atPunct(",")) break;
             try kids.append(p.a, try p.take());
         }
-        if (!try p.closePunct(&kids, "]")) return p.errorNode(kids.items);
+        if (!try p.closePunct(&kids, "]")) return p.refuseBracket(W_COMMA, kids.items[0].start, "]", kids.items);
         return p.node("list_literal", kids.items);
     }
 
@@ -1271,7 +1504,7 @@ const Parser = struct {
             const slast = p.last;
             const ncom = p.comments.items.len;
             const supto = p.comment_upto;
-            const key = if (isPunct(t, ":")) try p.primary(.expr) else if (t.k == .word) try p.tokNode(p.advance(), "identifier", true) else try p.stringNode();
+            const key = if (isPunct(t, ":")) try p.primary() else if (t.k == .word) try p.tokNode(p.advance(), "identifier", true) else try p.stringNode();
             if (p.atPunct("=") and (eq(key.kind, "symbol") or eq(key.kind, "identifier") or eq(key.kind, "string"))) {
                 const op = try p.take();
                 const v = try p.expression(.expr);
@@ -1293,14 +1526,16 @@ const Parser = struct {
         if (p.atWord("from")) try kids.append(p.a, try p.take());
         try kids.append(p.a, try p.qualifiedIdentifier());
         if (p.callParen()) {
+            const at = p.peek().s;
             try kids.append(p.a, try p.take());
             p.last = .call;
             if (!p.atPunct(")")) try kids.append(p.a, try p.arguments());
-            if (!try p.closePunct(&kids, ")")) return p.errorNode(kids.items);
+            if (!try p.closePunct(&kids, ")")) return p.refuseBracket(W_COMMA, at, ")", kids.items);
         } else if (p.atPunct("{") and !p.peek().head) {
+            const at = p.peek().s;
             try kids.append(p.a, try p.take());
             try p.block(&kids, &.{});
-            if (!try p.closePunct(&kids, "}")) return p.errorNode(kids.items);
+            if (!try p.closePunct(&kids, "}")) return p.refuseLine(W_CLOSED, at, kids.items);
         }
         return p.node("new_expression", kids.items);
     }
@@ -1309,34 +1544,36 @@ const Parser = struct {
         var kids = std.ArrayListUnmanaged(*Own){};
         try kids.append(p.a, try p.take());
         try p.block(&kids, &.{});
-        if (!try p.closePunct(&kids, "}")) return p.errorNode(kids.items);
+        if (!try p.closePunct(&kids, "}")) return p.refuseLine(W_CLOSED, kids.items[0].start, kids.items);
         return p.node("brace_block", kids.items);
     }
 
     fn anonymousFunction(p: *Parser) Err!*Own {
         var kids = std.ArrayListUnmanaged(*Own){};
         try kids.append(p.a, try p.take());
+        const at = kids.items[0].start;
+        // `func` alone on its line, a definition's head after it: the definition has no name
+        if (p.peek().head) return p.refuseAfter(W_NAME, kids.items);
         if (p.atPunct("(")) {
+            const open = p.peek().s;
             try kids.append(p.a, try p.take());
             if (!p.atPunct(")")) try kids.append(p.a, try p.paramList());
-            if (!try p.closePunct(&kids, ")")) return p.errorNode(kids.items);
+            if (!try p.closePunct(&kids, ")")) return p.refuseBracket(W_PARAM, open, ")", kids.items);
         } else if (p.peek().k == .word) {
             try kids.append(p.a, try p.paramList());
         }
-        if (!p.atPunct("{")) return p.errorNode(kids.items);
+        if (!p.atPunct("{")) return p.refuseLine(W_PLACE, at, kids.items);
+        const brace = p.peek().s;
         try kids.append(p.a, try p.take());
         try p.block(&kids, &.{});
-        if (!try p.closePunct(&kids, "}")) return p.errorNode(kids.items);
+        if (!try p.closePunct(&kids, "}")) return p.refuseLine(W_CLOSED, brace, kids.items);
         return p.node("anonymous_function", kids.items);
     }
 
     /// a text: its two quotes, its content hidden as the grammar hides it
     fn stringNode(p: *Parser) Err!*Own {
         const t = p.peek();
-        if (t.k != .string) {
-            const bad = try p.take();
-            return p.errorNode(&.{bad});
-        }
+        if (t.k != .string) return p.refuseAfter(W_VALUE, &.{});
         _ = p.advance();
         const q = t.t[0..1];
         return p.node("string", &.{ try p.leaf(q, false, t.s, t.s + 1), try p.leaf(q, false, t.e - 1, t.e) });
@@ -1499,7 +1736,11 @@ fn notSite(t: Tree, u: *Own, path: []const *Own) Err!bool {
 
 /// Comments are extras: each goes in the deepest node that holds tokens on both its sides, among that node's children, as
 /// tree-sitter places them.
-fn placeComments(a: std.mem.Allocator, root: *Own, comments: []const *Own) Err!void {
+fn isOperand(kind: []const u8) bool {
+    return std.mem.endsWith(u8, kind, "_expression") or std.mem.eql(u8, kind, "arguments") or std.mem.eql(u8, kind, "list_literal");
+}
+
+fn placeComments(a: std.mem.Allocator, root: *Own, comments: []const *Own, all: bool) Err!void {
     if (comments.len == 0) return;
     var by = std.AutoArrayHashMapUnmanaged(*Own, std.ArrayListUnmanaged(*Own)){};
     for (comments) |c| {
@@ -1515,6 +1756,7 @@ fn placeComments(a: std.mem.Allocator, root: *Own, comments: []const *Own) Err!v
             }
             if (dive) |d| n = d else break;
         }
+        if (!all and isOperand(n.kind)) continue;
         const g = try by.getOrPut(a, n);
         if (!g.found_existing) g.value_ptr.* = .{};
         try g.value_ptr.append(a, c);
@@ -1554,17 +1796,22 @@ fn finish(a: std.mem.Allocator, n: *Own) Err!bool {
 
 /// A statement or an expression written in its own text, parsed by this parser, each of its nodes placed at `at` in the file for
 /// the twin (the lift puts the text in there).
-fn snippet(a: std.mem.Allocator, text: []const u8, at: u32) Err!*Own {
-    const t = try parseInner(a, text, "of-check");
+fn snippet(a: std.mem.Allocator, text: []const u8, at: struct { end: u32, ep: ts.Point }) Err!*Own {
+    const t = try parseInner(a, text, "of-check", true);
     const root = t.own.?;
     const st = root.kids[0];
-    setTwin(st, .{ at, at });
+    setTwin(st, .{ at.end, at.end }, at.ep);
     return st;
 }
 
-fn setTwin(n: *Own, at: [2]u32) void {
+/// The nodes under `n` stand at `at` in the file, on its row: a value counts as a `return`'s only on the row of the word
+fn setTwin(n: *Own, at: [2]u32, pt: ts.Point) void {
     n.twin = at;
-    for (n.kids) |k| setTwin(k, at);
+    if (!planted("ofrow")) {
+        n.sp = pt;
+        n.ep = pt;
+    }
+    for (n.kids) |k| setTwin(k, at, pt);
 }
 
 /// v0.71 (lift.zig, findOf): a parameter `of` a language is checked where the body begins -- `HaroOfGiven(name, "lang", "name")`,
@@ -1593,7 +1840,7 @@ fn ofWalk(a: std.mem.Allocator, n: *Own, ofs: []const lift.OfMark, changed: *boo
             for (n.kids, 0..) |k, i| {
                 if (k.named or !eq(k.kind, "{")) continue;
                 const text = try std.fmt.allocPrint(a, "HaroOfGiven({s}, \"{s}\", \"{s}\")", .{ m.name, m.lang, m.name });
-                const st = try snippet(a, text, k.end);
+                const st = try snippet(a, text, .{ .end = k.end, .ep = k.ep });
                 var kids = std.ArrayListUnmanaged(*Own){};
                 try kids.appendSlice(a, n.kids[0 .. i + 1]);
                 try kids.append(a, st);
@@ -1617,12 +1864,12 @@ fn ofReturns(a: std.mem.Allocator, n: *Own, top: bool, lang: []const u8, fname: 
         const last = n.nkids[n.nkids.len - 1];
         if (first != last) return;
         const text = try std.fmt.allocPrint(a, "HaroOfAnswer(x, \"{s}\", \"{s}\")", .{ lang, fname });
-        const st = try snippet(a, text, first.start);
+        const st = try snippet(a, text, .{ .end = first.start, .ep = first.sp });
         const call = st.kids[0];
         // the arguments: `x`, a comma and a text before the value's end; the rest after it
         const args = call.kids[2];
         args.kids[0] = first;
-        for (args.kids[1..]) |k| setTwin(k, .{ first.end, first.end });
+        for (args.kids[1..]) |k| setTwin(k, .{ first.end, first.end }, first.ep);
         call.kids[3].twin = .{ first.end, first.end };
         args.twin = .{ first.start, first.end };
         call.twin = .{ first.start, first.end };
@@ -1649,19 +1896,72 @@ fn lineStarts(a: std.mem.Allocator, src: []const u8) Err![]const u32 {
 /// Parse a .haro file's text (after the loader's `languageSugar`). `name` is the file's path, under which the token pass keeps
 /// its marks and its fault for the compiler.
 pub fn parseHaro(alloc: std.mem.Allocator, text: []const u8, name: []const u8) ts.Tree {
-    return parseInner(alloc, text, name) catch {
+    return parseAs(alloc, text, name, true);
+}
+
+/// The tree the compiler reads: a comment inside an expression is left out of it, since a comment is no operand.
+pub fn parseProgram(alloc: std.mem.Allocator, text: []const u8, name: []const u8) ts.Tree {
+    return parseAs(alloc, text, name, planted("comment-operand"));
+}
+
+/// The text with every comment outside a text given as spaces, its line ends kept; the same slice when it holds none.
+pub fn blanked(alloc: std.mem.Allocator, text: []const u8) []const u8 {
+    var out: ?[]u8 = null;
+    var i: usize = 0;
+    while (i < text.len) {
+        const ch = text[i];
+        const next: u8 = if (i + 1 < text.len) text[i + 1] else 0;
+        if (ch == '"' or ch == '\'' or ch == '`') {
+            i = (std.mem.indexOfScalarPos(u8, text, i + 1, ch) orelse return out orelse text) + 1;
+            continue;
+        }
+        const e = if (ch == '#' or (ch == '/' and next == '/'))
+            std.mem.indexOfScalarPos(u8, text, i, '\n') orelse text.len
+        else if (ch == '/' and next == '*')
+            if (std.mem.indexOfPos(u8, text, i + 2, "*/")) |c| c + 2 else text.len
+        else {
+            i += 1;
+            continue;
+        };
+        if (out == null) out = alloc.dupe(u8, text) catch return text;
+        for (out.?[i..e]) |*b| {
+            if (b.* != '\n' and b.* != '\r') b.* = ' ';
+        }
+        i = e;
+    }
+    return out orelse text;
+}
+
+fn parseAs(alloc: std.mem.Allocator, text: []const u8, name: []const u8, comments: bool) ts.Tree {
+    return parseInner(alloc, text, name, comments) catch {
         const root = alloc.create(Own) catch @panic("out of memory");
         root.* = .{ .kind = "ERROR", .named = true, .start = 0, .end = @intCast(text.len), .sp = .{ .row = 0, .col = 0 }, .ep = .{ .row = 0, .col = 0 }, .src = text, .is_error = true, .has_error = true };
         return .{ .raw = null, .src = text, .own = root };
     };
 }
 
-fn parseInner(alloc: std.mem.Allocator, text: []const u8, name: []const u8) Err!ts.Tree {
+fn parseInner(alloc: std.mem.Allocator, text: []const u8, name: []const u8, comments: bool) Err!ts.Tree {
     var p = Parser{ .a = alloc, .src = text, .name = name };
     p.lines = try lineStarts(alloc, text);
+    // a text or a comment the file never closes: every token after it is a guess, the token pass's too
+    if (if (planted("unclosed")) null else unclosed(text)) |at| {
+        const f = lift.Fault{ .why = if (text[at] == '/') W_COMMENT else W_TEXT, .word = lineText(text, at), .row = p.point(at).row };
+        keepFault(name, f);
+        const root = try p.node("source_file", &.{try p.errorNode(&.{})});
+        _ = try finish(alloc, root);
+        return .{ .raw = null, .src = text, .own = root };
+    }
     // a UTF-8 byte order mark before the first token is no token (the grammar's lexer passes over it)
     if (std.mem.startsWith(u8, text, "\xEF\xBB\xBF") and !planted("bom")) p.pos = 3;
-    if (if (planted("plan")) null else lift.haroPlan(alloc, text, name)) |pl| {
+    const plan = if (planted("plan")) null else lift.haroPlan(alloc, text, name);
+    // the token pass refused the file: its blocks do not close, so where a definition ends is a guess
+    // (an Eval's text keeps no fault in the table: a plan that was not given says it)
+    if (plan == null and !std.mem.eql(u8, name, "of-check") and (lift.faults.contains(name) or std.mem.eql(u8, name, "eval"))) {
+        const root = try p.node("source_file", &.{try p.errorNode(&.{})});
+        _ = try finish(alloc, root);
+        return .{ .raw = null, .src = text, .own = root };
+    }
+    if (plan) |pl| {
         p.heads = pl.heads;
         for (pl.ends) |x| try p.acts.put(alloc, x, .end_brace);
         for (pl.prints) |x| try p.acts.put(alloc, x, .print_q);
@@ -1680,9 +1980,23 @@ fn parseInner(alloc: std.mem.Allocator, text: []const u8, name: []const u8) Err!
         }
     }
     const root = try p.sourceFile();
+    // the token pass's own refusal, which it kept, goes before this one. The statement that was not read is one error with nothing in it:
+    // no reader of the tree may take half a statement for one
+    if (p.fault) |f| {
+        if (!lift.faults.contains(name)) keepFault(name, f);
+        if (root.kids.len > 0) root.kids = root.kids[0 .. root.kids.len - 1];
+        const at = if (root.kids.len > 0) root.kids[root.kids.len - 1].end else p.lines[f.row];
+        const e = try p.errorNode(&.{});
+        e.start = at;
+        e.end = at;
+        e.sp = p.point(at);
+        e.ep = e.sp;
+        root.kids = try std.mem.concat(alloc, *Own, &.{ root.kids, &.{e} });
+        p.comments.clearRetainingCapacity();
+    }
     // the comments past the last statement
     _ = p.peek();
-    if (!planted("comments")) try placeComments(alloc, root, p.comments.items);
+    if (!planted("comments")) try placeComments(alloc, root, p.comments.items, comments);
     if (root.kids.len > 0) {
         root.start = root.kids[0].start;
         root.sp = p.point(root.start);

@@ -60,7 +60,7 @@ pub fn buildTree(a: Alloc, n: ts.Node, depth: u32) Err!*CN {
     cn.* = .{ .kind = n.kind(), .start = n.startByte(), .end = n.endByte(), .kids = &.{}, .text = if (cc == 0) n.text() else null };
     if (cc == 0) return cn;
     const kids = try a.alloc(*CN, cc);
-    if (n.own() != null) {
+    if (!ts.grammar or n.own() != null) {
         // the own parser's tree (HARO_PARSER=own): its children are reached directly
         for (kids, 0..) |*k, i| k.* = try buildTree(a, n.child(@intCast(i)), depth + 1);
         cn.kids = kids;

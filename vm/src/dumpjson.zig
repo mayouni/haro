@@ -31,6 +31,7 @@
 const std = @import("std");
 const ts = @import("ts.zig");
 const lift = @import("lift.zig");
+const parse = @import("parse.zig");
 
 fn esc(w: *std.Io.Writer, bytes: []const u8) !void {
     try w.writeByte('"');
@@ -97,7 +98,8 @@ pub fn exportFile(alloc: std.mem.Allocator, parser: ts.Parser, path: []const u8,
         return false;
     };
     // read by the file's rules (HARO-SURFACE-01); the bytes printed are the file's own, by span -- lowering keeps every length
-    const tree = (lift.parse(alloc, parser, src, lift.isHaro(path)) orelse {
+    const own = !ts.grammar and lift.isHaro(path);
+    const tree = if (own) parse.parseHaro(alloc, src, path) else (lift.parse(alloc, parser, src, lift.isHaro(path)) orelse {
         std.debug.print("note: could not parse {s}\n", .{path});
         return false;
     }).tree;

@@ -577,14 +577,45 @@
   {
    "id": "K11",
    "text": "print 1\niA = 1\niA == 1\nprint 2\n",
-   "out": null,
-   "note": "`==` as a statement"
+   "out": "1\n\nLine 3 Haro refused this statement (`==` is no operator: equality is `=`; written `iA == 1`, line 3 of K11.haro)",
+   "note": "`==` as a statement: exit 1, and the old pipeline said ERROR `=` (corrected after the first run, which said `= 1`)"
   },
   {
    "id": "K12",
    "text": "print 1  print 2\niA = 3, iB = 4\nprint iA + iB\n",
    "out": "1\n2\n7\n",
    "note": "two statements on a line"
+  },
+  {
+   "id": "K13",
+   "text": "func Count(piA)\n\treturn piA + # one\n\t\t1\nend\nprint \"a\" + # first\n\t\"b\" + /* second */ \"c\"\nprint Count(2)\nvL = [1, # one\n\t2]\nprint Len(vL) + # z\n\t1\nbB = Count(1) = 2 and # c\n\tCount(2) = 3\nprint bB\n",
+   "out": "abc\n3\n3\ntrue\n",
+   "note": "a comment among operands is none of them"
+  },
+  {
+   "id": "K14",
+   "text": "class Box\n\tiN = 0\n\tdef Up(piBy)\n\t\tthis.iN = this.iN + /* by */ piBy # more\n\t\treturn this\n\tend\nend\niN = 1\n\t+ 2 # a line of its own\nprint iN\noB = new Box\noB.Up(1)  # and\n\t.Up(2)\nprint oB.iN\n",
+   "out": "1\n3\n",
+   "note": "a call goes on at `.` past a comment (the old pipeline: R14, a method named by the comment); a statement whose next line begins with + ends before it, as with the old pipeline"
+  },
+  {
+   "id": "K15",
+   "text": "Eval('iX = 5  if iX = 5 print \"five\" end')\nEval('for iI = 1 to 2 print iI end')\nEval('iK = 7 # seven' + Char(10) + 'print iK + # more' + Char(10) + ' 1')\ntry\n\tEval('print (1 +')\ncatch e\n\tprint e.Message()\nend\n",
+   "out": "five\n1\n2\n8\n\neval Line (1) Error (C8) : Parentheses ')' is missing\n\neval errors count : 1 \nError (R42) : Error in eval() function\n",
+   "note": "an Eval reads its text with the own parser (the old pipeline refused a comment among operands there)"
+  },
+  {
+   "id": "K16",
+   "text": "print Len(1 to 4)\niN = 2\nvA = iN to iN * 3\nprint Len(vA)\nfor iI = 1 to 2\n\tprint iI\nend\n",
+   "out": "4\n5\n1\n2\n",
+   "note": "a range is written with its own word (v0.92), and is no shift: `to` in a value, and in a `for`"
+  },
+  {
+   "id": "K17",
+   "text": "class K\nend\n\tfunc A\n\t\treturn 1\n\tend\n\tfunc \"\"\n\t\treturn 2\n\tend\n\tfunc B\n\t\treturn 3\n\tend\nprint A() + B()\n",
+   "out": "4\n",
+   "note": "a definition named by a text is read and left alone, and `haro check` names it",
+   "check": "haro/nameless-function"
   }
  ]
 }

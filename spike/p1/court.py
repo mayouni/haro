@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPIKE = os.path.dirname(HERE)
@@ -109,7 +110,26 @@ SUMMARY = re.compile(r'^twin: (\d+) files -- (\d+) same, (\d+) differ, (\d+) the
                      r'pass, (\d+) unread; (\d+) returns and (\d+) tails the compiler mends')
 
 
+PART = 150    # files a part: a repository is read in parts, four at a time (P2: one process over the corpus took minutes)
+
+
 def corpus(exe, tag, lists):
+    parts = [(label + '#%d' % i, cwd, files[i:i + PART]) for label, cwd, files in lists for i in range(0, len(files), PART)]
+    with ThreadPoolExecutor(4) as ex:
+        got = {}
+        for r in ex.map(lambda x: corpus_part(exe, tag, [x]), parts):
+            got.update(r)
+    res = {}
+    for label, _, files in lists:
+        mine = [got[label + '#%d' % i] for i in range(0, len(files), PART)]
+        nums = None if any(m[0] is None for m in mine) else tuple(sum(c) for c in zip(*[m[0] for m in mine]))
+        stopped = [m[2] for m in mine if m[0] is None]
+        res[label] = (nums, [d for m in mine for d in m[1]], stopped[0] if stopped else ''.join(m[2] for m in mine),
+                      sum(m[3] for m in mine), [u for m in mine for u in m[4]])
+    return res
+
+
+def corpus_part(exe, tag, lists):
     """-> {label: (summary numbers, differences [(file:line, at, old, own)], raw output)}."""
     res = {}
     d = os.path.join(WORK, tag)

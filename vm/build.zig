@@ -50,6 +50,11 @@ pub fn build(b: *std.Build) void {
     // when vm/ holds changes as it is built; "unknown" without git (a build from an archive). A commit of records alone changes nothing.
     opts.addOption([]const u8, "commit", vmCommit(b));
 
+    // P3 of doc/PARSER.md: the vendored grammar reads .ring files alone. The browser build reads .haro files alone, and is built
+    // without it (`-Dgrammar=true` puts it back)
+    const grammar = b.option(bool, "grammar", "read .ring files with the vendored grammar") orelse (target.result.os.tag != .wasi);
+    opts.addOption(bool, "grammar", grammar);
+
     const vendor = b.pathFromRoot("vendor");
     const mod = b.createModule(.{
         .root_source_file = b.path("src/haro.zig"),
@@ -60,18 +65,20 @@ pub fn build(b: *std.Build) void {
         .strip = b.option(bool, "strip", "leave the debug information out of the binary"),
     });
     mod.addOptions("config", opts);
-    mod.addIncludePath(.{ .cwd_relative = b.fmt("{s}/tree-sitter/include", .{vendor}) });
-    mod.addIncludePath(.{ .cwd_relative = b.fmt("{s}/tree-sitter/src", .{vendor}) });
-    mod.addIncludePath(.{ .cwd_relative = b.fmt("{s}/tree-sitter-ring/src", .{vendor}) });
-    mod.addCSourceFile(.{
-        .file = .{ .cwd_relative = b.fmt("{s}/tree-sitter/src/lib.c", .{vendor}) },
-        .flags = &ts_c_flags,
-    });
-    mod.addCSourceFiles(.{
-        .root = .{ .cwd_relative = b.fmt("{s}/tree-sitter-ring/src", .{vendor}) },
-        .files = &.{ "parser.c", "scanner.c" },
-        .flags = &(ts_c_flags ++ [_][]const u8{"-O1"}),
-    });
+    if (grammar) {
+        mod.addIncludePath(.{ .cwd_relative = b.fmt("{s}/tree-sitter/include", .{vendor}) });
+        mod.addIncludePath(.{ .cwd_relative = b.fmt("{s}/tree-sitter/src", .{vendor}) });
+        mod.addIncludePath(.{ .cwd_relative = b.fmt("{s}/tree-sitter-ring/src", .{vendor}) });
+        mod.addCSourceFile(.{
+            .file = .{ .cwd_relative = b.fmt("{s}/tree-sitter/src/lib.c", .{vendor}) },
+            .flags = &ts_c_flags,
+        });
+        mod.addCSourceFiles(.{
+            .root = .{ .cwd_relative = b.fmt("{s}/tree-sitter-ring/src", .{vendor}) },
+            .files = &.{ "parser.c", "scanner.c" },
+            .flags = &(ts_c_flags ++ [_][]const u8{"-O1"}),
+        });
+    }
     mod.addIncludePath(.{ .cwd_relative = b.fmt("{s}/mimalloc/include", .{vendor}) });
     // a macOS build cross-compiled without Apple's SDK: mimalloc's random source includes CommonCrypto, which Zig's macOS headers
     // lack; compat/macos declares the one call (HARO-RELEASE-ADOPT-01 (c), 2026-11-09)

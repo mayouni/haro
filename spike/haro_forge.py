@@ -4635,6 +4635,28 @@ def stage90():
     return 0
 
 
+P2_COURT = os.path.join(HERE, 'p2', 'court.py')
+P2_PLANTS = os.path.join(HERE, 'p2', 'plants.py')
+
+
+def stage99():
+    """HARO-PARSER-01, rung P2 (doc/PARSER.md): what Haro's own parser cannot read it refuses by name, at its line, before anything runs:
+    p2/court.py on haro and its checked build, then every protection switched off in turn (p2/plants.py), each caught. Under the guard's
+    --plant the refusals are switched off, so the court must fail."""
+    print('stage 99 -- Haro\'s own parser, P2, its refusals: p2/court.py on both builds and p2/plants.py')
+    env = dict(os.environ, HARO_P1_PLANT='refuse') if PLANT else None
+    for what, script in (('court', P2_COURT),) if PLANT else (('court', P2_COURT), ('plants', P2_PLANTS)):
+        p = subprocess.run([sys.executable, script], capture_output=True, cwd=HERE, timeout=900, env=env)
+        out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+        for line in out.splitlines():
+            if line.startswith(('fast:', 'safe:', 'D41', 'plants:')) or 'FAIL' in line or 'NOT CAUGHT' in line:
+                print('  ' + line[:240])
+        if p.returncode != 0:
+            print(f'  FAIL the P2 {what} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+            return 1
+    return 0
+
+
 PORT_COURT = os.path.join(os.path.dirname(HERE), 'port', 'port_court.py')
 
 
@@ -4944,5 +4966,7 @@ if __name__ == '__main__':
         failures += stage97()
     if stage in (None, 98) and os.path.exists(V92_COURT):
         failures += stage98()
+    if stage in (None, 99) and os.path.exists(P2_COURT):
+        failures += stage99()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

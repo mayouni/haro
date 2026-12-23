@@ -237,6 +237,7 @@ fn eq(a: []const u8, b: []const u8) bool {
 }
 
 fn sameNode(a: ts.Node, b: ts.Node) bool {
+    if (!ts.grammar) return a.raw.id == b.raw.id;
     return c.ts_node_eq(a.raw, b.raw);
 }
 
@@ -365,6 +366,7 @@ fn chainEnd(t: ts.Node) u32 {
 
 /// Every `not` that leads a chain: the parentheses go round the operand of the `not` and the chain it leads.
 fn findSites(alloc: std.mem.Allocator, root: ts.Node, out: *std.ArrayListUnmanaged(Edit)) !void {
+    if (!ts.grammar) return;
     var cur = c.ts_tree_cursor_new(root.raw);
     defer c.ts_tree_cursor_delete(&cur);
     // the ancestors of the node under the cursor, the root first

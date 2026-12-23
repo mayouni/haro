@@ -717,6 +717,8 @@ pub fn pathFor(alloc: std.mem.Allocator, root_abs: []const u8) ?[]const u8 {
 }
 
 pub fn enabled(alloc: std.mem.Allocator) bool {
+    // an image does not say which parser read its program: a run that names one neither uses nor writes any
+    if (@import("parse.zig").chosen()) return false;
     if (std.process.getEnvVarOwned(alloc, "HARO_NOCACHE")) |v| {
         defer alloc.free(v);
         return v.len == 0 or std.mem.eql(u8, v, "0");

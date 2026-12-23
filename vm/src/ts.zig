@@ -12,9 +12,16 @@
 
 const std = @import("std");
 
-pub const c = @cImport({
+/// Does this build hold the vendored grammar? Without it (haro.wasm) every node is the own parser's, and a .ring file is refused.
+pub const grammar = @import("config").grammar;
+
+pub const c = if (grammar) @cImport({
     @cInclude("tree_sitter/api.h");
-});
+}) else struct {
+    pub const TSTree = opaque {};
+    pub const TSParser = opaque {};
+    pub const TSNode = extern struct { context: [4]u32, id: ?*const anyopaque, tree: ?*const TSTree };
+};
 
 extern fn tree_sitter_ring() *const c.TSLanguage;
 
@@ -80,54 +87,55 @@ pub const Node = struct {
     }
 
     fn isOwn(self: Node) bool {
+        if (!grammar) return true;
         return self.raw.tree == @as(?*const c.TSTree, @ptrCast(&own_tag));
     }
 
     pub fn kind(self: Node) []const u8 {
-        if (self.isOwn()) return if (self.own()) |o| o.kind else "";
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.kind else "";
         return std.mem.span(c.ts_node_type(self.raw));
     }
 
     pub fn isNull(self: Node) bool {
-        if (self.isOwn()) return self.raw.id == null;
+        if (!grammar or self.isOwn()) return self.raw.id == null;
         return c.ts_node_is_null(self.raw);
     }
 
     pub fn isError(self: Node) bool {
-        if (self.isOwn()) return if (self.own()) |o| o.is_error or o.missing else false;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.is_error or o.missing else false;
         return c.ts_node_is_error(self.raw) or c.ts_node_is_missing(self.raw);
     }
 
     pub fn isMissing(self: Node) bool {
-        if (self.isOwn()) return if (self.own()) |o| o.missing else false;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.missing else false;
         return c.ts_node_is_missing(self.raw);
     }
 
     /// Does this node, or anything under it, contain a parse error?
     /// On the root, this answers "did the whole file parse".
     pub fn hasError(self: Node) bool {
-        if (self.isOwn()) return if (self.own()) |o| o.has_error else false;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.has_error else false;
         return c.ts_node_has_error(self.raw);
     }
 
     pub fn startByte(self: Node) u32 {
-        if (self.isOwn()) return if (self.own()) |o| o.start else 0;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.start else 0;
         return c.ts_node_start_byte(self.raw);
     }
 
     pub fn endByte(self: Node) u32 {
-        if (self.isOwn()) return if (self.own()) |o| o.end else 0;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.end else 0;
         return c.ts_node_end_byte(self.raw);
     }
 
     pub fn end(self: Node) Point {
-        if (self.isOwn()) return if (self.own()) |o| o.ep else .{ .row = 0, .col = 0 };
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.ep else .{ .row = 0, .col = 0 };
         const p = c.ts_node_end_point(self.raw);
         return .{ .row = p.row, .col = p.column };
     }
 
     pub fn start(self: Node) Point {
-        if (self.isOwn()) return if (self.own()) |o| o.sp else .{ .row = 0, .col = 0 };
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.sp else .{ .row = 0, .col = 0 };
         const p = c.ts_node_start_point(self.raw);
         return .{ .row = p.row, .col = p.column };
     }
@@ -144,17 +152,17 @@ pub const Node = struct {
     /// able to tell them from named nodes. (Added for the front end; the
     /// checker never needed it.)
     pub fn isNamed(self: Node) bool {
-        if (self.isOwn()) return if (self.own()) |o| o.named else false;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| o.named else false;
         return c.ts_node_is_named(self.raw);
     }
 
     pub fn childCount(self: Node) u32 {
-        if (self.isOwn()) return if (self.own()) |o| @intCast(o.kids.len) else 0;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| @intCast(o.kids.len) else 0;
         return c.ts_node_child_count(self.raw);
     }
 
     pub fn child(self: Node, i: u32) Node {
-        if (self.isOwn()) {
+        if (!grammar or self.isOwn()) {
             const o = self.own() orelse return wrapOwn(null);
             return wrapOwn(if (i < o.kids.len) o.kids[i] else null);
         }
@@ -163,7 +171,7 @@ pub const Node = struct {
 
     /// The field the node gives its child `i` (`name`, `condition`, ...), or null.
     pub fn fieldNameForChild(self: Node, i: u32) ?[]const u8 {
-        if (self.isOwn()) {
+        if (!grammar or self.isOwn()) {
             const o = self.own() orelse return null;
             return if (i < o.kids.len) o.kids[i].field else null;
         }
@@ -182,12 +190,12 @@ pub const Node = struct {
     }
 
     pub fn namedChildCount(self: Node) u32 {
-        if (self.isOwn()) return if (self.own()) |o| @intCast(o.nkids.len) else 0;
+        if (!grammar or self.isOwn()) return if (self.own()) |o| @intCast(o.nkids.len) else 0;
         return c.ts_node_named_child_count(self.raw);
     }
 
     pub fn namedChild(self: Node, i: u32) Node {
-        if (self.isOwn()) {
+        if (!grammar or self.isOwn()) {
             const o = self.own() orelse return wrapOwn(null);
             return wrapOwn(if (i < o.nkids.len) o.nkids[i] else null);
         }
@@ -195,7 +203,7 @@ pub const Node = struct {
     }
 
     pub fn field(self: Node, name: []const u8) Node {
-        if (self.isOwn()) {
+        if (!grammar or self.isOwn()) {
             const o = self.own() orelse return wrapOwn(null);
             for (o.kids) |k| {
                 if (k.field) |f| if (std.mem.eql(u8, f, name)) return wrapOwn(k);
@@ -209,7 +217,7 @@ pub const Node = struct {
     }
 
     pub fn parent(self: Node) Node {
-        if (self.isOwn()) return wrapOwn(if (self.own()) |o| o.parent else null);
+        if (!grammar or self.isOwn()) return wrapOwn(if (self.own()) |o| o.parent else null);
         return .{ .raw = c.ts_node_parent(self.raw), .src = self.src };
     }
 
@@ -217,7 +225,7 @@ pub const Node = struct {
     /// O(siblings), which turns a per-function lookup into O(n^2): on a 3 MB
     /// single-file library that cost 467 seconds against 1.5.
     pub fn prevNamedSibling(self: Node) Node {
-        if (self.isOwn()) {
+        if (!grammar or self.isOwn()) {
             const o = self.own() orelse return wrapOwn(null);
             const p = o.parent orelse return wrapOwn(null);
             if (!o.named or o.nat == 0) return wrapOwn(if (o.named) null else prevNamedOf(p, o.at));
@@ -228,7 +236,7 @@ pub const Node = struct {
 
     /// The previous sibling, anonymous tokens included (a lone `.`). O(1), as prevNamedSibling.
     pub fn prevSibling(self: Node) Node {
-        if (self.isOwn()) {
+        if (!grammar or self.isOwn()) {
             const o = self.own() orelse return wrapOwn(null);
             const p = o.parent orelse return wrapOwn(null);
             return wrapOwn(if (o.at == 0) null else p.kids[o.at - 1]);
@@ -237,7 +245,7 @@ pub const Node = struct {
     }
 
     pub fn nextNamedSibling(self: Node) Node {
-        if (self.isOwn()) {
+        if (!grammar or self.isOwn()) {
             const o = self.own() orelse return wrapOwn(null);
             const p = o.parent orelse return wrapOwn(null);
             if (!o.named) {
@@ -267,29 +275,42 @@ pub const Tree = struct {
     own: ?*Own = null,
 
     pub fn root(self: Tree) Node {
+        if (!grammar) return wrapOwn(self.own);
         if (self.own) |o| return wrapOwn(o);
         return .{ .raw = c.ts_tree_root_node(self.raw.?), .src = self.src };
     }
 
     pub fn deinit(self: Tree) void {
+        if (!grammar) return;
         if (self.raw) |r| c.ts_tree_delete(r);
     }
 };
 
-pub const Parser = struct {
+/// The vendored grammar's parser. A build without the grammar has one that reads nothing.
+pub const Parser = if (grammar) GrammarParser else struct {
+    pub fn init() @This() {
+        return .{};
+    }
+    pub fn deinit(_: @This()) void {}
+    pub fn parse(_: @This(), _: []const u8) ?Tree {
+        return null;
+    }
+};
+
+const GrammarParser = struct {
     raw: *c.TSParser,
 
-    pub fn init() Parser {
+    pub fn init() GrammarParser {
         const p = c.ts_parser_new().?;
         _ = c.ts_parser_set_language(p, tree_sitter_ring());
         return .{ .raw = p };
     }
 
-    pub fn deinit(self: Parser) void {
+    pub fn deinit(self: GrammarParser) void {
         c.ts_parser_delete(self.raw);
     }
 
-    pub fn parse(self: Parser, src: []const u8) ?Tree {
+    pub fn parse(self: GrammarParser, src: []const u8) ?Tree {
         const t = c.ts_parser_parse_string(self.raw, null, src.ptr, @intCast(src.len));
         if (t == null) return null;
         return Tree{ .raw = t.?, .src = src };

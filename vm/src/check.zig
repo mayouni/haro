@@ -550,6 +550,16 @@ const Walker = struct {
         while (i < n.childCount()) : (i += 1) try self.findArityClash(n.child(i), methods);
     }
 
+    /// v0.93: a definition whose name is a text, `func ""` (stzlib's stzNullObject.haro, a name the port wrote over): nothing can call it
+    fn namelessFunction(self: *Walker, n: ts.Node) !void {
+        if (!lift.isHaro(self.file)) return;
+        const id = n.field("name");
+        if (id.isNull()) return;
+        const t = id.text();
+        if (t.len == 0 or (t[0] != '"' and t[0] != '\'' and t[0] != '`')) return;
+        try self.report.add(self.gpa, self.file, n, .note, "haro/nameless-function", "a function has a name; written `func {s}`", .{t}, "Nothing can call it: its name is a text and no word. Give it the name its callers write, or take it out. It is read and left alone today, and is refused once no file writes one.");
+    }
+
     /// v0.92 (D111 (d)): a range written `1:4`, which Haro refuses once the estate has none
     fn oldRange(self: *Walker, n: ts.Node) !void {
         if (!lift.isHaro(self.file) or n.namedChildCount() < 2) return;
@@ -610,6 +620,7 @@ const Walker = struct {
             try self.listenerBindsAll(n);
         }
         if (std.mem.eql(u8, kind, "function_definition")) {
+            try self.namelessFunction(n);
             try self.restoredByHand(n);
             try self.handleHeld(n);
         }
@@ -619,7 +630,8 @@ const Walker = struct {
         // grammar can be wrong, and when it is, saying "your file is invalid"
         // would be a false positive. Ring's own scanner is the authority.
         // We say only what is true: rules were not applied here.
-        if (n.isError() and !self.unparsed_reported) {
+        // Haro's own parser is a judge (P2): what it cannot read is refused by name, as an error of its own.
+        if (n.isError() and n.own() == null and !self.unparsed_reported) {
             self.unparsed_reported = true;
             try self.report.add(self.gpa, self.file, n, .note, "haro/unparsed", "could not parse from here — no rules were applied to this file", .{}, "Either the file is not valid Ring, or the vendored grammar is behind Ring. Run `ring <file> -norun` to find out which. If Ring accepts it, that is a grammar bug for us to fix, not a problem with your code.");
         }

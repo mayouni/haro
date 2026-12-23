@@ -12,6 +12,7 @@ const std = @import("std");
 const ts = @import("ts.zig");
 const lift = @import("lift.zig");
 const fmt = @import("fmt.zig");
+const parse = @import("parse.zig");
 
 const Alloc = std.mem.Allocator;
 
@@ -64,6 +65,14 @@ fn declaration(src: []const u8) bool {
 }
 
 fn treeOf(a: Alloc, parser: ts.Parser, text: []const u8, name: []const u8) fmt.Err!?*fmt.CN {
+    if (parse.enabled()) {
+        const t = parse.parseHaro(a, text, name);
+        if (t.root().hasError()) {
+            if (lift.faults.get(name)) |f| say(a, "the parser reports an error in the file: {s} `{s}`, line {d}", .{ f.why, f.word, f.row + 1 }) else say(a, "the parser reports an error in the file", .{});
+            return null;
+        }
+        return try fmt.buildTree(a, t.root(), 0);
+    }
     const l = lift.parseHaro(a, parser, text, name) orelse {
         say(a, "the parser gave nothing", .{});
         return null;
