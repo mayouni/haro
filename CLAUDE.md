@@ -768,11 +768,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **D99, RULED 2026-12-02, nothing built**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
   ASK asks queries, Haro judges and the engine evaluates; Haro writes no evaluator of its own; one case file of refusals
   shared with the engine's court (codes proposed, HARO-LOGIC-CASES-01); pattern rules stay beside unification.
-  **P1 of PARSER.md is built** (D104, HF-193, stage 90): `vm/src/parse.zig`, Haro's own parser for `.haro` files, read only
-  when `HARO_PARSER=own` is set (off for every desk); `haro twin [--old|--own] <file>` parses with both and compares the trees.
+  **P1 of PARSER.md is built** (D104, HF-193, stage 90): `vm/src/parse.zig`, Haro's own parser for `.haro` files, the
+  default since v0.93; `haro twin [--old|--own] <file>` parses with both and compares the trees.
   Every `.haro` file of this machine, 1,662, gives the same tree on both wherever the old pipeline gives one; the GLR cuts the
   compiler mends are counted apart. A build outside `vm/` needs `HARO_HOME` naming `spike` (the forge) and `STZ_ENGINE_DIR`
-  naming the engine for the guard. Next in PARSER.md: P2, its refusals by name.
+  naming the engine for the guard.
   **v0.85 is built** (D105, HF-194, stage 91): `haro check` ends with 1 when its report counts an error and 0 when it counts
   none -- a warning alone does not change it, a file outside the named file's folder counts only under `--all`, `--facts`
   stays 0 (HARO-CHECKEXIT-01, Takamba).
@@ -801,6 +801,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.92 is built** (S3 of D111, first half; D115, HF-201, stage 98): a range is written `1 to iN - 1`, its ends whole expressions;
   `1:4` still runs and `haro check` names it (haro/old-range) until no repository writes one (`port/ranges.py` converts a tree); a
   parent is written with `from` in every class. Next of D111: refuse `1:4`, then S4, both when the estate is ready.
+  **v0.93 is built** (P2 of PARSER.md and P3's first half; D116, HF-202, stage 99): Haro's own parser reads every `.haro` file, an
+  Eval's text too; what it cannot read is refused by name, at its line, and nothing of the program runs; `haro check` names a
+  function named by a text (haro/nameless-function). `HARO_PARSER=old` reads through the grammar and the lift, and a run that
+  names its parser uses no kept image. haro.wasm holds no grammar and reads `.haro` files alone. Next: the lift's `.haro` half
+  goes when HARO-EVAL-RULES-01 closes; P4 waits for stzlib's last `.ring` file.
   **The shared engine is stzlib e3d77d24a since 2026-12-23 16:43**, 73 of its 96 libraries from Rust (RUST-WAVE3A-SHARE-01, the
   Principal's "Yes, share it"); the all-Zig one of before is kept in runtime/engine-6113ab594-shared.
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits

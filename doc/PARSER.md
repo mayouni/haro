@@ -1,7 +1,7 @@
 # Haro's own parser -- a proposal
 
 **HARO-PARSER-01. PROPOSED 2026-12-10; part (a) RULED the same day -- the parser is written in Zig (D103, the Principal: "Yes, in
-Zig"); parts (b) to (d) RULED as proposed, P1 first, before DOORS.md's rungs 4 and 5 (the Principal: "Yes, start P1"). P1 BUILT 2026-12-15 (D104): `vm/src/parse.zig` behind `HARO_PARSER=own`, the twin clean on every `.haro` file of this machine; section 7.** Asked by the Principal in this desk's chat on 2026-12-10:
+Zig"); parts (b) to (d) RULED as proposed, P1 first, before DOORS.md's rungs 4 and 5 (the Principal: "Yes, start P1"). P1 BUILT 2026-12-15 (D104): `vm/src/parse.zig` behind `HARO_PARSER=own`, the twin clean on every `.haro` file of this machine; section 7. P2 and the first half of P3 BUILT 2026-12-23 (D116, v0.93): Haro's own parser reads every `.haro` file; section 8.** Asked by the Principal in this desk's chat on 2026-12-10:
 "why should we depend of an external tree-sitter library? I think it's a main feature that should be internalised in written in
 Rust, as native part of the languge? What you think?", then "Push, then write the PARSER.md proposal".
 
@@ -126,3 +126,11 @@ every desk until the twin is clean on the whole corpus.
 - **Where the twin reads two trees as one**: the old grammar's GLR cuts a long statement and the compiler mends it -- a bare `return` and the chain after it on its row (62), a `+` or `-` tail or a call chain cut at a dot (70). The own parser gives the statement whole, the reading the compiler's repair restores; the twin compares a return and its value node for node, the rest by kind and span.
 - **Parse time**, over stzlib's 825 `.haro` files, one run each on a shared machine: 6.1 s old (the grammar and the lift), 1.0 s own.
 - **The switch runs programs**: v84's court 19 of 19 and v83's 12 of 12 with `HARO_PARSER=own`. The whole guard on the switch is P3's gate.
+
+## 8. P2, and P3's first half, built (2026-12-23, D116, v0.93)
+
+- **P2, the refusals**: the first form the parser cannot read refuses the file, at its line, in Haro's words, and nothing runs; `haro check` says the same as one error. 64 refusals and 17 programs that run (`spike/p2/`), 10 plants; stage 99 of the guard.
+- **P3, the default**: a run, an `Eval`, `haro check`, `haro fmt`, `haro prefix` and haro.wasm read `.haro` files with `vm/src/parse.zig`. `HARO_PARSER=old` reads them through the grammar and the lift, for comparing, and uses no kept image.
+- **Measured**: 1,973 distinct texts parsed in 3.4 s, against 17.2 s by the grammar and the lift, one run on a shared machine; haro.wasm 1,711,103 bytes against 4,221,119 (compressed 632,172 against 825,066), v0.83's court 12 of 12 on it. Softanza's library loaded cold (769 files, nearly half of them `.haro`): 3.44 s and 3.52 s, against 4.95 s and 5.47 s; `haro census` over it 47.5 s and 41.7 s, against 88.4 s and 89.7 s, two runs each in turn. A build takes 99 s, as before: the grammar stays in the native build until P4.
+- **P3, what is left**: the lift's `.haro` half (the definitions put in braces, the checks `of` asks for) leaves when its last caller does: an `Eval`'s text the parser refuses is still tried on the grammar, so that old forms run there (HARO-EVAL-RULES-01).
+- **P4 waits**: stzlib's main (f6c43374b) holds 6,651 `.ring` files and 1,052 `.haro` files. Four tools still read a `.haro` file with the grammar and move then: `haro dump`, `migrate`, `attrs`, `shadows`.

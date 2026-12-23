@@ -1917,6 +1917,18 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-third rung -- Haro v0.93, Haro's own parser reads every `.haro` file -- 2026-12-23
+
+P2 of `doc/PARSER.md` and the first half of P3 (D116, HF-202). `vm/src/parse.zig` is the reader of a `.haro` file on every path: a run, an `Eval`, `haro check`, `haro fmt`, `haro prefix`, haro.wasm. What it cannot read is refused by name.
+
+    p2/fixtures.json, gen_fixtures.py   64 refusals and 17 programs that run (675e4a4: 64 and 12, before the parser gave a refusal; K11 corrected and K13 to K17 added after the code, each for a defect found, said so here)
+    p2/court.py                         on haro and its checked build: the run's words, `haro check`'s, the same bytes
+    p2/plants.py                        10 protections switched off in turn
+    p1/court.py                         reads the corpus in parts, four at a time
+
+**Results.** 81 of 81 cases on both builds, the same bytes; P2's plants 10 of 10, P1's 10 of 10; the corpus, 1,938 files, 1,845 the same tree, none differing. The full guard passes with the new parser reading, 99 stages in 853 s in four lanes (stage 21 failed on a scratch file a stopped run had left and passed without it; stage 90's court and plants were run by themselves). v0.83's court 12 of 12 on the haro.wasm built without the grammar.
+**Counted before any install**: 1,973 distinct `.haro` texts, every repository and worktree of this machine outside this one: no tree differs, and no file that `haro check` passes today is refused; the 9 texts the parser refuses by name were errors already. Left of P3: the lift's `.haro` half retired. P4 waits: stzlib's main holds 6,651 `.ring` files.
+
 ## The ninety-second rung -- Haro v0.92, a range is written `1 to 4` -- 2026-12-23
 
 S3 of `doc/SYMBOLS.md` (D111 (d); D115), its first half: `to` between two values is a range whose ends are whole expressions; `haro check` names a range written `1:4`; `port/ranges.py` converts a tree; a parent written with `:` or `<` is refused in every class. Fixtures first (8e71658); the change e4b4777: the token pass gives the grammar `<<` for the word and puts it back in the compiler's text, so no grammar rule changes. 18 of 18 on both builds, the converter's court, 8 plants of 8; the full guard passes but for stage 6's speed limit, on a machine at full load where v0.91 is as slow. On a copy of stzlib the converter writes its 74 ranges in 14 files, none refused. Left: the refusal of `1:4`, when no repository writes one.
