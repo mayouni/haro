@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-first rung -- Haro v0.91, choice types -- 2026-12-23
+
+S2 of `doc/SYMBOLS.md` (D111 (c); D114 the desk's readings): `choice Direction ... end`, its values `Direction.Up`, a parameter `pkDir of Direction`, `Named`, `Values`, and a `.ring` caller's text crossing to the value it names. Fixtures first (110a01a: 28 of 31 failed on v0.90, the 3 K cases passed; F29 to F33 added with the code); the change dabefba: no grammar rule, one word in the bytecode, a mark on a constant text. 36 of 36 on both builds, the same bytes; 17 plants of 17; the full guard passes but for stage 6's speed limit, met on a loaded machine and passed alone. No `.haro` file of this machine parses to another tree.
+
 ## The ninetieth rung -- Haro v0.90, `haro fmt` lays a `.haro` file out -- 2026-12-23
 
 D113 (HARO-FMT-HARO-01, found writing v0.89): the old printer dropped the `end` of every definition of a `.haro` file, closed blocks with words v0.55 refuses and split `print 1` in two; `--write` put it over the file. `vm/src/layout.zig` sets the blanks at the two ends of each line from the token pass's own blocks, and gives its result only when no other byte and no node of the tree changed. Fixtures first (565d96d: 16 of 19 failed on v0.89); the change a8df6e1. 19 of 19 on both builds; 11 plants of 11; the full guard, every stage, passes on the install pair (2,717 s). K01 of v37, v38 and v41, which pinned the old closers, amended and said so.

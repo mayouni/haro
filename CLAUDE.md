@@ -786,15 +786,19 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.88 is built** (D110, HF-197, stage 94): `x++` and `x--` as a statement end there, wherever they stand, in a `.haro`
   and a `.ring` file -- the grammar's postfix rules take a name the scanner demotes from to, in, from or step (`iN`), which
   read `iN++` then `else` as `iN + +else` (HARO-PLUSPLUS-01). The parser is regenerated with runtime/tools/tree-sitter.exe.
-  **D111, RULED 2026-12-22, S0 and S1 built** (`doc/SYMBOLS.md`, "Yes to SYMBOLS.md as proposed"): no symbol in a `.haro` file;
+  **D111, RULED 2026-12-22, S0 to S2 built** (`doc/SYMBOLS.md`, "Yes to SYMBOLS.md as proposed"): no symbol in a `.haro` file;
   named arguments (`StartingAt: 5`, a default `piStartingAt = 1`), choice types (`choice Direction ... end`, `Direction.Up`,
   the letter `k`), `:` one meaning (a label and its value), a range `1 to 4`, a parent with `from` only; rungs S0 to S4.
   **v0.89 is built** (S1 of D111; D112, HF-198, stage 95): in a `.haro` file an argument is given by its parameter's name without
   `p` and its letter, `FindNext("x", StartingAt: 5)`, and a parameter has a default, `piStartingAt = 1`, a literal only; codes
   UNKNOWN_NAMED_ARGUMENT, ARGUMENT_TWICE, ARGUMENT_MISSING, ARGUMENT_AMBIGUOUS, POSITIONAL_AFTER_NAMED; `vm/src/sig.zig`. Open:
-  HARO-EVAL-RULES-01 (an Eval runs by `.ring` rules). Next of D111: S2, choices.
+  HARO-EVAL-RULES-01 (an Eval runs by `.ring` rules).
   **v0.90 is built** (D113, HF-199, stage 96): `haro fmt` on a `.haro` file sets the blanks at the two ends of each line -- a tab a
   level, `case` at its `switch`'s -- and nothing else (`vm/src/layout.zig`), or prints nothing and says why; `--write`, `--check`.
+  **v0.91 is built** (S2 of D111; D114, HF-200, stage 97): `choice Direction`, one capital name a line, `end`; `Direction.Up`;
+  `func Move(pkDir of Direction = Direction.Up)`; `Direction.Named(tText) else ...`, `Direction.Values()`, `Text(kDir)`. A value equals
+  a value of its own choice alone; a `.ring` caller's text crosses to the value it names. The letter `k` is checked only at `of` until S4.
+  Next of D111: S3, ranges `1 to 4` and a parent with `from`.
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text

@@ -1,0 +1,2 @@
+files 1869: the same tree on both 1869, differ 0
+Haro's own parser against the grammar, on the new build: error 65, fault 28, same 1776

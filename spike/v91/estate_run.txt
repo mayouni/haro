@@ -1,0 +1,46 @@
+stzlib 6f6500a5f: 263 .haro tests on v0.90 and v0.91; ended with 0 on v0.90: 156
+the same bytes 166, the same but for numbers 57, unstable on v0.90 itself 6, over 20 s 32, DIFFER 2
+  gpu\backbone_spine_spike.haro: exit 0 / 0
+    v0.90 'R1 PASSES (>= 2x): the backbone has headroom for its other kernels.'
+    v0.91 'R1 FAILS (< 2x): the spine ALONE cannot clear the bar; the backbone'
+  gpu\gpu_foundry_attention_narrated.haro: exit 0 / 0
+    v0.90 '  256 tokens x 384 / 12 heads: generic 1.2678 ms | red64 1.1860x red128 1.2902x red256 1.2611x | winner scan64 1.2902x'
+    v0.91 '  256 tokens x 384 / 12 heads: generic 1.3020 ms | red64 1.3239x red128 1.2904x red256 1.2683x | winner red64 1.3239x'
+  unstable: gpu\gk1_shape_probe.haro
+  unstable: gpu\gpu_calibration_shaped_narrated.haro
+  unstable: gpu\gpu_foundry_matmul_narrated.haro
+  unstable: gpu\gpu_spmv_lanes.haro
+  unstable: testoor\_weather\race_narrated.haro
+  unstable: testoor\testoor_reader_narrated.haro
+  over 20 s: agentic\agent_guard_narrated.haro
+  over 20 s: clusterbench\run.haro
+  over 20 s: codebench\build.haro
+  over 20 s: codebench\judge.haro
+  over 20 s: codebench\local.haro
+  over 20 s: color\stzColorName_nearest.haro
+  over 20 s: gpu\gc0\gc0_ours.haro
+  over 20 s: gpu\gpu_segscan_narrated.haro
+  over 20 s: gpu\gpu_soak_narrated.haro
+  over 20 s: gpu\gpu_sort_narrated.haro
+  over 20 s: gpu\gpu_spmv_binned.haro
+  over 20 s: gpu\gpu_spmv_narrated.haro
+  over 20 s: gpu\gpu_yield_cost.haro
+  over 20 s: gpu\gq1_backbone_ab.haro
+  over 20 s: gpu\gq1_merge_qkv.haro
+  over 20 s: gpu\kp_prove_stress.haro
+  over 20 s: harness\stzHarnessDrawing_scale.haro
+  over 20 s: harness\stzHarnessPlan_derived.haro
+  over 20 s: harness\stzHarness_report.haro
+  over 20 s: network\stzUrl_defects_narrated.haro
+  over 20 s: reflect\docrecord_narrated.haro
+  over 20 s: reflect\selfdoc_narrated.haro
+  over 20 s: regex\_softanzuter_time.haro
+  over 20 s: regex\softanzuter_s0_narrated.haro
+  over 20 s: security\boundary_env_narrated.haro
+  over 20 s: security\federation_admission_narrated.haro
+  over 20 s: security\identity_bound_narrated.haro
+  over 20 s: security\kernel_records_narrated.haro
+  over 20 s: security\node_supervisor_bounded_narrated.haro
+  over 20 s: security\os_boundary_install_narrated.haro
+  over 20 s: security\os_boundary_shared_narrated.haro
+  over 20 s: security\os_boundary_spawn_narrated.haro
