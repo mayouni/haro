@@ -1,0 +1,14 @@
+stzlib f6c43374b 240 tests; SKIPPED 37 : excursions\invariants_narrated.haro, regex\regex_scope_pattern_invariance_narrated.haro, security\agent_function_every_route_narrated.haro, security\boundary_env_narrated.haro, security\broker_door_narrated.haro, security\commit_reversibility_narrated.haro, security\credential_broker_narrated.haro, security\decoy_narrated.haro, security\engine_model_shut_narrated.haro, security\fact_source_narrated.haro, security\federation_admission_narrated.haro, security\identity_bound_narrated.haro, security\inherited_work_narrated.haro, security\kernel_records_narrated.haro, security\ledger_foreign_line_narrated.haro, security\listen_door_narrated.haro, security\machine_permission_narrated.haro, security\node_supervisor_bounded_narrated.haro, security\os_boundary_install_narrated.haro, security\os_boundary_shared_narrated.haro, security\os_boundary_spawn_narrated.haro, security\path_escape_narrated.haro, security\pia_check_narrated.haro, security\plan_approval_narrated.haro, security\prelogin_headers_narrated.haro, security\responder_engine_shut_narrated.haro, security\signature_bytes_narrated.haro, security\signature_narrated.haro, security\skill_check_narrated.haro, security\stop_and_fact_age_narrated.haro, security\stzFederationAdmission_defects_narrated.haro, security\stzOidcProvider_defects_narrated.haro, security\target_admission_narrated.haro, security\target_clause_narrated.haro, string\stzStringSubString_defects_narrated.haro, testoor\testoor_clock_narrated.haro, testoor\testoor_protocol_narrated.haro
+old done 162
+new done 161
+same 205 over 20 s 30 rerun 5 one-build-only over ['gpu\\gpu_guardzone_narrated.haro', 'gpu\\gpu_lease_narrated.haro']
+  same alone: clusterbench\_rig\time_hearing_models.haro
+  same alone: gpu\gpu_foundry_matmul_narrated.haro
+  unstable: gpu\gpu_spmv_lanes.haro exit 0/0
+    old '  4 | 0.21 | 5.42 | 0.17 | 0.14 | 0.19 | 0.32 | 0.76 | 0.17 (T 4) | T=4'
+    new '  4 | 0.18 | 5.39 | 0.20 | 0.20 | 0.23 | 0.41 | 0.71 | 0.21 (T 4) | scalar'
+  unstable: list\list_handles_freed_narrated.haro exit 0/0
+    old '      it grew by -28 KB over 120 calls'
+    new '      it grew by 464 KB over 120 calls'
+  same alone: testoor\testoor_reader_narrated.haro
+By themselves, with time enough: gpu_guardzone_narrated 65 of 65 on both; gpu_lease_narrated 18 of 20 on both, another desk's tests holding the card. Run 2026-12-23, v0.92 and 93b2fcd.
