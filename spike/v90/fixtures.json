@@ -1,0 +1,295 @@
+{
+ "rung": "v0.90",
+ "rows": [
+  "HARO-FMT-HARO-01"
+ ],
+ "about": "D113 (HARO-FMT-HARO-01, found writing v0.89): `haro fmt` printed a .haro file without its definitions' `end`, with the closers v0.55 refuses, and refused a file that writes a map, `maybe` or a resolving `else`. It now sets the blanks at the two ends of each line and nothing else. Each case writes `text` as `file` into a folder of its own and runs `haro` with `args` there, on haro and on its checked build; it passes when the exit code is `exit`, the standard output is `out` byte for byte (when it is given), every `has` is in what was printed, the file then holds `after`, and the two builds print the same bytes (D41).",
+ "cases": [
+  {
+   "id": "F01",
+   "what": "every definition keeps its `end`, and a tab a level is the only change (on v0.89: the parser's error, or a file without its ends)",
+   "file": "main.haro",
+   "text": "class K from P\n  def M(piA, ptB = \"z\") maybe\n\tif piA = 1\n\treturn none\n\tend\n\t\tprint ptB   # say\n\tmA = [\"a\": 1]\n\treturn mA[\"a\"] else 3\n  end\nend\n\nfunc F(ptX, piB = 1)\nreturn ptX\nend\niX = F(\"x\", B: 5)\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "class K from P\n\tdef M(piA, ptB = \"z\") maybe\n\t\tif piA = 1\n\t\t\treturn none\n\t\tend\n\t\tprint ptB   # say\n\t\tmA = [\"a\": 1]\n\t\treturn mA[\"a\"] else 3\n\tend\nend\n\nfunc F(ptX, piB = 1)\n\treturn ptX\nend\niX = F(\"x\", B: 5)\n",
+   "exit": 0,
+   "has": [],
+   "after": "class K from P\n  def M(piA, ptB = \"z\") maybe\n\tif piA = 1\n\treturn none\n\tend\n\t\tprint ptB   # say\n\tmA = [\"a\": 1]\n\treturn mA[\"a\"] else 3\n  end\nend\n\nfunc F(ptX, piB = 1)\nreturn ptX\nend\niX = F(\"x\", B: 5)\n"
+  },
+  {
+   "id": "F02",
+   "what": "what is laid out already is given back as it is",
+   "file": "main.haro",
+   "text": "class K from P\n\tdef M(piA, ptB = \"z\") maybe\n\t\tif piA = 1\n\t\t\treturn none\n\t\tend\n\t\tprint ptB   # say\n\t\tmA = [\"a\": 1]\n\t\treturn mA[\"a\"] else 3\n\tend\nend\n\nfunc F(ptX, piB = 1)\n\treturn ptX\nend\niX = F(\"x\", B: 5)\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "class K from P\n\tdef M(piA, ptB = \"z\") maybe\n\t\tif piA = 1\n\t\t\treturn none\n\t\tend\n\t\tprint ptB   # say\n\t\tmA = [\"a\": 1]\n\t\treturn mA[\"a\"] else 3\n\tend\nend\n\nfunc F(ptX, piB = 1)\n\treturn ptX\nend\niX = F(\"x\", B: 5)\n",
+   "exit": 0,
+   "has": [],
+   "after": "class K from P\n\tdef M(piA, ptB = \"z\") maybe\n\t\tif piA = 1\n\t\t\treturn none\n\t\tend\n\t\tprint ptB   # say\n\t\tmA = [\"a\": 1]\n\t\treturn mA[\"a\"] else 3\n\tend\nend\n\nfunc F(ptX, piB = 1)\n\treturn ptX\nend\niX = F(\"x\", B: 5)\n"
+  },
+  {
+   "id": "F03",
+   "what": "`--write` writes it",
+   "file": "main.haro",
+   "text": "class K from P\n  def M(piA, ptB = \"z\") maybe\n\tif piA = 1\n\treturn none\n\tend\n\t\tprint ptB   # say\n\tmA = [\"a\": 1]\n\treturn mA[\"a\"] else 3\n  end\nend\n\nfunc F(ptX, piB = 1)\nreturn ptX\nend\niX = F(\"x\", B: 5)\n",
+   "args": [
+    "fmt",
+    "--write",
+    "main.haro"
+   ],
+   "out": "",
+   "exit": 0,
+   "has": [],
+   "after": "class K from P\n\tdef M(piA, ptB = \"z\") maybe\n\t\tif piA = 1\n\t\t\treturn none\n\t\tend\n\t\tprint ptB   # say\n\t\tmA = [\"a\": 1]\n\t\treturn mA[\"a\"] else 3\n\tend\nend\n\nfunc F(ptX, piB = 1)\n\treturn ptX\nend\niX = F(\"x\", B: 5)\n"
+  },
+  {
+   "id": "F04",
+   "what": "`--check` ends with 1 on a file laid out otherwise, 0 on one laid out",
+   "file": "main.haro",
+   "text": "class K from P\n  def M(piA, ptB = \"z\") maybe\n\tif piA = 1\n\treturn none\n\tend\n\t\tprint ptB   # say\n\tmA = [\"a\": 1]\n\treturn mA[\"a\"] else 3\n  end\nend\n\nfunc F(ptX, piB = 1)\nreturn ptX\nend\niX = F(\"x\", B: 5)\n",
+   "args": [
+    "fmt",
+    "--check",
+    "main.haro"
+   ],
+   "out": null,
+   "exit": 1,
+   "has": [
+    "not canonical"
+   ],
+   "after": "class K from P\n  def M(piA, ptB = \"z\") maybe\n\tif piA = 1\n\treturn none\n\tend\n\t\tprint ptB   # say\n\tmA = [\"a\": 1]\n\treturn mA[\"a\"] else 3\n  end\nend\n\nfunc F(ptX, piB = 1)\nreturn ptX\nend\niX = F(\"x\", B: 5)\n"
+  },
+  {
+   "id": "F05",
+   "what": "and leaves a clean one",
+   "file": "main.haro",
+   "text": "class K from P\n\tdef M(piA, ptB = \"z\") maybe\n\t\tif piA = 1\n\t\t\treturn none\n\t\tend\n\t\tprint ptB   # say\n\t\tmA = [\"a\": 1]\n\t\treturn mA[\"a\"] else 3\n\tend\nend\n\nfunc F(ptX, piB = 1)\n\treturn ptX\nend\niX = F(\"x\", B: 5)\n",
+   "args": [
+    "fmt",
+    "--check",
+    "main.haro"
+   ],
+   "out": "",
+   "exit": 0,
+   "has": [],
+   "after": "class K from P\n\tdef M(piA, ptB = \"z\") maybe\n\t\tif piA = 1\n\t\t\treturn none\n\t\tend\n\t\tprint ptB   # say\n\t\tmA = [\"a\": 1]\n\t\treturn mA[\"a\"] else 3\n\tend\nend\n\nfunc F(ptX, piB = 1)\n\treturn ptX\nend\niX = F(\"x\", B: 5)\n"
+  },
+  {
+   "id": "F06",
+   "what": "a text over several lines, and a comment over several, keep every byte they hold",
+   "file": "main.haro",
+   "text": "if true\ntA = \"one\n   two  \n\tthree\"   \n/* a\n     b  \n*/\nprint tA\nend\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "if true\n\ttA = \"one\n   two  \n\tthree\"\n\t/* a\n     b  \n*/\n\tprint tA\nend\n",
+   "exit": 0,
+   "has": [],
+   "after": "if true\ntA = \"one\n   two  \n\tthree\"   \n/* a\n     b  \n*/\nprint tA\nend\n"
+  },
+  {
+   "id": "F07",
+   "what": "the words that stand at their block's level: elseif, else, case, catch, finally",
+   "file": "main.haro",
+   "text": "if iA = 1\nprint 1\nelseif iA = 2\nprint 2\nelse\nprint 3\nend\nswitch iA\n\tcase 1\n\t\tprint 1\n\telse\n\t\tprint 2\nend\ntry\nRaise(\"x\")\ncatch e\nprint e\nfinally\nprint 1\nend\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "if iA = 1\n\tprint 1\nelseif iA = 2\n\tprint 2\nelse\n\tprint 3\nend\nswitch iA\ncase 1\n\tprint 1\nelse\n\tprint 2\nend\ntry\n\tRaise(\"x\")\ncatch e\n\tprint e\nfinally\n\tprint 1\nend\n",
+   "exit": 0,
+   "has": [],
+   "after": "if iA = 1\nprint 1\nelseif iA = 2\nprint 2\nelse\nprint 3\nend\nswitch iA\n\tcase 1\n\t\tprint 1\n\telse\n\t\tprint 2\nend\ntry\nRaise(\"x\")\ncatch e\nprint e\nfinally\nprint 1\nend\n"
+  },
+  {
+   "id": "F08",
+   "what": "a line inside brackets is one level in, the closing bracket at its opening line's level",
+   "file": "main.haro",
+   "text": "vA = [\n1,\n   [2,\n3],\n4\n]\nprint F(\n\"x\",\n      B: 5\n)\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "vA = [\n\t1,\n\t[2,\n\t\t3],\n\t4\n]\nprint F(\n\t\"x\",\n\tB: 5\n)\n",
+   "exit": 0,
+   "has": [],
+   "after": "vA = [\n1,\n   [2,\n3],\n4\n]\nprint F(\n\"x\",\n      B: 5\n)\n"
+  },
+  {
+   "id": "F09",
+   "what": "a statement that goes on to the next line -- an operator at the end, a dot at the start -- is one level in",
+   "file": "main.haro",
+   "text": "if true\niA = 1 +\n2 +\n   3\noX.A()\n.B()\n        .C()\nbY = iA = 6 and\niA > 2\niA++\nprint iA\nend\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "if true\n\tiA = 1 +\n\t\t2 +\n\t\t3\n\toX.A()\n\t\t.B()\n\t\t.C()\n\tbY = iA = 6 and\n\t\tiA > 2\n\tiA++\n\tprint iA\nend\n",
+   "exit": 0,
+   "has": [],
+   "after": "if true\niA = 1 +\n2 +\n   3\noX.A()\n.B()\n        .C()\nbY = iA = 6 and\niA > 2\niA++\nprint iA\nend\n"
+  },
+  {
+   "id": "F10",
+   "what": "blocks of every kind: record, while, for, within, a block on one line, a function written in place",
+   "file": "main.haro",
+   "text": "record User\ntName\nend\nwhile iA < 3\niA += 1\nif iA = 2 loop end\nend\nfor xI in vA\nwithin $nG = 1\nprint xI\nend\nend\noX.Each(func(xV) {\nif xV = 1\nprint xV\nend\n})\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "record User\n\ttName\nend\nwhile iA < 3\n\tiA += 1\n\tif iA = 2 loop end\nend\nfor xI in vA\n\twithin $nG = 1\n\t\tprint xI\n\tend\nend\noX.Each(func(xV) {\n\tif xV = 1\n\t\tprint xV\n\tend\n})\n",
+   "exit": 0,
+   "has": [],
+   "after": "record User\ntName\nend\nwhile iA < 3\niA += 1\nif iA = 2 loop end\nend\nfor xI in vA\nwithin $nG = 1\nprint xI\nend\nend\noX.Each(func(xV) {\nif xV = 1\nprint xV\nend\n})\n"
+  },
+  {
+   "id": "F11",
+   "what": "blanks at a line's end go, empty lines stay, and the file ends with one line end",
+   "file": "main.haro",
+   "text": "print 1  \t\n\n   \n\nprint 2\n\n\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "print 1\n\n\n\nprint 2\n",
+   "exit": 0,
+   "has": [],
+   "after": "print 1  \t\n\n   \n\nprint 2\n\n\n"
+  },
+  {
+   "id": "F12",
+   "what": "a file of CRLF lines keeps them",
+   "file": "main.haro",
+   "text": "if true\r\nprint 1 \r\nend\r\n",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "if true\r\n\tprint 1\r\nend\r\n",
+   "exit": 0,
+   "has": [],
+   "after": "if true\r\nprint 1 \r\nend\r\n"
+  },
+  {
+   "id": "F13",
+   "what": "a definition without its `end`: nothing is printed, nothing is written, and the words name it",
+   "file": "main.haro",
+   "text": "func F(iA)\nreturn iA\nprint F(1)\n",
+   "args": [
+    "fmt",
+    "--write",
+    "main.haro"
+   ],
+   "out": "",
+   "exit": 1,
+   "has": [
+    "a definition ends with `end`",
+    "`F`"
+   ],
+   "after": "func F(iA)\nreturn iA\nprint F(1)\n"
+  },
+  {
+   "id": "F14",
+   "what": "a file the parser reads with an error is left as it is",
+   "file": "main.haro",
+   "text": "print (1 + \nend end\n",
+   "args": [
+    "fmt",
+    "--write",
+    "main.haro"
+   ],
+   "out": "",
+   "exit": 1,
+   "has": [
+    "nothing"
+   ],
+   "after": "print (1 + \nend end\n"
+  },
+  {
+   "id": "F15",
+   "what": "a declaration is no code, and is left as it is, by name",
+   "file": "main.haro",
+   "text": "DEFINE LANGUAGE lamp AS (\nKIND x\n)\n",
+   "args": [
+    "fmt",
+    "--write",
+    "main.haro"
+   ],
+   "out": "",
+   "exit": 1,
+   "has": [
+    "a declaration"
+   ],
+   "after": "DEFINE LANGUAGE lamp AS (\nKIND x\n)\n"
+  },
+  {
+   "id": "F16",
+   "what": "comments stand at the level of the code they are in",
+   "file": "main.haro",
+   "text": "# top\nif true\n# in\nprint 1 # end of line\n  // too\nend\n#last",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "# top\nif true\n\t# in\n\tprint 1 # end of line\n\t// too\nend\n#last\n",
+   "exit": 0,
+   "has": [],
+   "after": "# top\nif true\n# in\nprint 1 # end of line\n  // too\nend\n#last"
+  },
+  {
+   "id": "F17",
+   "what": "an empty file is an empty file",
+   "file": "main.haro",
+   "text": "",
+   "args": [
+    "fmt",
+    "main.haro"
+   ],
+   "out": "",
+   "exit": 0,
+   "has": [],
+   "after": ""
+  },
+  {
+   "id": "F18",
+   "what": "a block closed with the word it had before v0.55 is refused by name, not rewritten",
+   "file": "main.haro",
+   "text": "if true\nprint 1\nok\n",
+   "args": [
+    "fmt",
+    "--write",
+    "main.haro"
+   ],
+   "out": "",
+   "exit": 1,
+   "has": [
+    "`ok`"
+   ],
+   "after": "if true\nprint 1\nok\n"
+  },
+  {
+   "id": "K01",
+   "what": "a .ring file is printed as it was: one spelling for each construct",
+   "file": "main.ring",
+   "text": "IF x = 1\nSEE \"a\"\nENDIF\n",
+   "args": [
+    "fmt",
+    "main.ring"
+   ],
+   "out": null,
+   "exit": 0,
+   "has": [
+    "if x = 1\n\tsee \"a\"\nok\n"
+   ],
+   "after": "IF x = 1\nSEE \"a\"\nENDIF\n"
+  }
+ ]
+}
