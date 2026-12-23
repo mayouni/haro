@@ -4517,6 +4517,7 @@ def stage93():
 V88_COURT = os.path.join(HERE, 'v88', 'court.py')
 V89_COURT = os.path.join(HERE, 'v89', 'court.py')
 V90_COURT = os.path.join(HERE, 'v90', 'court.py')
+V91_COURT = os.path.join(HERE, 'v91', 'court.py')
 
 
 def stage94():
@@ -4562,6 +4563,21 @@ def stage96():
             print('  ' + line)
     if p.returncode != 0:
         print(f'  FAIL the v0.90 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
+def stage97():
+    """Haro v0.91 (S2 of doc/SYMBOLS.md, D111 (c)): `choice Direction ... end`, its values `Direction.Up`, a parameter `of` it, `Named`,
+    `Values`, and a .ring caller's text crossing to the value it names. v91/court.py on haro and its checked build."""
+    print('stage 97 -- choice types: v91/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V91_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.91:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.91 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
         return 1
     return 0
 
@@ -4905,5 +4921,7 @@ if __name__ == '__main__':
         failures += stage95()
     if stage in (None, 96) and os.path.exists(V90_COURT):
         failures += stage96()
+    if stage in (None, 97) and os.path.exists(V91_COURT):
+        failures += stage97()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

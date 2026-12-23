@@ -504,6 +504,89 @@
    "exit": 0
   },
   {
+   "id": "F29",
+   "what": "a text is not found by a value of its name, nor the value by the text",
+   "files": {
+    "main.haro": "choice Direction\n\tUp\n\tDown\n\tLeft\nend\nvkAll = [Direction.Down, Direction.Up]\nprint Find(vkAll, Direction.Up)\nprint Find([\"Up\"], Direction.Up)\nprint Find(vkAll, \"Up\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2\n0\n0\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F30",
+   "what": "the same refusals where the text is written in the code: `=`, a condition, a case, `+=`",
+   "files": {
+    "main.haro": "choice Direction\n\tUp\n\tDown\n\tLeft\nend\nkDir = Direction.Up\ntry\n\tprint kDir = \"Up\"\ncatch e\n\tprint e.Code()\nend\ntry\n\tif \"Up\" != kDir\n\t\tprint 1\n\tend\ncatch e\n\tprint e.Code()\nend\ntry\n\tswitch kDir\n\tcase \"Up\"\n\t\tprint 1\n\tend\ncatch e\n\tprint e.Code()\nend\ntry\n\ttA = \"a\"\n\ttA += kDir\ncatch e\n\tprint e.Code()\nend\ntry\n\tif kDir\n\t\tprint 1\n\tend\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "TYPE_MISMATCH\nTYPE_MISMATCH\nTYPE_MISMATCH\nNO_COERCION\nBOOLEAN_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F31",
+   "what": "a choice's name alone is no value",
+   "files": {
+    "main.haro": "choice Direction\n\tUp\n\tDown\n\tLeft\nend\nkDir = Direction\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a choice is no value",
+    "`Direction`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F32",
+   "what": "in a .ring file a value is the text of its name, and it comes back as the value it is",
+   "files": {
+    "main.haro": "load \"old.ring\"\nchoice Direction\n\tUp\n\tDown\n\tLeft\nend\nfunc Back(pkDir of Direction)\n\treturn pkDir = Direction.Up\nend\nprint Old(Direction.Up)\nprint Direction.Up\n",
+    "old.ring": "func Old(x)\n\tsee x + \"!\"\n\tif x = \"Up\" see \"eq\" ok\n\tsee upper(x) + type(x) + isString(x)\n\ty = x\n\ty[1] = \"Z\"\n\tsee y + nl\n\treturn Back(x)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Up!eqUPSTRING1Zp\ntrue\nUp\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F33",
+   "what": "`Text` of one value is a choice's; a number and its places as before",
+   "files": {
+    "main.haro": "choice Direction\n\tUp\n\tDown\n\tLeft\nend\nprint Text(1.256, 2)\ntry\n\tprint Text(5)\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1.26\nTYPE_MISMATCH\n",
+    "String(x)"
+   ],
+   "exit": 0
+  },
+  {
    "id": "K01",
    "what": "a name lettered k holds any value, as before",
    "files": {

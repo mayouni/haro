@@ -880,7 +880,8 @@ fn languageSugar(alloc: std.mem.Allocator, p: []const u8, src: []const u8, dir: 
                 while (w < src.len and (src[w] == ' ' or src[w] == '\t')) w += 1;
                 var we = w;
                 while (we < src.len and identByte(src[we])) we += 1;
-                const named = src[w..we];
+                // v0.91: a capital names a choice, which the token pass reads (lift.zig)
+                const named = if (w < we and std.ascii.isUpper(src[w])) src[w..w] else src[w..we];
                 var is_lang = false;
                 for (langs.items) |l| {
                     if (std.mem.eql(u8, l.name, named)) is_lang = true;
@@ -2187,7 +2188,7 @@ fn dupKonst(h: std.mem.Allocator, in: []const vm.Value) ![]vm.Value {
         // PINNED, not merely expected to balance -- see vm.konst_rc. A
         // constant that reached zero would be freed out from under the code
         // stream, and this had no way to stop that happening.
-        sp.* = .{ .ptr = bytes.ptr, .len = @intCast(n), .rc = vm.konst_rc, .cap = 0 };
+        sp.* = .{ .ptr = bytes.ptr, .len = @intCast(n), .rc = vm.konst_rc, .cap = 0, .err = vm.choiceMark(v) };
         out[i] = vm.Value.str(sp);
     }
     return out;

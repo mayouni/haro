@@ -1,5 +1,7 @@
 """Haro v0.91 (S2 of doc/SYMBOLS.md, D111 (c), HARO-SYMBOL-RETIRE-01): choice types. The fixtures, written before any code.
 
+Added with the code, from forty programs written to break it: F29 to F33.
+
   python spike/v91/gen_fixtures.py
 """
 import json
@@ -94,6 +96,17 @@ case('F27', 'a method found when the program runs, and a constructor', DIR + 'cl
      + ANY + 'oA = Any(new K(Direction.Down))\nprint oA.Is(Direction.Down)\nprint oA.Is(Direction.Up)\n' + caught('oA.Is("Down")'), ['true\nfalse\nCHOICE_EXPECTED\n'])
 case('F28', '`haro check` finds no error in the forms of a choice', DIR + MOVE + 'print Move(Direction.Up)\nkA = Direction.Named("Up") else Direction.Down\nprint kA\n', ['0 error'], runs=[['check', 'main.haro']])
 
+case('F29', 'a text is not found by a value of its name, nor the value by the text', DIR +
+     'vkAll = [Direction.Down, Direction.Up]\nprint Find(vkAll, Direction.Up)\nprint Find(["Up"], Direction.Up)\nprint Find(vkAll, "Up")\n', ['2\n0\n0\n'])
+case('F30', 'the same refusals where the text is written in the code: `=`, a condition, a case, `+=`',
+     DIR + 'kDir = Direction.Up\n' + ''.join('try\n' + t + 'catch e\n\tprint e.Code()\nend\n' for t in (
+         '\tprint kDir = "Up"\n', '\tif "Up" != kDir\n\t\tprint 1\n\tend\n', '\tswitch kDir\n\tcase "Up"\n\t\tprint 1\n\tend\n',
+         '\ttA = "a"\n\ttA += kDir\n', '\tif kDir\n\t\tprint 1\n\tend\n')), ['TYPE_MISMATCH\nTYPE_MISMATCH\nTYPE_MISMATCH\nNO_COERCION\nBOOLEAN_EXPECTED\n'])
+case('F31', 'a choice\'s name alone is no value', DIR + 'kDir = Direction\n', ['a choice is no value', '`Direction`'], 1)
+case('F32', 'in a .ring file a value is the text of its name, and it comes back as the value it is',
+     'load "old.ring"\n' + DIR + 'func Back(pkDir of Direction)\n\treturn pkDir = Direction.Up\nend\nprint Old(Direction.Up)\nprint Direction.Up\n', ['Up!eqUPSTRING1Zp\ntrue\nUp\n'],
+     files={'old.ring': 'func Old(x)\n\tsee x + "!"\n\tif x = "Up" see "eq" ok\n\tsee upper(x) + type(x) + isString(x)\n\ty = x\n\ty[1] = "Z"\n\tsee y + nl\n\treturn Back(x)\n'})
+case('F33', '`Text` of one value is a choice\'s; a number and its places as before', DIR + 'print Text(1.256, 2)\n' + caught('Text(5)'), ['1.26\nTYPE_MISMATCH\n', 'String(x)'])
 case('K01', 'a name lettered k holds any value, as before', 'kId = "x1"\nkNum = 3\nprint kId + String(kNum)\n', ['x13\n'])
 case('K02', 'a class\'s attribute read by its class\'s object is no choice value', 'class Direction2\n\tiUp = 5\nend\noD = new Direction2\nprint oD.iUp\n', ['5\n'])
 case('K03', 'a text and a text, an error and a text: compared as before', 'print "Up" = "Up"\ntry\n\tRaise("boom")\ncatch e\n\tprint e = "boom"\n\tprint e + "!"\nend\n', ['true\ntrue\nboom!\n'])

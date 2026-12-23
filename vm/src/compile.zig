@@ -97,6 +97,7 @@ const builtin_table = [_]BuiltinEntry{
     .{ .name = "isempty", .id = .isempty1, .argc = 1 },
     // v0.66 (D78, HARO-NUMBERS-CORE-01, NUMBERS.md): Haro's numbers, a .haro file's only
     .{ .name = "text", .id = .text2, .argc = 2 },
+    .{ .name = "text", .id = .text1, .argc = 1 },
     .{ .name = "round", .id = .round1, .argc = 1 },
     .{ .name = "round", .id = .round2, .argc = 2 },
     .{ .name = "integerpart", .id = .integerpart1, .argc = 1 },
@@ -305,7 +306,7 @@ const LINE_WHY = "a command line is written at the call, or is an invocation of 
 fn haroOnlyBuiltin(id: vm.Builtin) bool {
     return switch (id) {
         .float1, .decimal1, .decimal2, .integer1, .divide3, .near3, .isempty1 => true,
-        .text2, .round1, .round2, .integerpart1, .decimalpart1, .decimals1h, .digits1, .abs1, .sign1, .clamp3, .fromhex1 => true,
+        .text1, .text2, .round1, .round2, .integerpart1, .decimalpart1, .decimals1h, .digits1, .abs1, .sign1, .clamp3, .fromhex1 => true,
         .mapof1, .keys1, .values1, .haskey2 => true,
         .makedir1 => true,
         else => false,
@@ -513,6 +514,8 @@ pub const Func = struct {
     /// v0.89 (D111 (b)): a .haro function's signature -- its parameters' names as a caller writes them, and their defaults (sig.zig);
     /// null when it has none, and for a function restored from a prefix, whose `sig` word stands before its code (sigOf)
     sig: ?[]const u8 = null,
+    /// v0.91 (D111 (c)): the choice each declared parameter is `of`, "" for one that is of none; empty when none is
+    ofs: []const []const u8 = &.{},
     /// a default its parameter's letter refuses: why, and the parameter
     sig_fault: ?[2][]const u8 = null,
     /// The function's statements, reconstructed BY POSITION.
@@ -2013,6 +2016,8 @@ pub const Compiler = struct {
     files: std.ArrayListUnmanaged(u16) = .{},
     cur_row: u32 = 0,
     cur_file: u16 = 0,
+    /// v0.91: the files whose choices have their constants
+    choice_files: usize = 0,
     /// F-128: the files a `load` INSIDE A BLOCK of the top level reaches and
     /// no top-level load does, each with its top level as spliceOne lays it
     /// out. Ring runs such a file's top level where that load stands, each
@@ -2961,6 +2966,80 @@ pub const Compiler = struct {
         return lift.marks.get(load_paths[fi]);
     }
 
+    // ---- v0.91 (D111 (c)): choices. Their constants, and what the VM makes of them, are main.zig's.
+
+    /// The constants of every choice the files read so far declare, once each: run before a file is collected
+    fn internChoices(self: *Compiler) Error!void {
+        if (self.eval != null) return;
+        var next: u32 = 0;
+        for (self.konst.items) |v| if (vm.isChoice(v) and v.p.s.err & vm.HEAD != 0) {
+            next += 1;
+        };
+        while (self.choice_files < load_paths.len) : (self.choice_files += 1) {
+            const m = lift.marks.get(load_paths[self.choice_files]) orelse continue;
+            for (m.choices) |ch| {
+                if (vm.choiceHead(self.konst.items, ch.name) != null) continue;
+                next += 1;
+                try self.konstMarked(ch.name, vm.CHOICE | vm.HEAD | next);
+                for (ch.values) |v| try self.konstMarked(v, vm.CHOICE | next);
+            }
+        }
+    }
+
+    fn konstMarked(self: *Compiler, t: []const u8, mark: u32) Error!void {
+        const sp = self.alloc.create(vm.Str) catch return Error.OutOfMemory;
+        sp.* = .{ .ptr = t.ptr, .len = @intCast(t.len), .rc = 1, .err = mark };
+        try self.konst.append(self.alloc, vm.Value.str(sp));
+    }
+
+    fn konstTable(self: *Compiler) []const vm.Value {
+        return if (self.eval != null) vm.konst else self.konst.items;
+    }
+
+    /// The choice an expression names, in a .haro file: its head's constant
+    fn choiceAt(self: *Compiler, n: ts.Node) ?u32 {
+        if (!std.mem.eql(u8, n.kind(), "identifier")) return null;
+        const t = n.text();
+        if (t.len == 0 or !std.ascii.isUpper(t[0]) or !self.haroNode(n)) return null;
+        return vm.choiceHead(self.konstTable(), t);
+    }
+
+    /// The constant of the value `v` of the choice at `head`, or null
+    fn choiceValue(self: *Compiler, head: u32, v: []const u8) ?u32 {
+        for (vm.choiceValues(self.konstTable(), head), head + 1..) |x, i| {
+            if (std.mem.eql(u8, x.p.s.ptr[0..x.p.s.len], v)) return @intCast(i);
+        }
+        return null;
+    }
+
+    fn noValue(self: *Compiler, n: ts.Node, head: u32, v: []const u8) Error {
+        const a = std.heap.page_allocator;
+        const nm = self.konstTable()[head].p.s;
+        return self.nopeKind(n, std.fmt.allocPrint(a, "CHOICE_VALUE_UNKNOWN -- `{s}` has no value {s} -- its values are {s}; written", .{
+            nm.ptr[0..nm.len], v, vm.choiceList(a, vm.choiceValues(self.konstTable(), head)) }) catch "a choice has no such value");
+    }
+
+    /// `Direction.Named(t)` and `Direction.Values()`
+    fn choiceCall(self: *Compiler, mexp: ts.Node, args: ts.Node, argc: u32, head: u32, dst: u8) Error!void {
+        const m = mexp.namedChild(1).text();
+        if (std.mem.eql(u8, m, "Named") and argc == 1) {
+            try self.expr(args.namedChild(0), dst);
+            _ = try self.emit(.choice, dst, 1, 0, @intCast(head));
+        } else if (std.mem.eql(u8, m, "Values") and argc == 0) {
+            _ = try self.emit(.choice, dst, 2, 0, @intCast(head));
+        } else return self.nopeKind(mexp, "a choice answers Named(tText), the value a text names, and Values(), all of them; written");
+    }
+
+    /// Why a parameter `of` a choice is refused, or null
+    fn ofFault(self: *Compiler, pname: []const u8, of: []const u8) ?[2][]const u8 {
+        const a = std.heap.page_allocator;
+        if (vm.choiceHead(self.konst.items, of) == null)
+            return .{ std.fmt.allocPrint(a, "CHOICE_UNDECLARED -- no file of the program declares the choice `{s}`; written", .{of}) catch "no such choice; written", pname };
+        if (letterOf(pname) != 'k')
+            return .{ std.fmt.allocPrint(a, "a parameter of a choice is lettered k -- `{s}` holds a value of {s}; written", .{ pname, of }) catch "a choice is lettered k; written", pname };
+        return null;
+    }
+
     // ---- v0.89 (D111 (b)): named arguments and defaults. The words, and where an argument goes, are sig.zig's.
 
     /// The mark a list of marks holds where `n` begins, brought from a re-read piece to the file's text
@@ -3104,7 +3183,7 @@ pub const Compiler = struct {
             try out.append(alloc, sigs.DEF);
             const k = self.defaultKind(lit);
             if (letterOf(pname)) |l| {
-                if (l != 'x' and l != 'k' and !(k == '0' and l == 't') and !letterTakes(l, if (k == '0') 't' else k) and fault.* == null) {
+                if (l != 'x' and (l != 'k' or k == 'k') and !(k == '0' and l == 't') and !(k == 'k' and l == 'k') and !letterTakes(l, if (k == '0') 't' else k) and fault.* == null) {
                     const w: []const u8 = switch (k) {
                         'i' => "an integer",
                         'd' => "a decimal",
@@ -3112,19 +3191,50 @@ pub const Compiler = struct {
                         't', '0' => "a text",
                         'b' => "a boolean",
                         'v' => "a vector",
+                        'k' => "a choice's value",
                         else => "a map",
                     };
                     fault.* = .{ std.fmt.allocPrint(alloc, "{c} is the letter of {s}, and this default is {s}; written", .{ l, letterWordC(l), w }) catch "a default of another type; written", pname };
                 }
             }
+            // v0.91: the default of a parameter `of` a choice is a value of it
+            const of = self.markOn(pn, "ofs");
+            if (k == 'k') {
+                const dot = std.mem.indexOfScalar(u8, lit, '.').?;
+                const head = vm.choiceHead(self.konst.items, lit[0..dot]);
+                const at = if (head) |h| self.choiceValue(h, lit[dot + 1 ..]) else null;
+                if (fault.* == null and at == null) fault.* = .{ std.fmt.allocPrint(alloc, "CHOICE_VALUE_UNKNOWN -- the default `{s}` is no value of a choice; written", .{lit}) catch "no such value; written", pname };
+                if (fault.* == null and of != null and !std.mem.eql(u8, of.?, lit[0..dot])) fault.* = .{ std.fmt.allocPrint(alloc, "CHOICE_OF_ANOTHER -- `{s}` is of {s}, and its default is `{s}`; written", .{ pname, of.?, lit }) catch "another choice; written", pname };
+                try out.writer(alloc).print("k{d}", .{at orelse 0});
+                continue;
+            }
+            if (of != null and fault.* == null) fault.* = .{ std.fmt.allocPrint(alloc, "CHOICE_EXPECTED -- `{s}` is of {s}, and its default is no value of it; written", .{ pname, of.? }) catch "no value; written", pname };
             try self.defaultSpec(alloc, &out, lit, k);
         }
         return out.items;
     }
 
+    /// The choice each parameter of a list is `of`, in its order after `this`; empty when none is
+    fn paramOfs(self: *Compiler, alloc: std.mem.Allocator, pl: ts.Node, fault: *?[2][]const u8) Error![]const []const u8 {
+        var out = std.ArrayListUnmanaged([]const u8){};
+        var any = false;
+        var i: u32 = 0;
+        while (i < pl.namedChildCount()) : (i += 1) {
+            const pn = pl.namedChild(i);
+            const of = self.markOn(pn, "ofs") orelse "";
+            if (of.len > 0) {
+                any = true;
+                if (fault.* == null) fault.* = self.ofFault(pn.text(), of);
+            }
+            try out.append(alloc, of);
+        }
+        return if (any) out.items else &.{};
+    }
+
     fn defaultKind(self: *Compiler, lit: []const u8) u8 {
         _ = self;
         if (lit[0] == '"' or lit[0] == '\'' or lit[0] == '`') return if (lit.len == 2) '0' else 't';
+        if (std.ascii.isUpper(lit[0])) return 'k';
         if (std.mem.eql(u8, lit, "true") or std.mem.eql(u8, lit, "false")) return 'b';
         if (lit[0] == '[') return if (std.mem.indexOfScalar(u8, lit, ':') != null) 'm' else 'v';
         const s = numlit.plain(std.mem.trimLeft(u8, if (lit[0] == '-') lit[1..] else lit, " "));
@@ -3286,6 +3396,8 @@ pub const Compiler = struct {
         const k = n.kind();
         if (std.mem.eql(u8, k, "call_expression")) {
             const f = n.namedChild(0);
+            // v0.91: the value a text names, or none
+            if (std.mem.eql(u8, f.kind(), "member_expression") and std.mem.eql(u8, f.namedChild(f.namedChildCount() - 1).text(), "Named") and self.choiceAt(f.namedChild(0)) != null) return "Named";
             const name = if (std.mem.eql(u8, f.kind(), "member_expression")) f.namedChild(f.namedChildCount() - 1).text() else f.text();
             const method = std.mem.eql(u8, f.kind(), "member_expression");
             // one lookup per call: a walk of every function per call made stage 6 pay for every statement
@@ -4301,6 +4413,8 @@ pub const Compiler = struct {
             return;
         }
         if (std.mem.eql(u8, k, "identifier")) {
+            // v0.91 (D111 (c)): a choice's name alone holds nothing
+            if (self.choiceAt(n) != null) return self.nopeKind(n, "a choice is no value: write one of its values with its name, as Direction.Up; written");
             const nm = n.text();
             // Ring's predefined character constants, verified on 1.27:
             // one byte each -- nl is 10, tab 9, cr 13. `nl` alone is 303
@@ -4551,6 +4665,12 @@ pub const Compiler = struct {
         if (std.mem.eql(u8, k, "new_expression") or
             std.mem.eql(u8, k, "new_with_parens")) return self.newObj(n, dst);
         if (std.mem.eql(u8, k, "member_expression")) {
+            // v0.91 (D111 (c)): `Direction.Up`
+            if (self.choiceAt(n.namedChild(0))) |head| {
+                const v = n.namedChild(1).text();
+                _ = try self.emit(.loadk, dst, 0, 0, @intCast(self.choiceValue(head, v) orelse return self.noValue(n, head, v)));
+                return;
+            }
             // `This.Attr` has a receiver the compiler KNOWS, so its slot is a
             // constant. `o.Attr` does not: two unrelated classes can hold the
             // same name at different slots, and guessing would be a silent
@@ -7245,6 +7365,7 @@ pub const Compiler = struct {
     }
 
     fn memberCall(self: *Compiler, mexp: ts.Node, args: ts.Node, argc: u32, dst: u8) Error!void {
+        if (self.choiceAt(mexp.namedChild(0))) |head| return self.choiceCall(mexp, args, argc, head, dst);
         if (self.appRef(mexp.namedChild(0))) return self.appCall(mexp, args, argc, dst);
         const mname = mexp.namedChild(1).text();
         if (self.spell_on) self.spellMember(mname);
@@ -11782,6 +11903,7 @@ fn wordAt(src: []const u8, row: u32, word: []const u8) []const u8 {
 }
 
 fn collectAll(c: *Compiler, root: ts.Node, alloc: std.mem.Allocator) Error!void {
+    try c.internChoices();
     // v0.56 (D68): the lift matched this .haro file's definitions to their ends by the tokens; a fault it found refuses the program
     if (c.file_fault == null and c.eval == null and c.haroNode(root)) if (c.fileOf(root.src.ptr)) |fi| if (fi < load_paths.len) {
         if (lift.faults.get(load_paths[fi])) |f| {
@@ -12210,12 +12332,14 @@ fn lowerOneLambda(c: *Compiler, owner_fi: u32, n: ts.Node, alloc: std.mem.Alloca
     var sig_fault: ?[2][]const u8 = null;
     if (body_from > 0 and body_from <= n.namedChildCount() and std.mem.eql(u8, n.namedChild(body_from - 1).kind(), "param_list"))
         sig = try c.signature(alloc, "the function", n.namedChild(body_from - 1), &sig_fault);
+    const ofs: []const []const u8 = if (sig != null) try c.paramOfs(alloc, n.namedChild(body_from - 1), &sig_fault) else &.{};
 
     const idx: u32 = @intCast(c.funcs.items.len);
     try c.funcs.append(alloc, .{
         .name = owned,
         .node = n,
         .sig = sig,
+        .ofs = ofs,
         .sig_fault = sig_fault,
         .params = try params.toOwnedSlice(alloc),
         .id = idx,
@@ -12529,6 +12653,7 @@ fn startFunc(c: *Compiler, n: ts.Node, owner: ?u16, alloc: std.mem.Allocator) !v
     // v0.89 (D111 (b)): the names a caller gives its arguments by, and the defaults
     var sig_fault: ?[2][]const u8 = null;
     const sig: ?[]const u8 = if (from == 2) try c.signature(alloc, name, n.namedChild(1), &sig_fault) else null;
+    const ofs: []const []const u8 = if (from == 2 and sig != null) try c.paramOfs(alloc, n.namedChild(1), &sig_fault) else &.{};
     // The body arrives entirely from collectAll's positional pass, so a
     // statement the tree DID nest is not also added here and compiled twice.
     const stmts = std.ArrayListUnmanaged(ts.Node){};
@@ -12550,6 +12675,7 @@ fn startFunc(c: *Compiler, n: ts.Node, owner: ?u16, alloc: std.mem.Allocator) !v
         // v0.58 (D70): a .haro definition whose header ends with `maybe`
         .maybe = is_maybe,
         .sig = sig,
+        .ofs = ofs,
         .sig_fault = sig_fault,
         // A METHOD IS NEVER "CALLED" AS FAR AS INFERENCE CAN SEE, and this
         // said the opposite. `called` has exactly one reader: the rule that
@@ -14430,6 +14556,13 @@ fn emitOne(c: *Compiler, f: *Func) Error!void {
                 // the check says it stands at the entry (c = 1): a .ring caller's 1 or 0 crosses as true or false (a b parameter), its
                 // float as an exact decimal (v0.63) -- a vector's check keeps its element letter in c
                 if (c.code.items[c.code.items.len - 1].c == 0) c.code.items[c.code.items.len - 1].c = 1;
+            }
+            // v0.91: a parameter `of` a choice, after the letters
+            for (f.ofs, f.params.len - f.ofs.len..) |of, pi| {
+                if (of.len == 0) continue;
+                const lp = c.lookup(f.params[pi]) orelse continue;
+                _ = try c.emit(.choice, lp.reg, 0, 0, @intCast(vm.choiceHead(c.konst.items, of) orelse continue));
+                _ = try c.emit(.labels, 0, 0, 0, try c.konstIndex(f.params[pi]));
             }
         }
         if (c.entry_fault == null and c.eval == null) if (f.sig_fault) |ff| {

@@ -45,7 +45,7 @@ const vm = @import("main.zig");
 
 /// Bumped by hand when the layout below changes in a way the executable's
 /// own fingerprint would not catch (it nearly always would).
-pub const VERSION: u32 = 9; // 9: sig and labels, the names of arguments (v0.89, 2026-12-23); 8: Haro's number built-ins (v0.66); 7: the built-in IsEmpty (v0.59); 6: ldnone and jnone (v0.58, 2026-11-11); 5: a decimal constant, its scale in the length field (v0.52, 2026-11-10); 2: class_parent and fn_owner (2026-09-23); 3: the locals tables and class_attrs_fn, for eval (2026-09-25); 4: the accessor tables, for getters and setters (2026-09-26)
+pub const VERSION: u32 = 10; // 10: a choice's constants carry their mark (v0.91); 9: sig and labels, the names of arguments (v0.89, 2026-12-23); 8: Haro's number built-ins (v0.66); 7: the built-in IsEmpty (v0.59); 6: ldnone and jnone (v0.58, 2026-11-11); 5: a decimal constant, its scale in the length field (v0.52, 2026-11-10); 2: class_parent and fn_owner (2026-09-23); 3: the locals tables and class_attrs_fn, for eval (2026-09-25); 4: the accessor tables, for getters and setters (2026-09-26)
 const MAGIC: [8]u8 = "RNXIMG\x00\x00".*;
 
 /// One source file as it was when the image was written.
@@ -257,7 +257,8 @@ pub fn writeKonst(w: *W, k: []const vm.Value) !void {
         // v0.52: a decimal's scale rides in the length field, which only a string uses otherwise
         const n: u32 = if (v.tag == .str) v.p.s.len else if (v.tag == .dec) v._r else 0;
         try w.u32v(n);
-        const payload: u64 = if (v.tag == .str) 0 else @bitCast(v.p.i);
+        // v0.91: a choice's value is a text that carries its choice's mark
+        const payload: u64 = if (v.tag == .str) vm.choiceMark(v) else @bitCast(v.p.i);
         try w.u64v(payload);
     }
     try w.u64v(total);
@@ -565,7 +566,7 @@ pub fn readKonst(r: *R, a: std.mem.Allocator) ![]vm.Value {
             const own = try a.alloc(u8, if (l == 0) 1 else l);
             if (l > 0) @memcpy(own[0..l], blob[off .. off + l]) else own[0] = 0;
             const sp2 = try a.create(vm.Str);
-            sp2.* = .{ .ptr = own.ptr, .len = @intCast(l), .rc = vm.konst_rc, .cap = 0 };
+            sp2.* = .{ .ptr = own.ptr, .len = @intCast(l), .rc = vm.konst_rc, .cap = 0, .err = @truncate(ents[i].payload) };
             off += l;
             v.* = vm.Value.str(sp2);
             continue;
@@ -577,7 +578,7 @@ pub fn readKonst(r: *R, a: std.mem.Allocator) ![]vm.Value {
         // the shared blob above, so a release that reached zero would hand
         // the allocator an address it never gave out. That is the hang the
         // pin closes -- correct output, then a spin inside exit.
-        sp.* = .{ .ptr = blob[off..].ptr, .len = @intCast(l), .rc = vm.konst_rc, .cap = 0 };
+        sp.* = .{ .ptr = blob[off..].ptr, .len = @intCast(l), .rc = vm.konst_rc, .cap = 0, .err = @truncate(ents[i].payload) };
         off += l;
         v.* = vm.Value.str(sp);
     }

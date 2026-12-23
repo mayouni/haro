@@ -604,18 +604,55 @@ pub const R_ENDWORD = "one spelling: `end`; written";
 /// v0.64 (D76, HARO-RECORD-01): a record is its fields
 pub const R_RECDEF = "a record holds fields and no method; written";
 
-const Open = struct { def: bool, row: u32, head_end: u32, name: []const u8, braced: bool = false, rec: bool = false };
+const Open = struct { def: bool, row: u32, head_end: u32, name: []const u8, braced: bool = false, rec: bool = false, choice: bool = false };
 
 /// v0.58 (D70, TYPES.md T5): what the token pass found of absence in a .haro file -- the rows that end with `maybe` (a definition's
 /// header, or an attribute's declaration), blanked for the parser; and the place (row, column) of each `else` that resolves a maybe,
 /// given to the parser as `or`, which the compiler then reads as the resolution
-pub const Marks = struct { maybe_rows: []const u32 = &.{}, else_at: []const [2]u32 = &.{}, record_rows: []const u32 = &.{}, map_at: []const [2]u32 = &.{}, labels: []const Mark = &.{}, defaults: []const Mark = &.{}, pre: []const Insert = &.{}, total: []const Insert = &.{} };
+pub const Marks = struct { maybe_rows: []const u32 = &.{}, else_at: []const [2]u32 = &.{}, record_rows: []const u32 = &.{}, map_at: []const [2]u32 = &.{}, labels: []const Mark = &.{}, defaults: []const Mark = &.{}, ofs: []const Mark = &.{}, choices: []const Choice = &.{}, pre: []const Insert = &.{}, total: []const Insert = &.{} };
 
 /// v0.89 (D111 (b)): a name an argument is given by (`StartingAt: 5`: `pos` is where the value begins), or a parameter's default
 /// (`piStartingAt = 1`: `pos` is where the parameter's name begins, `text` the literal). Places are bytes of the text the token pass
 /// read; `pre` is what the loader had put into that text and `total` what the text the compiler holds has more than the file, so
 /// `fileByte` brings a mark's place and a node's to the same one, whatever was written into the line between (markAt).
 pub const Mark = struct { pos: u32, text: []const u8 };
+
+/// v0.91 (D111 (c)): `choice Direction ... end` -- its name, its values in order, the row it begins on
+pub const Choice = struct { name: []const u8, values: []const []const u8, row: u32 };
+/// The choice each name names, over every file read, with the file that declares it
+pub var choices: std.StringHashMapUnmanaged(struct { file: []const u8, is: Choice }) = .{};
+
+pub const R_CHOICE = "a choice holds names, one a line, each beginning with a capital; written";
+pub const R_CHOICE2 = "a choice names each value once; written";
+pub const R_CHOICE3 = "a choice of this name is declared already, with other values; written";
+
+/// Whether nothing but a comment follows on the line
+fn endsLine(src: []const u8, from: usize) bool {
+    var i = from;
+    while (i < src.len and (src[i] == ' ' or src[i] == '\t' or src[i] == '\r')) i += 1;
+    return i >= src.len or src[i] == '\n' or src[i] == '#';
+}
+
+/// Keeps a choice for every reader of its name; false when another file declares it with other values
+fn keepChoice(ch: Choice, file: []const u8) bool {
+    const keep = std.heap.page_allocator;
+    if (choices.get(ch.name)) |was| {
+        if (!eq(was.file, file)) {
+            if (was.is.values.len != ch.values.len) return false;
+            for (was.is.values, ch.values) |x, y| if (!eq(x, y)) return false;
+            return true;
+        }
+    }
+    choices.put(keep, ch.name, .{ .file = file, .is = ch }) catch {};
+    return true;
+}
+
+fn keptChoice(name: []const u8, values: []const []const u8, row: u32) Choice {
+    const keep = std.heap.page_allocator;
+    const v = keep.alloc([]const u8, values.len) catch return .{ .name = name, .values = &.{}, .row = row };
+    for (values, v) |x, *y| y.* = keep.dupe(u8, x) catch "";
+    return .{ .name = keep.dupe(u8, name) catch "", .values = v, .row = row };
+}
 
 /// The marks of the text an eval is compiling: an eval is no file, and its marks live as long as its compile.
 pub var eval_marks: Marks = .{};
@@ -659,7 +696,7 @@ pub fn defaultAt(n: ts.Node) ?[]const u8 {
 /// What the loader put into the file's text before the token pass, and what the compiler's text has in all: kept with the marks.
 pub fn placeMarks(name: []const u8, pre: []const Insert, total: []const Insert, text: []const u8, file: []const u8) void {
     const m = if (eq(name, "eval")) &eval_marks else (marks.getPtr(name) orelse return);
-    if (m.labels.len == 0 and m.defaults.len == 0) return;
+    if (m.labels.len == 0 and m.defaults.len == 0 and m.ofs.len == 0) return;
     const keep = std.heap.page_allocator;
     if (!eq(name, "eval")) texts.put(keep, @intFromPtr(text.ptr), .{ .name = name, .len = text.len, .file = file }) catch {};
     m.pre = if (eq(name, "eval")) pre else keep.dupe(Insert, pre) catch &.{};
@@ -822,7 +859,7 @@ fn bracesText(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Brac
     return .{ .text = text, .inserts = ins };
 }
 
-pub const R_DEFAULT = "a default is a literal -- a number, a text, true, false, [] or [:] -- so a call that leaves it out evaluates nothing; written";
+pub const R_DEFAULT = "a default is a literal -- a number, a text, true, false, [], [:] or a choice's value -- so a call that leaves it out evaluates nothing; written";
 
 /// v0.89: whether `t` is a literal a default may be
 fn defaultLiteral(t: []const u8) bool {
@@ -834,6 +871,12 @@ fn defaultLiteral(t: []const u8) bool {
         const in = std.mem.trim(u8, t[1..], " \t");
         if (eq(in, "]")) return true;
         return in.len >= 2 and in[0] == ':' and eq(std.mem.trim(u8, in[1..], " \t"), "]");
+    }
+    if (std.ascii.isUpper(t[0])) {
+        const dot = std.mem.indexOfScalar(u8, t, '.') orelse return false;
+        if (dot + 1 >= t.len or !std.ascii.isUpper(t[dot + 1])) return false;
+        for (t, 0..) |b, i| if (i != dot and !wordByte(b)) return false;
+        return true;
     }
     var k: usize = 0;
     if (t[0] == '-') k = 1;
@@ -851,7 +894,7 @@ fn defaultLiteral(t: []const u8) bool {
 /// v0.89: the defaults of a parameter list, `open` its `(`. Each ` = literal` becomes a blank and a mark at its parameter's name. A list
 /// is one line for a definition; one that does not close is left to the rules that name it. Answers the parameter whose default is no
 /// literal, or null.
-fn findDefaults(alloc: std.mem.Allocator, src: []const u8, open: usize, blanks: *std.ArrayListUnmanaged([2]u32), defaults: *std.ArrayListUnmanaged(Mark)) !?[]const u8 {
+fn findDefaults(alloc: std.mem.Allocator, src: []const u8, open: usize, blanks: *std.ArrayListUnmanaged([2]u32), defaults: *std.ArrayListUnmanaged(Mark), ofs: *std.ArrayListUnmanaged(Mark)) !?[]const u8 {
     var i = open + 1;
     var depth: u32 = 1;
     var item = i; // where the parameter being read begins
@@ -866,13 +909,33 @@ fn findDefaults(alloc: std.mem.Allocator, src: []const u8, open: usize, blanks: 
         if (b == '=' and depth == 1 and sign == 0) sign = i;
         const closes = b == ')' or b == ']' or b == '}';
         if ((b == ',' and depth == 1) or (closes and depth == 1)) {
+            // v0.91: `pkDir of Direction`
+            const upto = if (sign != 0) sign else i;
+            var after: usize = 0; // where the name and its `of` end
+            {
+                var s = item;
+                while (s < upto and (src[s] == ' ' or src[s] == '\t' or src[s] == '\r' or src[s] == '\n')) s += 1;
+                var e = s;
+                while (e < upto and nameByte(src[e])) e += 1;
+                const t = std.mem.trim(u8, src[e..upto], " \t");
+                if (e > s and t.len > 3 and std.mem.startsWith(u8, t, "of") and (t[2] == ' ' or t[2] == '\t')) {
+                    const nm = std.mem.trimLeft(u8, t[2..], " \t");
+                    var ok = std.ascii.isUpper(nm[0]);
+                    for (nm) |c2| ok = ok and wordByte(c2);
+                    if (ok) {
+                        try ofs.append(alloc, .{ .pos = @intCast(s), .text = nm });
+                        after = e + (@intFromPtr(nm.ptr) + nm.len - @intFromPtr(src.ptr) - e);
+                        if (sign == 0) try blanks.append(alloc, .{ @intCast(e), @intCast(after) });
+                    }
+                }
+            }
             if (sign != 0) {
                 var s = item;
                 while (s < sign and (src[s] == ' ' or src[s] == '\t' or src[s] == '\r' or src[s] == '\n')) s += 1;
                 var e = s;
                 while (e < sign and nameByte(src[e])) e += 1;
                 const lit = std.mem.trim(u8, src[sign + 1 .. i], " \t\r\n");
-                if (e == s or std.mem.trim(u8, src[e..sign], " \t").len > 0 or std.mem.indexOfScalar(u8, src[e..i], '\n') != null or !defaultLiteral(lit))
+                if (e == s or std.mem.trim(u8, src[@max(e, after)..sign], " \t").len > 0 or std.mem.indexOfScalar(u8, src[e..i], '\n') != null or !defaultLiteral(lit))
                     return if (e > s) src[s..e] else src[sign .. sign + 1];
                 try defaults.append(alloc, .{ .pos = @intCast(s), .text = lit });
                 try blanks.append(alloc, .{ @intCast(e), @intCast(i) });
@@ -952,6 +1015,13 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
     defer labels.deinit(alloc);
     var defaults = std.ArrayListUnmanaged(Mark){};
     defer defaults.deinit(alloc);
+    // v0.91 (D111 (c)): the choices of the file, the one being read, and the parameters `of` a choice
+    var ofs = std.ArrayListUnmanaged(Mark){};
+    defer ofs.deinit(alloc);
+    var chosen = std.ArrayListUnmanaged(Choice){};
+    defer chosen.deinit(alloc);
+    var values = std.ArrayListUnmanaged([]const u8){};
+    defer values.deinit(alloc);
     var solid: u8 = 0; // the last byte of code before this one, blanks and line ends left out
     var word: []const u8 = ""; // the last word, when it is the last thing read, and the byte of code before it
     var word_after: u8 = 0;
@@ -979,6 +1049,11 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         if (ch == ' ' or ch == '\t' or ch == '\r') {
             i += 1;
             continue;
+        }
+        // v0.91: nothing but names and comments stands in a choice
+        if (stack.items.len > 0 and stack.items[stack.items.len - 1].choice and !wordByte(ch) and ch != '#') {
+            if (fault == null) fault = .{ .why = R_CHOICE, .word = src[i .. i + 1], .row = row };
+            break :scan;
         }
         if (ch == '"' or ch == '\'' or ch == '`') {
             const close = std.mem.indexOfScalarPos(u8, src, i + 1, ch) orelse break :scan;
@@ -1067,7 +1142,46 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         solid = 'a';
         const named = !(prev == '.' or prev == ':' or ch == '$' or ch == '@' or std.ascii.isDigit(ch));
         prev = 'a';
+        if (stack.items.len > 0 and stack.items[stack.items.len - 1].choice) {
+            blanks.append(alloc, .{ @intCast(s), @intCast(i) }) catch return null;
+            const o = stack.items[stack.items.len - 1];
+            if (eq(w, "end") and line_prev == '\n') {
+                _ = stack.pop();
+                const c2 = keptChoice(o.name, values.items, o.row);
+                const why: ?[]const u8 = if (values.items.len == 0) R_CHOICE else if (!eq(name, "eval") and !keepChoice(c2, name)) R_CHOICE3 else null;
+                if (why) |y| {
+                    if (fault == null) fault = .{ .why = y, .word = o.name, .row = o.row };
+                    break :scan;
+                }
+                chosen.append(alloc, c2) catch return null;
+                values.clearRetainingCapacity();
+                continue;
+            }
+            var why: ?[]const u8 = if (line_prev != '\n' or !std.ascii.isUpper(w[0]) or !endsLine(src, i)) R_CHOICE else null;
+            for (values.items) |v| if (why == null and eq(v, w)) {
+                why = R_CHOICE2;
+            };
+            if (why) |y| {
+                if (fault == null) fault = .{ .why = y, .word = w, .row = row };
+                break :scan;
+            }
+            values.append(alloc, w) catch return null;
+            continue;
+        }
         if (!named) continue;
+        if (eq(w, "choice") and line_prev == '\n') {
+            var k = i;
+            while (k < n and (src[k] == ' ' or src[k] == '\t')) k += 1;
+            var e = k;
+            while (e < n and wordByte(src[e])) e += 1;
+            if (e > k and std.ascii.isUpper(src[k]) and endsLine(src, e)) {
+                try_push(alloc, &stack, .{ .def = true, .row = row, .head_end = 0, .name = src[k..e], .choice = true }) orelse return null;
+                blanks.append(alloc, .{ @intCast(s), @intCast(e) }) catch return null;
+                i = e;
+                last_code = @intCast(e - 1);
+                continue;
+            }
+        }
         var def = eq(w, "func") or eq(w, "def") or eq(w, "class") or eq(w, "package") or eq(w, "record");
         if (def) {
             // a definition begins its line; `func` anywhere else -- `x = func { ... }`, `o.SetScope(func(oDg) { ... })` -- is a
@@ -1084,7 +1198,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
             while (q < n and nameByte(src[q])) q += 1;
             while (q < n and (src[q] == ' ' or src[q] == '\t')) q += 1;
             if (q < n and src[q] == '(') {
-                if (findDefaults(alloc, src, q, &blanks, &defaults) catch return null) |bad| {
+                if (findDefaults(alloc, src, q, &blanks, &defaults, &ofs) catch return null) |bad| {
                     if (fault == null) fault = .{ .why = R_DEFAULT, .word = bad, .row = row };
                     break :scan;
                 }
@@ -1290,7 +1404,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
     };
     if (keep) {
         if (maybe_rows.items.len > 0 or else_at.items.len > 0 or record_rows.items.len > 0 or map_at.items.len > 0 or labels.items.len > 0 or
-            defaults.items.len > 0)
+            defaults.items.len > 0 or ofs.items.len > 0 or chosen.items.len > 0)
         {
             marks.put(std.heap.page_allocator, name, .{
                 .maybe_rows = std.heap.page_allocator.dupe(u32, maybe_rows.items) catch &.{},
@@ -1299,6 +1413,8 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
                 .map_at = std.heap.page_allocator.dupe([2]u32, map_at.items) catch &.{},
                 .labels = keptMarks(labels.items),
                 .defaults = keptMarks(defaults.items),
+                .ofs = keptMarks(ofs.items),
+                .choices = std.heap.page_allocator.dupe(Choice, chosen.items) catch &.{},
             }) catch {};
         } else _ = marks.remove(name);
     }

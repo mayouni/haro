@@ -550,8 +550,44 @@ const Walker = struct {
         while (i < n.childCount()) : (i += 1) try self.findArityClash(n.child(i), methods);
     }
 
+    /// v0.91 (D111 (c)): a switch whose every case is a value of one choice, that names some of them and has no else
+    fn choiceLeftOut(self: *Walker, n: ts.Node) !void {
+        if (!lift.isHaro(self.file)) return;
+        var name: []const u8 = "";
+        var seen = std.ArrayListUnmanaged([]const u8){};
+        const a = self.report.arena.allocator();
+        var i: u32 = 0;
+        while (i < n.namedChildCount()) : (i += 1) {
+            const c = n.namedChild(i);
+            if (std.mem.eql(u8, c.kind(), "other_clause")) return;
+            if (!std.mem.eql(u8, c.kind(), "case_clause")) continue;
+            const vals = c.field("values");
+            if (vals.isNull()) return;
+            var k: u32 = 0;
+            while (k < vals.namedChildCount()) : (k += 1) {
+                const v = vals.namedChild(k);
+                if (!std.mem.eql(u8, v.kind(), "member_expression")) return;
+                const of = v.namedChild(0).text();
+                if (name.len > 0 and !std.mem.eql(u8, name, of)) return;
+                name = of;
+                try seen.append(a, v.namedChild(1).text());
+            }
+        }
+        if (name.len == 0) return;
+        const ch = (lift.choices.get(name) orelse return).is;
+        var left = std.ArrayListUnmanaged(u8){};
+        next: for (ch.values) |v| {
+            for (seen.items) |x| if (std.mem.eql(u8, x, v)) continue :next;
+            if (left.items.len > 0) try left.appendSlice(a, ", ");
+            try left.appendSlice(a, v);
+        }
+        if (left.items.len == 0) return;
+        try self.report.add(self.gpa, self.file, n, .warn, "haro/choice-left-out", "this switch on {s} has no case for {s}, and no else", .{ name, left.items }, "Every case is a value of one choice, so the values left out are known: one of them given here runs none of the cases, and nothing says so. Name them, or write an else.");
+    }
+
     fn visit(self: *Walker, n: ts.Node) !void {
         const kind = n.kind();
+        if (std.mem.eql(u8, kind, "switch_statement")) try self.choiceLeftOut(n);
 
         // A5's five rules (D52 rung 4)
         if (std.mem.eql(u8, kind, "identifier")) try self.lastErrorRead(n);

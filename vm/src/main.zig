@@ -851,6 +851,16 @@ pub fn fmtPlaces(buf: []u8, f: f64, p: usize) []const u8 {
 /// builds, 2026-09-30, for a method, `init`, `super` and a brace hook).
 /// `unchecked_arity` for an entry whose count the VM does not know -- one
 /// that addmethod builds at run time.
+/// The values' names, parted by commas
+pub fn choiceList(a: std.mem.Allocator, vals: []const Value) []const u8 {
+    var out = std.ArrayListUnmanaged(u8){};
+    for (vals, 0..) |v, i| {
+        if (i > 0) out.appendSlice(a, ", ") catch {};
+        out.appendSlice(a, textOf(v)) catch {};
+    }
+    return out.items;
+}
+
 /// v0.89: the constant a function's `sig` word names, or null when it has none. The word stands before the function's code; when the
 /// function clears no local its entry has moved one past the placeholder jump that begins it.
 pub fn sigWord(code: []const Instr, entry: u32) ?u32 {
@@ -1341,6 +1351,7 @@ pub const Builtin = enum(u16) {
     near3, // Near(fA, fB, fTolerance): |a - b| <= tolerance
     isempty1, // v0.59 (D71): IsEmpty(x) -- 1 for the empty text, 0 for any other value or type
     // v0.66 (D78, HARO-NUMBERS-CORE-01, NUMBERS.md): Haro's numbers, a .haro file's only
+    text1, // Text(kDir): the name of a choice's value (v0.91)
     text2, // Text(x, iPlaces): exactly iPlaces after the point, half to even
     round1, // Round(x): the nearest integer, a tie to the even one
     round2, // Round(x, iPlaces): the same kind, half to even
@@ -1599,7 +1610,7 @@ pub fn builtinRingName(b: Builtin) ?[]const u8 {
         .sysargv, .stdinv, .stdoutv, .stderrv, .catchlast, .bye, .giveline, .eval => null,
         // v0.52: Haro's own, no C function of Ring's: an error inside one names the line alone
         .float1, .decimal1, .decimal2, .integer1, .divide3, .near3, .isempty1 => null,
-        .text2, .round1, .round2, .integerpart1, .decimalpart1, .decimals1h, .digits1, .abs1, .sign1, .clamp3, .fromhex1 => null,
+        .text1, .text2, .round1, .round2, .integerpart1, .decimalpart1, .decimals1h, .digits1, .abs1, .sign1, .clamp3, .fromhex1 => null,
         .mapof1, .keys1, .values1, .haskey2, .makedir1, .cmdguard1 => null,
         .copystr => "copy",
         .typeof => "type",
@@ -1659,6 +1670,55 @@ pub const ErrInfo = struct { fi: u16 = 0, line: u32 = 0, cause: Value = Value.ni
 /// answer for the in-place append too -- a literal must never be grown
 /// through, and `cap == 0` already said so.
 pub const konst_rc: u32 = 1 << 30;
+
+/// v0.91 (D111 (c)): A CHOICE'S VALUE is a text -- its name -- whose `err` holds CHOICE and the number of its choice, so .ring code
+/// reads it as the text it is and .haro code by its mark. The constants of a choice stand together in the table: one of its own name,
+/// marked HEAD too, then its values in the order they are declared.
+pub const CHOICE: u32 = 1 << 31;
+pub const HEAD: u32 = 1 << 30;
+
+pub fn isChoice(v: Value) bool {
+    return v.tag == .str and v.p.s.err & CHOICE != 0;
+}
+
+/// a text that carries an error's record
+pub fn isErr(v: Value) bool {
+    return v.tag == .str and v.p.s.err != 0 and v.p.s.err & CHOICE == 0;
+}
+
+/// the mark of a choice's constant, 0 for any other
+pub fn choiceMark(v: Value) u32 {
+    return if (isChoice(v)) v.p.s.err else 0;
+}
+
+fn textOf(v: Value) []const u8 {
+    return v.p.s.ptr[0..v.p.s.len];
+}
+
+/// The constant that names the choice of this name in `table`, or null
+pub fn choiceHead(table: []const Value, name: []const u8) ?u32 {
+    for (table, 0..) |v, i| {
+        if (v.tag == .str and v.p.s.err & (CHOICE | HEAD) == CHOICE | HEAD and std.mem.eql(u8, textOf(v), name)) return @intCast(i);
+    }
+    return null;
+}
+
+/// The constants of the values of the choice whose head stands at `head`
+pub fn choiceValues(table: []const Value, head: u32) []const Value {
+    const id = table[head].p.s.err & ~(CHOICE | HEAD);
+    var e: usize = head + 1;
+    while (e < table.len and table[e].tag == .str and table[e].p.s.err == CHOICE | id) e += 1;
+    return table[head + 1 .. e];
+}
+
+/// The name of the choice a value is of
+fn choiceName(v: Value) []const u8 {
+    const id = v.p.s.err & ~(CHOICE | HEAD);
+    for (konst) |k| {
+        if (k.tag == .str and k.p.s.err == CHOICE | HEAD | id) return textOf(k);
+    }
+    return "?";
+}
 pub const Vec = struct {
     ptr: [*]Value,
     len: u32,
@@ -2043,6 +2103,9 @@ pub const Op = enum(u8) {
     sig,
     /// v0.89: the names the next call's arguments are given by -- d a text constant (sig.zig); it runs as nothing
     labels,
+    /// v0.91 (D111 (c)): r[a] and the choice whose head is constant d. b = 0: a parameter `of` it, at its function's entry -- its name
+    /// the constant of the `labels` word that follows; b = 1: the value the text names, or none; b = 2: a vector of its values
+    choice,
     /// A LOCAL read that the compiler could not prove assigned on every
     /// path to it: R24 naming it (d, a name index) if the register still
     /// holds nil. Ring raises R24 the moment an unassigned variable is read
@@ -2770,7 +2833,7 @@ pub const VM = struct {
     /// origin; any other string becomes one here, at the landing, with the place of `pc` (read before the unwind moves `fsp`). A fresh string
     /// nobody holds is marked in place; one held elsewhere (a constant, a variable's) is copied, so the mark never reaches another holder.
     noinline fn landErr(self: *VM, err: Value, pc: u32, fsp: u32, raised: bool) Value {
-        if (err.tag != .str or err.p.s.err != 0) return err;
+        if (err.tag != .str or isErr(err)) return err;
         const sp = if (err.p.s.rc == 0) err.p.s else self.newStr(strOf(err));
         const at = self.sitePc(pc, fsp);
         const info = ErrInfo{
@@ -2798,11 +2861,11 @@ pub const VM = struct {
     /// A raise inside a `finally` that held an error (A1): the held one becomes the new one's cause, unless the new one has a cause
     /// already or the held one leads back to it -- a cause never forms a loop.
     noinline fn withCause(self: *VM, new: Value, held: Value) Value {
-        if (new.tag != .str or new.p.s.err == 0 or held.tag != .str) return new;
+        if (new.tag != .str or !isErr(new) or held.tag != .str) return new;
         const info = &self.errs.items[new.p.s.err - 1];
         if (info.cause.tag != .nil) return new;
         var k = held;
-        while (k.tag == .str and k.p.s.err != 0) : (k = self.errs.items[k.p.s.err - 1].cause) {
+        while (k.tag == .str and isErr(k)) : (k = self.errs.items[k.p.s.err - 1].cause) {
             if (k.p.s == new.p.s) return new;
         }
         retain(held);
@@ -2812,6 +2875,38 @@ pub const VM = struct {
 
     /// `e.Message()`, `e.Code()`, `e.Span()`, `e.Cause()` on an error (D52, A4), any case, no arguments: the answer in the call's window.
     /// False for anything else, which then refuses as a string always has.
+    /// v0.91: what the `choice` word gives, or null with `pending` set. `ring`: the function was called by a .ring file.
+    noinline fn choiceOp(self: *VM, v: Value, what: u8, head: u32, param: u32, ring: bool) ?Value {
+        const vals = choiceValues(konst, head);
+        const name = textOf(konst[head]);
+        if (what == 2) {
+            const out = self.newVec(@intCast(vals.len));
+            for (vals) |x| self.vecPushB(out, x, true);
+            return Value.vec(out);
+        }
+        if (what == 1) {
+            if (v.tag != .str or isChoice(v)) {
+                self.pending = self.haroMsg("Error (TYPE_MISMATCH) : {s}.Named takes a text, and is given {s}", .{ name, typeArticle(v) });
+                return null;
+            }
+            for (vals) |x| if (std.mem.eql(u8, textOf(x), textOf(v))) return x;
+            return Value.none();
+        }
+        const pn = textOf(konst[param]);
+        if (isChoice(v)) {
+            if (v.p.s.err == konst[head].p.s.err & ~HEAD) return v;
+            self.pending = self.haroMsg("Error (CHOICE_OF_ANOTHER) : `{s}` is of {s}, and is given a value of {s}", .{ pn, name, choiceName(v) });
+            return null;
+        }
+        if (ring and v.tag == .str) {
+            for (vals) |x| if (std.ascii.eqlIgnoreCase(textOf(x), textOf(v))) return x;
+            self.pending = self.haroMsg("Error (CHOICE_UNKNOWN) : `{s}` has no value {s} -- its values are {s}", .{ name, textOf(v), choiceList(self.alloc, vals) });
+            return null;
+        }
+        self.pending = self.haroMsg("Error (CHOICE_EXPECTED) : `{s}` is of {s}, and is given {s}", .{ pn, name, typeArticle(v) });
+        return null;
+    }
+
     /// v0.89 (D111 (b)): the arguments of a late call, standing from register `first` in the order they were written, put where the
     /// function's signature says, a default where one is left out. Answers how many the window now holds -- `argc` when the call is by
     /// position and the signature has nothing to add -- or null with `pending` set.
@@ -2856,7 +2951,7 @@ pub const VM = struct {
 
     noinline fn errMethod(self: *VM, win: u32, argc: u8, name: i32) bool {
         const rv = self.regs[win];
-        if (rv.tag != .str or rv.p.s.err == 0 or argc != 0 or name < 0 or name >= self.names.len) return false;
+        if (rv.tag != .str or !isErr(rv) or argc != 0 or name < 0 or name >= self.names.len) return false;
         const nm = self.names[@intCast(name)];
         const info = self.errs.items[rv.p.s.err - 1];
         const msg = strOf(rv);
@@ -4312,7 +4407,7 @@ pub const VM = struct {
             .int => "integer",
             .num => "float",
             .dec => "decimal",
-            .str => "text",
+            .str => if (isChoice(v)) "choice" else "text",
             .vec => if (v.p.v.closure) "function" else "vector",
             .obj => "object",
             .nil => "none",
@@ -4325,7 +4420,7 @@ pub const VM = struct {
             .int => "an integer",
             .num => "a float",
             .dec => "a decimal",
-            .str => "a text",
+            .str => if (isChoice(v)) "a choice" else "a text",
             .vec => if (v.p.v.closure) "a function" else if (v.p.v.map) "a map" else "a vector",
             .obj => if (v.p.o.rec != 0) "a record" else "an object",
             .nil => "none",
@@ -4340,7 +4435,7 @@ pub const VM = struct {
             'n' => v.tag == .int or v.tag == .num or v.tag == .dec,
             'd' => v.tag == .dec,
             'f' => v.tag == .num,
-            't' => v.tag == .str,
+            't' => v.tag == .str and !isChoice(v),
             'v' => v.tag == .vec and !v.p.v.closure and !v.p.v.map,
             // v0.67 (D79): a map, and a vector is no map
             'm' => v.tag == .vec and v.p.v.map,
@@ -4349,7 +4444,7 @@ pub const VM = struct {
             'r' => v.tag == .obj and v.p.o.rec != 0,
             'h' => v.tag == .cptr or v.tag == .dll,
             // v0.61 (D73, TYPES.md T6): an error -- the value a catch binds, a text that carries its record
-            'e' => v.tag == .str and v.p.s.err != 0,
+            'e' => isErr(v),
             else => true,
         };
     }
@@ -4395,7 +4490,7 @@ pub const VM = struct {
     fn condErr(self: *VM, v: Value) []const u8 {
         const todo: []const u8 = switch (v.tag) {
             .int, .num => "x != 0",
-            .str => "x != \"\"",
+            .str => if (isChoice(v)) "x = Direction.Up" else "x != \"\"",
             .vec => "len(x) > 0",
             else => "a comparison",
         };
@@ -4474,6 +4569,7 @@ pub const VM = struct {
     /// or ARITH_DONE when a boolean in Ring's code was added here as 1 or 0.
     fn preAdd(self: *VM, pc: u32, dst: u32, lreg: u32, x: Value, y: Value, flag: i32) ?[]const u8 {
         if (x.tag == .vec) return null; // an append, whatever is appended
+        if ((isChoice(x) or isChoice(y)) and self.strictAt(pc)) return self.coerceErr("+", x, y);
         const xb = x.tag == .boolean;
         const yb = y.tag == .boolean;
         const mixed = (x.tag == .str and isNum(y)) or (isNum(x) and y.tag == .str);
@@ -4508,6 +4604,12 @@ pub const VM = struct {
             if (!self.strictAt(pc)) return null;
             return self.haroMsg("Error (FLOAT_EQUALITY) : float {s} float claims a sameness binary floating point does not keep -- say how near: Near(fA, fB, fTolerance)", .{op});
         }
+        // v0.91: a choice's value equals a value of its own choice, and is compared with nothing else
+        if ((isChoice(x) or isChoice(y)) and self.strictAt(pc)) {
+            if (!isChoice(x) or !isChoice(y)) return self.mismatchErr(op, x, y);
+            if (x.p.s.err == y.p.s.err) return null;
+            return self.haroMsg("Error (CHOICE_OF_ANOTHER) : a value of {s} {s} a value of {s} -- two choices share no value", .{ choiceName(x), op, choiceName(y) });
+        }
         if (x.tag == y.tag) return null;
         if (isNum(x) and isNum(y)) {
             if ((x.tag == .num or y.tag == .num) and self.strictAt(pc)) return self.mixErr(op, x, y);
@@ -4520,7 +4622,7 @@ pub const VM = struct {
     fn preCmp(self: *VM, pc: u32, x: Value, y: Value, op: []const u8) ?[]const u8 {
         // v0.52: a float is ordered against a float only, in Haro's code
         if (x.tag != y.tag and (x.tag == .num or y.tag == .num) and isNum(x) and isNum(y) and self.strictAt(pc)) return self.mixErr(op, x, y);
-        const same = (x.tag == y.tag and x.tag != .boolean) or (isNum(x) and isNum(y));
+        const same = (x.tag == y.tag and x.tag != .boolean and !isChoice(x) and !isChoice(y)) or (isNum(x) and isNum(y));
         if (same) return null;
         if (!self.strictAt(pc)) return null;
         return self.mismatchErr(op, x, y);
@@ -5051,7 +5153,7 @@ pub const VM = struct {
 
     /// v0.67 (D79): a map's key is a text or an integer -- the error that says otherwise, or null
     fn mapKeyFault(self: *VM, k: Value) ?[]const u8 {
-        if (k.tag == .str or k.tag == .int) return null;
+        if ((k.tag == .str and !isChoice(k)) or k.tag == .int) return null;
         return self.haroMsg("Error (KEY_TYPE) : a map's key is a text or an integer, and this is {s}", .{typeArticle(k)});
     }
 
@@ -5275,6 +5377,11 @@ pub const VM = struct {
         const OVER = "Error (DECIMAL_OVERFLOW) : the decimal leaves 64 bits of digits";
         const WHOLE = "Error (INTEGER_OVERFLOW) : the integer leaves 64 bits";
         const x = a[0];
+        if (which == .text1) {
+            if (isChoice(x)) return Value.str(self.newStr(textOf(x)));
+            self.pending = self.haroMsg("Error (TYPE_MISMATCH) : Text of one value is the name of a choice's value, and is given {s} -- String(x) makes a text, Text(x, iPlaces) a number with its places", .{typeArticle(x)});
+            return null;
+        }
         if (which == .fromhex1) {
             if (x.tag != .str) {
                 self.pending = BADPARAM;
@@ -7130,7 +7237,7 @@ pub const VM = struct {
                 const in = code[pc];
                 const err = if (in.d > 0) self.withCause(regs[base + in.a], regs[base + @as(u32, @intCast(in.d - 1))]) else regs[base + in.a];
                 // a rethrow reports as the error first did (`In raise()` only for raise()'s own)
-                const rz = if (err.tag == .str and err.p.s.err != 0) self.errs.items[err.p.s.err - 1].raised else in.b == 1;
+                const rz = if (err.tag == .str and isErr(err)) self.errs.items[err.p.s.err - 1].raised else in.b == 1;
                 if (hsp == self.hsp_floor) {
                     if (self.hsp_floor != 0) return self.escape(if (err.tag == .str) strOf(err) else "raised", pc, fsp, base, rz);
                     // Nothing is handling it -- Ring's behaviour when
@@ -7317,6 +7424,14 @@ pub const VM = struct {
                 }
                 var r: u32 = 0;
                 while (r < in.b) : (r += 1) regs[base + in.a + r] = Value.nil();
+                pc += 1;
+                continue :dispatch code[pc].op;
+            },
+            .choice => {
+                const in = code[pc];
+                const nv = self.choiceOp(regs[base + in.a], in.b, @intCast(in.d), if (in.b == 0) @intCast(code[pc + 1].d) else 0, fsp > 0 and !self.strictAt(self.frames[fsp - 1].ret_pc -| 1)) orelse
+                    continue :dispatch .raise;
+                self.setRegB(base + in.a, nv, true);
                 pc += 1;
                 continue :dispatch code[pc].op;
             },
@@ -7766,7 +7881,7 @@ pub const VM = struct {
                     },
                     // a lambda is a STRING on Ring and answers so here (Vec.closure)
                     .islist => out = Value.int(if (regs[A].tag == .vec and !regs[A].p.v.closure) 1 else 0),
-                    .isstring => out = Value.int(if (regs[A].tag == .str or (regs[A].tag == .vec and regs[A].p.v.closure)) 1 else 0),
+                    .isstring => out = Value.int(if ((regs[A].tag == .str and !(isChoice(regs[A]) and self.strictAt(pc))) or (regs[A].tag == .vec and regs[A].p.v.closure)) 1 else 0),
                     .isnumber => out = Value.int(if (regs[A].tag == .int or regs[A].tag == .num or regs[A].tag == .dec or
                         (regs[A].tag == .boolean and !self.strictAt(pc))) 1 else 0),
                     .float1 => {
@@ -7865,7 +7980,7 @@ pub const VM = struct {
                     },
                     .isempty1 => out = Value.int(@intFromBool(regs[A].tag == .str and regs[A].p.s.len == 0)),
                     // v0.66 (D78): Haro's numbers
-                    .text2, .round1, .round2, .integerpart1, .decimalpart1, .decimals1h, .digits1, .abs1, .sign1, .clamp3, .fromhex1 => {
+                    .text1, .text2, .round1, .round2, .integerpart1, .decimalpart1, .decimals1h, .digits1, .abs1, .sign1, .clamp3, .fromhex1 => {
                         out = self.numBuiltin(which, regs[A..]) orelse continue :dispatch .raise;
                     },
                     // v0.67 (D79): maps
@@ -7897,7 +8012,10 @@ pub const VM = struct {
                         // all (numText); a string is itself. It went through
                         // numOf, which panicked on a float: `string(1/3)`.
                         const v = regs[A];
-                        if (v.tag == .str) {
+                        if (isChoice(v)) {
+                            // v0.91: the name of the value, a text like any other
+                            out = Value.str(self.newStr(textOf(v)));
+                        } else if (v.tag == .str) {
                             out = v;
                         } else if (v.tag == .boolean) {
                             // v0.68 (D80): in .ring code the number 1 or 0
@@ -7928,7 +8046,7 @@ pub const VM = struct {
                             .dec => if (self.strictAt(pc)) "DECIMAL" else "NUMBER",
                             // v0.68 (D80): in .ring code a boolean is the number 1 or 0
                             .boolean => if (self.strictAt(pc)) "BOOLEAN" else "NUMBER",
-                            .str, .nil => "STRING",
+                            .str, .nil => if (isChoice(regs[A]) and self.strictAt(pc)) "CHOICE" else "STRING",
                             .vec => if (regs[A].p.v.closure) "STRING" else "LIST",
                             .obj => "OBJECT",
                             .dll => "DLL",
@@ -7965,6 +8083,8 @@ pub const VM = struct {
                                 if (item.tag != .vec or col < 1 or col > item.p.v.len) continue;
                                 item = item.p.v.ptr[@intCast(col - 1)];
                             }
+                            // v0.91: a text is not found by a choice's value of its name, nor the value by the text
+                            if (!ring and choiceMark(item) != choiceMark(needle)) continue;
                             if (strictEq(if (ring) ringBool(item) else item, if (ring) ringBool(needle) else needle)) {
                                 found = i + 1;
                                 break;
@@ -9973,7 +10093,7 @@ pub const VM = struct {
                     'n' => v.tag == .int or v.tag == .num or v.tag == .dec,
                     'd' => v.tag == .dec,
                     'f' => v.tag == .num,
-                    't' => v.tag == .str,
+                    't' => v.tag == .str and !isChoice(v),
                     'v' => v.tag == .vec and !v.p.v.closure and !v.p.v.map,
                     'm' => v.tag == .vec and v.p.v.map,
                     'o' => v.tag == .obj and v.p.o.rec == 0,
@@ -9982,7 +10102,7 @@ pub const VM = struct {
                     // v0.73: and an invocation, a handle of the process door
                     // v0.76: and an endpoint, a handle of the network door
                     'h' => v.tag == .cptr or v.tag == .dll or isPlace(v) or isInvocation(v) or isEndpoint(v),
-                    'e' => v.tag == .str and v.p.s.err != 0,
+                    'e' => isErr(v),
                     // v0.70 (TYPES.md T7): a sentence, which only its court makes
                     's' => isSentence(v),
                     else => true,
