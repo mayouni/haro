@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninetieth rung -- Haro v0.90, `haro fmt` lays a `.haro` file out -- 2026-12-23
+
+D113 (HARO-FMT-HARO-01, found writing v0.89): the old printer dropped the `end` of every definition of a `.haro` file, closed blocks with words v0.55 refuses and split `print 1` in two; `--write` put it over the file. `vm/src/layout.zig` sets the blanks at the two ends of each line from the token pass's own blocks, and gives its result only when no other byte and no node of the tree changed. Fixtures first (565d96d: 16 of 19 failed on v0.89); the change a8df6e1. 19 of 19 on both builds; 11 plants of 11; the full guard, every stage, passes on the install pair (2,717 s). K01 of v37, v38 and v41, which pinned the old closers, amended and said so.
+
 ## The eighty-ninth rung -- Haro v0.89, named arguments and defaults -- 2026-12-23
 
 S1 of `doc/SYMBOLS.md` (D111 (b); D112 the desk's readings): `FindNext("x", StartingAt: 5)`, and `piStartingAt = 1` in the header, for functions, methods, constructors, `super`, records, `Eval` and calls by name; a `.ring` caller gives its arguments by position and a default fills what it leaves out. Fixtures first (d33a2e7: 29 of 34 failed on v0.88, the 5 K cases passed; F30 to F32 added with the code, and F04, F15, F21, F24 and F31 corrected, said so in the generator). The change: the token pass blanks names and defaults for the grammar, so no grammar rule changed; `sig` and `labels` words in the bytecode; `vm/src/sig.zig`. 37 of 37 on both builds, the same bytes; 17 plants of 17 in one build; the full guard, every stage, passes on the install pair (2,992 s). 1,869 `.haro` files: no tree changed. Fixed beside it: a re-read `return` of a `.ring` file was judged by the rules of the file compiled before it; an Eval's text is given the token pass. Open: HARO-EVAL-RULES-01, HARO-FMT-HARO-01.
