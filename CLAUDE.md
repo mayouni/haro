@@ -806,6 +806,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   function named by a text (haro/nameless-function). `HARO_PARSER=old` reads through the grammar and the lift, and a run that
   names its parser uses no kept image. haro.wasm holds no grammar and reads `.haro` files alone. Next: the lift's `.haro` half
   goes when HARO-EVAL-RULES-01 closes; P4 waits for stzlib's last `.ring` file.
+  **The shared haro.exe is v0.93** since 2026-12-23 22:10:31 (haro 93b2fcd; the checked build and haro.wasm with it), its notice in twelve desks'
+  mailboxes; a kept image says its parser (image version 11, library version 7).
   **The shared engine is stzlib e3d77d24a since 2026-12-23 16:43**, 73 of its 96 libraries from Rust (RUST-WAVE3A-SHARE-01, the
   Principal's "Yes, share it"); the all-Zig one of before is kept in runtime/engine-6113ab594-shared.
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits

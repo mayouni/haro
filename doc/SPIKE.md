@@ -1927,7 +1927,7 @@ P2 of `doc/PARSER.md` and the first half of P3 (D116, HF-202). `vm/src/parse.zig
     p1/court.py                         reads the corpus in parts, four at a time
 
 **Results.** 81 of 81 cases on both builds, the same bytes; P2's plants 10 of 10, P1's 10 of 10; the corpus, 1,938 files, 1,845 the same tree, none differing. The full guard passes with the new parser reading, 99 stages in 853 s in four lanes (stage 21 failed on a scratch file a stopped run had left and passed without it; stage 90's court and plants were run by themselves). v0.83's court 12 of 12 on the haro.wasm built without the grammar.
-**Counted before any install**: 1,973 distinct `.haro` texts, every repository and worktree of this machine outside this one: no tree differs, and no file that `haro check` passes today is refused; the 9 texts the parser refuses by name were errors already. Left of P3: the lift's `.haro` half retired. P4 waits: stzlib's main holds 6,651 `.ring` files.
+**Counted before any install**: 1,973 distinct `.haro` texts, every repository and worktree of this machine outside this one: no tree differs, and no file that `haro check` passes today is refused; the 9 texts the parser refuses by name were errors already. **Installed 2026-12-23 22:10:31** (haro 93b2fcd: image version 11, library version 7, so nothing compiled by v0.92 is used again); v0.87 to v0.92's courts pass on the installed pair, and 240 of stzlib's own `.haro` tests on v0.92 and v0.93 show no difference that repeats (37 left out by name). Left of P3: the lift's `.haro` half retired. P4 waits: stzlib's main holds 6,651 `.ring` files.
 
 ## The ninety-second rung -- Haro v0.92, a range is written `1 to 4` -- 2026-12-23
 
