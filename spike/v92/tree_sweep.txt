@@ -1,0 +1,14 @@
+files 1869: the same tree on both 1857, differ 12
+  DIFFER haro\spike\f_v10.haro
+  DIFFER haro\spike\f_v11.haro
+  DIFFER haro\spike\machine_current.haro
+  DIFFER haro\spike\panel_v35.haro
+  DIFFER haro\spike\v33\medium_expanded.haro
+  DIFFER haro\spike\v35\panel_errors.haro
+  DIFFER haro\spike\z_v07.haro
+  DIFFER haro\spike\z_v10.haro
+  DIFFER haro\spike\z_v16.haro
+  DIFFER haro\spike\z_v27.haro
+  DIFFER haro\spike\z_v34.haro
+  DIFFER testoor-book\examples\evidence_v1.haro
+Haro's own parser against the grammar, on the new build: error 65, fault 28, same 1776

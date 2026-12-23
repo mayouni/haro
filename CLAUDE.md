@@ -786,7 +786,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.88 is built** (D110, HF-197, stage 94): `x++` and `x--` as a statement end there, wherever they stand, in a `.haro`
   and a `.ring` file -- the grammar's postfix rules take a name the scanner demotes from to, in, from or step (`iN`), which
   read `iN++` then `else` as `iN + +else` (HARO-PLUSPLUS-01). The parser is regenerated with runtime/tools/tree-sitter.exe.
-  **D111, RULED 2026-12-22, S0 to S2 built** (`doc/SYMBOLS.md`, "Yes to SYMBOLS.md as proposed"): no symbol in a `.haro` file;
+  **D111, RULED 2026-12-22, S0 to S2 and half of S3 built** (`doc/SYMBOLS.md`, "Yes to SYMBOLS.md as proposed"): no symbol in a `.haro` file;
   named arguments (`StartingAt: 5`, a default `piStartingAt = 1`), choice types (`choice Direction ... end`, `Direction.Up`,
   the letter `k`), `:` one meaning (a label and its value), a range `1 to 4`, a parent with `from` only; rungs S0 to S4.
   **v0.89 is built** (S1 of D111; D112, HF-198, stage 95): in a `.haro` file an argument is given by its parameter's name without
@@ -798,7 +798,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.91 is built** (S2 of D111; D114, HF-200, stage 97): `choice Direction`, one capital name a line, `end`; `Direction.Up`;
   `func Move(pkDir of Direction = Direction.Up)`; `Direction.Named(tText) else ...`, `Direction.Values()`, `Text(kDir)`. A value equals
   a value of its own choice alone; a `.ring` caller's text crosses to the value it names. The letter `k` is checked only at `of` until S4.
-  Next of D111: S3, ranges `1 to 4` and a parent with `from`.
+  **v0.92 is built** (S3 of D111, first half; D115, HF-201, stage 98): a range is written `1 to iN - 1`, its ends whole expressions;
+  `1:4` still runs and `haro check` names it (haro/old-range) until no repository writes one (`port/ranges.py` converts a tree); a
+  parent is written with `from` in every class. Next of D111: refuse `1:4`, then S4, both when the estate is ready.
+  **The shared engine is stzlib e3d77d24a since 2026-12-23 16:43**, 73 of its 96 libraries from Rust (RUST-WAVE3A-SHARE-01, the
+  Principal's "Yes, share it"); the all-Zig one of before is kept in runtime/engine-6113ab594-shared.
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text

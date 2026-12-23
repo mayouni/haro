@@ -1917,6 +1917,10 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-second rung -- Haro v0.92, a range is written `1 to 4` -- 2026-12-23
+
+S3 of `doc/SYMBOLS.md` (D111 (d); D115), its first half: `to` between two values is a range whose ends are whole expressions; `haro check` names a range written `1:4`; `port/ranges.py` converts a tree; a parent written with `:` or `<` is refused in every class. Fixtures first (8e71658); the change e4b4777: the token pass gives the grammar `<<` for the word and puts it back in the compiler's text, so no grammar rule changes. 18 of 18 on both builds, the converter's court, 8 plants of 8; the full guard passes but for stage 6's speed limit, on a machine at full load where v0.91 is as slow. On a copy of stzlib the converter writes its 74 ranges in 14 files, none refused. Left: the refusal of `1:4`, when no repository writes one.
+
 ## The ninety-first rung -- Haro v0.91, choice types -- 2026-12-23
 
 S2 of `doc/SYMBOLS.md` (D111 (c); D114 the desk's readings): `choice Direction ... end`, its values `Direction.Up`, a parameter `pkDir of Direction`, `Named`, `Values`, and a `.ring` caller's text crossing to the value it names. Fixtures first (110a01a: 28 of 31 failed on v0.90, the 3 K cases passed; F29 to F33 added with the code); the change dabefba: no grammar rule, one word in the bytecode, a mark on a constant text. 36 of 36 on both builds, the same bytes; 17 plants of 17; the full guard passes but for stage 6's speed limit, met on a loaded machine and passed alone. No `.haro` file of this machine parses to another tree.
