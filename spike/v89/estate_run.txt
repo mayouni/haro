@@ -1,0 +1,69 @@
+stzlib e3d77d24a: 258 .haro tests on v0.88 and v0.89; ended with 0 on v0.88: 139
+the same bytes 168, the same but for numbers 41, unstable on v0.88 itself 4, over 20 s 36, DIFFER 9
+  testoor\_weather\race_narrated.haro: exit 0 / 0
+    v0.88 '  THEN  every child it saw killed is running again  [PASS]'
+    v0.89 '  THEN  every child it saw killed is running again  [FAIL]'
+  testoor\testoor_clock_narrated.haro: exit 1 / 0
+    v0.88 ''
+    v0.89 '  THEN  the first walk fails  [PASS]'
+  testoor\testoor_impact_narrated.haro: exit 1 / 0
+    v0.88 ''
+    v0.89 '  THEN  all eight pass at the start: the runner exits 0 on each  [PASS]'
+  testoor\testoor_promises_narrated.haro: exit 1 / 0
+    v0.88 ''
+    v0.89 '  THEN  the promise is diverged  [PASS]'
+  testoor\testoor_protocol_narrated.haro: exit 1 / 0
+    v0.88 ''
+    v0.89 '  THEN  both were owned and run  [PASS]'
+  testoor\testoor_reader_narrated.haro: exit 0 / 0
+    v0.88 '    ../testoor/_planted_clock'
+    v0.89 '    ../testoor/_planted'
+  testoor\testoor_refine_narrated.haro: exit 1 / 0
+    v0.88 ''
+    v0.89 '  THEN  it does not pretend: it cannot start  [PASS]'
+  testoor\testoor_refine_p6_narrated.haro: exit 1 / 0
+    v0.88 ''
+    v0.89 '  THEN  it is admitted  [PASS]'
+  testoor\testoor_runner_narrated.haro: exit 1 / 0
+    v0.88 ''
+    v0.89 '  WHEN  the traveller walks it'
+  unstable: gpu\gpu_foundry_narrated.haro
+  unstable: gpu\gpu_scan_narrated.haro
+  unstable: gpu\gpu_spmv_lanes.haro
+  unstable: gpu\gpu_umap_knn_foundry_narrated.haro
+  over 20 s: agentic\agent_guard_narrated.haro
+  over 20 s: clusterbench\pictures.haro (on one build only)
+  over 20 s: clusterbench\run.haro
+  over 20 s: codebench\build.haro
+  over 20 s: codebench\judge.haro
+  over 20 s: color\stzColorName_nearest.haro
+  over 20 s: gpu\backbone_spine_spike.haro (on one build only)
+  over 20 s: gpu\gc0\gc0_ours.haro
+  over 20 s: gpu\gk1_shape_probe.haro (on one build only)
+  over 20 s: gpu\gpu_atomic_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_batch_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_buffers_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_calibration_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_calibration_shaped_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_compact_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_convolve_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_declarative_narrated.haro (on one build only)
+  over 20 s: gpu\gpu_soak_narrated.haro
+  over 20 s: gpu\gpu_sort_narrated.haro
+  over 20 s: gpu\gpu_spmv_binned.haro
+  over 20 s: gpu\gpu_spmv_narrated.haro
+  over 20 s: gpu\gpu_yield_cost.haro
+  over 20 s: gpu\gq1_backbone_ab.haro
+  over 20 s: gpu\gq1_merge_qkv.haro
+  over 20 s: harness\stzHarnessDrawing_scale.haro
+  over 20 s: harness\stzHarnessPlan_derived.haro
+  over 20 s: harness\stzHarness_report.haro
+  over 20 s: network\stzUrl_defects_narrated.haro
+  over 20 s: reflect\docrecord_narrated.haro
+  over 20 s: reflect\selfdoc_narrated.haro (on one build only)
+  over 20 s: regex\_softanzuter_time.haro
+  over 20 s: regex\softanzuter_s0_narrated.haro
+  over 20 s: security\boundary_env_narrated.haro
+  over 20 s: security\federation_admission_narrated.haro
+  over 20 s: security\identity_bound_narrated.haro
+  over 20 s: security\node_supervisor_bounded_narrated.haro

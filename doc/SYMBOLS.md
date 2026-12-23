@@ -1,6 +1,6 @@
 # Symbols leave the language -- `:` keeps one meaning
 
-**HARO-SYMBOL-RETIRE-01. RULED by the Principal 2026-12-22, "Yes to SYMBOLS.md as proposed" (D111); nothing built.** Asked by the Principal the same day, in this desk's chat: "I don't want the Ring heritage to be a constraint against buidling a clean new languge made for clarity and precision !",
+**HARO-SYMBOL-RETIRE-01. RULED by the Principal 2026-12-22, "Yes to SYMBOLS.md as proposed" (D111); S0 and S1 built.** Asked by the Principal the same day, in this desk's chat: "I don't want the Ring heritage to be a constraint against buidling a clean new languge made for clarity and precision !",
 then "Yes, write the proposal". The spellings are this desk's to choose (D84); they are written here so that the design can be
 ruled whole. It revises D55's row `k` (TYPES.md) and D72, and spells D4.
 
@@ -137,7 +137,7 @@ notice in each affected desk's mailbox.
 | rung | what | what it refuses |
 |---|---|---|
 | S0 | the exact count, from the parse tree, by job, per repository. **DONE 2026-12-23**, section 1 | nothing |
-| S1 | named arguments and defaults, (b) | nothing that runs today: `Name: value` in a call is new |
+| S1 | named arguments and defaults, (b). **BUILT 2026-12-23**, v0.89 (D112): a default is a literal | nothing that runs today: `Name: value` in a call is new |
 | S2 | choice types, (c) | nothing that runs today: `choice` is new |
 | S3 | ranges with `to`, a parent with `from` only, (d) | `a:b`, `class B : A`, `class B < A` |
 | S4 | the symbol retired, (a); haroport converts what is mechanical | `:Name` |
