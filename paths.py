@@ -64,7 +64,10 @@ def stzlib_main():
         tar = os.path.join(OUT, 'stzlib-main', sha + '.tar')
         r = subprocess.run(['git', '-C', STZLIB, 'archive', '--format=tar', '-o', tar, 'origin/main', '--',
                             ':(glob)libraries/**/*.ring', ':(glob)libraries/**/*.haro', ':(glob)libraries/**/*.json',
-                            ':(glob)libraries/**/*.txt'], capture_output=True, timeout=900)
+                            ':(glob)libraries/**/*.txt',
+                            # a test's own data, whatever it is: without it a test stops for want of a file and seems to accuse the repository
+                            # (stzlib's image tests, 2026-12-23)
+                            'libraries/stzlib/base/test'], capture_output=True, timeout=900)
         if r.returncode != 0:
             return None, 'git archive failed: %s' % r.stderr.decode('utf-8', 'replace')[:200]
         with tarfile.open(tar) as t:
