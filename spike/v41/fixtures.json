@@ -132,9 +132,9 @@
    "id": "K01",
    "kind": "fmt",
    "line": "S7",
-   "why": "`haro fmt` on a .haro file: a word in no single case is a name, printed as written",
+   "why": "`haro fmt` on a .haro file: a word in no single case is a name, printed as written. Amended with v0.90 (D113): the file keeps its own words, and only its layout is set",
    "file": "cases/K01.haro",
-   "stdout": "f()\n\nfunc f()\n\taNd = 1\n\toK = :Name\n\t? aNd\n"
+   "stdout": "f()\nfunc f\n\taNd = 1\n\toK = :Name\n\t? aNd\nend\n"
   },
   {
    "id": "K02",

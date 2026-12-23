@@ -1,0 +1,31 @@
+files 1869: laid out 1758 (728 changed, 1030 as they were), refused 111
+refused and yet changed: 0; laid out again and changed: 0; a byte lost or added: 0; another tree: 19
+  refused 56: a declaration is no code, and is left as it is; nothing printed
+  refused 18: the parser reports an error in the file; nothing printed
+  refused 12: a definition's body starts on the line after its header; written ...; nothing printed
+  refused 9: a definition ends with `end`, and this one has none; written ...; nothing printed
+  refused 9: a block ends with `end`; written ...; nothing printed
+  refused 4: one spelling: `end`; written ...; nothing printed
+  refused 1: an `end` closes nothing here; written ...; nothing printed
+  refused 1: a record holds fields and no method; written ...; nothing printed
+  refused 1: a definition's header is written on one line; written ...; nothing printed
+  tree: \stzlib\libraries\stzlib\base\common\stzFuncs.haro
+  tree: \stzlib\libraries\stzlib\base\data\stzCharData.haro
+  tree: \stzlib\libraries\stzlib\base\data\stzLocaleData.haro
+  tree: \stzlib\libraries\stzlib\base\graph\stzGraphPlanner.haro
+  tree: \stzlib\libraries\stzlib\base\graph\stzGraphQuery.haro
+  tree: \stzlib\libraries\stzlib\base\graph\stzGraphView.haro
+  tree: \stzlib\libraries\stzlib\base\list\stzGrid.haro
+  tree: \stzlib\libraries\stzlib\base\list\stzListFunc.haro
+  tree: \stzlib\libraries\stzlib\base\list\stzListNamedParams.haro
+  tree: \stzlib\libraries\stzlib\base\list\stzListOfLists.haro
+  tree: \stzlib\libraries\stzlib\base\list\stzListOfSections.haro
+  tree: \stzlib\libraries\stzlib\base\list\stzTree.haro
+  tree: \stzlib\libraries\stzlib\base\object\stzObject.haro
+  tree: \stzlib\libraries\stzlib\base\regex\stzRegexMaker.haro
+  tree: \stzlib\libraries\stzlib\base\security\secret_spill.haro
+  tree: \stzlib\libraries\stzlib\base\string\stzStringComparator.haro
+  tree: \stzlib\libraries\stzlib\base\string\stzStringTrimmer.haro
+  tree: \stzlib\libraries\stzlib\core\common\stkNumberCommons.haro
+  tree: \stzlib\libraries\stzlib\core\temp\tempo.haro
+lines changed: 149179 of 621461

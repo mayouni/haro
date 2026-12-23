@@ -1,6 +1,8 @@
 """Haro v0.90 (HARO-FMT-HARO-01, D113): `haro fmt` on a .haro file sets its layout and touches nothing else. The fixtures, written before any
 code.
 
+Changed after the court spoke, said so: F14 held a stray `end`, which the token pass refuses first; it now holds what only the parser refuses.
+
   python spike/v90/gen_fixtures.py
 """
 import json
@@ -47,7 +49,7 @@ case('F11', 'blanks at a line\'s end go, empty lines stay, and the file ends wit
 case('F12', 'a file of CRLF lines keeps them', 'if true\r\nprint 1 \r\nend\r\n', 'if true\r\n\tprint 1\r\nend\r\n')
 case('F13', 'a definition without its `end`: nothing is printed, nothing is written, and the words name it',
      'func F(iA)\nreturn iA\nprint F(1)\n', '', 1, ['fmt', '--write', 'main.haro'], ['a definition ends with `end`', '`F`'])
-case('F14', 'a file the parser reads with an error is left as it is', 'print (1 + \nend end\n', '', 1, ['fmt', '--write', 'main.haro'], ['nothing'])
+case('F14', 'a file the parser reads with an error is left as it is', 'print 1\nprint (1 + ] 2\n', '', 1, ['fmt', '--write', 'main.haro'], ['the parser reports an error'])
 case('F15', 'a declaration is no code, and is left as it is, by name', 'DEFINE LANGUAGE lamp AS (\nKIND x\n)\n', '', 1, ['fmt', '--write', 'main.haro'], ['a declaration'])
 case('F16', 'comments stand at the level of the code they are in', '# top\nif true\n# in\nprint 1 # end of line\n  // too\nend\n#last', '# top\nif true\n\t# in\n\tprint 1 # end of line\n\t// too\nend\n#last\n')
 case('F17', 'an empty file is an empty file', '', '')

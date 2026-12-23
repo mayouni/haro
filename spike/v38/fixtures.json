@@ -286,9 +286,9 @@
    "id": "K01",
    "kind": "fmt",
    "line": "B3",
-   "why": "`haro fmt` prints both blocks, the header on one line and the body a level in, inside a try and its catch",
+   "why": "`haro fmt` prints both blocks, the header on one line and the body a level in, inside a try and its catch. Amended with v0.90 (D113): the file keeps its own words, and only its layout is set",
    "file": "cases/K01.haro",
-   "stdout": "within $nG = 1\n\t? $nG\ndone\ntry\n\twithin $nH = 2\n\t\t$nX = 1\n\tdone\ncatch\n\tusing $oO = new K\n\t\t? $oO\n\tdone\ndone\n"
+   "stdout": "within $nG = 1\n\t? $nG\nend\ntry\n\twithin $nH = 2\n\t\t$nX = 1\n\tend\ncatch\n\tusing $oO   =   new K\n\t\t? $oO\n\tend\nend\n"
   }
  ]
 }

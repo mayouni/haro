@@ -256,9 +256,9 @@
    "id": "K01",
    "kind": "fmt",
    "line": "E7",
-   "why": "`haro fmt` prints `catch e` as `catch(e)`, and a name on the next line as a statement",
+   "why": "`haro fmt` prints `catch e` as `catch(e)`, and a name on the next line as a statement. Amended with v0.90 (D113): the file keeps its own words, and only its layout is set",
    "file": "cases/K01.haro",
-   "stdout": "try\n\tRaise(\"x\")\ncatch(e)\n\t? e\ndone\ntry\n\tRaise(\"y\")\ncatch\n\te\ndone\n"
+   "stdout": "try\n\tRaise(\"x\")\ncatch e\n\t? e\nend\ntry\n\tRaise(\"y\")\ncatch\n\te\nend\n"
   }
  ]
 }

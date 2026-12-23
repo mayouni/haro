@@ -200,7 +200,7 @@
    "id": "F14",
    "what": "a file the parser reads with an error is left as it is",
    "file": "main.haro",
-   "text": "print (1 + \nend end\n",
+   "text": "print 1\nprint (1 + ] 2\n",
    "args": [
     "fmt",
     "--write",
@@ -209,9 +209,9 @@
    "out": "",
    "exit": 1,
    "has": [
-    "nothing"
+    "the parser reports an error"
    ],
-   "after": "print (1 + \nend end\n"
+   "after": "print 1\nprint (1 + ] 2\n"
   },
   {
    "id": "F15",

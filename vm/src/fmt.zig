@@ -13,6 +13,10 @@
 //! statement at a `+` where Ring does not -- the same rules are here, with the comment that says where they were measured. The reference
 //! reads the parse through the lossless export of src/dumpjson.zig; so does this, by reading the tree itself.
 //!
+//! A .haro FILE IS NOT PRINTED (v0.90, D113). This printer knows Ring's constructs; a .haro file's -- `end` for every definition, records,
+//! maps, `maybe`, named arguments -- were never taught to it, and it printed programs that lost their ends. Haro has one form for each
+//! construct (v0.55), so there is nothing to canonicalise but the layout: layout.zig sets the blanks at the two ends of each line.
+//!
 //! LINE ENDINGS. The code it prints ends its lines with LF; the text of a string or a comment is kept byte for byte, so a CRLF file comes
 //! back with LF between its statements and whatever it had inside a literal or a block comment. A comment on a line of a CRLF file loses the
 //! carriage return the grammar counts as part of it.
@@ -22,6 +26,7 @@
 const std = @import("std");
 const ts = @import("ts.zig");
 const lift = @import("lift.zig");
+const layout = @import("layout.zig");
 
 const Alloc = std.mem.Allocator;
 pub const Err = error{ Shape, Unsupported, Unprintable, TooDeep } || Alloc.Error;
@@ -40,7 +45,7 @@ const max_depth: u32 = 60_000;
 
 // ---- the concrete tree ------------------------------------------------------------------------------------------------------------
 
-const CN = struct {
+pub const CN = struct {
     kind: []const u8,
     start: u32,
     end: u32,
@@ -48,7 +53,7 @@ const CN = struct {
     text: ?[]const u8, // a leaf's text; an interior node has none
 };
 
-fn buildTree(a: Alloc, n: ts.Node, depth: u32) Err!*CN {
+pub fn buildTree(a: Alloc, n: ts.Node, depth: u32) Err!*CN {
     if (depth > max_depth) return tooDeep();
     const cn = try a.create(CN);
     const cc = n.childCount();
@@ -1914,8 +1919,11 @@ const Printer = struct {
 /// The canonical text of `src`, or an error (and `why`). Null when the parser reports an error in the file: that is not a failure of this
 /// formatter, it is a file that is not Ring yet.
 /// `haro`: the file is read by Haro's rules (a .haro file); any other by Ring's -- its keywords in any case (HARO-SURFACE-01)
-pub fn format(a: Alloc, parser: ts.Parser, src: []const u8, haro: bool) Err!?[]const u8 {
+/// `name`: the file's, by which a .haro file's token pass keeps what it found
+pub fn format(a: Alloc, parser: ts.Parser, src: []const u8, haro: bool, name: []const u8) Err!?[]const u8 {
     why = "";
+    // v0.90 (D113): a .haro file has one form for each construct already, so its text is laid out and not printed anew
+    if (haro) return layout.format(a, parser, src, name);
     const pl = lift.parse(a, parser, src, haro) orelse {
         why = "the parser gave nothing";
         return null;
@@ -1984,7 +1992,7 @@ fn runIt(alloc: Alloc, argv: []const []const u8) !u8 {
             code = 1;
             continue;
         };
-        const res = format(fa, parser, src, lift.isHaro(p)) catch |e| {
+        const res = format(fa, parser, src, lift.isHaro(p), p) catch |e| {
             std.debug.print("haro fmt: {s}: {s}{s}{s}\n", .{ p, @errorName(e), if (why.len > 0) ": " else "", why });
             code = 1;
             continue;

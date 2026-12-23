@@ -893,6 +893,21 @@ fn groupWord(w: []const u8) bool {
     return ringKeyword(w) or eq(w, "print") or eq(w, "in") or eq(w, "to") or eq(w, "step") or eq(w, "maybe") or eq(w, "or") or eq(w, "record");
 }
 
+/// v0.90 (D113): what the token pass knows where a line begins, for `haro fmt` (layout.zig): the blocks open there, the line each open
+/// bracket was opened on, whether the line begins inside a text or a comment, and the last byte of code before it (0: none)
+pub const Line = struct { start: u32, depth: u32 = 0, rows: []const u32 = &.{}, raw: bool = false, last: u32 = 0, code: bool = false };
+/// Asked for by `haro fmt` alone: the lines of the file the next token pass reads
+pub var lines: ?*std.ArrayListUnmanaged(Line) = null;
+/// ... and the first block it found closed by a word v0.55 refuses, with its row
+pub var old_end: ?struct { word: []const u8, row: u32 } = null;
+
+fn rawLines(alloc: std.mem.Allocator, src: []const u8, from: usize, to: usize) !void {
+    const l = lines orelse return;
+    for (src[from..to], from..) |b, k| {
+        if (b == '\n') try l.append(alloc, .{ .start = @intCast(k + 1), .raw = true });
+    }
+}
+
 /// The token pass of a .haro file: its Plan, or null when the tokens do not close its structure (the fault is kept for the compiler,
 /// in `faults`) or memory ran out. The marks the compiler reads (`marks`) are kept here too.
 pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Plan {
@@ -940,6 +955,8 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
     var solid: u8 = 0; // the last byte of code before this one, blanks and line ends left out
     var word: []const u8 = ""; // the last word, when it is the last thing read, and the byte of code before it
     var word_after: u8 = 0;
+    var last_code: u32 = 0; // the place of the last byte of code read (`haro fmt`)
+    if (lines != null) old_end = null;
     const n = src.len;
     var i: usize = 0;
     var row: u32 = 0;
@@ -952,6 +969,11 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
             prev = '\n';
             i += 1;
             line_start = i;
+            if (lines) |l| {
+                const rows = alloc.alloc(u32, brackets.items.len) catch return null;
+                for (brackets.items, 0..) |b, k| rows[k] = b.row;
+                l.append(alloc, .{ .start = @intCast(i), .depth = @intCast(stack.items.len), .rows = rows, .last = last_code, .code = last_code != 0 }) catch return null;
+            }
             continue;
         }
         if (ch == ' ' or ch == '\t' or ch == '\r') {
@@ -963,6 +985,8 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
             for (src[i..close]) |b| {
                 if (b == '\n') row += 1;
             }
+            rawLines(alloc, src, i, close) catch return null;
+            last_code = @intCast(close);
             i = close + 1;
             prev = ch;
             solid = ch;
@@ -978,9 +1002,11 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
             for (src[i .. close + 2]) |b| {
                 if (b == '\n') row += 1;
             }
+            rawLines(alloc, src, i, close + 2) catch return null;
             i = close + 2;
             continue;
         }
+        last_code = @intCast(i);
         if (!wordByte(ch) and ch != '$' and ch != '@') {
             // v0.67 (D79): brackets, and the `:` of a map literal
             if (ch == '[' or ch == '(' or ch == '{') {
@@ -1034,6 +1060,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         if (ch == '$' or ch == '@') i += 1;
         while (i < n and wordByte(src[i])) i += 1;
         const w = src[s..i];
+        last_code = @intCast(i - 1);
         const line_prev = prev; // '\n' when the word begins its line
         word_after = solid;
         word = w;
@@ -1216,7 +1243,10 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         if (eq(w, "ok") or eq(w, "next") or eq(w, "off") or eq(w, "done") or eq(w, "endif") or eq(w, "endwhile") or eq(w, "endfor") or
             eq(w, "endswitch") or eq(w, "endtry"))
         {
-            if (stack.items.len > 0 and !stack.items[stack.items.len - 1].def) _ = stack.pop();
+            if (stack.items.len > 0 and !stack.items[stack.items.len - 1].def) {
+                _ = stack.pop();
+                if (old_end == null) old_end = .{ .word = w, .row = row };
+            }
             continue;
         }
         if (eq(w, "end")) {
