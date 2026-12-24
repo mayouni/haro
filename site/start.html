@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start with Haro: download Haro 0.94 and run a first program</title>
+<meta name="description" content="Download Haro 0.94 for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.">
+<meta property="og:title" content="Start with Haro: download Haro 0.94 and run a first program">
+<meta property="og:description" content="Download Haro 0.94 for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/haro.css">
+<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" integrity="sha384-uM1noNYE/CZ850/UN582KeW4+niy2vfEk0BMgifpx7dqtIjC1Gzo+99zJRpR/vSZ" crossorigin="anonymous" data-audience="developer" data-projects="haro" defer></script>
+<script src="assets/haro.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>A Softanza language</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why</a><a href="languages.html">Languages</a><a href="refinement.html">Refinement</a><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">Book</a><a class="btn" href="start.html" aria-current="page">Download</a></nav>
+</div></header>
+<div class="strip" aria-hidden="true"></div>
+<main id="main">
+<div class="page-head"><div class="wrap"><div><span class="kicker">Start</span><h1>Start with Haro</h1><p class="lede">Haro is one program. Download it, write a file, and run it. This page gives the download, a first program, and the way to the documents.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
+<section id="download"><div class="wrap prose">
+<span class="kicker">Download</span>
+<h2>Haro 0.94, published on 24 December 2026</h2>
+<p>Each archive holds the <code>haro</code> program, its licence and the notices of the software it contains. Unpack it and put <code>haro</code> where your shell finds programs.</p>
+<dl class="facts">
+<div><dt>Windows, x86-64</dt><dd><a href="https://github.com/mayouni/haro/releases/download/v0.94-2034f5f/haro-v0.94-2034f5f-windows-x86_64.zip">haro-v0.94-2034f5f-windows-x86_64.zip</a><br>SHA-256 <code>6cb05b66369aa354cc49a1dba951970d7f178b7afce2aa02741bb75a99547315</code></dd></div>
+<div><dt>Linux, x86-64</dt><dd><a href="https://github.com/mayouni/haro/releases/download/v0.94-2034f5f/haro-v0.94-2034f5f-linux-x86_64.tar.gz">haro-v0.94-2034f5f-linux-x86_64.tar.gz</a><br>SHA-256 <code>dae3bbf3076278bd078c62cffdc4c2082fc430ae667d34110042e46a12cad3d8</code></dd></div>
+<div><dt>The release</dt><dd><a href="https://github.com/mayouni/haro/releases/tag/v0.94-2034f5f">Its page on GitHub</a> holds both archives, their sums in one file, and what changed since the release before.</dd></div>
+<div><dt>The licence</dt><dd>Haro is free software under the <a href="https://github.com/mayouni/haro/blob/main/LICENSE">MIT licence</a>.</dd></div>
+</dl>
+<p>Ask the program which Haro it is. It answers with its version and the commit it was built from:</p>
+<figure class="listing"><figcaption class="cap"><b>In a shell</b></figcaption>
+<pre>haro version</pre></figure>
+</div></section>
+
+<section id="first"><div class="wrap prose">
+<span class="kicker">A first program</span>
+<h2>Write a file and run it</h2>
+<p>A Haro program is a text file whose name ends with <code>.haro</code>. This one defines a function and prints what it returns. The name <code>ptName</code> says two things by its letters: <code>p</code> marks a parameter, and <code>t</code> says it holds a text.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> hello.haro</figcaption>
+<pre>func Greet(ptName)
+    return "Hello, " + ptName
+end
+
+print Greet("Ada")</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>haro hello.haro</b></div>
+<pre>Hello, Ada</pre></div></figure>
+</div>
+</div></section>
+
+<section id="commands"><div class="wrap prose">
+<span class="kicker">The commands</span>
+<h2>Run, check, and ask for the facts</h2>
+<dl class="facts">
+<div><dt><code>haro prog.haro</code></dt><dd>runs a program.</dd></div>
+<div><dt><code>haro check prog.haro</code></dt><dd>reads a program without running it and names what the run would refuse, at its line. It ends with 1 when it counts an error.</dd></div>
+<div><dt><code>haro check --facts prog.haro</code></dt><dd>prints one record for each function, as JSON: its lines, its calls, and its first effect outside the program.</dd></div>
+<div><dt><code>haro fmt prog.haro</code></dt><dd>prints the program with the indentation of each line set by its place in the program.</dd></div>
+<div><dt><code>haro version</code></dt><dd>says which Haro this is, and the commit it was built from.</dd></div>
+</dl>
+</div></section>
+
+<section id="declare"><div class="wrap prose">
+<span class="kicker">A language of your own</span>
+<h2>Declare a language and judge with it</h2>
+<p>A program that loads a declaration needs Haro's forge, the part of Haro that makes a court from a declaration. The forge is in the folder <code>spike</code> of the repository. Copy the repository, and give the path of that folder in the variable <code>HARO_HOME</code>:</p>
+<figure class="listing"><figcaption class="cap"><b>In a shell</b></figcaption>
+<pre>git clone https://github.com/mayouni/haro
+export HARO_HOME=$PWD/haro/spike
+cd haro/site/examples
+haro judge.haro</pre></figure>
+<p>In PowerShell the second line is <code>$env:HARO_HOME = "$PWD\haro\spike"</code>. The page on <a href="languages.html">declaring a language</a> shows the declaration and the program that the last line runs.</p>
+</div></section>
+
+<section id="read"><div class="wrap prose">
+<span class="kicker">Read further</span>
+<h2>The documents of the language</h2>
+<p>Haro's design is public, with its decisions numbered and its findings measured.</p>
+<dl class="facts">
+<div><dt><a href="https://github.com/mayouni/haro#readme">The README</a></dt><dd>what is where, and how to build Haro from its source.</dd></div>
+<div><dt><a href="https://github.com/mayouni/haro/blob/main/doc/CHARTER.md">The charter</a></dt><dd>the design of the language and its decisions, D1 to D119.</dd></div>
+<div><dt><a href="https://github.com/mayouni/haro/blob/main/doc/PRINCIPLES.md">The principles</a></dt><dd>each founding rule, with the lesson it comes from.</dd></div>
+<div><dt><a href="https://github.com/mayouni/haro/blob/main/doc/TYPES.md">The types</a> and <a href="https://github.com/mayouni/haro/blob/main/doc/NUMBERS.md">the numbers</a></dt><dd>the letter of each type, exact decimals, floats and integers.</dd></div>
+<div><dt><a href="https://github.com/mayouni/haro/blob/main/doc/DOORS.md">The doors</a></dt><dd>how a program declares the folders, the peers and the commands it may use.</dd></div>
+</dl>
+<div class="row"><a class="btn ghost" href="why.html">Why Haro</a><a class="btn ghost" href="book.html">The book of Haro</a></div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-cols">
+<div>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b></a>
+<p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
+</div>
+<div><h2>This site</h2><ul><li><a href="why.html">Why</a></li><li><a href="languages.html">Languages</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">Book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul>
+<li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
+<li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>
+<li><a href="https://mayouni.github.io/stzsite/">Softanza</a></li>
+<li><a href="https://mayouni.github.io/harobanda/">Harobanda</a></li>
+<li><a href="https://mayouni.github.io/ayouni/">AYOUNI Press</a></li>
+<li><a href="https://mayouni.github.io/stzradar/">Softanza Radar</a></li>
+</ul></div>
+</div>
+<p class="legal">Haro is <a href="https://mayouni.github.io/stzsite/">a Softanza project</a>. &copy; 2020&ndash;<span class="year">2026</span> Mansour Ayouni. Released under the <a href="https://github.com/mayouni/haro/blob/main/LICENSE">MIT licence</a>.</p>
+</div></footer>
+</body>
+</html>

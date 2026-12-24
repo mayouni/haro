@@ -1,0 +1,2 @@
+iCount = 3
+print "count: " + iCount

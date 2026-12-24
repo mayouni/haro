@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Haro: a language designed for agentic programming</title>
+<meta name="description" content="AI agents write programs in minutes. Haro is designed for the work that stays with people: deciding what a program may do, and trusting what was written.">
+<meta property="og:title" content="Why Haro: a language designed for agentic programming">
+<meta property="og:description" content="AI agents write programs in minutes. Haro is designed for the work that stays with people: deciding what a program may do, and trusting what was written.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/haro.css">
+<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" integrity="sha384-uM1noNYE/CZ850/UN582KeW4+niy2vfEk0BMgifpx7dqtIjC1Gzo+99zJRpR/vSZ" crossorigin="anonymous" data-audience="developer" data-projects="haro" defer></script>
+<script src="assets/haro.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>A Softanza language</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html" aria-current="page">Why</a><a href="languages.html">Languages</a><a href="refinement.html">Refinement</a><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">Book</a><a class="btn" href="start.html">Download</a></nav>
+</div></header>
+<div class="strip" aria-hidden="true"></div>
+<main id="main">
+<div class="page-head"><div class="wrap"><div><span class="kicker">The rationale</span><h1>Code now arrives faster than people can read it</h1><p class="lede">AI agents write programs in minutes. The work that stays with people is to decide what a program may do, and to trust what was written. Haro is designed for that work.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
+<section id="asks"><div class="wrap prose">
+<span class="kicker">The need</span>
+<h2>What agentic programming asks of a language</h2>
+<p>Agentic programming is software written by AI agents under the direction of people. An AI agent is a program, driven by an AI model, that writes and changes code on its own for many steps.</p>
+<p>The languages in wide use were designed for a person who writes by hand and reads every line. They give several spellings to one thing, they let a value change its type in silence, and their errors say little. Each of these leaves an agent free to guess, and each guess costs a person a review.</p>
+<p>Haro starts from the other side. Its charter, dated 26 September 2026, opens on what an agent needs in order to be right the first time, and on what a person needs in order to trust the result. The rules below come from that charter.</p>
+</div></section>
+
+<section id="rules"><div class="wrap prose">
+<span class="kicker">The design</span>
+<h2>Six rules that make a program easy to trust</h2>
+
+<h3>One form for each construct</h3>
+<p>A block ends with <code>end</code>. A function is written with <code>func</code> and a method with <code>def</code>. A name carries the letter of its type: <code>tName</code> holds a text, <code>iCount</code> an integer, <code>dAmount</code> a decimal, <code>bOpen</code> a boolean. An agent has one way to write a thing, and a reader knows the type of a value from its name.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> named.haro</figcaption>
+<pre>choice Direction
+    Up
+    Down
+end
+
+func Move(piSteps = 1, pkDir of Direction = Direction.Up)
+    return Text(pkDir) + " " + String(piSteps)
+end
+
+print Move()
+print Move(Steps: 3, Dir: Direction.Down)</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>Up 1
+Down 3</pre></div></figure>
+</div>
+
+<h3>A value changes type only when asked</h3>
+<p>Haro refuses to join a text and a number in silence, and it names the refusal. The refusal says what to write instead, so an agent can act on it at once.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> refused.haro</figcaption>
+<pre>iCount = 3
+print "count: " + iCount</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)
+in file refused.haro</pre></div></figure>
+</div>
+<p>The same program, with the change asked for, prints <code>count: 3</code>.</p>
+
+<h3>Numbers are exact</h3>
+<p>A number written with a point is an exact decimal, so money adds up: <code>0.1 + 0.2</code> is <code>0.3</code>. A division that has an exact answer gives it: <code>7 / 2</code> is <code>3.5</code>. A float is written with the letter f, as in <code>0.5f</code>, and it mixes with no other kind of number.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> exact.haro</figcaption>
+<pre>record Invoice
+    tClient
+    dAmount
+end
+
+func Total(pvInvoices)
+    dSum = 0.00
+    for rInvoice in pvInvoices
+        dSum = dSum + rInvoice.dAmount
+    end
+    return dSum
+end
+
+vInvoices = [Invoice("ada", 12.50), Invoice("lin", 7.25)]
+print Total(vInvoices)
+print 7 / 2
+print 0.1 + 0.2</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>19.75
+3.5
+0.3</pre></div></figure>
+</div>
+
+<h3>Absence is declared</h3>
+<p>A value that may be absent says so, and the program says what to use in its place. Reading a key of a map is such a value, and <code>else</code> gives the answer for a key the map does not hold.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> absent.haro</figcaption>
+<pre>mAges = ["ada": 36, "lin": 29]
+
+print mAges["ada"] else 0
+print mAges["eve"] else 0</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>36
+0</pre></div></figure>
+</div>
+
+<h3>A program is checked before it runs</h3>
+<p>The command <code>haro check</code> reads a program without running it and names what the run would refuse, at its line. With <code>--facts</code> it prints one record for each function, as JSON: its lines, the functions it calls, and the first effect it has on the world outside the program. An agent reads that record in place of the whole source.</p>
+<figure class="listing"><div class="answer"><div class="cap"><b>haro check refused.haro</b></div>
+<pre>refused.haro
+  2:7  error  haro/no-coercion
+          text + integer — Error (NO_COERCION) the moment this line runs
+          In a .haro file a value changes type only when asked: String(x) makes text
+          of a number, Number(t) a number of a text. Both sides of this expression
+          show their type -- a literal, a type letter, or a call that answers one
+          type -- so the run's refusal is certain here.</pre></div></figure>
+
+<h3>Every effect passes a declared door</h3>
+<p>A program declares, in one sentence, the folders it may use, the network peers it may reach and the commands it may start. A path, an address or a list of arguments that arrives from outside is judged against that sentence, and what passes becomes a place, an endpoint or an invocation the program can use.</p>
+<p>Haro starts a declared command with no shell between the program and the command, and it refuses a command line built from outside text.</p>
+</div></section>
+
+<section id="two"><div class="wrap prose">
+<span class="kicker">Two readers</span>
+<h2>One text for the agent and for the person</h2>
+<p>In Haro a team declares the language of its domain, and an AI agent writes in that language. The agent's sentence uses the words of the domain, so the person who knows the domain reads it as it stands, with no translation in between.</p>
+<p>From the same declaration Haro writes a grammar that an AI model follows while it produces text. The grammar gives the model's output the shape of the language. The court then judges what the sentence means: the shape comes from the grammar, and the verdict comes from the court.</p>
+<div class="row"><a class="btn ghost" href="languages.html">How a language is declared</a></div>
+</div></section>
+
+<section id="proof"><div class="wrap prose">
+<span class="kicker">The method</span>
+<h2>Each rule of the language is measured</h2>
+<p>For every rule of Haro, the cases are written before the code. Each case runs twice, on Haro and on a second build of Haro that checks itself as it runs, and the two must print the same bytes. Then each protection is switched off in turn, to show that a case fails without it.</p>
+<p>Haro 0.94 passes one hundred stages of such cases. The decisions behind them are numbered in the charter, D1 to D119, and the findings are numbered in the record, each with its measurement. Both are in <a href="https://github.com/mayouni/haro/tree/main/doc">the repository's documents</a>.</p>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-cols">
+<div>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b></a>
+<p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
+</div>
+<div><h2>This site</h2><ul><li><a href="why.html">Why</a></li><li><a href="languages.html">Languages</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">Book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul>
+<li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
+<li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>
+<li><a href="https://mayouni.github.io/stzsite/">Softanza</a></li>
+<li><a href="https://mayouni.github.io/harobanda/">Harobanda</a></li>
+<li><a href="https://mayouni.github.io/ayouni/">AYOUNI Press</a></li>
+<li><a href="https://mayouni.github.io/stzradar/">Softanza Radar</a></li>
+</ul></div>
+</div>
+<p class="legal">Haro is <a href="https://mayouni.github.io/stzsite/">a Softanza project</a>. &copy; 2020&ndash;<span class="year">2026</span> Mansour Ayouni. Released under the <a href="https://github.com/mayouni/haro/blob/main/LICENSE">MIT licence</a>.</p>
+</div></footer>
+</body>
+</html>

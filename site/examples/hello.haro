@@ -1,0 +1,5 @@
+func Greet(ptName)
+    return "Hello, " + ptName
+end
+
+print Greet("Ada")

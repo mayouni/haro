@@ -1,0 +1,16 @@
+DEFINE LANGUAGE refunds AS (
+  VERSION "1.0", GRAMMAR "1.0",
+  COURT "refunds_cases.json",
+  EXTENSION ".refund"
+) RATIONALE "Who may approve a refund, declared before anyone approves one"
+
+DEFINE MENU approvers AS (
+  WORDS [manager, director],
+  MESSAGE "A refund is approved by a manager or a director",
+  CODE "UNKNOWN_APPROVER"
+) RATIONALE "The two roles that may approve a refund"
+
+DEFINE DECLARATION refund AS (
+  VERB "REFUND",
+  SEATS [approver: approvers, note: text?]
+) RATIONALE "A refund and the role that approves it"

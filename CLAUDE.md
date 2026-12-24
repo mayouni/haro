@@ -569,6 +569,9 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
     study/           the measurements behind design memos (codegraph, phase15, rebol). Studies and probes OF Ring keep Ring 1.27 as
                      their subject (paths.RING_ORACLE), never as a judge
     doc/             the design documents and records, every one: a new one is written here, never at the root
+    site/            the public site (D119): src/ the pages' words, examples/ every program shown, tools/build.py the build and
+                     its checks (--run records each answer on haro, --verify compares), tools/draw_river.py the picture. A page
+                     names no number or answer by hand. Not published: site/pages.yml waits for the author's word
     runtime/         gitignored: what runs write (the second judge's forge folder, scratch)
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
@@ -816,6 +819,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   own); `haro version` prints the version and the commit. A rung raises `vm/src/version.zig`. A change to what an `Eval` or a library
   does with a caller's text is counted on stzlib's `.ring` tests too (`spike/v94/ring_run.py`). The shared haro.exe is v0.94 since
   2026-12-24 00:27:49 (haro 2034f5f), and v0.94-2034f5f is the PUBLIC release since 2026-12-24 (D118, "Publish, checksums only").
+  **The site is built, not published** (D119, 2026-12-24): eight pages in `site/`; its story page alone names Ring, on the Principal's
+  request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text

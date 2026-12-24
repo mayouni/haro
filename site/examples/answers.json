@@ -1,0 +1,70 @@
+{
+ "hello": {
+  "exit": 0,
+  "out": "Hello, Ada"
+ },
+ "exact": {
+  "exit": 0,
+  "out": "19.75\n3.5\n0.3"
+ },
+ "refused": {
+  "exit": 1,
+  "out": "Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)\nin file refused.haro"
+ },
+ "asked": {
+  "exit": 0,
+  "out": "count: 3"
+ },
+ "named": {
+  "exit": 0,
+  "out": "Up 1\nDown 3"
+ },
+ "absent": {
+  "exit": 0,
+  "out": "36\n0"
+ },
+ "judge": {
+  "exit": 0,
+  "out": "DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"\nUNKNOWN_APPROVER\nError (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'"
+ },
+ "literal": {
+  "exit": 1,
+  "out": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n\nLine 3 Haro refused this statement (the court of refunds refuses this literal -- UNKNOWN_APPROVER: A refund is approved by a manager or a director, not 'intern'; written `'DEFINE REFUND large AS (APPROVER intern) RATIONALE \"over 100\"'`, line 3 of literal.haro) and did not compile it -- running past it would give a wrong answer\nin file literal.haro"
+ },
+ "check": {
+  "exit": 1,
+  "out": "refused.haro\n  2:7  error  haro/no-coercion\n          text + integer — Error (NO_COERCION) the moment this line runs\n          In a .haro file a value changes type only when asked: String(x) makes text\n          of a number, Number(t) a number of a text. Both sides of this expression\n          show their type -- a literal, a type letter, or a call that answers one\n          type -- so the run's refusal is certain here."
+ },
+ "refine_model": {
+  "exit": 0,
+  "out": "machine (line 1): trust: posture :llm below the required floor :external for 'hello.RESTART'",
+  "record": {
+   "code": "TRUST_FLOOR",
+   "severity": "error",
+   "message": "trust: posture :llm below the required floor :external for 'hello.RESTART'",
+   "span": {
+    "file": "proposal_model.rfn",
+    "line": 1
+   },
+   "cites": [
+    "rule:trust-floor"
+   ],
+   "language": "machine",
+   "why": "the point's floor is declared by the language (REFINE's FLOOR; trusted when none is declared): a proposal below it is refused by construction, not by convention",
+   "todo": "an actor of posture :external or above may propose the same change; or lower the point's floor in the language's REFINE"
+  }
+ },
+ "refine_person": {
+  "exit": 0,
+  "out": "admitted: hello.RESTART never -> always [trusted] (structural + constraint + derivation + governance + trust passed); inverse in hello.machine.revert.rfn",
+  "inverse": "DEFINE REFINE revert_of_keep_hello_alive AS (\n  TARGET \"hello.RESTART\", KIND knob,\n  FROM \"always\", TO \"never\",\n  AUTHOR \"mansour\", POSTURE trusted,\n  REASON \"the inverse of keep_hello_alive, computed before it landed\"\n) RATIONALE \"A revert is its own event; nothing is erased\"",
+  "changed": [
+   [
+    49,
+    "  RESTART never,",
+    "  RESTART always,"
+   ]
+  ],
+  "lines": true
+ }
+}

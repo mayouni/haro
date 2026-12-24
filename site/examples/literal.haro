@@ -1,0 +1,4 @@
+load "refunds.haro"
+
+sRule = refunds'DEFINE REFUND large AS (APPROVER intern) RATIONALE "over 100"'
+print sRule

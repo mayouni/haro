@@ -1,0 +1,91 @@
+title: A language of languages: declare the language of your domain in Haro
+description: In Haro the words and rules of a domain become a language of their own. Haro makes its court, and the same method serves an application, a platform and a whole system.
+nav: languages
+kicker: A language of languages
+h1: Declare the language of your domain
+lede: Every domain has its own words and its own rules: the products of a bank, the doses of a clinic, the procedures of a ministry. In Haro they become a language of their own, and Haro supplies what makes that language run.
+---
+<section id="declare"><div class="wrap prose">
+<span class="kicker">The declaration</span>
+<h2>A language is a short text that says what may be said</h2>
+<p>A declaration is a plain text file. It names the language, lists its words, and gives each kind of sentence its form. This one declares a language for a single decision of a business: who may approve a refund.</p>
+<figure class="listing"><figcaption class="cap"><b>The declaration</b> refunds.haro</figcaption>
+<pre>{{code:refunds.haro}}</pre></figure>
+<ul>
+<li><code>DEFINE LANGUAGE</code> names the language and gives its version.</li>
+<li><code>DEFINE MENU</code> lists the words allowed in one place, with the message and the code of the refusal for any other word.</li>
+<li><code>DEFINE DECLARATION</code> gives a kind of sentence its verb and its seats. A seat is a place in the sentence that takes one value: here, the approver.</li>
+<li><code>RATIONALE</code> closes each part. Haro asks every declaration to say why it exists, so the reason travels with the rule.</li>
+</ul>
+</div></section>
+
+<section id="forge"><div class="wrap prose">
+<span class="kicker">What Haro makes of it</span>
+<h2>From the declaration, a court</h2>
+<p>A part of Haro called the forge reads the declaration and produces the language's court. The court is the program that judges every sentence written in the language. It accepts a sentence, or it refuses the sentence and gives the code and the message the declaration chose.</p>
+<p>A declaration is judged too. Before the forge makes anything, Haro's own court reads the declaration and refuses one that is incomplete or that contradicts itself. A language is judged before it exists, and its sentences are judged after.</p>
+<p>From the same declaration the forge writes two more things: a grammar that an AI model follows while it writes in the language, and a printer that writes any sentence back in one standard form.</p>
+</div></section>
+
+<section id="judge"><div class="wrap prose">
+<span class="kicker">In a program</span>
+<h2>A program asks the court</h2>
+<p>A Haro program loads a declaration with <code>load</code> and asks its court to judge a text. An accepted text becomes a sentence, a value the program keeps and passes on. A refused text raises the court's refusal, which the program can catch and read.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>The program</b> judge.haro</figcaption>
+<pre>{{code:judge.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>{{out:judge}}</pre></div></figure>
+</div>
+<p>A sentence written in the program's own text is judged earlier still, when the program is compiled. Haro refuses to compile the statement, in the court's own words, and nothing of it runs.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>The program</b> literal.haro</figcaption>
+<pre>{{code:literal.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>{{out:literal}}</pre></div></figure>
+</div>
+</div></section>
+
+<section id="levels"><div class="wrap prose">
+<span class="kicker">The whole language</span>
+<h2>Three levels under one law</h2>
+<p>Haro is one language with three levels, and a team works at the level its task needs.</p>
+<div class="patches">
+<article class="patch c-gold"><div>
+<p class="tag">Level one</p>
+<h3>Declaring a language</h3>
+<p>A team writes the declaration of a language: its words, its sentences, its refusals and their reasons. Haro's own court judges the declaration.</p>
+</div></article>
+<article class="patch c-teal"><div>
+<p class="tag">Level two</p>
+<h3>Writing in a declared language</h3>
+<p>People and AI agents write sentences in the words of the domain. The language's court judges each one. A declared language describes and asks; it carries out no computation of its own.</p>
+</div></article>
+<article class="patch c-indigo"><div>
+<p class="tag">Level three</p>
+<h3>Computing</h3>
+<p>The general language: functions, classes, records, maps, exact numbers. Courts, tools and applications are written here, and a program reaches a declared language through its court.</p>
+</div></article>
+</div>
+<p>One law holds at the three levels. Everything is a declaration. Every declaration is judged. Anything that acts on the world outside passes through a door the program declared.</p>
+</div></section>
+
+<section id="opens"><div class="wrap prose">
+<span class="kicker">What it opens</span>
+<h2>A governed solution for any domain</h2>
+<p>Because a language is cheap to declare, each domain can have its own, and each language brings its court with it. The same method serves three sizes of work.</p>
+
+<h3>An application for a customer</h3>
+<p>The rules of a business are written once, as a language, by the people who know them. AI agents then build and change the application in that language, and the court refuses what the business forbids. Haro's own cases include small languages for a bank, a ledger, a clinic and a grants office.</p>
+
+<h3>A platform for developers</h3>
+<p>A platform is a language that governs one whole kind of work, for every application built on it.</p>
+<dl class="facts">
+<div><dt><a href="https://mayouni.github.io/zayn/">Zayn</a></dt><dd>governs user interfaces. A declaration names what a user is doing, and 123 rules kept as data refuse the rest. Zayn is declared in Haro, and a court made from that declaration judges its conformance suite.</dd></div>
+<div><dt>Vizzy</dt><dd>governs figures. A declaration says what a chart or a diagram shows and what each mark means, and a court refuses the declaration or the picture that breaks it.</dd></div>
+<div><dt><a href="https://mayouni.github.io/prosa/">Prosa</a></dt><dd>governs written text. A writing style is declared, and a court refuses, by name, every sentence the declaration forbids. Prosa is declared in Haro.</dd></div>
+</dl>
+
+<h3>A whole system</h3>
+<p>Harobanda, Softanza's operating system, declares each machine in a language declared in Haro. There the bounds of a program are kept by the system itself. <a href="mission.html#system">The mission page</a> says what that changes for AI agents.</p>
+</div></section>

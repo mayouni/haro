@@ -1,0 +1,17 @@
+record Invoice
+    tClient
+    dAmount
+end
+
+func Total(pvInvoices)
+    dSum = 0.00
+    for rInvoice in pvInvoices
+        dSum = dSum + rInvoice.dAmount
+    end
+    return dSum
+end
+
+vInvoices = [Invoice("ada", 12.50), Invoice("lin", 7.25)]
+print Total(vInvoices)
+print 7 / 2
+print 0.1 + 0.2

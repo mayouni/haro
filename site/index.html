@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haro: the language of languages, made for agentic programming</title>
+<meta name="description" content="Haro is a programming language made for the time when AI agents write the code. A team declares the language of its domain, and a court judges every sentence.">
+<meta property="og:title" content="Haro: the language of languages, made for agentic programming">
+<meta property="og:description" content="Haro is a programming language made for the time when AI agents write the code. A team declares the language of its domain, and a court judges every sentence.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/haro.css">
+<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" integrity="sha384-uM1noNYE/CZ850/UN582KeW4+niy2vfEk0BMgifpx7dqtIjC1Gzo+99zJRpR/vSZ" crossorigin="anonymous" data-audience="developer" data-projects="haro" defer></script>
+<script src="assets/haro.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>A Softanza language</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why</a><a href="languages.html">Languages</a><a href="refinement.html">Refinement</a><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">Book</a><a class="btn" href="start.html">Download</a></nav>
+</div></header>
+<div class="strip" aria-hidden="true"></div>
+<main id="main">
+<div class="hero">
+<img class="hero-img" src="assets/img/river.svg" width="1600" height="900" alt="A pirogue on the Niger River at Niamey, at low sun. A boatman stands at the stern with a pole, and two jars ride in the boat.">
+<div class="hero-panel">
+<span class="kicker">The language of languages</span>
+<h1><span>Agents write.</span> <span>A court judges.</span> <span>People govern.</span></h1>
+<p class="second">Haro is a programming language made for the time when AI agents write the code.</p>
+<div class="row"><a class="btn light" href="start.html">Download Haro 0.94</a><a class="btn clear" href="why.html">Why Haro</a></div>
+</div>
+</div>
+
+<section id="what"><div class="wrap prose">
+<span class="kicker">What Haro is</span>
+<h2>A language in which a team declares its own language</h2>
+<p class="lede">Haro is the programming language of the Softanza project. In Haro, a team declares the language of its own domain: the words it uses, the rules it follows and what it refuses.</p>
+<p>From that declaration Haro produces a court. A court is the program that judges every sentence written in the new language. A sentence the court accepts runs. A sentence it refuses comes back with the name of the rule it broke, in the words of the domain.</p>
+<p>So an AI agent writes inside the bounds that people declared, and people read what the agent wrote in a language they already speak.</p>
+
+<div class="patches">
+<article class="patch c-plum"><div>
+<p class="tag">Its position</p>
+<h3>Made for agentic programming</h3>
+<p>Agentic programming is software written by AI agents under the direction of people. Haro is one of the first programming languages designed for it, from the first line of its charter: one form for each construct, a refusal an agent can act on, and an answer within a fraction of a second.</p>
+<p class="more"><a href="why.html">Why Haro</a></p>
+</div></article>
+<article class="patch c-orange"><div>
+<p class="tag">Its paradigm</p>
+<h3>The first language built on refinement</h3>
+<p>In refinement-oriented programming, every change to a system is a refinement: a bounded proposal, judged against declared rules before it lands, signed by its author and reversible. Haro is the first programming language built on it.</p>
+<p class="more"><a href="refinement.html">Refinement in Haro</a></p>
+</div></article>
+<article class="patch c-river"><div>
+<p class="tag">Its reach</p>
+<h3>A language of languages</h3>
+<p>A bank, a clinic or a ministry declares its own language in Haro. So does a platform: Zayn, the language for user interfaces, and the machine language of the operating system Harobanda are both declared in Haro.</p>
+<p class="more"><a href="languages.html">Declare a language</a></p>
+</div></article>
+</div>
+</div></section>
+
+<section id="see"><div class="wrap prose">
+<span class="kicker">See it judge</span>
+<h2>A language, a sentence, a verdict</h2>
+<p>This file declares a small language for one decision of a business: who may approve a refund. Each part of it ends with its reason, because Haro asks every declaration to say why it exists.</p>
+<figure class="listing"><figcaption class="cap"><b>The declaration</b> refunds.haro</figcaption>
+<pre>DEFINE LANGUAGE refunds AS (
+  VERSION "1.0", GRAMMAR "1.0",
+  COURT "refunds_cases.json",
+  EXTENSION ".refund"
+) RATIONALE "Who may approve a refund, declared before anyone approves one"
+
+DEFINE MENU approvers AS (
+  WORDS [manager, director],
+  MESSAGE "A refund is approved by a manager or a director",
+  CODE "UNKNOWN_APPROVER"
+) RATIONALE "The two roles that may approve a refund"
+
+DEFINE DECLARATION refund AS (
+  VERB "REFUND",
+  SEATS [approver: approvers, note: text?]
+) RATIONALE "A refund and the role that approves it"</pre></figure>
+<p>A program loads the declaration and gives the court two sentences. The second names a role the language does not have.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>The program</b> judge.haro</figcaption>
+<pre>load "refunds.haro"
+
+sRule = refunds.Judge('DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"')
+print sRule
+
+try
+    sRule = refunds.Judge('DEFINE REFUND large AS (APPROVER intern) RATIONALE "over 100"')
+catch e
+    print e.Code()
+    print e.Message()
+end</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"
+UNKNOWN_APPROVER
+Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</pre></div></figure>
+</div>
+<p class="note">Run on Haro 0.94. Every program on this site is run by the site's build, and its answer is copied from that run.</p>
+</div></section>
+
+<div class="band"><div class="wrap">
+<span class="kicker">Haro and Harobanda</span>
+<h2>An AI agent governed by the machine it runs on</h2>
+<p>Harobanda is Softanza's operating system, built on Linux. Each machine is a short text file that says what the machine holds and what each program on it may do. The kernel, which is the core of an operating system, holds every program to that file.</p>
+<p>The language of that file is declared in Haro, and Haro's court judges a change to a machine as a refinement, before the change lands. With Harobanda, the bounds of an AI agent are kept by the system, beneath every application. Haro takes its name from Harobanda.</p>
+<div class="row"><a class="btn light" href="mission.html">Read the mission</a></div>
+</div></div>
+
+<section id="family"><div class="wrap prose">
+<span class="kicker">Built with Haro</span>
+<h2>One language under a family of projects</h2>
+<p>Haro is the runtime of every Softanza project, and the language several of them are declared in.</p>
+<dl class="facts">
+<div><dt><a href="https://mayouni.github.io/stzsite/">Softanza</a></dt><dd>The governed software platform of the AI age: one library and one engine that cover twenty-eight areas, from text and numbers to data, graphics and local AI models. It runs on Haro.</dd></div>
+<div><dt><a href="https://mayouni.github.io/harobanda/">Harobanda</a></dt><dd>The sovereign operating system. A machine is a declared text file, and its language is declared in Haro.</dd></div>
+<div><dt><a href="https://mayouni.github.io/zayn/">Zayn</a></dt><dd>The compilable language for user interfaces, governed by 123 rules kept as data. It is declared in Haro, and a court made from that declaration judges its conformance suite.</dd></div>
+<div><dt>Vizzy</dt><dd>The language that governs figures. A declaration says what a chart or a diagram shows and what each mark means, and a court refuses the picture that breaks it.</dd></div>
+<div><dt><a href="https://mayouni.github.io/prosa/">Prosa</a></dt><dd>The language that governs written text: a writing style is declared, and a court refuses, by name, every sentence the declaration forbids. It is declared in Haro.</dd></div>
+<div><dt><a href="https://mayouni.github.io/aicha-site/">Aicha</a></dt><dd>Softanza's governed AI agent: one small program and one folder of text, run by Haro.</dd></div>
+<div><dt><a href="https://mayouni.github.io/testoor-site/">Testoor</a></dt><dd>The testing framework for software that people and AI agents write together. It reads a Haro program itself.</dd></div>
+</dl>
+</div></section>
+
+<section id="story"><div class="wrap prose">
+<span class="kicker">The story</span>
+<h2>From a library written by hand to a language of its own</h2>
+<p>Haro's story begins with Softanza, a library designed from its first day for programming that reads like natural language and rests on declared knowledge. By the end of 2024 that library held 348,000 lines of code, written by hand by one author.</p>
+<p>Softanza was then rebuilt to be native to AI: agents write its code at every level, under its author's governance. That choice reached the programming language itself, and Haro is the result.</p>
+<div class="row"><a class="btn ghost" href="story.html">Read the story</a></div>
+</div></section>
+
+<section id="book"><div class="wrap prose">
+<span class="kicker">The book</span>
+<h2>The book of Haro is in writing</h2>
+<p>The book is the long form of this site: the language taught from its first program, the declaring of a language, refinement, and the story told in full. It is written for AYOUNI Press, beside the books of Softanza, Refinement, Zayn, Aicha and Testoor.</p>
+<div class="row"><a class="btn ghost" href="book.html">About the book</a></div>
+</div></section>
+
+<div class="band"><div class="wrap">
+<span class="kicker">Start</span>
+<h2>Haro 0.94 for Windows and Linux</h2>
+<p>One program, <code>haro</code>, in one archive of under two megabytes, with its SHA-256 sum. Haro is free software under the MIT licence.</p>
+<div class="row"><a class="btn light" href="start.html">Download and first program</a><a class="btn clear" href="https://github.com/mayouni/haro">The source on GitHub</a></div>
+</div></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-cols">
+<div>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b></a>
+<p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
+</div>
+<div><h2>This site</h2><ul><li><a href="why.html">Why</a></li><li><a href="languages.html">Languages</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">Book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul>
+<li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
+<li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>
+<li><a href="https://mayouni.github.io/stzsite/">Softanza</a></li>
+<li><a href="https://mayouni.github.io/harobanda/">Harobanda</a></li>
+<li><a href="https://mayouni.github.io/ayouni/">AYOUNI Press</a></li>
+<li><a href="https://mayouni.github.io/stzradar/">Softanza Radar</a></li>
+</ul></div>
+</div>
+<p class="legal">Haro is <a href="https://mayouni.github.io/stzsite/">a Softanza project</a>. &copy; 2020&ndash;<span class="year">2026</span> Mansour Ayouni. Released under the <a href="https://github.com/mayouni/haro/blob/main/LICENSE">MIT licence</a>.</p>
+</div></footer>
+</body>
+</html>

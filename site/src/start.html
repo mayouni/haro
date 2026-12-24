@@ -1,0 +1,71 @@
+title: Start with Haro: download Haro {{version}} and run a first program
+description: Download Haro {{version}} for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.
+nav: start
+kicker: Start
+h1: Start with Haro
+lede: Haro is one program. Download it, write a file, and run it. This page gives the download, a first program, and the way to the documents.
+---
+<section id="download"><div class="wrap prose">
+<span class="kicker">Download</span>
+<h2>Haro {{version}}, published on {{date}}</h2>
+<p>Each archive holds the <code>haro</code> program, its licence and the notices of the software it contains. Unpack it and put <code>haro</code> where your shell finds programs.</p>
+<dl class="facts">
+<div><dt>Windows, x86-64</dt><dd><a href="{{download}}/{{windows}}">{{windows}}</a><br>SHA-256 <code>{{windows_sha}}</code></dd></div>
+<div><dt>Linux, x86-64</dt><dd><a href="{{download}}/{{linux}}">{{linux}}</a><br>SHA-256 <code>{{linux_sha}}</code></dd></div>
+<div><dt>The release</dt><dd><a href="{{release_url}}">Its page on GitHub</a> holds both archives, their sums in one file, and what changed since the release before.</dd></div>
+<div><dt>The licence</dt><dd>Haro is free software under the <a href="{{repo}}/blob/main/LICENSE">MIT licence</a>.</dd></div>
+</dl>
+<p>Ask the program which Haro it is. It answers with its version and the commit it was built from:</p>
+<figure class="listing"><figcaption class="cap"><b>In a shell</b></figcaption>
+<pre>haro version</pre></figure>
+</div></section>
+
+<section id="first"><div class="wrap prose">
+<span class="kicker">A first program</span>
+<h2>Write a file and run it</h2>
+<p>A Haro program is a text file whose name ends with <code>.haro</code>. This one defines a function and prints what it returns. The name <code>ptName</code> says two things by its letters: <code>p</code> marks a parameter, and <code>t</code> says it holds a text.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> hello.haro</figcaption>
+<pre>{{code:hello.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>haro hello.haro</b></div>
+<pre>{{out:hello}}</pre></div></figure>
+</div>
+</div></section>
+
+<section id="commands"><div class="wrap prose">
+<span class="kicker">The commands</span>
+<h2>Run, check, and ask for the facts</h2>
+<dl class="facts">
+<div><dt><code>haro prog.haro</code></dt><dd>runs a program.</dd></div>
+<div><dt><code>haro check prog.haro</code></dt><dd>reads a program without running it and names what the run would refuse, at its line. It ends with 1 when it counts an error.</dd></div>
+<div><dt><code>haro check --facts prog.haro</code></dt><dd>prints one record for each function, as JSON: its lines, its calls, and its first effect outside the program.</dd></div>
+<div><dt><code>haro fmt prog.haro</code></dt><dd>prints the program with the indentation of each line set by its place in the program.</dd></div>
+<div><dt><code>haro version</code></dt><dd>says which Haro this is, and the commit it was built from.</dd></div>
+</dl>
+</div></section>
+
+<section id="declare"><div class="wrap prose">
+<span class="kicker">A language of your own</span>
+<h2>Declare a language and judge with it</h2>
+<p>A program that loads a declaration needs Haro's forge, the part of Haro that makes a court from a declaration. The forge is in the folder <code>spike</code> of the repository. Copy the repository, and give the path of that folder in the variable <code>HARO_HOME</code>:</p>
+<figure class="listing"><figcaption class="cap"><b>In a shell</b></figcaption>
+<pre>git clone {{repo}}
+export HARO_HOME=$PWD/haro/spike
+cd haro/site/examples
+haro judge.haro</pre></figure>
+<p>In PowerShell the second line is <code>$env:HARO_HOME = "$PWD\haro\spike"</code>. The page on <a href="languages.html">declaring a language</a> shows the declaration and the program that the last line runs.</p>
+</div></section>
+
+<section id="read"><div class="wrap prose">
+<span class="kicker">Read further</span>
+<h2>The documents of the language</h2>
+<p>Haro's design is public, with its decisions numbered and its findings measured.</p>
+<dl class="facts">
+<div><dt><a href="{{repo}}#readme">The README</a></dt><dd>what is where, and how to build Haro from its source.</dd></div>
+<div><dt><a href="{{repo}}/blob/main/doc/CHARTER.md">The charter</a></dt><dd>the design of the language and its decisions, D1 to {{last_decision}}.</dd></div>
+<div><dt><a href="{{repo}}/blob/main/doc/PRINCIPLES.md">The principles</a></dt><dd>each founding rule, with the lesson it comes from.</dd></div>
+<div><dt><a href="{{repo}}/blob/main/doc/TYPES.md">The types</a> and <a href="{{repo}}/blob/main/doc/NUMBERS.md">the numbers</a></dt><dd>the letter of each type, exact decimals, floats and integers.</dd></div>
+<div><dt><a href="{{repo}}/blob/main/doc/DOORS.md">The doors</a></dt><dd>how a program declares the folders, the peers and the commands it may use.</dd></div>
+</dl>
+<div class="row"><a class="btn ghost" href="why.html">Why Haro</a><a class="btn ghost" href="book.html">The book of Haro</a></div>
+</div></section>

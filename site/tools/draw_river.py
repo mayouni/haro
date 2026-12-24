@@ -1,0 +1,336 @@
+"""Draws the picture of Haro's site: a pirogue on the Niger River at Niamey, at low sun.
+
+Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge
+across the Niger River at Niamey. The picture is drawn here, shape by shape, in the manner of the
+AYOUNI book covers: a thick dark outline around patches of flat colour. Nothing is traced or
+taken from another picture, so the file it writes is this project's own.
+
+    python -I site/tools/draw_river.py            writes site/assets/img/river.svg and mark.svg
+
+The same seed gives the same file, byte for byte.
+"""
+import math
+import os
+import random
+
+W, H = 1600, 900
+HORIZON = 430
+SUN = (1130, 388)
+INK = "#17140f"
+
+SKY = [
+    ["#232a63", "#3a2a70", "#6b2a7a"],
+    ["#6b2a7a", "#8f3566", "#b4491a"],
+    ["#b4491a", "#d9772b", "#e0a12e"],
+    ["#e0a12e", "#f0c766", "#f3d28a"],
+]
+WATER = [
+    ["#5fb6bc", "#2f8c99", "#1f7a8c"],
+    ["#2f8c99", "#1f7a8c", "#0e6b78"],
+    ["#1f7a8c", "#0e6b78", "#0e5a6b"],
+    ["#0e6b78", "#0e5a6b", "#0a3f4c"],
+    ["#0e5a6b", "#0a3f4c", "#232a63"],
+    ["#0a3f4c", "#232a63", "#0e5a6b"],
+    ["#0a3f4c", "#232a63", "#1b2150"],
+]
+GLOW = ["#f0c766", "#e0a12e", "#d9772b", "#f3d28a"]
+HULL = ["#b4491a", "#e0a12e", "#f6ecd6", "#232a63", "#2f8c99", "#6b2a7a", "#d9772b", "#f0c766"]
+
+
+def pts(points):
+    return " ".join("%.1f,%.1f" % p for p in points)
+
+
+def poly(points, fill, width=5, extra=""):
+    return ('<polygon points="%s" fill="%s" stroke="%s" stroke-width="%s" stroke-linejoin="round"%s/>'
+            % (pts(points), fill, INK, width, extra))
+
+
+def line(points, width, colour=INK, cap="round"):
+    return ('<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="%s" '
+            'stroke-linejoin="round"/>' % (pts(points), colour, width, cap))
+
+
+def bezier(p0, p1, p2, t):
+    u = 1 - t
+    return (u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
+            u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1])
+
+
+def sky(rng, out):
+    cols, rows = 15, 5
+    x0, x1, y0, y1 = -30, W + 30, -30, HORIZON + 6
+    grid = []
+    for r in range(rows + 1):
+        row = []
+        for c in range(cols + 1):
+            x = x0 + (x1 - x0) * c / cols
+            y = y0 + (y1 - y0) * r / rows
+            if 0 < c < cols:
+                x += rng.uniform(-26, 26)
+            if 0 < r < rows:
+                y += rng.uniform(-22, 22)
+            row.append((x, y))
+        grid.append(row)
+    for r in range(rows):
+        for c in range(cols):
+            a, b, d, e = grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]
+
+            def colour():
+                band = min(3, r * 4 // rows + (1 if r == rows - 1 else 0))
+                roll = rng.random()
+                if roll < 0.16 and band > 0:
+                    band -= 1
+                elif roll > 0.86 and band < 3:
+                    band += 1
+                return rng.choice(SKY[band])
+
+            kind = rng.random()
+            if kind < 0.45:
+                out.append(poly([a, b, d, e], colour()))
+            elif kind < 0.72:
+                out.append(poly([a, b, d], colour()))
+                out.append(poly([a, d, e], colour()))
+            else:
+                out.append(poly([a, b, e], colour()))
+                out.append(poly([b, d, e], colour()))
+
+
+def sun(out):
+    cx, cy = SUN
+    out.append('<g clip-path="url(#above)">')
+    n = 14
+    for i in range(n):
+        a0 = 2 * math.pi * i / n
+        a1 = 2 * math.pi * (i + 1) / n
+        ring = [(cx + 122 * math.cos(a0), cy + 122 * math.sin(a0)),
+                (cx + 122 * math.cos(a1), cy + 122 * math.sin(a1)),
+                (cx + 84 * math.cos(a1), cy + 84 * math.sin(a1)),
+                (cx + 84 * math.cos(a0), cy + 84 * math.sin(a0))]
+        out.append(poly(ring, "#d9772b" if i % 2 else "#e0a12e", 4))
+    out.append('<circle cx="%d" cy="%d" r="84" fill="#f0c766" stroke="%s" stroke-width="5"/>' % (cx, cy, INK))
+    out.append('<circle cx="%d" cy="%d" r="50" fill="#f6ecd6" stroke="%s" stroke-width="5"/>' % (cx, cy, INK))
+    out.append('</g>')
+
+
+def bank(rng, out):
+    # the far bank: a low band of greens, two houses, acacias and palms
+    top = []
+    x = -30
+    while x <= W + 30:
+        top.append((x, HORIZON - 12 - rng.uniform(0, 16)))
+        x += rng.uniform(80, 150)
+    cuts = list(range(len(top) - 1))
+    greens = ["#1f4d3a", "#2c6638", "#274f2d", "#3f7350"]
+    for i in cuts:
+        a, b = top[i], top[i + 1]
+        out.append(poly([a, b, (b[0], HORIZON + 8), (a[0], HORIZON + 8)], rng.choice(greens), 4))
+
+    def acacia(x, h, rx):
+        base = HORIZON - 16
+        out.append(line([(x, base), (x - 4, base - h * 0.55), (x - 16, base - h)], 7))
+        out.append(line([(x - 4, base - h * 0.55), (x + 16, base - h)], 6))
+        out.append('<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="#2c6638" stroke="%s" stroke-width="5"/>'
+                   % (x, base - h - 6, rx, int(rx * 0.3), INK))
+        out.append('<ellipse cx="%d" cy="%d" rx="%d" ry="%d" fill="#3f7350" stroke="%s" stroke-width="3"/>'
+                   % (x - rx * 0.3, base - h - 9, int(rx * 0.42), int(rx * 0.14), INK))
+
+    def palm(x, h, lean):
+        base = HORIZON - 16
+        topx, topy = x + lean, base - h
+        out.append(line([(x, base), (x + lean * 0.35, base - h * 0.5), (topx, topy)], 7))
+        for ang in (-150, -115, -80, -45, -10, 200):
+            rad = math.radians(ang)
+            tip = (topx + 46 * math.cos(rad), topy + 46 * math.sin(rad) + 10)
+            mid = (topx + 26 * math.cos(rad), topy + 26 * math.sin(rad) - 6)
+            out.append(line([(topx, topy), mid, tip], 6, "#1f4d3a"))
+        out.append('<circle cx="%.1f" cy="%.1f" r="7" fill="#b4491a" stroke="%s" stroke-width="3"/>' % (topx, topy, INK))
+
+    def house(x, w, wall):
+        base = HORIZON - 12
+        out.append(poly([(x, base), (x, base - 30), (x + w, base - 30), (x + w, base)], wall, 4))
+        out.append(poly([(x - 8, base - 30), (x + w / 2, base - 56), (x + w + 8, base - 30)], "#b4491a", 4))
+        out.append(poly([(x + w * 0.4, base), (x + w * 0.4, base - 18), (x + w * 0.62, base - 18), (x + w * 0.62, base)],
+                        "#232a63", 3))
+
+    acacia(150, 62, 58)
+    house(262, 54, "#f6ecd6")
+    house(334, 44, "#e0a12e")
+    acacia(452, 48, 44)
+    palm(640, 92, 10)
+    palm(700, 74, -8)
+    acacia(880, 40, 38)
+    palm(1392, 84, 9)
+    acacia(1506, 58, 54)
+
+
+def wave(level, x, depth, phase):
+    amp = 3 + depth * 2.1
+    return level + amp * math.sin(phase + x / (70 + depth * 16)) + 0.4 * amp * math.sin(1.7 * phase + x / 31.0)
+
+
+def water(rng, out):
+    levels = [HORIZON, 462, 500, 546, 604, 676, 764, H + 40]
+    phases = [rng.uniform(0, 6.28) for _ in levels]
+
+    def edge(i, xa, xb):
+        if i == 0:
+            return [(xa, HORIZON), (xb, HORIZON)]
+        if i == len(levels) - 1:
+            return [(xa, H + 40), (xb, H + 40)]
+        steps = max(2, int(abs(xb - xa) / 18))
+        return [(xa + (xb - xa) * k / steps, wave(levels[i], xa + (xb - xa) * k / steps, i, phases[i]))
+                for k in range(steps + 1)]
+
+    for band in range(len(levels) - 1):
+        spacing = 96 + band * 30
+        x = -40 - rng.uniform(0, spacing)
+        slant = rng.uniform(-18, 18)
+        while x < W + 40:
+            step = spacing * rng.uniform(0.7, 1.35)
+            nxt = x + step
+            nslant = rng.uniform(-22, 22)
+            top = edge(band, x, nxt)
+            bottom = edge(band + 1, x + slant, nxt + nslant)
+            centre = (x + nxt) / 2
+            reach = 64 + band * 15
+            if band < 5 and abs(centre - SUN[0]) < reach and rng.random() < 0.96 - band * 0.08:
+                fill = rng.choice(GLOW)
+            else:
+                fill = rng.choice(WATER[band])
+            out.append(poly(top + bottom[::-1], fill, 4))
+            x, slant = nxt, nslant
+
+
+def pirogue(rng, out):
+    bow, stern = (800, 590), (1496, 576)
+    top_c, bottom_c = (1140, 676), (1140, 800)
+
+    # what it carries: two jars and a bundle, behind the near side
+    def jar(cx, base, rx, ry, fill, band):
+        body = []
+        for k in range(25):
+            a = math.pi * 2 * k / 24
+            body.append((cx + rx * math.cos(a) * (1 - 0.12 * math.sin(a)), base - ry + ry * math.sin(a)))
+        out.append(poly(body, fill, 5))
+        out.append(poly([(cx - rx * 0.86, base - ry * 1.12), (cx + rx * 0.86, base - ry * 1.12),
+                         (cx + rx * 0.9, base - ry * 0.82), (cx - rx * 0.9, base - ry * 0.82)], band, 4))
+        out.append(poly([(cx - rx * 0.42, base - ry * 2.24), (cx + rx * 0.42, base - ry * 2.24),
+                         (cx + rx * 0.34, base - ry * 1.9), (cx - rx * 0.34, base - ry * 1.9)], band, 4))
+        zig = []
+        n = 8
+        for k in range(n + 1):
+            zig.append((cx - rx * 0.8 + 1.6 * rx * k / n, base - ry * (0.62 if k % 2 else 0.36)))
+        out.append(line(zig, 4))
+
+    jar(1024, 652, 46, 42, "#d9772b", "#f6ecd6")
+    jar(1124, 660, 40, 38, "#2f8c99", "#f0c766")
+    out.append(poly([(1176, 676), (1188, 612), (1250, 606), (1268, 676)], "#f6ecd6", 5))
+    out.append(line([(1192, 634), (1262, 630)], 4))
+    out.append(line([(1222, 608), (1224, 676)], 4))
+
+    # the boatman, standing at the stern with the pole
+    bx = 1362
+    out.append(poly([(bx - 26, 506), (bx - 8, 500), (bx - 16, 634), (bx - 52, 634)], "#f6ecd6", 5))
+    out.append(poly([(bx - 8, 500), (bx + 12, 500), (bx + 10, 634), (bx - 16, 634)], "#232a63", 5))
+    out.append(poly([(bx + 12, 500), (bx + 30, 508), (bx + 52, 634), (bx + 10, 634)], "#f6ecd6", 5))
+    out.append(poly([(bx - 40, 588), (bx - 20, 586), (bx - 22, 628), (bx - 46, 630)], "#e0a12e", 4))
+    out.append(poly([(bx + 24, 590), (bx + 40, 592), (bx + 46, 632), (bx + 20, 630)], "#b4491a", 4))
+    out.append(poly([(bx - 9, 500), (bx + 1, 532), (bx + 12, 500)], "#f0c766", 4))
+    out.append('<circle cx="%d" cy="476" r="22" fill="#4a2e1b" stroke="%s" stroke-width="5"/>' % (bx, INK))
+    out.append(poly([(bx - 27, 470), (bx - 22, 448), (bx - 2, 438), (bx + 20, 444), (bx + 28, 466), (bx + 4, 458)],
+                    "#f6ecd6", 5))
+    out.append(poly([(bx + 20, 444), (bx + 40, 452), (bx + 30, 480), (bx + 28, 466)], "#f6ecd6", 4))
+    pole = [(1238, 408), (1450, 778)]
+    out.append(line(pole, 12))
+    out.append(line(pole, 5, "#d9772b"))
+    for shoulder, hand in (((bx - 22, 512), (1308, 530)), ((bx + 26, 514), (1336, 579))):
+        out.append(line([shoulder, hand], 19))
+        out.append(line([shoulder, hand], 10, "#4a2e1b"))
+
+    # the near side of the hull, in patches
+    cuts = [0.0]
+    while cuts[-1] < 1.0:
+        cuts.append(min(1.0, cuts[-1] + rng.uniform(0.07, 0.12)))
+    if cuts[-1] - cuts[-2] < 0.05:
+        cuts.pop(-2)
+    last = None
+    for i in range(len(cuts) - 1):
+        t0, t1 = cuts[i], cuts[i + 1]
+        n = 8
+        top = [bezier(bow, top_c, stern, t0 + (t1 - t0) * k / n) for k in range(n + 1)]
+        bottom = [bezier(bow, bottom_c, stern, t0 + (t1 - t0) * k / n) for k in range(n + 1)]
+        fill = rng.choice([c for c in HULL if c != last])
+        last = fill
+        shape = top + bottom[::-1]
+        out.append(poly(shape, fill, 6))
+        roll = rng.random()
+        if roll < 0.3:
+            out.append('<polygon points="%s" fill="url(#dots)" stroke="none"/>' % pts(shape))
+        elif roll < 0.55:
+            out.append('<polygon points="%s" fill="url(#stripes)" stroke="none"/>' % pts(shape))
+    rim = [bezier(bow, top_c, stern, k / 40) for k in range(41)]
+    out.append(line(rim, 9))
+
+    # the water at the hull
+    for x0, y0, w in ((880, 722, 92), (1040, 748, 120), (1226, 750, 110), (1384, 726, 84), (746, 664, 60), (1500, 650, 64)):
+        out.append(line([(x0, y0), (x0 + w * 0.25, y0 - 7), (x0 + w * 0.5, y0), (x0 + w * 0.75, y0 - 7), (x0 + w, y0)],
+                        5, "#f6ecd6"))
+
+
+def birds(out):
+    for x, y, s in ((330, 150, 1.0), (404, 118, 0.8), (262, 206, 0.7), (468, 176, 0.6)):
+        out.append(line([(x - 22 * s, y - 6 * s), (x - 9 * s, y - 13 * s), (x, y), (x + 9 * s, y - 13 * s),
+                         (x + 22 * s, y - 6 * s)], 5))
+
+
+def river_svg():
+    rng = random.Random(2026)
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" role="img" '
+           'aria-labelledby="river-title" preserveAspectRatio="xMidYMid slice">' % (W, H),
+           '<title id="river-title">A pirogue on the Niger River at Niamey, at low sun: a boatman stands at '
+           'the stern with a pole, two jars and a bundle ride in the boat, and the far bank carries houses, '
+           'acacias and palms</title>',
+           '<defs>',
+           '<clipPath id="above"><rect x="0" y="0" width="%d" height="%d"/></clipPath>' % (W, HORIZON),
+           '<clipPath id="frame"><rect x="0" y="0" width="%d" height="%d"/></clipPath>' % (W, H),
+           '<pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">'
+           '<circle cx="4" cy="4" r="2.2" fill="%s"/><circle cx="12" cy="12" r="2.2" fill="%s"/></pattern>' % (INK, INK),
+           '<pattern id="stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">'
+           '<rect x="0" y="0" width="4" height="14" fill="%s"/></pattern>' % INK,
+           '</defs>',
+           '<g clip-path="url(#frame)">',
+           '<rect x="0" y="0" width="%d" height="%d" fill="#0e5a6b"/>' % (W, H)]
+    sky(rng, out)
+    sun(out)
+    birds(out)
+    water(rng, out)
+    bank(rng, out)
+    pirogue(rng, out)
+    out.append('</g></svg>')
+    return "\n".join(out) + "\n"
+
+
+def mark_svg():
+    # the mark: the letter H, its bar a wave of the river
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">\n'
+        '<rect x="3" y="3" width="58" height="58" rx="13" fill="#0e5a6b" stroke="#17140f" stroke-width="4"/>\n'
+        '<path d="M19 15v34M45 15v34" stroke="#f6ecd6" stroke-width="7" stroke-linecap="round" fill="none"/>\n'
+        '<path d="M19 33c5-7 8-7 13 0s8 7 13 0" stroke="#f0c766" stroke-width="6" stroke-linecap="round" fill="none"/>\n'
+        '</svg>\n'
+    )
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    img = os.path.join(here, "..", "assets", "img")
+    os.makedirs(img, exist_ok=True)
+    for name, text in (("river.svg", river_svg()), ("mark.svg", mark_svg())):
+        with open(os.path.join(img, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print("wrote", name, len(text), "bytes")
+
+
+if __name__ == "__main__":
+    main()

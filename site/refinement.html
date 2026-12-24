@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refinement-oriented programming in Haro: every change is a refinement</title>
+<meta name="description" content="Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. Haro is the first language built on it.">
+<meta property="og:title" content="Refinement-oriented programming in Haro: every change is a refinement">
+<meta property="og:description" content="Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. Haro is the first language built on it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/haro.css">
+<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" integrity="sha384-uM1noNYE/CZ850/UN582KeW4+niy2vfEk0BMgifpx7dqtIjC1Gzo+99zJRpR/vSZ" crossorigin="anonymous" data-audience="developer" data-projects="haro" defer></script>
+<script src="assets/haro.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>A Softanza language</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why</a><a href="languages.html">Languages</a><a href="refinement.html" aria-current="page">Refinement</a><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">Book</a><a class="btn" href="start.html">Download</a></nav>
+</div></header>
+<div class="strip" aria-hidden="true"></div>
+<main id="main">
+<div class="page-head"><div class="wrap"><div><span class="kicker">Refinement-oriented programming</span><h1>Every change is a refinement</h1><p class="lede">When AI agents write the code, the question that matters is which changes may land. Refinement-oriented programming governs the change itself, and Haro is the first programming language built on it.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
+<section id="what"><div class="wrap prose">
+<span class="kicker">The paradigm</span>
+<h2>What a refinement is</h2>
+<p>Refinement-oriented programming is set out in <a href="https://mayouni.github.io/ayouni/books/refinement/en/">the book of Refinement</a>, titled <cite>Refinement-Oriented Programming</cite>, the second of the AYOUNI books. Its unit is the refinement, which the book defines in one sentence:</p>
+<blockquote class="quote"><p>A refinement is a typed, bounded change to a declared point in a system, validated against declared rules before it lands, attributed to its author, aware of everything it affects, and reversible by construction.</p>
+<cite>Mansour Ayouni, Refinement-Oriented Programming</cite></blockquote>
+<p>A commit records that some text changed. A refinement says which declared point changes, from what value to what value, who asks, and why. It is judged before it lands, and its inverse is known before it lands.</p>
+<p>Haro takes the paradigm into the language. Every named thing in a declaration is a point that a refinement can target. The language decides where the points are, so the bounds of a change come with the language.</p>
+</div></section>
+
+<section id="sentence"><div class="wrap prose">
+<span class="kicker">In Haro</span>
+<h2>A refinement is a sentence</h2>
+<p>A refinement is written as a sentence of a declared language, so a court judges it like any other sentence. This one proposes that a service of a machine restart when it stops. The author of the proposal is Aicha, Softanza's AI agent, and its posture says so: <code>llm</code> is the posture of a proposal composed by an AI model.</p>
+<figure class="listing"><figcaption class="cap"><b>A proposal by an AI agent</b> proposal_model.rfn</figcaption>
+<pre>DEFINE REFINE keep_hello_alive AS (
+  TARGET "hello.RESTART", KIND knob,
+  FROM "never", TO "always",
+  AUTHOR "aicha", POSTURE llm,
+  REASON "the hello world should come back when it exits, so the box always answers"
+) RATIONALE "A restart policy is a knob; a model may propose it and a trusted actor may commit it"</pre></figure>
+<p>The sentence names its target, the value it expects to find, the value it asks for, its author and its reason. It computes nothing: a refinement states a change, and the gate does the rest.</p>
+</div></section>
+
+<section id="gate"><div class="wrap prose">
+<span class="kicker">The gate</span>
+<h2>One gate with five stages</h2>
+<p>Every refinement passes one gate before it lands. The gate has five stages, in this order.</p>
+<ol>
+<li><b>Structural.</b> The text to refine is a sentence of its language. The language's own court says so.</li>
+<li><b>Constraint.</b> The target is a point the language declares, it holds the value the proposal expects, and the new value has the form and the bounds of that point.</li>
+<li><b>Derivation.</b> With the change made, the whole text still satisfies every rule of the language.</li>
+<li><b>Governance.</b> The proposal names its author and its reason.</li>
+<li><b>Trust.</b> The author's posture is at or above the floor the point declares. There are four postures: <code>llm</code>, <code>sandboxed</code>, <code>external</code> and <code>trusted</code>.</li>
+</ol>
+<p>The machine language declares <code>external</code> as the floor of a service's restart. The agent's proposal is below that floor, and the gate refuses it at the fifth stage. The refusal is one line for a person and one record for a program, with the reason and the next step.</p>
+<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers the agent's proposal</b></div>
+<pre>machine (line 1): trust: posture :llm below the required floor :external for 'hello.RESTART'
+
+code   TRUST_FLOOR
+why    the point's floor is declared by the language (REFINE's FLOOR; trusted when none is declared): a proposal below it is refused by construction, not by convention
+todo   an actor of posture :external or above may propose the same change; or lower the point's floor in the language's REFINE</pre></div></figure>
+<p>A person takes the same proposal and signs it. Only the author and the posture change.</p>
+<figure class="listing"><figcaption class="cap"><b>The same proposal, signed by a person</b> proposal_person.rfn</figcaption>
+<pre>DEFINE REFINE keep_hello_alive AS (
+  TARGET "hello.RESTART", KIND knob,
+  FROM "never", TO "always",
+  AUTHOR "mansour", POSTURE trusted,
+  REASON "the hello world should come back when it exits, so the box always answers"
+) RATIONALE "A restart policy is a knob; a trusted actor commits what the model proposed"</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers</b></div>
+<pre>admitted: hello.RESTART never -&gt; always [trusted] (structural + constraint + derivation + governance + trust passed); inverse in hello.machine.revert.rfn
+
+line 49, before:  RESTART never,
+line 49, after:   RESTART always,</pre></div></figure>
+<p>One value of the machine's file changed, and nothing else. Before the change landed, the gate wrote its inverse, as a refinement of its own:</p>
+<figure class="listing"><div class="answer"><div class="cap"><b>The inverse, computed first</b> hello.machine.revert.rfn</div>
+<pre>DEFINE REFINE revert_of_keep_hello_alive AS (
+  TARGET "hello.RESTART", KIND knob,
+  FROM "always", TO "never",
+  AUTHOR "mansour", POSTURE trusted,
+  REASON "the inverse of keep_hello_alive, computed before it landed"
+) RATIONALE "A revert is its own event; nothing is erased"</pre></div></figure>
+<p class="note">Both answers are from Haro 0.94: the court of the machine language, made by Haro's forge, judging a copy of a machine file of Harobanda.</p>
+</div></section>
+
+<section id="agents"><div class="wrap prose">
+<span class="kicker">For AI agents</span>
+<h2>The agent proposes, and a person commits</h2>
+<p>A refinement gives an AI agent a way to write that is safe to hand over. The agent changes no text freely. It proposes a change against a declared point, the gate judges the proposal, and an actor with the required trust commits it.</p>
+<div class="patches">
+<article class="patch c-plum"><div>
+<h3>Bounded</h3>
+<p>A proposal targets one declared point, and the point says which values it takes.</p>
+</div></article>
+<article class="patch c-orange"><div>
+<h3>Signed</h3>
+<p>Each refinement carries its author, its posture and its reason. The history of a system is the list of its refinements.</p>
+</div></article>
+<article class="patch c-river"><div>
+<h3>Reversible</h3>
+<p>The inverse is computed before the change lands. A revert is an event of its own, and nothing is erased.</p>
+</div></article>
+</div>
+</div></section>
+
+<section id="levels"><div class="wrap prose">
+<span class="kicker">Its reach</span>
+<h2>The same gate, from a value to a program</h2>
+<p>The example above refines a value in a declared text. Haro's tools apply the same five stages to the source of a program: the program marks a point, such as a parameter or the body of a function, and a refinement against that point passes the same gate, with its inverse computed first.</p>
+<p>So one model of change holds for a declared text and for the code of a program. A reader who has learned to read one refinement can read them all.</p>
+<div class="row"><a class="btn ghost" href="https://mayouni.github.io/ayouni/books/refinement/en/">Read the book of Refinement</a></div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-cols">
+<div>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b></a>
+<p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
+</div>
+<div><h2>This site</h2><ul><li><a href="why.html">Why</a></li><li><a href="languages.html">Languages</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">Book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul>
+<li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
+<li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>
+<li><a href="https://mayouni.github.io/stzsite/">Softanza</a></li>
+<li><a href="https://mayouni.github.io/harobanda/">Harobanda</a></li>
+<li><a href="https://mayouni.github.io/ayouni/">AYOUNI Press</a></li>
+<li><a href="https://mayouni.github.io/stzradar/">Softanza Radar</a></li>
+</ul></div>
+</div>
+<p class="legal">Haro is <a href="https://mayouni.github.io/stzsite/">a Softanza project</a>. &copy; 2020&ndash;<span class="year">2026</span> Mansour Ayouni. Released under the <a href="https://github.com/mayouni/haro/blob/main/LICENSE">MIT licence</a>.</p>
+</div></footer>
+</body>
+</html>

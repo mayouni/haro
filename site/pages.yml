@@ -1,0 +1,49 @@
+# site -- publishes site/, Haro's public site, to GitHub Pages: https://mayouni.github.io/haro/
+#
+# This file is kept in site/ and publishes nothing from here. The site is published when the author
+# says so: this file is then copied to .github/workflows/pages.yml, and Pages is switched on for the
+# repository with GitHub Actions as its source.
+#
+# Only what a browser loads is served: the built pages, llms.txt and assets/. The pages' sources, the
+# examples and the tools stay in the repository. Every page links to the others relatively, so the
+# site works under the /haro/ path as it does from the folder.
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The build and its checks; the year in the foot is the year of this run
+        run: python3 -I site/tools/build.py
+      - name: Only what a browser loads
+        run: |
+          mkdir _site
+          cp site/*.html site/llms.txt _site/
+          cp -r site/assets _site/assets
+          touch _site/.nojekyll
+          echo "$(find _site -type f | wc -l) files published"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

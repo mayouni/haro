@@ -32,7 +32,7 @@ before its code, and every protection is switched off in turn to show the court 
 
     CLAUDE.md        the brief, and what is where
     doc/             the design documents:
-      CHARTER.md       the charter: the alphabet, the decisions (D1-D118), the amendments
+      CHARTER.md       the charter: the alphabet, the decisions (D1-D119), the amendments
       PRINCIPLES.md    the founding principles;  GRAMMAR-SKETCH.md  the first grammar
       TYPES.md         Haro's types, rung by rung;  NUMBERS.md  its numbers;  SG1.md  the system grain
       PROOF.md         proof in Haro: the court is the kernel, three verdicts, the order of its rungs
@@ -44,5 +44,6 @@ before its code, and every protection is switched off in turn to show the court 
     spike/           the meta-court, the forge, the courts, each rung's fixtures and grammar
     study/           the measurements behind the memos
     release/         the release builds, their licence and their acceptance
+    site/            the public site: its pages, its picture, and the build that runs every example and checks every page
 
 Haro is a Softanza project: https://mayouni.github.io/stzsite/

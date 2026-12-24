@@ -1,0 +1,71 @@
+title: The mission of Haro: software that AI agents write and people govern
+description: Haro's mission is to make software written by AI agents governable by the people it serves, from the machine to the application, on foundations the project owns.
+nav: mission
+kicker: The strategic mission
+h1: Governed software, from the machine to the application
+lede: Haro's mission is to make the software that AI agents write governable by the people it serves: at every level, in any domain, and on foundations the project owns.
+---
+<section id="mission"><div class="wrap prose">
+<span class="kicker">The mission</span>
+<h2>Three commitments</h2>
+<p>An organisation that lets AI agents build its software keeps one duty for itself: to decide what that software may do. Haro exists so that this decision is written once, in words the organisation can read, and is then kept by the machine.</p>
+<div class="patches">
+<article class="patch c-indigo"><div>
+<h3>Govern at every level</h3>
+<p>The same law holds for a machine, for a program and for a sentence of a business: a declaration, a court, a named refusal.</p>
+<p class="more"><a href="#system">At the level of the system</a></p>
+</div></article>
+<article class="patch c-gold"><div>
+<h3>Serve any domain</h3>
+<p>Each domain declares its own language, and the language brings its court with it, for an application or for a whole platform.</p>
+<p class="more"><a href="#domains">For any domain</a></p>
+</div></article>
+<article class="patch c-river"><div>
+<h3>Own the foundations</h3>
+<p>Haro runs on its own virtual machine, with its own compiler and parser, and it is free software.</p>
+<p class="more"><a href="#own">Foundations of its own</a></p>
+</div></article>
+</div>
+</div></section>
+
+<div class="band" id="system"><div class="wrap">
+<span class="kicker">Haro and Harobanda</span>
+<h2>Agents governed at the level of the system</h2>
+<p>An AI agent is often governed inside the application that runs it: by its instructions, by a filter on what it writes, by a list of tools it may call. That protection lasts as long as the application behaves.</p>
+<p><a href="https://mayouni.github.io/harobanda/">Harobanda</a> is Softanza's operating system, built on Linux. Each machine is a short text file that says what the machine holds and what each program on it may do. The kernel, the core of an operating system, holds every program to that file, and the machine has no shell, no installer and no login.</p>
+<p>Haro is the language of Harobanda. The language of a machine's file is declared in Haro, a change to a machine is a refinement that Haro's court judges before it lands, and a Haro program declares the folders, the network peers and the commands it may use. So the bounds of an AI agent are written in a text a person can read, and they are kept by the system, beneath every application.</p>
+<p>That is the difference between governing an application and governing a system. The protection of an application is code, which an agent may change. The bounds of a machine are held by the kernel, outside the agent's reach.</p>
+</div></div>
+
+<section id="domains"><div class="wrap prose">
+<span class="kicker">For any domain</span>
+<h2>A governed solution wherever there are rules</h2>
+<p>Haro is a language of languages: a team declares the language of its domain, and Haro makes the court that judges it. That opens the same way of building to three sizes of work.</p>
+<ul>
+<li><b>Applications for a customer.</b> A bank, a clinic or a public service writes its rules once, as a language. AI agents build the application in that language, and the court refuses what the rules forbid.</li>
+<li><b>Platforms for developers.</b> A language governs one whole kind of work for everything built on it: Zayn for user interfaces, Vizzy for figures, Prosa for written text.</li>
+<li><b>Systems.</b> Harobanda declares a machine, and Softanza's library and engine give every one of these languages the same twenty-eight areas of computing to stand on.</li>
+</ul>
+<div class="row"><a class="btn ghost" href="languages.html">How a language is declared</a></div>
+</div></section>
+
+<section id="own"><div class="wrap prose">
+<span class="kicker">Independence</span>
+<h2>Foundations of its own</h2>
+<p>A project that asks organisations to trust it with their rules has to answer for every layer beneath those rules. Haro holds its own.</p>
+<dl class="facts">
+<div><dt>Its own runtime</dt><dd>Haro runs on its own virtual machine, <code>haro</code>, with its own compiler. Since version 0.93 its own parser reads every Haro file.</dd></div>
+<div><dt>One program</dt><dd>A release is one program for Windows or Linux, in an archive of under two megabytes. Haro also builds as one WebAssembly file that runs in a browser.</dd></div>
+<div><dt>Free software</dt><dd>Haro is released under the MIT licence. Its source, its decisions and its measurements are public in <a href="{{repo}}">one repository</a>.</dd></div>
+<div><dt>A native engine</dt><dd>Softanza's engine is the native code beneath the library: 96 libraries built for Haro. On 23 December 2026, 73 of them were built from Rust.</dd></div>
+<div><dt>Every rule measured</dt><dd>The cases of each rule are written before its code and run on two builds of Haro, which must print the same bytes.</dd></div>
+</dl>
+</div></section>
+
+<section id="softanza"><div class="wrap prose">
+<span class="kicker">Its place</span>
+<h2>The language of the Softanza project</h2>
+<p>Softanza is the governed software platform of the AI age. Since 9 November 2026 Haro is the runtime of every Softanza project. The library runs on it, the AI agent Aicha is run by it, the testing framework Testoor reads its programs, and the languages Zayn and Prosa are declared in it.</p>
+<p>Softanza's library held 531,000 lines on 1 October 2026, and it loads and runs on Haro as it stands. What a project needs from the language, it asks of Haro, and Haro answers with a numbered decision and a measured case.</p>
+<div class="row"><a class="btn ghost" href="https://mayouni.github.io/stzsite/">Visit Softanza</a><a class="btn ghost" href="story.html">Read the story</a></div>
+</div></section>

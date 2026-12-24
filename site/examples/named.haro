@@ -1,0 +1,11 @@
+choice Direction
+    Up
+    Down
+end
+
+func Move(piSteps = 1, pkDir of Direction = Direction.Up)
+    return Text(pkDir) + " " + String(piSteps)
+end
+
+print Move()
+print Move(Steps: 3, Dir: Direction.Down)

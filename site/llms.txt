@@ -1,0 +1,23 @@
+# Haro
+
+> Haro is the language of languages of the Softanza project, made for agentic programming: a team declares the language of its domain, AI agents write in it, and a court judges every sentence. Haro is the first programming language built on refinement-oriented programming.
+
+Haro 0.94 for Windows and Linux: https://github.com/mayouni/haro/releases/tag/v0.94-2034f5f (MIT licence).
+
+## Pages
+
+- [Haro: the language of languages, made for agentic programming](index.html): Haro is a programming language made for the time when AI agents write the code. A team declares the language of its domain, and a court judges every sentence.
+- [Why Haro: a language designed for agentic programming](why.html): AI agents write programs in minutes. Haro is designed for the work that stays with people: deciding what a program may do, and trusting what was written.
+- [A language of languages: declare the language of your domain in Haro](languages.html): In Haro the words and rules of a domain become a language of their own. Haro makes its court, and the same method serves an application, a platform and a whole system.
+- [Refinement-oriented programming in Haro: every change is a refinement](refinement.html): Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. Haro is the first language built on it.
+- [The mission of Haro: software that AI agents write and people govern](mission.html): Haro's mission is to make software written by AI agents governable by the people it serves, from the machine to the application, on foundations the project owns.
+- [The story of Haro: from a library written by hand to a language of its own](story.html): Softanza was written by hand, on Ring, to make programming read like natural language. Rebuilt to be native to AI, it needed its own language. This is how Haro came.
+- [The book of Haro, in writing for AYOUNI Press](book.html): The book of Haro is in writing. It is the long form of this site: the language from its first program, the declaring of a language, refinement, and the story in full.
+- [Start with Haro: download Haro 0.94 and run a first program](start.html): Download Haro 0.94 for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.
+
+## Source and documents
+
+- [The repository](https://github.com/mayouni/haro): the virtual machine, the compiler, the forge and every court
+- [The charter](https://github.com/mayouni/haro/blob/main/doc/CHARTER.md): the design and its decisions, D1 to D119
+- [The principles](https://github.com/mayouni/haro/blob/main/doc/PRINCIPLES.md): each founding rule and its reason
+- [The examples of this site](https://github.com/mayouni/haro/tree/main/site/examples): each one run by the site's build
