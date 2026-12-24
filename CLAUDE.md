@@ -659,7 +659,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   refused, stdout written streaming (a Git Bash pipe lost output past 64 KB). **v0.50** (D60, HF-156, stage 54): a program that
   serves another -- `give` sends the output before it waits and reads a line whole, `stdin`/`stdout`/`stderr` are Ring's file
   handles, `FFlush(stdout)`, `FEOF(stdin)` a boolean in .haro. The release builds are `release/` (HARO-RELEASE-ADOPT-01, D63:
-  MIT; PUBLISHED on this repository's releases page, v0.51-269f15a windows and linux, tagged at the commit that built them;
+  MIT; PUBLISHED on this repository's releases page, v0.51-269f15a and v0.94-2034f5f, windows and linux, tagged at the commit that built them;
   macos joins when accepted on a Mac). **v0.51** (D61, HF-157, stage 55):
   `haro check --facts`, one JSON record per unit -- the checker's commit (baked in by build.zig), each file's sha256, every
   function's lines, findings, calls, first direct impurity, whether it compiled. **v0.52 is built** (D64, HF-158, stage 56):
@@ -809,11 +809,13 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **The shared haro.exe is v0.93** since 2026-12-23 22:10:31 (haro 93b2fcd; the checked build and haro.wasm with it), its notice in twelve desks'
   mailboxes; a kept image says its parser (image version 11, library version 7).
   **The shared engine is stzlib e3d77d24a since 2026-12-23 16:43**, 73 of its 96 libraries from Rust (RUST-WAVE3A-SHARE-01, the
-  Principal's "Yes, share it"); the all-Zig one of before is kept in runtime/engine-6113ab594-shared.
+  Principal's "Yes, share it"); the all-Zig one of before is kept in runtime/engine-6113ab594-shared. Its stz_process.dll is 8e2c22d89's
+  since 23:12 the same day (RUST-RULESLEFT-SHARE-01), the file of before beside it as stz_process.dll.e3d77d24a.
   **v0.94 is built** (D117, HF-203, stage 100): in a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules, one
   written in a `.ring` file by that file's, and a `.ring` program is as it was, the `.haro` libraries it loads included (its text is its
   own); `haro version` prints the version and the commit. A rung raises `vm/src/version.zig`. A change to what an `Eval` or a library
-  does with a caller's text is counted on stzlib's `.ring` tests too (`spike/v94/ring_run.py`).
+  does with a caller's text is counted on stzlib's `.ring` tests too (`spike/v94/ring_run.py`). The shared haro.exe is v0.94 since
+  2026-12-24 00:27:49 (haro 2034f5f), and v0.94-2034f5f is the PUBLIC release since 2026-12-24 (D118, "Publish, checksums only").
   Next: DOORS.md's rungs 4 and 5 -- `unjudged` whole, `of` on attributes; the rules rung when stzlib-logic's R1 commits
   its API (queries after R4, finite domains after R5); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text
