@@ -1,8 +1,7 @@
 # site -- publishes site/, Haro's public site, to GitHub Pages: https://mayouni.github.io/haro/
 #
-# This file is kept in site/ and publishes nothing from here. The site is published when the author
-# says so: this file is then copied to .github/workflows/pages.yml, and Pages is switched on for the
-# repository with GitHub Actions as its source.
+# It runs on a push to main that changes site/ or this file, and by hand. Published since 2026-12-24,
+# on the author's word (D120).
 #
 # Only what a browser loads is served: the built pages, llms.txt and assets/. The pages' sources, the
 # examples and the tools stay in the repository. Every page links to the others relatively, so the

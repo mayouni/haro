@@ -1,6 +1,7 @@
 # Haro's site
 
-The public site of Haro: what the language is, why it exists, its mission, its story and its book.
+The public site of Haro, https://mayouni.github.io/haro/: what the language is, why it exists, its mission, its story
+and its book.
 
     python -I site/tools/build.py            builds the pages from src/ and checks them
     python -I site/tools/build.py --run      runs every example on haro first, and records what it answers
@@ -21,7 +22,6 @@ To read the site on this machine, serve the folder and open the address it print
     tools/build.py      the build and its checks
     <page>.html         the built pages, committed, so the site is served as it stands
     llms.txt            the site in plain text, for an AI agent
-    pages.yml           the workflow that publishes the site, kept here until the author says to publish
 
 ## The rules a page follows
 
@@ -59,6 +59,7 @@ To read the site on this machine, serve the folder and open the address it print
 
 ## Publishing
 
-The site is served from this folder by GitHub Pages once the author says so: `pages.yml` is copied to
-`.github/workflows/`, and Pages is switched on for the repository with GitHub Actions as its source. The workflow
-publishes the pages, `llms.txt` and `assets/`, and nothing else of this folder.
+The site is at https://mayouni.github.io/haro/, published since 2026-12-24 on the author's word. The workflow
+`.github/workflows/pages.yml` publishes it on every push to main that changes this folder: it runs the build and
+its checks, then serves the pages, `llms.txt` and `assets/`, and nothing else of this folder. So a change to a
+page is public as soon as main is pushed.

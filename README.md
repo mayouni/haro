@@ -3,7 +3,7 @@
 Haro is a language of languages: a world is declared in it, every sentence is judged by a court generated from that declaration,
 and every refusal is named — so what people and AI agents may write and do stays within the bounds a declaration sets.
 
-It is the foundational language of the Softanza project, and runs on its own VM, `haro`.
+It is the foundational language of the Softanza project, and runs on its own VM, `haro`. Its site is https://mayouni.github.io/haro/.
 
 ## Download and use
 
@@ -32,7 +32,7 @@ before its code, and every protection is switched off in turn to show the court 
 
     CLAUDE.md        the brief, and what is where
     doc/             the design documents:
-      CHARTER.md       the charter: the alphabet, the decisions (D1-D119), the amendments
+      CHARTER.md       the charter: the alphabet, the decisions (D1-D120), the amendments
       PRINCIPLES.md    the founding principles;  GRAMMAR-SKETCH.md  the first grammar
       TYPES.md         Haro's types, rung by rung;  NUMBERS.md  its numbers;  SG1.md  the system grain
       PROOF.md         proof in Haro: the court is the kernel, three verdicts, the order of its rungs
