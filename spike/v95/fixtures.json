@@ -1,0 +1,232 @@
+{
+ "version": "0.95",
+ "rows": [
+  "HARO-FSEEK-2GB-01"
+ ],
+ "law": "FSeek and FTell name every position of a file with one whole number, in a .haro file and in a .ring file, on every platform",
+ "big": {
+  "name": "big.bin",
+  "length": 5368709121,
+  "marks": {
+   "2147483647": "A",
+   "2147483648": "B",
+   "4294967296": "C",
+   "5368709120": "X"
+  }
+ },
+ "cases": [
+  {
+   "id": "F01",
+   "what": "the end of a file of 5 GB, and where that is",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nprint FSeek(hF, 0, 2)\nprint FTell(hF)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n5368709121\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F02",
+   "what": "a position past 4 GB, given from the start",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nprint FSeek(hF, 5368709120, 0)\nprint FRead(hF, 1)\nprint FTell(hF)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\nX\n5368709121\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "Bad parameters value, error in range!"
+   ]
+  },
+  {
+   "id": "F03",
+   "what": "the first byte a 32-bit position cannot name",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nprint FSeek(hF, 2147483648, 0)\nprint FRead(hF, 1)\nprint FTell(hF)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\nB\n2147483649\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F04",
+   "what": "the first byte past 4 GB",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nprint FSeek(hF, 4294967296, 0)\nprint FRead(hF, 1)\nprint FTell(hF)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\nC\n4294967297\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F05",
+   "what": "a step of 2 GB forward from where the file stands",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nprint FSeek(hF, 2147483647, 0)\nprint FRead(hF, 1)\nprint FSeek(hF, 2147483648, 1)\nprint FRead(hF, 1)\nprint FTell(hF)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\nA\n0\nC\n4294967297\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F06",
+   "what": "a step of 3 GB back from the end",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nprint FSeek(hF, -3221225473, 2)\nprint FRead(hF, 1)\nprint FTell(hF)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\nB\n2147483649\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F07",
+   "what": "steps of 1 GB say where they are, the way a model file is read today",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nFSeek(hF, 0, 0)\nfor i = 1 to 3\n\tFSeek(hF, 1073741824, 1)\n\tprint FTell(hF)\nend\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1073741824\n2147483648\n3221225472\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F08",
+   "what": "a small file is as it was",
+   "files": {
+    "main.haro": "hF = FOpen(\"small.txt\", \"rb\")\nprint FSeek(hF, 3, 0)\nprint FTell(hF)\nprint FRead(hF, 1)\nprint FSeek(hF, 0, 2)\nprint FTell(hF)\nprint FSeek(hF, -2, 1)\nprint FRead(hF, 2)\nFClose(hF)\n",
+    "small.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n3\n3\n0\n10\n0\n89\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F09",
+   "what": "what FSeek refused, it refuses: an origin that is none of the three, an offset that is no number, a position before the start",
+   "files": {
+    "main.haro": "hF = FOpen(\"small.txt\", \"rb\")\ntry\n\tprint FSeek(hF, 0, 3)\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint FSeek(hF, \"x\", 0)\ncatch e\n\tprint e.Message()\nend\nprint FSeek(hF, -1, 0)\nprint FTell(hF)\nFClose(hF)\n",
+    "small.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Bad parameters value, error in range!\nBad parameter type!\n-1\n0\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F10",
+   "what": "the largest position is 9007199254740991, the last whole number a float holds exactly; one more is refused",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nprint FSeek(hF, 9007199254740991, 0)\nprint FTell(hF)\ntry\n\tprint FSeek(hF, 9007199254740992, 0)\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint FSeek(hF, -9007199254740992, 1)\ncatch e\n\tprint e.Message()\nend\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n9007199254740991\nBad parameters value, error in range!\nBad parameters value, error in range!\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F11",
+   "what": "a .ring file reaches the same positions",
+   "files": {
+    "main.ring": "fp = fopen(\"../big.bin\", \"rb\")\n? fseek(fp, 5368709120, 0)\n? fread(fp, 1)\n? ftell(fp)\n? fseek(fp, 0, 2)\n? ftell(fp)\nfclose(fp)\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "0\nX\n5368709121\n0\n5368709121\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F12",
+   "what": "a position kept with FGetPos comes back past 4 GB, and FTell says it",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nFSeek(hF, 4294967296, 0)\nxPos = FGetPos(hF)\nFSeek(hF, 0, 0)\nprint FSetPos(hF, xPos)\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n4294967296\nC\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F13",
+   "what": "reading one character across the 2 GB line, FTell follows",
+   "files": {
+    "main.haro": "hF = FOpen(\"../big.bin\", \"rb\")\nFSeek(hF, 2147483647, 0)\nprint FTell(hF)\nprint FGetC(hF)\nprint FTell(hF)\nprint FGetC(hF)\nprint FTell(hF)\nFClose(hF)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2147483647\nA\n2147483648\nB\n2147483649\n"
+   ],
+   "exit": 0
+  }
+ ]
+}
