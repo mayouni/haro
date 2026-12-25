@@ -1,0 +1,377 @@
+{
+ "version": "0.96",
+ "rows": [
+  "HARO-CLOCK-WIDE-01",
+  "HARO-CLOCK-BROWSER-01",
+  "HARO-FSEEK-WHOLE-01"
+ ],
+ "law": "the clock is a whole number of 64 bits whose unit ClocksPerSecond says, on every platform; in a .haro file a file position with a fraction is refused by name",
+ "cases": [
+  {
+   "id": "C01",
+   "what": "a program 25 days old reads a clock past the largest 32-bit number, and within a minute of its age",
+   "files": {
+    "main.haro": "iNow = Clock()\nprint iNow > 2147483647\nprint iNow >= 2160000 * ClocksPerSecond()\nprint iNow < 2160060 * ClocksPerSecond()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\ntrue\ntrue\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CLOCK_AGE": "2160000000"
+   }
+  },
+  {
+   "id": "C02",
+   "what": "a program 30 years old reads its age, to the minute",
+   "files": {
+    "main.haro": "iNow = Clock()\nprint iNow >= 946080000 * ClocksPerSecond()\nprint iNow < 946080060 * ClocksPerSecond()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\ntrue\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CLOCK_AGE": "946080000000"
+   }
+  },
+  {
+   "id": "C03",
+   "what": "the clock goes on across the largest 32-bit number while the program runs: it never goes back",
+   "files": {
+    "main.haro": "iStart = Clock()\niNow = iStart\nwhile iNow - iStart < ClocksPerSecond()\n\tiNow = Clock()\n\tif iNow < iStart\n\t\texit\n\tend\nend\nprint iStart > 0\nprint iNow > iStart\nprint iNow > 2147483647\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\ntrue\ntrue\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CLOCK_AGE": "2147483000"
+   },
+   "least_ms": 950
+  },
+  {
+   "id": "C04",
+   "what": "a young program reads a small clock, as it did",
+   "files": {
+    "main.haro": "print Clock() >= 0\nprint Clock() < 60 * ClocksPerSecond()\nprint ClocksPerSecond() > 0\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\ntrue\ntrue\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C05",
+   "what": "a .ring file reads the same clock",
+   "files": {
+    "main.ring": "? clock() > 2147483647\n? clock() >= 2160000 * clockspersecond()\n? clock() < 2160060 * clockspersecond()\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "1\n1\n1\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CLOCK_AGE": "2160000000"
+   }
+  },
+  {
+   "id": "C06",
+   "what": "an age that is no number is not read",
+   "files": {
+    "main.haro": "print Clock() < 60 * ClocksPerSecond()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CLOCK_AGE": "abc"
+   }
+  },
+  {
+   "id": "C07",
+   "what": "an age below zero is not read",
+   "files": {
+    "main.haro": "print Clock() >= 0\nprint Clock() < 60 * ClocksPerSecond()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\ntrue\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CLOCK_AGE": "-5"
+   }
+  },
+  {
+   "id": "C08",
+   "what": "a second by the clock is a second by the watch",
+   "files": {
+    "main.haro": "iStart = Clock()\niNow = iStart\nwhile iNow - iStart < ClocksPerSecond()\n\tiNow = Clock()\n\tif iNow < iStart\n\t\texit\n\tend\nend\nprint iNow > iStart\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\n"
+   ],
+   "exit": 0,
+   "least_ms": 950
+  },
+  {
+   "id": "B01",
+   "what": "in the browser build ClocksPerSecond says the unit Clock counts in, a nanosecond",
+   "files": {
+    "main.haro": "print ClocksPerSecond()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1000000000\n"
+   ],
+   "exit": 0,
+   "on": "wasm"
+  },
+  {
+   "id": "B02",
+   "what": "in the browser build five seconds by the clock are five seconds by the watch",
+   "files": {
+    "main.haro": "iStart = Clock()\niNow = iStart\nwhile iNow - iStart < 5 * ClocksPerSecond()\n\tiNow = Clock()\n\tif iNow < iStart\n\t\texit\n\tend\nend\nprint iNow > iStart\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\n"
+   ],
+   "exit": 0,
+   "on": "wasm",
+   "least_ms": 4800
+  },
+  {
+   "id": "B03",
+   "what": "the browser build refuses a position with a fraction in the same words",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 2.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+   ],
+   "exit": 0,
+   "on": "wasm"
+  },
+  {
+   "id": "W01",
+   "what": "a position with a fraction is refused by name, and the file stays where it stood",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 2.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "W02",
+   "what": "a quotient that is not whole is refused",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 7 / 2, 0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 3.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "W03",
+   "what": "a float with a fraction is refused, and named a float",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 2.5f, 0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the float 2.5f -- round it first: Round(f, 0)\nNOT_WHOLE\n4\n4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "W04",
+   "what": "a fraction below zero, counted from the end, is refused",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, -0.5, 2)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal -0.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "W05",
+   "what": "the origin is whole too",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 2, 1.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (NOT_WHOLE) : FSeek's origin is 0, 1 or 2, and this one is the decimal 1.5\nNOT_WHOLE\n4\n4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "W06",
+   "what": "a whole number is taken whatever its type: a decimal, a quotient, a float",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, 2.0, 0)\nprint FTell(hF)\nprint FSeek(hF, 8 / 2, 0)\nprint FTell(hF)\nprint FSeek(hF, 3.0f, 0)\nprint FTell(hF)\nprint FSeek(hF, 1.0, 1.0)\nprint FTell(hF)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n2\n0\n4\n0\n3\n0\n4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ]
+  },
+  {
+   "id": "W07",
+   "what": "a .ring file reads as Ring reads: the fraction is cut",
+   "files": {
+    "main.ring": "fp = fopen(\"ten.txt\", \"rb\")\n? fseek(fp, 2.5, 0)\n? ftell(fp)\n? fseek(fp, 2, 1.5)\n? ftell(fp)\nfclose(fp)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "0\n2\n0\n4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ]
+  },
+  {
+   "id": "W08",
+   "what": "the rounded number the refusal names is taken",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, Decimal(2.5, 0), 0)\nprint FTell(hF)\nprint FSeek(hF, Round(3.5f, 0), 0)\nprint FTell(hF)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n2\n0\n4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ]
+  },
+  {
+   "id": "W09",
+   "what": "not caught, the refusal ends the program at its line, with 1",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, 2.5, 0)\nprint \"after\"\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 2 Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 2.5 -- round it first: Decimal(d, 0)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "after"
+   ]
+  }
+ ]
+}
