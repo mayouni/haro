@@ -1,0 +1,1149 @@
+{
+ "version": "0.97",
+ "rows": [
+  "HARO-FORBOUND-DECIMAL-01",
+  "HARO-WHOLE-REPORT-01"
+ ],
+ "law": "a for loop whose start, bound and step hold no float counts exactly: an integer counter to a decimal bound, a decimal counter from a decimal start or step; and HARO_WHOLE_LOG names each call that gives a whole-number built-in a decimal or a float",
+ "cases": [
+  {
+   "id": "L01",
+   "what": "a loop to 2.5 runs two turns",
+   "files": {
+    "main.haro": "for i = 1 to 2.5\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "3"
+   ]
+  },
+  {
+   "id": "L02",
+   "what": "a loop to 2.0 runs two turns",
+   "files": {
+    "main.haro": "for i = 1 to 2.0\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "3"
+   ]
+  },
+  {
+   "id": "L03",
+   "what": "a loop to a quotient that is not whole stops below it, and to an exact one reaches it",
+   "files": {
+    "main.haro": "for i = 1 to 7 / 2\n\tprint i\nend\nprint \".\"\nfor i = 1 to 8 / 2\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n3\n.\n1\n2\n3\n4\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "5"
+   ]
+  },
+  {
+   "id": "L04",
+   "what": "a loop to 2.25 runs two turns, and a loop to 0.5 none",
+   "files": {
+    "main.haro": "for i = 1 to 2.25\n\tprint i\nend\nprint \".\"\nfor i = 1 to 0.5\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n.\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "3"
+   ]
+  },
+  {
+   "id": "L05",
+   "what": "a loop going down stops above a decimal bound",
+   "files": {
+    "main.haro": "for i = 5 to 2.5 step -1\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "5\n4\n3\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "2"
+   ]
+  },
+  {
+   "id": "L06",
+   "what": "a loop by twos to 6.5",
+   "files": {
+    "main.haro": "for i = 1 to 6.5 step 2\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n3\n5\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "7"
+   ]
+  },
+  {
+   "id": "L07",
+   "what": "the bound held by a name, and given to a function",
+   "files": {
+    "main.haro": "func Turns(pdTo)\n\tiN = 0\n\tfor i = 1 to pdTo\n\t\tiN = iN + 1\n\tend\n\treturn iN\nend\n\ndTo = 2.5\nfor i = 1 to dTo\n\tprint i\nend\nprint \".\"\nprint Turns(3.75)\nprint Turns(7 / 2)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n.\n3\n3\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L08",
+   "what": "the counter of such a loop is an integer: it indexes a list",
+   "files": {
+    "main.haro": "vL = [\"a\", \"b\", \"c\"]\nfor i = 1 to 2.5\n\tprint vL[i]\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\nb\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "INDEX_NOT_INTEGER",
+    "c\n"
+   ]
+  },
+  {
+   "id": "L09",
+   "what": "a loop from 1.5 counts in decimals: 1.5 and 2.5, which add to a decimal",
+   "files": {
+    "main.haro": "for dX = 1.5 to 3\n\tprint dX\n\tprint dX + 0.5\n\tprint Type(dX)\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1.5\n2.0\nDECIMAL\n2.5\n3.0\nDECIMAL\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NUMBER_MIX"
+   ]
+  },
+  {
+   "id": "L10",
+   "what": "a loop by tenths counts exactly",
+   "files": {
+    "main.haro": "for dX = 0.1 to 0.5 step 0.1\n\tprint dX\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0.1\n0.2\n0.3\n0.4\n0.5\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "0000"
+   ]
+  },
+  {
+   "id": "L11",
+   "what": "the tenths of a loop add to a decimal",
+   "files": {
+    "main.haro": "dSum = 0.0\nfor dX = 0.1 to 0.3 step 0.1\n\tdSum = dSum + dX\nend\nprint dSum\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0.6\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NUMBER_MIX"
+   ]
+  },
+  {
+   "id": "L12",
+   "what": "a loop from an integer by quarters holds two places from its first value",
+   "files": {
+    "main.haro": "for dX = 1 to 2 step 0.25\n\tprint dX\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1.00\n1.25\n1.50\n1.75\n2.00\n.\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L13",
+   "what": "a loop going down by halves",
+   "files": {
+    "main.haro": "for dX = 1 to 0 step -0.5\n\tprint dX\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1.0\n0.5\n0.0\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "-0.5"
+   ]
+  },
+  {
+   "id": "L14",
+   "what": "a loop by 0.3 stops at the last value below its bound, and reaches a bound it lands on",
+   "files": {
+    "main.haro": "for dX = 0.1 to 0.9 step 0.3\n\tprint dX\nend\nprint \".\"\nfor dX = 0.1 to 1.0 step 0.3\n\tprint dX\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0.1\n0.4\n0.7\n.\n0.1\n0.4\n0.7\n1.0\n.\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L15",
+   "what": "a decimal loop whose body gives its counter an integer still stops at its bound",
+   "files": {
+    "main.haro": "iN = 0\nfor xV = 0.5 to 2.5\n\tprint xV\n\tif iN = 0\n\t\txV = 1\n\tend\n\tiN = iN + 1\n\tif iN > 6\n\t\tprint \"past its bound\"\n\t\texit\n\tend\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0.5\n2\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "past its bound",
+    "3\n"
+   ]
+  },
+  {
+   "id": "L16",
+   "what": "a float loop whose body gives its counter an integer still stops at its bound",
+   "files": {
+    "main.haro": "iN = 0\nfor xV = 0.5f to 2.5f\n\tprint xV\n\tif iN = 0\n\t\txV = 1\n\tend\n\tiN = iN + 1\n\tif iN > 6\n\t\tprint \"past its bound\"\n\t\texit\n\tend\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0.5\n2\n.\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "past its bound",
+    "3\n"
+   ]
+  },
+  {
+   "id": "L17",
+   "what": "integer loops are as they were: up, down, and a step of 0 runs nothing",
+   "files": {
+    "main.haro": "for i = 1 to 3\n\tprint i\nend\nprint \".\"\nfor i = 3 to 1 step -1\n\tprint i\nend\nprint \".\"\nfor i = 1 to 3 step 0\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n3\n.\n3\n2\n1\n.\n.\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L18",
+   "what": "float loops are as they were",
+   "files": {
+    "main.haro": "for fX = 0.5f to 2.0f step 0.5f\n\tprint fX\nend\nprint \".\"\nfor i = 1 to 2.5f\n\tprint i\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0.5\n1\n1.5\n2\n.\n1\n2\n.\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L19",
+   "what": "a loop that mixes a decimal step with a float bound counts in floats, as it did",
+   "files": {
+    "main.haro": "for xM = 1 to 2.5f step 0.5\n\tprint xM\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n1.5\n2\n2.5\n.\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L20",
+   "what": "a .ring file loops as Ring loops",
+   "files": {
+    "main.ring": "for i = 1 to 2.5\n\t? i\nnext\nfor x = 0.1 to 0.5 step 0.1\n\t? x\nnext\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "1\n2\n0.10\n0.20\n0.30\n0.40\n0.50\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "B01",
+   "what": "the browser build loops the same way: to 2.5 two turns, by tenths exactly",
+   "files": {
+    "main.haro": "for i = 1 to 2.5\n\tprint i\nend\nprint \".\"\nfor dX = 0.1 to 0.3 step 0.1\n\tprint dX\nend\nprint \".\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n.\n0.1\n0.2\n0.3\n.\n"
+   ],
+   "exit": 0,
+   "on": "wasm"
+  },
+  {
+   "id": "R01",
+   "what": "Left given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Left(\"abcdef\", 2.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tLeft\tcount\tdecimal 2.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R02",
+   "what": "Right given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Right(\"abcdef\", 2.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ef\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tRight\tcount\tdecimal 2.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R03",
+   "what": "Copy given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Copy(\"ab\", 2.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "abab\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tCopy\tcount\tdecimal 2.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R04",
+   "what": "SubStr given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print SubStr(\"abcdef\", 2.5, 2)\nprint SubStr(\"abcdef\", 2, 3.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "bc\nbcd\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tSubStr\tstart\tdecimal 2.5\tmain.haro\t1\nfraction\tSubStr\tcount\tdecimal 3.5\tmain.haro\t2\n"
+    }
+   }
+  },
+  {
+   "id": "R05",
+   "what": "FRead given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FRead(hF, 2.5)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "01\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tFRead\tcount\tdecimal 2.5\tmain.haro\t2\n"
+    }
+   }
+  },
+  {
+   "id": "R06",
+   "what": "FGets given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FGets(hF, 3.5)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "01\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tFGets\tcount\tdecimal 3.5\tmain.haro\t2\n"
+    }
+   }
+  },
+  {
+   "id": "R07",
+   "what": "Char given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Char(65.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "A\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tChar\tcode\tdecimal 65.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R08",
+   "what": "Hex given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Hex(255.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ff\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tHex\tnumber\tdecimal 255.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R09",
+   "what": "List given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Len(List(2.5))\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tList\tsize\tdecimal 2.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R10",
+   "what": "NewList given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "vM = NewList(2.5, 3.5)\nprint Len(vM)\nprint Len(vM[1])\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2\n3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tNewList\trows\tdecimal 2.5\tmain.haro\t1\nfraction\tNewList\tcolumns\tdecimal 3.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R11",
+   "what": "Insert given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "vA = [10, 20, 30]\nInsert(vA, 1.5, 99)\nprint vA[2]\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "99\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tInsert\tindex\tdecimal 1.5\tmain.haro\t2\n"
+    }
+   }
+  },
+  {
+   "id": "R12",
+   "what": "Del given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "vB = [10, 20, 30]\nDel(vB, 1.5)\nprint vB[1]\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "20\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tDel\tindex\tdecimal 1.5\tmain.haro\t2\n"
+    }
+   }
+  },
+  {
+   "id": "R13",
+   "what": "Find given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Find([[1, 2], [3, 4]], 4, 2.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tFind\tcolumn\tdecimal 2.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R14",
+   "what": "Sort given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "vS = Sort([[2, \"b\"], [1, \"a\"]], 1.5)\nprint vS[1][1]\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tSort\tcolumn\tdecimal 1.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R15",
+   "what": "List2Str given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print List2Str([\"a\", \"b\", \"c\"], 1.5, 2.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\nb\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tList2Str\tstart\tdecimal 1.5\tmain.haro\t1\nfraction\tList2Str\tend\tdecimal 2.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R16",
+   "what": "Random given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Random(10.5) < 11\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tRandom\tlimit\tdecimal 10.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R17",
+   "what": "SRandom given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "SRandom(7.5)\nprint \"seeded\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "seeded\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tSRandom\tseed\tdecimal 7.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R18",
+   "what": "AddDays given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print AddDays(\"01/01/2026\", 1.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "02/01/2026\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tAddDays\tdays\tdecimal 1.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R19",
+   "what": "Int2Bytes given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "print Len(Int2Bytes(65.5))\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tInt2Bytes\tnumber\tdecimal 65.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R20",
+   "what": "SysSleep given a fraction answers as it did, and the report names it and its argument",
+   "files": {
+    "main.haro": "SysSleep(1.5)\nprint \"slept\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "slept\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ],
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tSysSleep\tmilliseconds\tdecimal 1.5\tmain.haro\t1\n"
+    }
+   }
+  },
+  {
+   "id": "R21",
+   "what": "a whole decimal and a whole float are reported as whole, with their type",
+   "files": {
+    "main.haro": "print Left(\"abcdef\", 2.0)\nprint Left(\"abcdef\", 3.0f)\nprint Left(\"abcdef\", 8 / 2)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\nabc\nabcd\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "whole\tLeft\tcount\tdecimal 2.0\tmain.haro\t1\nwhole\tLeft\tcount\tfloat 3f\tmain.haro\t2\nwhole\tLeft\tcount\tdecimal 4\tmain.haro\t3\n"
+    }
+   }
+  },
+  {
+   "id": "R22",
+   "what": "a float with a fraction and a quotient that is not whole are reported as fractions",
+   "files": {
+    "main.haro": "print Left(\"abcdef\", 2.5f)\nprint Left(\"abcdef\", 7 / 2)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\nabc\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tLeft\tcount\tfloat 2.5f\tmain.haro\t1\nfraction\tLeft\tcount\tdecimal 3.5\tmain.haro\t2\n"
+    }
+   }
+  },
+  {
+   "id": "R23",
+   "what": "an integer is not reported, and no file is left",
+   "files": {
+    "main.haro": "iN = 2\nprint Left(\"abcdef\", iN)\nprint Copy(\"ab\", 2)\nprint SubStr(\"abcdef\", 2, 3)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\nabab\nbcd\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "absent": [
+    "whole.log"
+   ]
+  },
+  {
+   "id": "R24",
+   "what": "without the variable nothing is written, and the answers are the same",
+   "files": {
+    "main.haro": "print Left(\"abcdef\", 2.5)\nprint Copy(\"ab\", 2.0)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\nabab\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "whole.log"
+   ]
+  },
+  {
+   "id": "R25",
+   "what": "a .ring file is not reported",
+   "files": {
+    "main.ring": "? left(\"abcdef\", 2.5)\n? copy(\"ab\", 2.5)\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "ab\nabab\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "absent": [
+    "whole.log"
+   ]
+  },
+  {
+   "id": "R26",
+   "what": "a call that runs three times is written once",
+   "files": {
+    "main.haro": "for i = 1 to 3\n\tprint Left(\"abcdef\", 2.5)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\nab\nab\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tLeft\tcount\tdecimal 2.5\tmain.haro\t2\n"
+    }
+   }
+  },
+  {
+   "id": "R27",
+   "what": "the report names the file that holds the call",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Half(\"abcdef\")\n",
+    "lib.haro": "func Half(ptText)\n\treturn Left(ptText, Len(ptText) / 2)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "abc\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "has": [
+      "whole\tLeft\tcount\tdecimal 3\t",
+      "lib.haro\t2\n"
+     ],
+     "lacks": [
+      "main.haro"
+     ]
+    }
+   }
+  },
+  {
+   "id": "R28",
+   "what": "FSeek given a whole decimal is reported; given a fraction it is refused as it was, and that is reported too",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, 2.0, 0)\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Code()\nend\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\nNOT_WHOLE\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "whole\tFSeek\toffset\tdecimal 2.0\tmain.haro\t2\nfraction\tFSeek\toffset\tdecimal 2.5\tmain.haro\t4\n"
+    }
+   }
+  },
+  {
+   "id": "R29",
+   "what": "two runs add to one file",
+   "files": {
+    "main.haro": "print Left(\"abcdef\", 2.5)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tLeft\tcount\tdecimal 2.5\tmain.haro\t1\nfraction\tLeft\tcount\tdecimal 2.5\tmain.haro\t1\n"
+    }
+   }
+  }
+ ]
+}
