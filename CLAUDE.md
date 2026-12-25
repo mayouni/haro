@@ -829,6 +829,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   in a `.haro` file `FSeek` refuses an offset or an origin with a fraction, `Error (NOT_WHOLE)`, and takes a whole number of any type; a `.ring`
   file cuts it as Ring does. `HARO_CLOCK_AGE=<ms>` gives a court an old program. Left, named in D122 (g): `FRead`, `FGets`, `SubStr`, `Left`
   and `Copy` still cut a fraction in a `.haro` file -- one rule for that family is a decision of its own, with its own estate count.
+  The shared haro.exe is v0.96 since 2026-12-25 22:20:12 (haro c8e7272; the checked build and haro.wasm with it).
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.
