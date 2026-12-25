@@ -822,6 +822,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.95 is built** (D121, HF-204, stage 101): `FSeek` and `FTell` name every position of a file with one whole number, past 2 GB too, in a
   `.haro` and a `.ring` file, on every platform (`fileSeek`, `fileTell`; the largest offset 9,007,199,254,740,991); `spike/v95/court.py` makes
   and removes a sparse file of 5 GB. Left for a rung of its own: `clock()` is a 32-bit `long` on Windows; a fraction in an offset is cut.
+  The shared haro.exe is v0.95 since 2026-12-25 15:47:55 (haro eda9d11). **A guard or a build that runs past a few minutes asks the app to keep
+  the machine awake first**: standby froze the guard for an hour and a half that morning and two stages read as failures (HF-204).
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.

@@ -1927,6 +1927,8 @@ HARO-FSEEK-2GB-01, found by stzlib-security on a model file of 5 GB (D121, HF-20
 
 **Results.** 13 of 13 on both builds, 4 plants of 4; a Linux build passes the same 13 under WSL; the browser build compiles the same path and its court passes 12 of 12. The full guard: 99 stages of 101 at the first run, in four lanes; stages 24 and 28 were running when the machine went into standby (06:08 to 07:40) and overran their one-hour timers on waking; run again with the machine kept awake they pass, in 848 s and 194 s, which makes 101 of 101. Counted on the estate: `FSeek` or `FTell` is called 10 times in two repositories (stzlib 7, marbooha 3), none reading the old answers. The builds, each under jobcap's 6,000 MB cap, one at a time: fast 85 s and 2,279 MB at its peak, the browser build 78 s and 4,803 MB, the Linux build 96 s and 1,943 MB.
 
+**Installed 2026-12-25 15:47:55**, from haro eda9d11, after its notice in fifteen mailboxes: haro.exe 29c7a998a01cd8a0, the checked build db89d7abb8a3bd66, haro.wasm 5cde20ce41433237; no running program held the old file. On the installed builds the rung's court, v0.94's and the browser build's pass, with stage 50 of the guard. v0.94 is kept in runtime/v94/inst-fast.
+
 ## The ninety-fourth rung -- Haro v0.94, an `Eval` follows its file, and `haro version` -- 2026-12-24
 
 HARO-EVAL-RULES-01, found writing v0.89, and HARO-VERSION-01, asked by stzradar for the public release (D117, HF-203). In a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules; one written in a `.ring` file by that file's; a `.ring` program is as it was.
