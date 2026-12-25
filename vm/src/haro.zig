@@ -4587,7 +4587,7 @@ pub fn main() !void {
     vm.armFaultReporting();
     // `clock()` counts from here, so it starts near zero the way Ring's
     // does instead of reporting the epoch in milliseconds.
-    vm.vm_start_ms = std.time.milliTimestamp();
+    vm.startClock();
     vm.seedRandom();
     var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
     defer arena.deinit();

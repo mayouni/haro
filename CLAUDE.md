@@ -824,6 +824,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   and removes a sparse file of 5 GB. Left for a rung of its own: `clock()` is a 32-bit `long` on Windows; a fraction in an offset is cut.
   The shared haro.exe is v0.95 since 2026-12-25 15:47:55 (haro eda9d11). **A guard or a build that runs past a few minutes asks the app to keep
   the machine awake first**: standby froze the guard for an hour and a half that morning and two stages read as failures (HF-204).
+  **v0.96 is built** (D122, HF-205, stage 102; the Principal's "Fix them"): on Windows `Clock()` goes on past 24.8 days (the C clock there is
+  32 bits); `ClocksPerSecond()` says the unit the clock counts in -- 1,000 on Windows, 1,000,000 on Linux, 1,000,000,000 in the browser build;
+  in a `.haro` file `FSeek` refuses an offset or an origin with a fraction, `Error (NOT_WHOLE)`, and takes a whole number of any type; a `.ring`
+  file cuts it as Ring does. `HARO_CLOCK_AGE=<ms>` gives a court an old program. Left, named in D122 (g): `FRead`, `FGets`, `SubStr`, `Left`
+  and `Copy` still cut a fraction in a `.haro` file -- one rule for that family is a decision of its own, with its own estate count.
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.

@@ -274,7 +274,46 @@ extern "c" fn strftime(buf: [*]u8, max: usize, fmt: [*:0]const u8, tm: *const CT
 // syssleep row, the first Linux run, 2026-09-28).
 // clock_t is C long on Windows and long long in WASI's C library (wasm32, where long is 32 bits)
 extern "c" fn clock() if (@import("builtin").os.tag == .wasi) i64 else c_long;
-const clocks_per_sec: i64 = if (is_win) 1000 else 1_000_000;
+// v0.96 (HARO-CLOCK-BROWSER-01): WASI's C library counts its clock in nanoseconds (its CLOCKS_PER_SEC is 1,000,000,000), and
+// clockspersecond() answered 1,000,000 there -- measured on v0.95's haro.wasm: a loop of 2.3 seconds read 2,333,566,800 ticks.
+const clocks_per_sec: i64 = if (is_win) 1000 else if (plat.wasi) 1_000_000_000 else 1_000_000;
+
+// v0.96 (HARO-CLOCK-WIDE-01): ON WINDOWS THE C CLOCK IS 32 BITS WIDE. Its largest value is 2,147,483,647 milliseconds, 24.8
+// days of a program's life, and a program that serves lives longer. There the clock is the C clock's reading at the start plus
+// the time since, from the system's performance counter: the same meaning (wall time since the program started, in
+// milliseconds), the same first answers, and 64 bits. Every other platform's C clock is 64 bits and is read as it was.
+// HARO_CLOCK_AGE=<milliseconds> is for a court, which waits no 24.8 days: the clock answers as if the program had started that
+// long before. It is read once; a value that is no whole number of milliseconds, or one past 64 bits of ticks, is not read.
+var clock_start: ?std.time.Instant = null;
+var clock_base: i64 = 0;
+var clock_age: i64 = 0;
+var clock_age_read = false;
+
+/// Start the clock. Called first in the program's main, so `clock()` starts near zero as Ring's does.
+pub fn startClock() void {
+    if (!is_win) return;
+    clock_base = clock();
+    clock_start = std.time.Instant.now() catch null;
+}
+
+fn clockNow() i64 {
+    if (!clock_age_read) {
+        clock_age_read = true;
+        if (getenv("HARO_CLOCK_AGE")) |z| {
+            if (std.fmt.parseInt(i64, std.mem.span(z), 10)) |ms| {
+                if (ms > 0) clock_age = std.math.mul(i64, ms, @divExact(clocks_per_sec, 1000)) catch 0;
+            } else |_| {}
+        }
+    }
+    var t: i64 = undefined;
+    if (is_win) {
+        if (clock_start) |s| {
+            const now = std.time.Instant.now() catch s;
+            t = clock_base +| @as(i64, @intCast(@min(now.since(s) / std.time.ns_per_ms, std.math.maxInt(i64))));
+        } else t = clock();
+    } else t = clock();
+    return t +| clock_age;
+}
 
 // THE MATHS BUILTINS ARE THE C LIBRARY'S, as Ring's are (math_e.c calls
 // sin, exp, pow ...). Zig's @exp and std.math.pow are accurate but NOT the
@@ -1114,7 +1153,6 @@ fn tuiKeyPosix() []const u8 {
     };
 }
 
-pub var vm_start_ms: i64 = 0;
 /// `tempname()`'s own draw, kept apart from `random()` so making a name
 /// never moves the program's random sequence -- Ring's tmpnam does not.
 /// v0.84 (HARO-TEMPNAME-01): seeded once per process, from the clock and the
@@ -4520,6 +4558,29 @@ pub const VM = struct {
         var buf: [64]u8 = undefined;
         const t = numText(iv, &buf);
         return self.haroMsg("Error (INDEX_NOT_INTEGER) : a list is indexed by an integer, and this index is {s} {s}{s} -- Integer(x) when it is whole", .{ if (iv.tag == .dec) @as([]const u8, "the decimal") else "the float", t, if (iv.tag == .num) @as([]const u8, "f") else "" });
+    }
+    /// v0.96 (HARO-FSEEK-WHOLE-01): whether a number holds a fraction. An integer holds none; a float that is no number holds
+    /// none here, and its caller's range check refuses it.
+    fn hasFraction(v: Value) bool {
+        return switch (v.tag) {
+            .dec => decimal.whole(decOf(v)) == null,
+            .num => std.math.isFinite(v.p.d) and v.p.d != @trunc(v.p.d),
+            else => false,
+        };
+    }
+    /// v0.96: a native of .haro code that takes a whole number and is given one with a fraction says what it takes, the
+    /// number it was given and its type, under the code Integer(x) refuses with. `todo`: name the rounding that makes it whole.
+    fn notWhole(self: *VM, what: []const u8, v: Value, todo: bool) []const u8 {
+        var buf: [64]u8 = undefined;
+        const float = v.tag == .num;
+        const t = if (float) floatText(v.p.d, &buf) else numText(v, &buf);
+        return self.haroMsg("Error (NOT_WHOLE) : {s}, and this one is {s} {s}{s}{s}", .{
+            what,
+            if (float) @as([]const u8, "the float") else "the decimal",
+            t,
+            if (float) @as([]const u8, "f") else "",
+            if (!todo) @as([]const u8, "") else if (float) " -- round it first: Round(f, 0)" else " -- round it first: Decimal(d, 0)",
+        });
     }
     fn coerceErr(self: *VM, op: []const u8, x: Value, y: Value) []const u8 {
         const todo: []const u8 = if (x.tag == .boolean or y.tag == .boolean) "a comparison, or string(b)" else "string(x) or number(x)";
@@ -8553,7 +8614,7 @@ pub const VM = struct {
                             },
                         }
                     },
-                    .clock => out = Value.int(clock()),
+                    .clock => out = Value.int(clockNow()),
                     .clockspersecond => out = Value.int(clocks_per_sec),
                     .sin => out = self.mathOut(pc, libm1("sin", asF64(regs[A]))),
                     .cos => out = self.mathOut(pc, libm1("cos", asF64(regs[A]))),
@@ -9130,6 +9191,18 @@ pub const VM = struct {
                         if (!isNum(regs[A + 1]) or !isNum(regs[A + 2])) {
                             self.pending = BADPARAM;
                             continue :dispatch .raise;
+                        }
+                        // v0.96 (HARO-FSEEK-WHOLE-01): in .haro code a position with a fraction is refused by name -- it was cut
+                        // to its whole part, and the file went to another byte without a word. A .ring file reads as Ring reads.
+                        if (self.strictAt(pc)) {
+                            if (hasFraction(regs[A + 1])) {
+                                self.pending = self.notWhole("FSeek's offset is a whole number of bytes", regs[A + 1], true);
+                                continue :dispatch .raise;
+                            }
+                            if (hasFraction(regs[A + 2])) {
+                                self.pending = self.notWhole("FSeek's origin is 0, 1 or 2", regs[A + 2], false);
+                                continue :dispatch .raise;
+                            }
                         }
                         const off = asF64(regs[A + 1]);
                         const wh = asF64(regs[A + 2]);

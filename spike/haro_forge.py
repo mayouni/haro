@@ -4637,6 +4637,24 @@ def stage101():
     return 0
 
 
+V96_COURT = os.path.join(HERE, 'v96', 'court.py')
+
+
+def stage102():
+    """Haro v0.96 (D122): the clock is a whole number of 64 bits whose unit ClocksPerSecond says, on every platform, and in a .haro file
+    a file position with a fraction is refused by name. v96/court.py on haro and its checked build, and its browser cases on haro.wasm."""
+    print('stage 102 -- the clock is whole, a file position is whole: v96/court.py on haro, its checked build and haro.wasm')
+    p = subprocess.run([sys.executable, V96_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.96:') or line.startswith('NOT RUN'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.96 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5008,5 +5026,7 @@ if __name__ == '__main__':
         failures += stage100()
     if stage in (None, 101) and os.path.exists(V95_COURT):
         failures += stage101()
+    if stage in (None, 102) and os.path.exists(V96_COURT):
+        failures += stage102()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

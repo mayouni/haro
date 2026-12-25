@@ -1917,6 +1917,16 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-sixth rung -- Haro v0.96, the clock is whole and a file position is whole -- 2026-12-25
+
+HARO-CLOCK-WIDE-01, HARO-CLOCK-BROWSER-01, HARO-FSEEK-WHOLE-01 (D122, HF-205), on the Principal's "Fix them". On Windows `Clock()` goes on past 24.8 days; `ClocksPerSecond()` says the unit the clock counts in, 1,000,000,000 in the browser build; in a `.haro` file `FSeek` refuses a position with a fraction, `Error (NOT_WHOLE)`.
+
+    v96/fixtures.json, gen_fixtures.py   20 cases (6c1d0aa, before the code: 13 failing on v0.95, 7 pinning what stays; none changed after the court spoke)
+    v96/court.py                         the native cases on haro and its checked build, the browser cases on haro.wasm; a case may give its run variables and a least time by the court's watch
+    v96/plants.py                        7 protections switched off in turn, in two builds
+
+**Results.** 20 of 20: 17 on both Windows builds with the same bytes, 3 on the browser build; a Linux build passes the 17 under WSL. 7 plants of 7 are caught, each failing the cases written for it and no other. The court's code changed once after it spoke: every run is given an empty input (HF-205, point 6). The guard passes its 102 stages at the first run, in 1,815 s on four lanes (stage 24 took 1,318 s and stage 90 took 491 s), beside the Haro port's guard sweep; the courts of v0.95 (13 of 13), v0.94 (22 of 22, asking for 0.96) and the browser build (12 of 12) pass on the new builds. Counted on the estate: `FSeek` is written 8 distinct times in the `.haro` files of thirty checkouts, none giving a fraction. The builds, each under jobcap's 6,000 MB cap, one at a time: fast 227 s and 2,301 MB at its peak, checked 147 s and 2,154 MB, the browser build 148 s and 4,791 MB, the Linux build 129 s and 1,926 MB.
+
 ## The ninety-fifth rung -- Haro v0.95, `FSeek` and `FTell` reach every position of a file -- 2026-12-25
 
 HARO-FSEEK-2GB-01, found by stzlib-security on a model file of 5 GB (D121, HF-204). A file's position is a 64-bit number on every platform; the largest offset is 9,007,199,254,740,991; a `.ring` file gets the same reach.

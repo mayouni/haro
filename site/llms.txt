@@ -18,6 +18,6 @@ Haro 0.94 for Windows and Linux: https://github.com/mayouni/haro/releases/tag/v0
 ## Source and documents
 
 - [The repository](https://github.com/mayouni/haro): the virtual machine, the compiler, the forge and every court
-- [The charter](https://github.com/mayouni/haro/blob/main/doc/CHARTER.md): the design and its decisions, D1 to D121
+- [The charter](https://github.com/mayouni/haro/blob/main/doc/CHARTER.md): the design and its decisions, D1 to D122
 - [The principles](https://github.com/mayouni/haro/blob/main/doc/PRINCIPLES.md): each founding rule and its reason
 - [The examples of this site](https://github.com/mayouni/haro/tree/main/site/examples): each one run by the site's build

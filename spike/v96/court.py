@@ -63,7 +63,10 @@ def judge(argv_of, tag, some):
         try:
             for args in c['runs']:
                 t0 = time.monotonic()
-                r = subprocess.run(argv_of(d, args), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=d, timeout=300)
+                # an empty input, given: the shim reads its input to the end before it starts, and under a parent whose own input
+                # stays open it waited there until this court's timer (seen once, in the plants' run of the browser cases)
+                r = subprocess.run(argv_of(d, args), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=d,
+                                   timeout=300)
                 took = (time.monotonic() - t0) * 1000
             said = (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n')
             rc = r.returncode
