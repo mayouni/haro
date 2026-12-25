@@ -9,6 +9,7 @@ together) and no `lacks` is.
   python spike/v95/court.py                haro and the checked build, as paths.py finds them
   python spike/v95/court.py --vm X.exe      one build only (the plants)
   python spike/v95/court.py --plant         the guard's own plant: one fixture's exit doctored, so the court must fail
+  HARO_V95_WORK=/tmp/v95 python3 spike/v95/court.py --vm <a Linux haro>     the same cases on a Linux build
 """
 import ctypes
 import json
@@ -26,7 +27,8 @@ VM = os.path.abspath(sys.argv[sys.argv.index('--vm') + 1]) if '--vm' in sys.argv
 sys.argv = [sys.argv[0]]
 import paths
 
-WORK = os.path.join(ROOT, 'runtime', 'v95', 'court')
+# HARO_V95_WORK names another folder for the cases: on Linux, one of a file system that keeps a file's empty stretches empty
+WORK = os.environ.get('HARO_V95_WORK') or os.path.join(ROOT, 'runtime', 'v95', 'court')
 MOST_ON_DISK = 16 << 20
 
 

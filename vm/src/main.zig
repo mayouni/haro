@@ -370,8 +370,20 @@ extern "c" fn fgetc(f: *anyopaque) c_int;
 extern "c" fn fputc(ch: c_int, f: *anyopaque) c_int;
 extern "c" fn fputs(s: [*:0]const u8, f: *anyopaque) c_int;
 extern "c" fn fgets(s: [*]u8, n: c_int, f: *anyopaque) ?[*]u8;
-extern "c" fn fseek(f: *anyopaque, off: c_long, whence: c_int) c_int;
-extern "c" fn ftell(f: *anyopaque) c_long;
+// A file's position is a 64-bit number on every platform (HARO-FSEEK-2GB-01, v0.95). C's fseek and ftell take a `long`, which is 32 bits
+// on Windows and in the browser build: FTell answered -1 past 2 GB and FSeek refused the offset.
+extern "c" fn _fseeki64(f: *anyopaque, off: i64, whence: c_int) c_int;
+extern "c" fn _ftelli64(f: *anyopaque) i64;
+extern "c" fn fseeko(f: *anyopaque, off: i64, whence: c_int) c_int;
+extern "c" fn ftello(f: *anyopaque) i64;
+fn fileSeek(f: *anyopaque, off: i64, whence: c_int) c_int {
+    return if (is_win) _fseeki64(f, off, whence) else fseeko(f, off, whence);
+}
+fn fileTell(f: *anyopaque) i64 {
+    return if (is_win) _ftelli64(f) else ftello(f);
+}
+/// The largest offset FSeek takes: the last whole number a float holds exactly, so no offset is rounded on its way to the file.
+const max_file_pos: f64 = 9007199254740991.0;
 extern "c" fn rewind(f: *anyopaque) void;
 extern "c" fn feof(f: *anyopaque) c_int;
 extern "c" fn ferror(f: *anyopaque) c_int;
@@ -9021,7 +9033,7 @@ pub const VM = struct {
                                     out = Value.str(self.newStr(&one));
                                 }
                             },
-                            .ftell => out = Value.int(ftell(fp)),
+                            .ftell => out = Value.int(fileTell(fp)),
                             .rewind => {
                                 rewind(fp);
                                 out = Value.str(&empty_str);
@@ -9121,11 +9133,11 @@ pub const VM = struct {
                         }
                         const off = asF64(regs[A + 1]);
                         const wh = asF64(regs[A + 2]);
-                        if (off != off or wh != wh or @abs(off) > 2147483647.0 or wh < 0 or wh > 2) {
+                        if (off != off or wh != wh or @abs(off) > max_file_pos or wh < 0 or wh > 2) {
                             self.pending = BADRANGE;
                             continue :dispatch .raise;
                         }
-                        out = Value.int(fseek(fp, @intFromFloat(off), @intFromFloat(wh)));
+                        out = Value.int(fileSeek(fp, @intFromFloat(off), @intFromFloat(wh)));
                     },
                     .freopen => {
                         if (regs[A].tag != .str or regs[A + 1].tag != .str) {

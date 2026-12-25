@@ -819,6 +819,9 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   own); `haro version` prints the version and the commit. A rung raises `vm/src/version.zig`. A change to what an `Eval` or a library
   does with a caller's text is counted on stzlib's `.ring` tests too (`spike/v94/ring_run.py`). The shared haro.exe is v0.94 since
   2026-12-24 00:27:49 (haro 2034f5f), and v0.94-2034f5f is the PUBLIC release since 2026-12-24 (D118, "Publish, checksums only").
+  **v0.95 is built** (D121, HF-204, stage 101): `FSeek` and `FTell` name every position of a file with one whole number, past 2 GB too, in a
+  `.haro` and a `.ring` file, on every platform (`fileSeek`, `fileTell`; the largest offset 9,007,199,254,740,991); `spike/v95/court.py` makes
+  and removes a sparse file of 5 GB. Left for a rung of its own: `clock()` is a 32-bit `long` on Windows; a fraction in an offset is cut.
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.

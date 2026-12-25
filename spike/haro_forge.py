@@ -4619,6 +4619,24 @@ def stage100():
     return 0
 
 
+V95_COURT = os.path.join(HERE, 'v95', 'court.py')
+
+
+def stage101():
+    """Haro v0.95 (D121): FSeek and FTell reach every position of a file, past 2 GB too, in a .haro file and in a .ring file. v95/court.py
+    on haro and its checked build, on a sparse file of 5 GB the court makes and removes."""
+    print('stage 101 -- a file past 2 GB: v95/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V95_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.95:'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.95 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -4988,5 +5006,7 @@ if __name__ == '__main__':
         failures += stage99()
     if stage in (None, 100) and os.path.exists(V94_COURT):
         failures += stage100()
+    if stage in (None, 101) and os.path.exists(V95_COURT):
+        failures += stage101()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

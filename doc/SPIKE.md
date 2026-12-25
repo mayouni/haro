@@ -1917,6 +1917,16 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-fifth rung -- Haro v0.95, `FSeek` and `FTell` reach every position of a file -- 2026-12-25
+
+HARO-FSEEK-2GB-01, found by stzlib-security on a model file of 5 GB (D121, HF-204). A file's position is a 64-bit number on every platform; the largest offset is 9,007,199,254,740,991; a `.ring` file gets the same reach.
+
+    v95/fixtures.json, gen_fixtures.py   13 cases (f923f0f, before the code: 11 failing on v0.94, 2 pinning what stays; none changed after the court spoke)
+    v95/court.py                         on haro and its checked build, on a sparse file of 5 GB it makes and removes
+    v95/plants.py                        4 protections switched off in turn
+
+**Results.** 13 of 13 on both builds, 4 plants of 4; a Linux build passes the same 13 under WSL; the browser build compiles the same path and its court passes 12 of 12. The full guard: 99 stages of 101 at the first run, in four lanes; stages 24 and 28 were running when the machine went into standby (06:08 to 07:40) and overran their one-hour timers on waking; run again with the machine kept awake they pass, in 848 s and 194 s, which makes 101 of 101. Counted on the estate: `FSeek` or `FTell` is called 10 times in two repositories (stzlib 7, marbooha 3), none reading the old answers. The builds, each under jobcap's 6,000 MB cap, one at a time: fast 85 s and 2,279 MB at its peak, the browser build 78 s and 4,803 MB, the Linux build 96 s and 1,943 MB.
+
 ## The ninety-fourth rung -- Haro v0.94, an `Eval` follows its file, and `haro version` -- 2026-12-24
 
 HARO-EVAL-RULES-01, found writing v0.89, and HARO-VERSION-01, asked by stzradar for the public release (D117, HF-203). In a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules; one written in a `.ring` file by that file's; a `.ring` program is as it was.
