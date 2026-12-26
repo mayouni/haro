@@ -1,0 +1,802 @@
+{
+ "version": "0.98",
+ "rows": [
+  "HARO-WHOLE-FAMILY-01"
+ ],
+ "law": "in a .haro file a built-in that takes a whole number takes an integer: a decimal or a float is refused by name, whatever its value; `haro check` names the calls a file itself shows",
+ "cases": [
+  {
+   "id": "N01",
+   "what": "Left's count takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N02",
+   "what": "Right's count takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Right(\"abcdef\", 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Right's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N03",
+   "what": "Copy's count takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Copy(\"ab\", 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Copy's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N04",
+   "what": "SubStr's start takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint SubStr(\"abcdef\", 2.5, 2)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : SubStr's start takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N05",
+   "what": "SubStr's count takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint SubStr(\"abcdef\", 2, 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : SubStr's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N06",
+   "what": "FRead's count takes an integer: a decimal is refused by name, and nothing has moved",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\ntry\n\tprint FRead(hF, 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : FRead's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n0\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N07",
+   "what": "FGets's count takes an integer: a decimal is refused by name, and nothing has moved",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\ntry\n\tprint FGets(hF, 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : FGets's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n0\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N08",
+   "what": "FSeek's offset takes an integer: a decimal is refused by name, and nothing has moved",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N09",
+   "what": "FSeek's origin takes an integer: a decimal is refused by name, and nothing has moved",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 2, 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : FSeek's origin takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N10",
+   "what": "Char's code takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Char(2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Char's code takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N11",
+   "what": "Hex's number takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Hex(2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Hex's number takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N12",
+   "what": "List's size takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(List(2.5))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : List's size takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N13",
+   "what": "List's rows takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(List(2.5, 2))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : List's rows takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N14",
+   "what": "List's columns takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(List(2, 2.5))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : List's columns takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N15",
+   "what": "NewList's size takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(NewList(2.5))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : NewList's size takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N16",
+   "what": "NewList's rows takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(NewList(2.5, 2))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : NewList's rows takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N17",
+   "what": "NewList's columns takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(NewList(2, 2.5))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : NewList's columns takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N18",
+   "what": "Insert's index takes an integer: a decimal is refused by name, and nothing has moved",
+   "files": {
+    "main.haro": "vA = [10, 20, 30]\ntry\n\tInsert(vA, 2.5, 99)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint Len(vA)\nprint vA[1]\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Insert's index takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n3\n10\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N19",
+   "what": "Del's index takes an integer: a decimal is refused by name, and nothing has moved",
+   "files": {
+    "main.haro": "vA = [10, 20, 30]\ntry\n\tDel(vA, 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint Len(vA)\nprint vA[1]\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Del's index takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n3\n10\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N20",
+   "what": "Find's column takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Find([[1, 2], [3, 4]], 4, 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Find's column takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N21",
+   "what": "Sort's column takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(Sort([[2, \"b\"], [1, \"a\"]], 2.5))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Sort's column takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N22",
+   "what": "List2Str's start takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint List2Str([\"a\", \"b\", \"c\"], 2.5, 3)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : List2Str's start takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N23",
+   "what": "List2Str's end takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint List2Str([\"a\", \"b\", \"c\"], 1, 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : List2Str's end takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N24",
+   "what": "Random's limit takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Random(2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Random's limit takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N25",
+   "what": "SRandom's seed takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tSRandom(2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : SRandom's seed takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N26",
+   "what": "AddDays's days takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint AddDays(\"01/01/2026\", 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : AddDays's days takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N27",
+   "what": "Int2Bytes's number takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tprint Len(Int2Bytes(2.5))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Int2Bytes's number takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N28",
+   "what": "SysSleep's milliseconds takes an integer: a decimal is refused by name",
+   "files": {
+    "main.haro": "try\n\tSysSleep(2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : SysSleep's milliseconds takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T01",
+   "what": "a decimal that holds no fraction is refused: 2.0",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", 2.0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 2.0 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T02",
+   "what": "a quotient is a decimal, and is refused when it comes out whole too",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", 8 / 2)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 4 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T03",
+   "what": "a float is refused, whole or not, and named a float",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", 3.0f)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\ntry\n\tprint Left(\"abcdef\", 2.5f)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the float 3f -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\nError (INTEGER_EXPECTED) : Left's count takes an integer, and this is the float 2.5f -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T04",
+   "what": "the three forms the refusal names are taken, and so is an integer however it is made",
+   "files": {
+    "main.haro": "print Left(\"abcdef\", Floor(7 / 2))\nprint Left(\"abcdef\", Ceil(7 / 2))\nprint Left(\"abcdef\", Integer(8 / 2))\niN = 2\nprint Left(\"abcdef\", iN + 1)\nprint Left(\"abcdef\", Len(\"ab\"))\nprint Copy(\"ab\", 7 % 4)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "abc\nabcd\nabcd\nabc\nab\nababab\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "INTEGER_EXPECTED"
+   ]
+  },
+  {
+   "id": "T05",
+   "what": "Integer(x) of a number with a fraction is refused by its own name, before the built-in is reached",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", Integer(7 / 2))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (NOT_WHOLE)",
+    "NOT_WHOLE\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "INTEGER_EXPECTED"
+   ]
+  },
+  {
+   "id": "T06",
+   "what": "a function that halves a length is refused for an even length as for an odd one",
+   "files": {
+    "main.haro": "func Half(ptText)\n\treturn Left(ptText, Len(ptText) / 2)\nend\n\ntry\n\tprint Half(\"abcdef\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\ntry\n\tprint Half(\"abcde\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 3 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\nError (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T07",
+   "what": "not caught, the refusal ends the program at its line, with 1",
+   "files": {
+    "main.haro": "print \"before\"\nprint Left(\"abcdef\", 2.5)\nprint \"after\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 2 Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole"
+   ],
+   "exit": 1,
+   "lacks": [
+    "after"
+   ]
+  },
+  {
+   "id": "T08",
+   "what": "a .ring file reads as Ring reads: the fraction is cut",
+   "files": {
+    "main.ring": "? left(\"abcdef\", 2.5)\n? copy(\"ab\", 2.5)\n? substr(\"abcdef\", 2.5, 2)\naL = [10, 20, 30]\ndel(aL, 1.5)\n? len(aL)\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "ab\nabab\nbc\n2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "INTEGER_EXPECTED"
+   ]
+  },
+  {
+   "id": "T09",
+   "what": "what is no number is refused as it was",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", \"2\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Bad parameter type!\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "INTEGER_EXPECTED"
+   ]
+  },
+  {
+   "id": "T10",
+   "what": "SubStr's forms that take a text are as they were",
+   "files": {
+    "main.haro": "print SubStr(\"abcdef\", \"cd\", \"X\")\nprint SubStr(\"abcdef\", \"cd\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "abXef\n3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "INTEGER_EXPECTED"
+   ]
+  },
+  {
+   "id": "T11",
+   "what": "FSeek refuses by type too: 2.0, which v0.96 took",
+   "files": {
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nFSeek(hF, 4, 0)\ntry\n\tprint FSeek(hF, 2.0, 0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FSeek(hF, Floor(2.5), 0)\nprint FTell(hF)\nFClose(hF)\n",
+    "ten.txt": "0123456789"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the decimal 2.0 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n0\n2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "NOT_WHOLE"
+   ]
+  },
+  {
+   "id": "T12",
+   "what": "a call that is refused is still written by the report",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\ntry\n\tprint Copy(\"ab\", 2.0)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "INTEGER_EXPECTED\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_WHOLE_LOG": "whole.log"
+   },
+   "reads": {
+    "whole.log": {
+     "is": "fraction\tLeft\tcount\tdecimal 2.5\tmain.haro\t2\nwhole\tCopy\tcount\tdecimal 2.0\tmain.haro\t8\n"
+    }
+   }
+  },
+  {
+   "id": "T13",
+   "what": "an integer is taken by every one of them",
+   "files": {
+    "main.haro": "print Left(\"abcdef\", 2)\nprint Right(\"abcdef\", 2)\nprint Copy(\"ab\", 2)\nprint SubStr(\"abcdef\", 2, 2)\nprint Char(65)\nprint Hex(255)\nprint Len(List(2))\nvA = [10, 20, 30]\nInsert(vA, 1, 99)\nprint vA[2]\nDel(vA, 2)\nprint vA[2]\nprint Find([[1, 2], [3, 4]], 4, 2)\nprint AddDays(\"01/01/2026\", 2)\nprint Len(Int2Bytes(65))\nSysSleep(1)\nprint \"end\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\nef\nabab\nbc\nA\nff\n2\n99\n20\n2\n03/01/2026\n4\nend\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "INTEGER_EXPECTED"
+   ]
+  },
+  {
+   "id": "C01",
+   "what": "`haro check` names a quotient given to a built-in that takes an integer, at its place, and ends with 1",
+   "files": {
+    "main.haro": "tText = \"abcdef\"\nprint Left(tText, Len(tText) / 2)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  2:19  error  haro/integer-expected",
+    "Error (INTEGER_EXPECTED)",
+    "1 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C02",
+   "what": "`haro check` names a decimal written, a float written, and a d name and an f name",
+   "files": {
+    "main.haro": "dHalf = 1.5\nfStep = 2.0f\nprint Left(\"abcdef\", 2.5)\nprint Copy(\"ab\", 2.0f)\nprint Right(\"abcdef\", dHalf)\nprint Char(fStep)\nvA = [1, 2, 3]\nInsert(vA, 1.5, 9)\nDel(vA, dHalf)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  3:22  error  haro/integer-expected",
+    "  4:18  error  haro/integer-expected",
+    "  5:23  error  haro/integer-expected",
+    "  6:12  error  haro/integer-expected",
+    "  8:12  error  haro/integer-expected",
+    "  9:9  error  haro/integer-expected",
+    "6 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C03",
+   "what": "`haro check` names nothing where the file shows an integer, a text form, or what it cannot read",
+   "files": {
+    "main.haro": "iN = 2\nprint Left(\"abcdef\", iN)\nprint Left(\"abcdef\", Floor(7 / 2))\nprint Left(\"abcdef\", Integer(8 / 2))\nprint SubStr(\"abcdef\", \"cd\", \"X\")\nxAny = 2\nprint Left(\"abcdef\", xAny)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0,
+   "lacks": [
+    "integer-expected"
+   ]
+  },
+  {
+   "id": "C04",
+   "what": "`haro check` names both arguments of one call, each at its place",
+   "files": {
+    "main.haro": "print SubStr(\"abcdef\", 2.5, 7 / 2)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  1:24  error  haro/integer-expected",
+    "  1:29  error  haro/integer-expected",
+    "2 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "B01",
+   "what": "the browser build refuses in the same words",
+   "files": {
+    "main.haro": "try\n\tprint Left(\"abcdef\", 2.5)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint Left(\"abcdef\", Floor(2.5))\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\nab\n"
+   ],
+   "exit": 0,
+   "on": "wasm"
+  }
+ ]
+}

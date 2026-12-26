@@ -387,7 +387,7 @@
   },
   {
    "id": "R01",
-   "what": "Left given a fraction answers as it did, and the report names it and its argument",
+   "what": "Left given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Left(\"abcdef\", 2.5)\n"
    },
@@ -397,12 +397,9 @@
     ]
    ],
    "has": [
-    "ab\n"
+    "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -414,7 +411,7 @@
   },
   {
    "id": "R02",
-   "what": "Right given a fraction answers as it did, and the report names it and its argument",
+   "what": "Right given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Right(\"abcdef\", 2.5)\n"
    },
@@ -424,12 +421,9 @@
     ]
    ],
    "has": [
-    "ef\n"
+    "Error (INTEGER_EXPECTED) : Right's count takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -441,7 +435,7 @@
   },
   {
    "id": "R03",
-   "what": "Copy given a fraction answers as it did, and the report names it and its argument",
+   "what": "Copy given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Copy(\"ab\", 2.5)\n"
    },
@@ -451,12 +445,9 @@
     ]
    ],
    "has": [
-    "abab\n"
+    "Error (INTEGER_EXPECTED) : Copy's count takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -468,7 +459,7 @@
   },
   {
    "id": "R04",
-   "what": "SubStr given a fraction answers as it did, and the report names it and its argument",
+   "what": "SubStr given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print SubStr(\"abcdef\", 2.5, 2)\nprint SubStr(\"abcdef\", 2, 3.5)\n"
    },
@@ -478,24 +469,21 @@
     ]
    ],
    "has": [
-    "bc\nbcd\n"
+    "Error (INTEGER_EXPECTED) : SubStr's start takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
    "reads": {
     "whole.log": {
-     "is": "fraction\tSubStr\tstart\tdecimal 2.5\tmain.haro\t1\nfraction\tSubStr\tcount\tdecimal 3.5\tmain.haro\t2\n"
+     "is": "fraction\tSubStr\tstart\tdecimal 2.5\tmain.haro\t1\n"
     }
    }
   },
   {
    "id": "R05",
-   "what": "FRead given a fraction answers as it did, and the report names it and its argument",
+   "what": "FRead given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FRead(hF, 2.5)\nFClose(hF)\n",
     "ten.txt": "0123456789"
@@ -506,12 +494,9 @@
     ]
    ],
    "has": [
-    "01\n"
+    "Error (INTEGER_EXPECTED) : FRead's count takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -523,7 +508,7 @@
   },
   {
    "id": "R06",
-   "what": "FGets given a fraction answers as it did, and the report names it and its argument",
+   "what": "FGets given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FGets(hF, 3.5)\nFClose(hF)\n",
     "ten.txt": "0123456789"
@@ -534,12 +519,9 @@
     ]
    ],
    "has": [
-    "01\n"
+    "Error (INTEGER_EXPECTED) : FGets's count takes an integer, and this is the decimal 3.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -551,7 +533,7 @@
   },
   {
    "id": "R07",
-   "what": "Char given a fraction answers as it did, and the report names it and its argument",
+   "what": "Char given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Char(65.5)\n"
    },
@@ -561,12 +543,9 @@
     ]
    ],
    "has": [
-    "A\n"
+    "Error (INTEGER_EXPECTED) : Char's code takes an integer, and this is the decimal 65.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -578,7 +557,7 @@
   },
   {
    "id": "R08",
-   "what": "Hex given a fraction answers as it did, and the report names it and its argument",
+   "what": "Hex given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Hex(255.5)\n"
    },
@@ -588,12 +567,9 @@
     ]
    ],
    "has": [
-    "ff\n"
+    "Error (INTEGER_EXPECTED) : Hex's number takes an integer, and this is the decimal 255.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -605,7 +581,7 @@
   },
   {
    "id": "R09",
-   "what": "List given a fraction answers as it did, and the report names it and its argument",
+   "what": "List given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Len(List(2.5))\n"
    },
@@ -615,12 +591,9 @@
     ]
    ],
    "has": [
-    "2\n"
+    "Error (INTEGER_EXPECTED) : List's size takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -632,7 +605,7 @@
   },
   {
    "id": "R10",
-   "what": "NewList given a fraction answers as it did, and the report names it and its argument",
+   "what": "NewList given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "vM = NewList(2.5, 3.5)\nprint Len(vM)\nprint Len(vM[1])\n"
    },
@@ -642,24 +615,21 @@
     ]
    ],
    "has": [
-    "2\n3\n"
+    "Error (INTEGER_EXPECTED) : NewList's rows takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
    "reads": {
     "whole.log": {
-     "is": "fraction\tNewList\trows\tdecimal 2.5\tmain.haro\t1\nfraction\tNewList\tcolumns\tdecimal 3.5\tmain.haro\t1\n"
+     "is": "fraction\tNewList\trows\tdecimal 2.5\tmain.haro\t1\n"
     }
    }
   },
   {
    "id": "R11",
-   "what": "Insert given a fraction answers as it did, and the report names it and its argument",
+   "what": "Insert given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "vA = [10, 20, 30]\nInsert(vA, 1.5, 99)\nprint vA[2]\n"
    },
@@ -669,12 +639,9 @@
     ]
    ],
    "has": [
-    "99\n"
+    "Error (INTEGER_EXPECTED) : Insert's index takes an integer, and this is the decimal 1.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -686,7 +653,7 @@
   },
   {
    "id": "R12",
-   "what": "Del given a fraction answers as it did, and the report names it and its argument",
+   "what": "Del given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "vB = [10, 20, 30]\nDel(vB, 1.5)\nprint vB[1]\n"
    },
@@ -696,12 +663,9 @@
     ]
    ],
    "has": [
-    "20\n"
+    "Error (INTEGER_EXPECTED) : Del's index takes an integer, and this is the decimal 1.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -713,7 +677,7 @@
   },
   {
    "id": "R13",
-   "what": "Find given a fraction answers as it did, and the report names it and its argument",
+   "what": "Find given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Find([[1, 2], [3, 4]], 4, 2.5)\n"
    },
@@ -723,12 +687,9 @@
     ]
    ],
    "has": [
-    "2\n"
+    "Error (INTEGER_EXPECTED) : Find's column takes an integer, and this is the decimal 2.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -740,7 +701,7 @@
   },
   {
    "id": "R14",
-   "what": "Sort given a fraction answers as it did, and the report names it and its argument",
+   "what": "Sort given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "vS = Sort([[2, \"b\"], [1, \"a\"]], 1.5)\nprint vS[1][1]\n"
    },
@@ -750,12 +711,9 @@
     ]
    ],
    "has": [
-    "1\n"
+    "Error (INTEGER_EXPECTED) : Sort's column takes an integer, and this is the decimal 1.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -767,7 +725,7 @@
   },
   {
    "id": "R15",
-   "what": "List2Str given a fraction answers as it did, and the report names it and its argument",
+   "what": "List2Str given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print List2Str([\"a\", \"b\", \"c\"], 1.5, 2.5)\n"
    },
@@ -777,24 +735,21 @@
     ]
    ],
    "has": [
-    "a\nb\n"
+    "Error (INTEGER_EXPECTED) : List2Str's start takes an integer, and this is the decimal 1.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
    "reads": {
     "whole.log": {
-     "is": "fraction\tList2Str\tstart\tdecimal 1.5\tmain.haro\t1\nfraction\tList2Str\tend\tdecimal 2.5\tmain.haro\t1\n"
+     "is": "fraction\tList2Str\tstart\tdecimal 1.5\tmain.haro\t1\n"
     }
    }
   },
   {
    "id": "R16",
-   "what": "Random given a fraction answers as it did, and the report names it and its argument",
+   "what": "Random given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Random(10.5) < 11\n"
    },
@@ -804,12 +759,9 @@
     ]
    ],
    "has": [
-    "true\n"
+    "Error (INTEGER_EXPECTED) : Random's limit takes an integer, and this is the decimal 10.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -821,7 +773,7 @@
   },
   {
    "id": "R17",
-   "what": "SRandom given a fraction answers as it did, and the report names it and its argument",
+   "what": "SRandom given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "SRandom(7.5)\nprint \"seeded\"\n"
    },
@@ -831,12 +783,9 @@
     ]
    ],
    "has": [
-    "seeded\n"
+    "Error (INTEGER_EXPECTED) : SRandom's seed takes an integer, and this is the decimal 7.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -848,7 +797,7 @@
   },
   {
    "id": "R18",
-   "what": "AddDays given a fraction answers as it did, and the report names it and its argument",
+   "what": "AddDays given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print AddDays(\"01/01/2026\", 1.5)\n"
    },
@@ -858,12 +807,9 @@
     ]
    ],
    "has": [
-    "02/01/2026\n"
+    "Error (INTEGER_EXPECTED) : AddDays's days takes an integer, and this is the decimal 1.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -875,7 +821,7 @@
   },
   {
    "id": "R19",
-   "what": "Int2Bytes given a fraction answers as it did, and the report names it and its argument",
+   "what": "Int2Bytes given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "print Len(Int2Bytes(65.5))\n"
    },
@@ -885,12 +831,9 @@
     ]
    ],
    "has": [
-    "4\n"
+    "Error (INTEGER_EXPECTED) : Int2Bytes's number takes an integer, and this is the decimal 65.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -902,7 +845,7 @@
   },
   {
    "id": "R20",
-   "what": "SysSleep given a fraction answers as it did, and the report names it and its argument",
+   "what": "SysSleep given a fraction is refused, and the report names it and its argument",
    "files": {
     "main.haro": "SysSleep(1.5)\nprint \"slept\"\n"
    },
@@ -912,12 +855,9 @@
     ]
    ],
    "has": [
-    "slept\n"
+    "Error (INTEGER_EXPECTED) : SysSleep's milliseconds takes an integer, and this is the decimal 1.5"
    ],
-   "exit": 0,
-   "lacks": [
-    "NOT_WHOLE"
-   ],
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -931,7 +871,7 @@
    "id": "R21",
    "what": "a whole decimal and a whole float are reported as whole, with their type",
    "files": {
-    "main.haro": "print Left(\"abcdef\", 2.0)\nprint Left(\"abcdef\", 3.0f)\nprint Left(\"abcdef\", 8 / 2)\n"
+    "main.haro": "try\n\tprint Left(\"abcdef\", 2.0)\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint Left(\"abcdef\", 3.0f)\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint Left(\"abcdef\", 8 / 2)\ncatch e\n\tprint e.Code()\nend\n"
    },
    "runs": [
     [
@@ -939,7 +879,7 @@
     ]
    ],
    "has": [
-    "ab\nabc\nabcd\n"
+    "INTEGER_EXPECTED\nINTEGER_EXPECTED\nINTEGER_EXPECTED\n"
    ],
    "exit": 0,
    "env": {
@@ -947,7 +887,7 @@
    },
    "reads": {
     "whole.log": {
-     "is": "whole\tLeft\tcount\tdecimal 2.0\tmain.haro\t1\nwhole\tLeft\tcount\tfloat 3f\tmain.haro\t2\nwhole\tLeft\tcount\tdecimal 4\tmain.haro\t3\n"
+     "is": "whole\tLeft\tcount\tdecimal 2.0\tmain.haro\t2\nwhole\tLeft\tcount\tfloat 3f\tmain.haro\t7\nwhole\tLeft\tcount\tdecimal 4\tmain.haro\t12\n"
     }
    }
   },
@@ -955,7 +895,7 @@
    "id": "R22",
    "what": "a float with a fraction and a quotient that is not whole are reported as fractions",
    "files": {
-    "main.haro": "print Left(\"abcdef\", 2.5f)\nprint Left(\"abcdef\", 7 / 2)\n"
+    "main.haro": "try\n\tprint Left(\"abcdef\", 2.5f)\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint Left(\"abcdef\", 7 / 2)\ncatch e\n\tprint e.Code()\nend\n"
    },
    "runs": [
     [
@@ -963,7 +903,7 @@
     ]
    ],
    "has": [
-    "ab\nabc\n"
+    "INTEGER_EXPECTED\nINTEGER_EXPECTED\n"
    ],
    "exit": 0,
    "env": {
@@ -971,7 +911,7 @@
    },
    "reads": {
     "whole.log": {
-     "is": "fraction\tLeft\tcount\tfloat 2.5f\tmain.haro\t1\nfraction\tLeft\tcount\tdecimal 3.5\tmain.haro\t2\n"
+     "is": "fraction\tLeft\tcount\tfloat 2.5f\tmain.haro\t2\nfraction\tLeft\tcount\tdecimal 3.5\tmain.haro\t7\n"
     }
    }
   },
@@ -999,7 +939,7 @@
   },
   {
    "id": "R24",
-   "what": "without the variable nothing is written, and the answers are the same",
+   "what": "without the variable nothing is written",
    "files": {
     "main.haro": "print Left(\"abcdef\", 2.5)\nprint Copy(\"ab\", 2.0)\n"
    },
@@ -1009,9 +949,9 @@
     ]
    ],
    "has": [
-    "ab\nabab\n"
+    "Error (INTEGER_EXPECTED)"
    ],
-   "exit": 0,
+   "exit": 1,
    "absent": [
     "whole.log"
    ]
@@ -1042,7 +982,7 @@
    "id": "R26",
    "what": "a call that runs three times is written once",
    "files": {
-    "main.haro": "for i = 1 to 3\n\tprint Left(\"abcdef\", 2.5)\nend\n"
+    "main.haro": "for i = 1 to 3\n\ttry\n\t\tprint Left(\"abcdef\", 2.5)\n\tcatch e\n\t\tprint e.Code()\n\tend\nend\n"
    },
    "runs": [
     [
@@ -1050,7 +990,7 @@
     ]
    ],
    "has": [
-    "ab\nab\nab\n"
+    "INTEGER_EXPECTED\nINTEGER_EXPECTED\nINTEGER_EXPECTED\n"
    ],
    "exit": 0,
    "env": {
@@ -1058,7 +998,7 @@
    },
    "reads": {
     "whole.log": {
-     "is": "fraction\tLeft\tcount\tdecimal 2.5\tmain.haro\t2\n"
+     "is": "fraction\tLeft\tcount\tdecimal 2.5\tmain.haro\t3\n"
     }
    }
   },
@@ -1075,9 +1015,9 @@
     ]
    ],
    "has": [
-    "abc\n"
+    "Error (INTEGER_EXPECTED)"
    ],
-   "exit": 0,
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },
@@ -1095,9 +1035,9 @@
   },
   {
    "id": "R28",
-   "what": "FSeek given a whole decimal is reported; given a fraction it is refused as it was, and that is reported too",
+   "what": "FSeek given a whole decimal, then a fraction: each is refused, and each is reported",
    "files": {
-    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, 2.0, 0)\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Code()\nend\nFClose(hF)\n",
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\ntry\n\tprint FSeek(hF, 2.0, 0)\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Code()\nend\nFClose(hF)\n",
     "ten.txt": "0123456789"
    },
    "runs": [
@@ -1106,7 +1046,7 @@
     ]
    ],
    "has": [
-    "0\nNOT_WHOLE\n"
+    "INTEGER_EXPECTED\nINTEGER_EXPECTED\n"
    ],
    "exit": 0,
    "env": {
@@ -1114,7 +1054,7 @@
    },
    "reads": {
     "whole.log": {
-     "is": "whole\tFSeek\toffset\tdecimal 2.0\tmain.haro\t2\nfraction\tFSeek\toffset\tdecimal 2.5\tmain.haro\t4\n"
+     "is": "whole\tFSeek\toffset\tdecimal 2.0\tmain.haro\t3\nfraction\tFSeek\toffset\tdecimal 2.5\tmain.haro\t8\n"
     }
    }
   },
@@ -1133,9 +1073,9 @@
     ]
    ],
    "has": [
-    "ab\n"
+    "Error (INTEGER_EXPECTED)"
    ],
-   "exit": 0,
+   "exit": 1,
    "env": {
     "HARO_WHOLE_LOG": "whole.log"
    },

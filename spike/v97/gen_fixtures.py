@@ -21,6 +21,10 @@ A report line is six fields with a tab between: the kind, the built-in, its argu
 A case may carry `on` ("wasm": the browser build alone), `env` (variables of its run), `reads` (a file the run must leave: `is` its exact text, or `has` what it holds) and
 `absent` (files the run must not leave).
 
+CHANGED BY v0.98 (D125, the Principal's "Yes, both"): the built-ins the report lists now refuse a decimal or a float. The R cases held
+that such a call "answers as it did"; they now hold that it is refused, under the name INTEGER_EXPECTED, and that the report still writes
+it. A refusal ends the program, so a case that listed two calls lists the first. The loop's cases are as they were written.
+
   python spike/v97/gen_fixtures.py
 """
 import json
@@ -120,32 +124,40 @@ NATIVES = [
     ('SysSleep', 'SysSleep(1.5)\nprint "slept"\n', 'slept\n', [('milliseconds', 'decimal 1.5', 1)], None),
 ]
 for n, (native, main, out, rows, files) in enumerate(NATIVES, 1):
-    case('R%02d' % n, f'{native} given a fraction answers as it did, and the report names it and its argument', main, [out], env=LOG, files=files,
-         reads={'whole.log': {'is': ''.join(line('fraction', native, a, v, r) for a, v, r in rows)}}, lacks=['NOT_WHOLE'])
+    arg, value, row = rows[0]
+    case('R%02d' % n, f'{native} given a fraction is refused, and the report names it and its argument', main,
+         [f"Error (INTEGER_EXPECTED) : {native}'s {arg} takes an integer, and this is the {value}"], exit_code=1, env=LOG, files=files,
+         reads={'whole.log': {'is': line('fraction', native, arg, value, row)}})
 
+WHOLE = ('try\n\tprint Left("abcdef", 2.0)\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint Left("abcdef", 3.0f)\ncatch e\n\tprint e.Code()\nend\n'
+         'try\n\tprint Left("abcdef", 8 / 2)\ncatch e\n\tprint e.Code()\nend\n')
 case('R21', 'a whole decimal and a whole float are reported as whole, with their type',
-     'print Left("abcdef", 2.0)\nprint Left("abcdef", 3.0f)\nprint Left("abcdef", 8 / 2)\n', ['ab\nabc\nabcd\n'], env=LOG,
-     reads={'whole.log': {'is': line('whole', 'Left', 'count', 'decimal 2.0', 1) + line('whole', 'Left', 'count', 'float 3f', 2)
-                          + line('whole', 'Left', 'count', 'decimal 4', 3)}})
+     WHOLE, ['INTEGER_EXPECTED\nINTEGER_EXPECTED\nINTEGER_EXPECTED\n'], env=LOG,
+     reads={'whole.log': {'is': line('whole', 'Left', 'count', 'decimal 2.0', 2) + line('whole', 'Left', 'count', 'float 3f', 7)
+                          + line('whole', 'Left', 'count', 'decimal 4', 12)}})
 case('R22', 'a float with a fraction and a quotient that is not whole are reported as fractions',
-     'print Left("abcdef", 2.5f)\nprint Left("abcdef", 7 / 2)\n', ['ab\nabc\n'], env=LOG,
-     reads={'whole.log': {'is': line('fraction', 'Left', 'count', 'float 2.5f', 1) + line('fraction', 'Left', 'count', 'decimal 3.5', 2)}})
+     'try\n\tprint Left("abcdef", 2.5f)\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint Left("abcdef", 7 / 2)\ncatch e\n\tprint e.Code()\nend\n',
+     ['INTEGER_EXPECTED\nINTEGER_EXPECTED\n'], env=LOG,
+     reads={'whole.log': {'is': line('fraction', 'Left', 'count', 'float 2.5f', 2) + line('fraction', 'Left', 'count', 'decimal 3.5', 7)}})
 case('R23', 'an integer is not reported, and no file is left',
      'iN = 2\nprint Left("abcdef", iN)\nprint Copy("ab", 2)\nprint SubStr("abcdef", 2, 3)\n', ['ab\nabab\nbcd\n'], env=LOG, absent=['whole.log'])
-case('R24', 'without the variable nothing is written, and the answers are the same',
-     'print Left("abcdef", 2.5)\nprint Copy("ab", 2.0)\n', ['ab\nabab\n'], absent=['whole.log'])
+case('R24', 'without the variable nothing is written',
+     'print Left("abcdef", 2.5)\nprint Copy("ab", 2.0)\n', ['Error (INTEGER_EXPECTED)'], exit_code=1, absent=['whole.log'])
 case('R25', 'a .ring file is not reported', '? left("abcdef", 2.5)\n? copy("ab", 2.5)\n', ['ab\nabab\n'], env=LOG, name='main.ring', absent=['whole.log'])
 case('R26', 'a call that runs three times is written once',
-     'for i = 1 to 3\n\tprint Left("abcdef", 2.5)\nend\n', ['ab\nab\nab\n'], env=LOG,
-     reads={'whole.log': {'is': line('fraction', 'Left', 'count', 'decimal 2.5', 2)}})
+     'for i = 1 to 3\n\ttry\n\t\tprint Left("abcdef", 2.5)\n\tcatch e\n\t\tprint e.Code()\n\tend\nend\n',
+     ['INTEGER_EXPECTED\nINTEGER_EXPECTED\nINTEGER_EXPECTED\n'], env=LOG,
+     reads={'whole.log': {'is': line('fraction', 'Left', 'count', 'decimal 2.5', 3)}})
 case('R27', 'the report names the file that holds the call',
-     'load "lib.haro"\nprint Half("abcdef")\n', ['abc\n'], env=LOG, files={'lib.haro': 'func Half(ptText)\n\treturn Left(ptText, Len(ptText) / 2)\nend\n'},
+     'load "lib.haro"\nprint Half("abcdef")\n', ['Error (INTEGER_EXPECTED)'], exit_code=1, env=LOG,
+     files={'lib.haro': 'func Half(ptText)\n\treturn Left(ptText, Len(ptText) / 2)\nend\n'},
      reads={'whole.log': {'has': ['whole\tLeft\tcount\tdecimal 3\t', 'lib.haro\t2\n'], 'lacks': ['main.haro']}})
-case('R28', 'FSeek given a whole decimal is reported; given a fraction it is refused as it was, and that is reported too',
-     OPEN + 'print FSeek(hF, 2.0, 0)\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Code()\nend\nFClose(hF)\n', ['0\nNOT_WHOLE\n'], env=LOG, files=TEN,
-     reads={'whole.log': {'is': line('whole', 'FSeek', 'offset', 'decimal 2.0', 2) + line('fraction', 'FSeek', 'offset', 'decimal 2.5', 4)}})
+case('R28', 'FSeek given a whole decimal, then a fraction: each is refused, and each is reported',
+     OPEN + 'try\n\tprint FSeek(hF, 2.0, 0)\ncatch e\n\tprint e.Code()\nend\ntry\n\tprint FSeek(hF, 2.5, 0)\ncatch e\n\tprint e.Code()\nend\nFClose(hF)\n',
+     ['INTEGER_EXPECTED\nINTEGER_EXPECTED\n'], env=LOG, files=TEN,
+     reads={'whole.log': {'is': line('whole', 'FSeek', 'offset', 'decimal 2.0', 3) + line('fraction', 'FSeek', 'offset', 'decimal 2.5', 8)}})
 case('R29', 'two runs add to one file',
-     'print Left("abcdef", 2.5)\n', ['ab\n'], env=LOG,
+     'print Left("abcdef", 2.5)\n', ['Error (INTEGER_EXPECTED)'], exit_code=1, env=LOG,
      reads={'whole.log': {'is': line('fraction', 'Left', 'count', 'decimal 2.5', 1) * 2}})
 cases[-1]['runs'] = [['main.haro'], ['main.haro']]
 

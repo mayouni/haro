@@ -203,7 +203,7 @@
     ]
    ],
    "has": [
-    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 2.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+    "Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n4\n"
    ],
    "exit": 0,
    "on": "wasm"
@@ -221,7 +221,7 @@
     ]
    ],
    "has": [
-    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 2.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+    "Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n4\n"
    ],
    "exit": 0
   },
@@ -238,7 +238,7 @@
     ]
    ],
    "has": [
-    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 3.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+    "Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the decimal 3.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n4\n"
    ],
    "exit": 0
   },
@@ -255,7 +255,7 @@
     ]
    ],
    "has": [
-    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the float 2.5f -- round it first: Round(f, 0)\nNOT_WHOLE\n4\n4\n"
+    "Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the float 2.5f -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n4\n"
    ],
    "exit": 0
   },
@@ -272,7 +272,7 @@
     ]
    ],
    "has": [
-    "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal -0.5 -- round it first: Decimal(d, 0)\nNOT_WHOLE\n4\n4\n"
+    "Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the decimal -0.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n4\n"
    ],
    "exit": 0
   },
@@ -289,15 +289,15 @@
     ]
    ],
    "has": [
-    "Error (NOT_WHOLE) : FSeek's origin is 0, 1 or 2, and this one is the decimal 1.5\nNOT_WHOLE\n4\n4\n"
+    "Error (INTEGER_EXPECTED) : FSeek's origin takes an integer, and this is the decimal 1.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole\nINTEGER_EXPECTED\n4\n4\n"
    ],
    "exit": 0
   },
   {
    "id": "W06",
-   "what": "a whole number is taken whatever its type: a decimal, a quotient, a float",
+   "what": "an integer is taken however it is made: written, floored, converted",
    "files": {
-    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, 2.0, 0)\nprint FTell(hF)\nprint FSeek(hF, 8 / 2, 0)\nprint FTell(hF)\nprint FSeek(hF, 3.0f, 0)\nprint FTell(hF)\nprint FSeek(hF, 1.0, 1.0)\nprint FTell(hF)\nFClose(hF)\n",
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, 2, 0)\nprint FTell(hF)\nprint FSeek(hF, Floor(9 / 2), 0)\nprint FTell(hF)\nprint FSeek(hF, Integer(3.0), 0)\nprint FTell(hF)\nprint FSeek(hF, 1, 1)\nprint FTell(hF)\nFClose(hF)\n",
     "ten.txt": "0123456789"
    },
    "runs": [
@@ -310,7 +310,7 @@
    ],
    "exit": 0,
    "lacks": [
-    "NOT_WHOLE"
+    "INTEGER_EXPECTED"
    ]
   },
   {
@@ -330,14 +330,14 @@
    ],
    "exit": 0,
    "lacks": [
-    "NOT_WHOLE"
+    "INTEGER_EXPECTED"
    ]
   },
   {
    "id": "W08",
-   "what": "the rounded number the refusal names is taken",
+   "what": "the forms the refusal names are taken",
    "files": {
-    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, Decimal(2.5, 0), 0)\nprint FTell(hF)\nprint FSeek(hF, Round(3.5f, 0), 0)\nprint FTell(hF)\nFClose(hF)\n",
+    "main.haro": "hF = FOpen(\"ten.txt\", \"rb\")\nprint FSeek(hF, Floor(2.5), 0)\nprint FTell(hF)\nprint FSeek(hF, Integer(Round(3.5f, 0)), 0)\nprint FTell(hF)\nFClose(hF)\n",
     "ten.txt": "0123456789"
    },
    "runs": [
@@ -350,7 +350,7 @@
    ],
    "exit": 0,
    "lacks": [
-    "NOT_WHOLE"
+    "INTEGER_EXPECTED"
    ]
   },
   {
@@ -366,7 +366,7 @@
     ]
    ],
    "has": [
-    "Line 2 Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is the decimal 2.5 -- round it first: Decimal(d, 0)"
+    "Line 2 Error (INTEGER_EXPECTED) : FSeek's offset takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole"
    ],
    "exit": 1,
    "lacks": [

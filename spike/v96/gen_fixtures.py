@@ -14,6 +14,10 @@ long before. A value that is no whole number of milliseconds is not read.
 A case may carry `env` (variables of its run), `on` ("wasm": the browser build alone, under vm/wasm/run.mjs) and `least_ms` (its run takes
 at least that long by the court's own watch: a second by the clock is a second).
 
+CHANGED BY v0.98 (D125, the Principal's "Yes, both"): FSeek refuses by type, as every whole-number built-in does, under the name
+INTEGER_EXPECTED. The W cases and B03 carry the new words; W06 and W08, which held that a whole decimal or float is taken, now hold that
+an integer is taken however it is made. The clock's cases are as they were written.
+
   python spike/v96/gen_fixtures.py
 """
 import json
@@ -28,9 +32,14 @@ Y30 = 30 * 365 * DAY            # 946,080,000,000 ms
 NEAR = 2147483000               # 647 ms before the largest 32-bit clock
 TEN = {'ten.txt': '0123456789'}
 OPEN = 'hF = FOpen("ten.txt", "rb")\nFSeek(hF, 4, 0)\n'
-NOT_WHOLE = "Error (NOT_WHOLE) : FSeek's offset is a whole number of bytes, and this one is "
-DEC_TODO = ' -- round it first: Decimal(d, 0)'
-FLT_TODO = ' -- round it first: Round(f, 0)'
+TODO = ' -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole'
+
+
+def msg(arg, value):
+    return f"Error (INTEGER_EXPECTED) : FSeek's {arg} takes an integer, and this is {value}{TODO}"
+
+
+CODE = '\nINTEGER_EXPECTED\n4\n4\n'
 WAIT = ('iStart = Clock()\niNow = iStart\nwhile iNow - iStart < %s\n\tiNow = Clock()\n\tif iNow < iStart\n\t\texit\n\tend\nend\n')
 
 
@@ -79,32 +88,31 @@ case('B01', 'in the browser build ClocksPerSecond says the unit Clock counts in,
 case('B02', 'in the browser build five seconds by the clock are five seconds by the watch',
      WAIT % '5 * ClocksPerSecond()' + 'print iNow > iStart\n', ['true\n'], on='wasm', least_ms=4800)
 case('B03', 'the browser build refuses a position with a fraction in the same words',
-     refused('FSeek(hF, 2.5, 0)'), [NOT_WHOLE + 'the decimal 2.5' + DEC_TODO + '\nNOT_WHOLE\n4\n4\n'], files=TEN, on='wasm')
+     refused('FSeek(hF, 2.5, 0)'), [msg('offset', 'the decimal 2.5') + CODE], files=TEN, on='wasm')
 
 # ---- a position is whole --------------------------------------------------------------------------------------------------------------
 case('W01', 'a position with a fraction is refused by name, and the file stays where it stood',
-     refused('FSeek(hF, 2.5, 0)'), [NOT_WHOLE + 'the decimal 2.5' + DEC_TODO + '\nNOT_WHOLE\n4\n4\n'], files=TEN)
+     refused('FSeek(hF, 2.5, 0)'), [msg('offset', 'the decimal 2.5') + CODE], files=TEN)
 case('W02', 'a quotient that is not whole is refused',
-     refused('FSeek(hF, 7 / 2, 0)'), [NOT_WHOLE + 'the decimal 3.5' + DEC_TODO + '\nNOT_WHOLE\n4\n4\n'], files=TEN)
+     refused('FSeek(hF, 7 / 2, 0)'), [msg('offset', 'the decimal 3.5') + CODE], files=TEN)
 case('W03', 'a float with a fraction is refused, and named a float',
-     refused('FSeek(hF, 2.5f, 0)'), [NOT_WHOLE + 'the float 2.5f' + FLT_TODO + '\nNOT_WHOLE\n4\n4\n'], files=TEN)
+     refused('FSeek(hF, 2.5f, 0)'), [msg('offset', 'the float 2.5f') + CODE], files=TEN)
 case('W04', 'a fraction below zero, counted from the end, is refused',
-     refused('FSeek(hF, -0.5, 2)'), [NOT_WHOLE + 'the decimal -0.5' + DEC_TODO + '\nNOT_WHOLE\n4\n4\n'], files=TEN)
+     refused('FSeek(hF, -0.5, 2)'), [msg('offset', 'the decimal -0.5') + CODE], files=TEN)
 case('W05', 'the origin is whole too',
-     refused('FSeek(hF, 2, 1.5)'), ["Error (NOT_WHOLE) : FSeek's origin is 0, 1 or 2, and this one is the decimal 1.5\nNOT_WHOLE\n4\n4\n"],
-     files=TEN)
-case('W06', 'a whole number is taken whatever its type: a decimal, a quotient, a float',
-     'hF = FOpen("ten.txt", "rb")\nprint FSeek(hF, 2.0, 0)\nprint FTell(hF)\nprint FSeek(hF, 8 / 2, 0)\nprint FTell(hF)\n'
-     'print FSeek(hF, 3.0f, 0)\nprint FTell(hF)\nprint FSeek(hF, 1.0, 1.0)\nprint FTell(hF)\nFClose(hF)\n',
-     ['0\n2\n0\n4\n0\n3\n0\n4\n'], files=TEN, lacks=['NOT_WHOLE'])
+     refused('FSeek(hF, 2, 1.5)'), [msg('origin', 'the decimal 1.5') + CODE], files=TEN)
+case('W06', 'an integer is taken however it is made: written, floored, converted',
+     'hF = FOpen("ten.txt", "rb")\nprint FSeek(hF, 2, 0)\nprint FTell(hF)\nprint FSeek(hF, Floor(9 / 2), 0)\nprint FTell(hF)\n'
+     'print FSeek(hF, Integer(3.0), 0)\nprint FTell(hF)\nprint FSeek(hF, 1, 1)\nprint FTell(hF)\nFClose(hF)\n',
+     ['0\n2\n0\n4\n0\n3\n0\n4\n'], files=TEN, lacks=['INTEGER_EXPECTED'])
 case('W07', 'a .ring file reads as Ring reads: the fraction is cut',
      'fp = fopen("ten.txt", "rb")\n? fseek(fp, 2.5, 0)\n? ftell(fp)\n? fseek(fp, 2, 1.5)\n? ftell(fp)\nfclose(fp)\n',
-     ['0\n2\n0\n4\n'], files=TEN, name='main.ring', lacks=['NOT_WHOLE'])
-case('W08', 'the rounded number the refusal names is taken',
-     'hF = FOpen("ten.txt", "rb")\nprint FSeek(hF, Decimal(2.5, 0), 0)\nprint FTell(hF)\nprint FSeek(hF, Round(3.5f, 0), 0)\nprint FTell(hF)\nFClose(hF)\n',
-     ['0\n2\n0\n4\n'], files=TEN, lacks=['NOT_WHOLE'])
+     ['0\n2\n0\n4\n'], files=TEN, name='main.ring', lacks=['INTEGER_EXPECTED'])
+case('W08', 'the forms the refusal names are taken',
+     'hF = FOpen("ten.txt", "rb")\nprint FSeek(hF, Floor(2.5), 0)\nprint FTell(hF)\nprint FSeek(hF, Integer(Round(3.5f, 0)), 0)\nprint FTell(hF)\nFClose(hF)\n',
+     ['0\n2\n0\n4\n'], files=TEN, lacks=['INTEGER_EXPECTED'])
 case('W09', 'not caught, the refusal ends the program at its line, with 1',
-     'hF = FOpen("ten.txt", "rb")\nprint FSeek(hF, 2.5, 0)\nprint "after"\n', ['Line 2 ' + NOT_WHOLE + 'the decimal 2.5' + DEC_TODO], exit_code=1,
+     'hF = FOpen("ten.txt", "rb")\nprint FSeek(hF, 2.5, 0)\nprint "after"\n', ['Line 2 ' + msg('offset', 'the decimal 2.5')], exit_code=1,
      files=TEN, lacks=['after'])
 
 fx = {
