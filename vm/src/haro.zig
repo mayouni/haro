@@ -4588,6 +4588,7 @@ pub fn main() !void {
     // `clock()` counts from here, so it starts near zero the way Ring's
     // does instead of reporting the epoch in milliseconds.
     vm.startClock();
+    vm.startWholeLog();
     vm.seedRandom();
     var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
     defer arena.deinit();

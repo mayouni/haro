@@ -830,6 +830,12 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   file cuts it as Ring does. `HARO_CLOCK_AGE=<ms>` gives a court an old program. Left, named in D122 (g): `FRead`, `FGets`, `SubStr`, `Left`
   and `Copy` still cut a fraction in a `.haro` file -- one rule for that family is a decision of its own, with its own estate count.
   The shared haro.exe is v0.96 since 2026-12-25 22:20:12 (haro c8e7272; the checked build and haro.wasm with it).
+  **v0.97 is built** (D123, HF-206, stage 103; the Principal's "Build it"): in a `.haro` file a `for` loop with no float in it counts exactly --
+  `for i = 1 to 2.5` runs 2 turns (it ran 25), a decimal start or step makes the counter a decimal (it was a float), and the loop reads its
+  bound's type each turn. `HARO_WHOLE_LOG=<file>` adds one line for each call site that gives a whole-number built-in a decimal or a float
+  (`fraction` or `whole`; the built-in, its argument, the number, the file, the line): twenty built-ins and FSeek, no refusal. **LEDGER 559
+  rules the refusal**; its extent (five natives or twenty) and its form (by value or by type) are asked of the Principal's desk, and it is
+  built after the desks' reports are empty.
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.

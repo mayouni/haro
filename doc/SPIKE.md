@@ -1917,6 +1917,16 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-seventh rung -- Haro v0.97, a loop counts exactly through decimals, and a report before a refusal -- 2026-12-26
+
+HARO-FORBOUND-DECIMAL-01, HARO-WHOLE-REPORT-01 (D123, HF-206), on the Principal's "Build it". In a `.haro` file `for i = 1 to 2.5` ran 25 turns, a decimal start or step made the counter a float, and a body that gave its counter an integer ran the loop past a decimal or a float bound; a loop with no float in it now counts exactly. `HARO_WHOLE_LOG=<file>` names each call site that gives one of twenty whole-number built-ins, or FSeek, a decimal or a float; nothing is refused (LEDGER 559 rules the refusal, which follows the report).
+
+    v97/fixtures.json, gen_fixtures.py   50 cases (5935612, before the code: 43 failing on v0.96, 7 pinning what stays; none changed after the court spoke)
+    v97/court.py                         the native cases on haro and its checked build, one browser case on haro.wasm; a case may say which file its run leaves, and with what text
+    v97/plants.py                        12 protections switched off in turn, in one build
+
+**Results.** 50 of 50: 49 on both Windows builds with the same bytes, 1 on the browser build; a Linux build passes the 49 under WSL. 12 plants of 12 are caught, each failing the cases written for it. The guard passes its 103 stages at the first run, in 1,053 s on four lanes (stage 24 took 990 s), with nothing else heavy on the machine; the courts of v0.96 (20 of 20), v0.95 (13 of 13), v0.94 (22 of 22, asking for 0.97) and the browser build (12 of 12) pass on the new builds. The Testoor book's 203 commands on the new build: 202 answer as printed, and the other is `testoor version`, whose tool is 3.7.1 on this machine where the book's copy printed 3.6. Counted on the estate: 8,569 distinct loops in the `.haro` files of 14 repositories, none written with a decimal start or step, 33 whose bound is a quotient or a name assigned from one; no new refusal. The builds, each under jobcap's 6,000 MB cap, one at a time: fast 88 s and 2,307 MB at its peak, checked 88 s and 2,159 MB, the browser build 94 s and 4,832 MB, the Linux build 86 s and 1,950 MB.
+
 ## The ninety-sixth rung -- Haro v0.96, the clock is whole and a file position is whole -- 2026-12-25
 
 HARO-CLOCK-WIDE-01, HARO-CLOCK-BROWSER-01, HARO-FSEEK-WHOLE-01 (D122, HF-205), on the Principal's "Fix them". On Windows `Clock()` goes on past 24.8 days; `ClocksPerSecond()` says the unit the clock counts in, 1,000,000,000 in the browser build; in a `.haro` file `FSeek` refuses a position with a fraction, `Error (NOT_WHOLE)`.

@@ -4655,6 +4655,25 @@ def stage102():
     return 0
 
 
+V97_COURT = os.path.join(HERE, 'v97', 'court.py')
+
+
+def stage103():
+    """Haro v0.97 (D123): a for loop counts exactly through decimals -- an integer counter to a decimal bound, a decimal counter from a
+    decimal start or step -- and HARO_WHOLE_LOG names each call that gives a whole-number built-in a decimal or a float. v97/court.py on
+    haro and its checked build, and its browser case on haro.wasm."""
+    print('stage 103 -- a loop through decimals, and the report of whole-number built-ins: v97/court.py on haro, its checked build and haro.wasm')
+    p = subprocess.run([sys.executable, V97_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.97:') or line.startswith('NOT RUN'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.97 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5028,5 +5047,7 @@ if __name__ == '__main__':
         failures += stage101()
     if stage in (None, 102) and os.path.exists(V96_COURT):
         failures += stage102()
+    if stage in (None, 103) and os.path.exists(V97_COURT):
+        failures += stage103()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

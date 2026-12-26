@@ -289,6 +289,17 @@ var clock_base: i64 = 0;
 var clock_age: i64 = 0;
 var clock_age_read = false;
 
+/// v0.97 (HARO-WHOLE-REPORT-01): the file HARO_WHOLE_LOG names, read once when the program starts; and the call sites already
+/// written in this run (VM.wholeReport).
+pub var g_whole_log: ?[*:0]const u8 = null;
+var whole_seen: std.AutoHashMapUnmanaged(u64, void) = .{};
+
+pub fn startWholeLog() void {
+    if (getenv("HARO_WHOLE_LOG")) |z| {
+        if (z[0] != 0) g_whole_log = z;
+    }
+}
+
 /// Start the clock. Called first in the program's main, so `clock()` starts near zero as Ring's does.
 pub fn startClock() void {
     if (!is_win) return;
@@ -4568,6 +4579,47 @@ pub const VM = struct {
             else => false,
         };
     }
+    /// v0.97 (HARO-FORBOUND-DECIMAL-01): the whole number a decimal bound stands for in a loop that counts in integers: the
+    /// last integer at or below it going up, at or above it going down. Exact, with no float between.
+    fn decBound(d: decimal.Dec, going_up: bool) i64 {
+        if (d.s == 0) return d.c;
+        const p: i128 = decimal.pow10(d.s);
+        const c: i128 = d.c;
+        return @intCast(if (going_up) @divFloor(c, p) else -@divFloor(-c, p));
+    }
+    /// v0.97 (HARO-WHOLE-REPORT-01; LEDGER 559 rules the refusal that follows): with HARO_WHOLE_LOG naming a file, one line for
+    /// each call site of .haro code that gives a whole-number built-in a decimal or a float -- `fraction` when it holds one,
+    /// `whole` when it does not. Six fields, a tab between: the kind, the built-in, its argument, the type and the value, the
+    /// file, the line. A site is written once a run; the file is added to, so the runs of a test suite gather in it. Nothing
+    /// the program does changes.
+    fn wholeReport(self: *VM, pc: u32, fsp: u32, builtin_name: []const u8, arg: []const u8, slot: u8, v: Value) void {
+        if (v.tag != .dec and v.tag != .num) return;
+        if (v.tag == .num and !std.math.isFinite(v.p.d)) return;
+        if (!self.strictAt(pc)) return;
+        const path = g_whole_log orelse return;
+        const gop = whole_seen.getOrPut(std.heap.page_allocator, (@as(u64, pc) << 8) | slot) catch return;
+        if (gop.found_existing) return;
+        const f = fopen(path, "ab") orelse return;
+        defer _ = fclose(f);
+        var vb: [64]u8 = undefined;
+        const float = v.tag == .num;
+        const vt = if (float) floatText(v.p.d, &vb) else numText(v, &vb);
+        const spc = self.sitePc(pc, fsp);
+        const fi = if (spc < self.files.len) self.files[spc] else 0;
+        const fname: []const u8 = if (fi < self.file_names.len) self.file_names[fi] else "";
+        var lb: [1024]u8 = undefined;
+        const line = std.fmt.bufPrint(&lb, "{s}\t{s}\t{s}\t{s} {s}{s}\t{s}\t{d}\n", .{
+            if (hasFraction(v)) @as([]const u8, "fraction") else "whole",
+            builtin_name,
+            arg,
+            if (float) @as([]const u8, "float") else "decimal",
+            vt,
+            if (float) @as([]const u8, "f") else "",
+            fname,
+            self.reportRow(spc, fsp),
+        }) catch return;
+        _ = fwrite(line.ptr, 1, line.len, f);
+    }
     /// v0.96: a native of .haro code that takes a whole number and is given one with a fraction says what it takes, the
     /// number it was given and its type, under the code Integer(x) refuses with. `todo`: name the rounding that makes it whole.
     fn notWhole(self: *VM, what: []const u8, v: Value, todo: bool) []const u8 {
@@ -6626,8 +6678,22 @@ pub const VM = struct {
                     if (bv.tag == .num) {
                         const f = if (sv.p.i >= 0) @floor(bv.p.d) else @ceil(bv.p.d);
                         bv.* = Value.int(@intFromFloat(f));
+                    } else if (bv.tag == .dec) {
+                        // v0.97 (HARO-FORBOUND-DECIMAL-01): a decimal bound becomes the last integer the loop may reach, as a
+                        // float bound does. It was left a decimal, and the loop compared its counter with the decimal's
+                        // digits: `for i = 1 to 2.5` ran 25 turns, and `for i = 5 to 2.5 step -1` none. What protects is the
+                        // loop's own reading of its bound's type (forloop, forloops); this keeps such a loop on the integer path.
+                        bv.* = Value.int(decBound(decOf(bv.*), sv.p.i >= 0));
                     }
                     av.p.i -= sv.p.i;
+                } else if (av.tag != .num and bv.tag != .num and sv.tag != .num) {
+                    // v0.97: a decimal start or step, and no float: the counter is an exact decimal. It was made a float --
+                    // `for d = 0.1 to 0.5 step 0.1` reached 0.30000000000000004, and `dSum + d` was a decimal and a float.
+                    const d0 = decimal.sub(decOf(av.*), decOf(sv)) catch {
+                        self.pending = "Error (DECIMAL_OVERFLOW) : the decimal leaves 64 bits of digits";
+                        continue :dispatch .raise;
+                    };
+                    av.* = Value.dec(d0.c, d0.s);
                 } else {
                     av.* = Value.num(asF64(av.*) - asF64(sv));
                 }
@@ -6638,8 +6704,10 @@ pub const VM = struct {
                 const in = code[pc];
                 const av = &regs[base + in.a];
                 const bv = regs[base + in.b];
-                if (av.tag == .int) {
-                    // forprep made the bound an integer for an integer counter
+                // forprep made the bound an integer for an integer counter. v0.97: the bound's tag is read too -- a loop from
+                // a decimal or a float whose body gave its counter an integer compared that integer with the bound's bits,
+                // and ran past its bound.
+                if (av.tag == .int and bv.tag == .int) {
                     av.p.i += 1;
                     if (av.p.i <= bv.p.i) {
                         pc = self.loopStep(@intCast(in.d), pc, fsp);
@@ -6651,6 +6719,18 @@ pub const VM = struct {
                 if (!isNum(av.*) or !isNum(bv)) {
                     self.pending = BADPARAM;
                     continue :dispatch .raise;
+                }
+                // v0.97: with no float in it the loop counts exactly, an integer counter staying an integer
+                if (av.tag != .num and bv.tag != .num) {
+                    const dn = decimal.add(decOf(av.*), .{ .c = 1, .s = 0 }) catch {
+                        self.pending = "Error (DECIMAL_OVERFLOW) : the decimal leaves 64 bits of digits";
+                        continue :dispatch .raise;
+                    };
+                    av.* = if (av.tag == .int) Value.int(dn.c) else Value.dec(dn.c, dn.s);
+                    if (decimal.cmp(dn, decOf(bv)) <= 0) {
+                        pc = self.loopStep(@intCast(in.d), pc, fsp);
+                    } else pc += 1;
+                    continue :dispatch code[pc].op;
                 }
                 const nx = asF64(av.*) + 1;
                 av.* = narrow(nx);
@@ -6664,10 +6744,25 @@ pub const VM = struct {
                 const av = &regs[base + in.a];
                 const sv = regs[base + in.c];
                 const bv = regs[base + in.b];
-                if (!(av.tag == .int and sv.tag == .int)) {
+                if (!(av.tag == .int and sv.tag == .int and bv.tag == .int)) {
                     if (!isNum(av.*) or !isNum(bv) or !isNum(sv)) {
                         self.pending = BADPARAM;
                         continue :dispatch .raise;
+                    }
+                    // v0.97: with no float in it the loop counts exactly -- a decimal counter by a decimal or an integer step
+                    if (av.tag != .num and bv.tag != .num and sv.tag != .num) {
+                        const dn = decimal.add(decOf(av.*), decOf(sv)) catch {
+                            self.pending = "Error (DECIMAL_OVERFLOW) : the decimal leaves 64 bits of digits";
+                            continue :dispatch .raise;
+                        };
+                        av.* = if (av.tag == .int and sv.tag == .int) Value.int(dn.c) else Value.dec(dn.c, dn.s);
+                        const way = decimal.cmp(decOf(sv), .{ .c = 0, .s = 0 });
+                        const to = decimal.cmp(dn, decOf(bv));
+                        const dmore = if (way > 0) to <= 0 else if (way < 0) to >= 0 else false;
+                        if (dmore) {
+                            pc = self.loopStep(@intCast(in.d), pc, fsp);
+                        } else pc += 1;
+                        continue :dispatch code[pc].op;
                     }
                     const fstep = asF64(sv);
                     const nx = asF64(av.*) + fstep;
@@ -7143,6 +7238,7 @@ pub const VM = struct {
                     self.pending = BADPARAM;
                     continue :dispatch .raise;
                 }
+                if (g_whole_log != null) self.wholeReport(pc, fsp, "Insert", "index", 1, regs[base + in.b]);
                 const pos = asInt(regs[base + in.b]);
                 if (pos < 0 or pos > v.len) {
                     self.pending = BADRANGE;
@@ -7181,6 +7277,7 @@ pub const VM = struct {
                     self.pending = BADPARAM;
                     continue :dispatch .raise;
                 }
+                if (g_whole_log != null) self.wholeReport(pc, fsp, "Del", "index", 1, regs[base + in.b]);
                 const v = self.cowFor(base + in.a, cv);
                 const idx = asInt(regs[base + in.b]);
                 if (idx < 1 or idx > v.len) {
@@ -7782,6 +7879,49 @@ pub const VM = struct {
                 const in = code[pc];
                 const A = base + in.b; // first argument register
                 const which: Builtin = @enumFromInt(@as(u16, @intCast(in.d)));
+                // v0.97 (HARO-WHOLE-REPORT-01): the built-ins that take a whole number and cut a fraction without a word, and
+                // FSeek, which refuses one: with HARO_WHOLE_LOG set, each call site of .haro code that gives one a decimal or a
+                // float is written down, by the built-in's name and its argument's. Insert and Del are reported where they run.
+                if (g_whole_log != null) switch (which) {
+                    .left => self.wholeReport(pc, fsp, "Left", "count", 1, regs[A + 1]),
+                    .right => self.wholeReport(pc, fsp, "Right", "count", 1, regs[A + 1]),
+                    .copystr => self.wholeReport(pc, fsp, "Copy", "count", 1, regs[A + 1]),
+                    .substr3 => {
+                        self.wholeReport(pc, fsp, "SubStr", "start", 1, regs[A + 1]);
+                        self.wholeReport(pc, fsp, "SubStr", "count", 2, regs[A + 2]);
+                    },
+                    .fread => self.wholeReport(pc, fsp, "FRead", "count", 1, regs[A + 1]),
+                    .fgets => self.wholeReport(pc, fsp, "FGets", "count", 1, regs[A + 1]),
+                    .fseek => {
+                        self.wholeReport(pc, fsp, "FSeek", "offset", 1, regs[A + 1]);
+                        self.wholeReport(pc, fsp, "FSeek", "origin", 2, regs[A + 2]);
+                    },
+                    .char => self.wholeReport(pc, fsp, "Char", "code", 0, regs[A]),
+                    .hex => self.wholeReport(pc, fsp, "Hex", "number", 0, regs[A]),
+                    .list1 => self.wholeReport(pc, fsp, "List", "size", 0, regs[A]),
+                    .list2d => {
+                        self.wholeReport(pc, fsp, "List", "rows", 0, regs[A]);
+                        self.wholeReport(pc, fsp, "List", "columns", 1, regs[A + 1]);
+                    },
+                    .newlist1 => self.wholeReport(pc, fsp, "NewList", "size", 0, regs[A]),
+                    .newlist2d => {
+                        self.wholeReport(pc, fsp, "NewList", "rows", 0, regs[A]);
+                        self.wholeReport(pc, fsp, "NewList", "columns", 1, regs[A + 1]);
+                    },
+                    .find3, .find4 => self.wholeReport(pc, fsp, "Find", "column", 2, regs[A + 2]),
+                    .sort2 => self.wholeReport(pc, fsp, "Sort", "column", 1, regs[A + 1]),
+                    .list2str2 => self.wholeReport(pc, fsp, "List2Str", "start", 1, regs[A + 1]),
+                    .list2str3 => {
+                        self.wholeReport(pc, fsp, "List2Str", "start", 1, regs[A + 1]);
+                        self.wholeReport(pc, fsp, "List2Str", "end", 2, regs[A + 2]);
+                    },
+                    .random => self.wholeReport(pc, fsp, "Random", "limit", 0, regs[A]),
+                    .srandom => self.wholeReport(pc, fsp, "SRandom", "seed", 0, regs[A]),
+                    .adddays => self.wholeReport(pc, fsp, "AddDays", "days", 1, regs[A + 1]),
+                    .int2bytes => self.wholeReport(pc, fsp, "Int2Bytes", "number", 0, regs[A]),
+                    .syssleep => self.wholeReport(pc, fsp, "SysSleep", "milliseconds", 0, regs[A]),
+                    else => {},
+                };
                 // v0.72 (doc/DOORS.md 3.3, 3.5): a door of the filesystem given a place -- what its root allows, the second check
                 // where the door opens, then its path, which the door takes as it takes any text
                 switch (which) {
