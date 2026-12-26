@@ -1917,6 +1917,18 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-ninth rung -- Haro v0.99, the checker names a function that takes a built-in's place -- 2026-12-27, built, not installed
+
+HARNESS-NEAR-SHADOW-01, found by harness-vision (D127, HF-208), on the Principal's "Build it". A function of a program comes before a built-in of the same name in every file of the program, the libraries it loads included, and nothing said so. In a `.haro` file `haro check` now names such a function, as a warning, `haro/builtin-replaced`. Nothing a program does changes; the rule that says who may do this is put to the Principal.
+
+    v99/fixtures.json, gen_fixtures.py   11 cases (d167b3e, before the code: 6 failing on v0.98, 5 pinning what stays). CHANGED ONCE after the court spoke: `warn` is followed by three spaces in the checker's column, and the cases had two
+    v99/court.py                         on haro and its checked build; a case's run is `haro check` on a file, or the program itself
+    v99/plants.py                        6 protections switched off in turn, in one build
+
+**Results.** 11 of 11 on both Windows builds with the same bytes; a Linux build passes them under WSL; 6 plants of 6 are caught. The guard passes its 105 stages at the first run, in 922 s on four lanes; the courts of v0.98 (46 of 46), v0.97 (50 of 50), v0.96 (20 of 20), v0.95 (13 of 13), v0.94 (22 of 22, asking for 0.99) and the browser build (12 of 12) pass on the new builds. Counted on the estate with the rule itself and a search beside it, which agree on every file both read but one case of this repository in the old form: 56 functions in the tracked `.haro` files of 14 repositories -- stzlib 32, this repository 13, marbooha 5, maqeen 4, aicha 1, zindara 1. The builds, each under jobcap's 6,000 MB cap, one at a time: fast 129 s and 2,211 MB at its peak, checked 88 s and 2,164 MB, the browser build 75 s and 4,822 MB, the Linux build 93 s and 1,934 MB.
+
+**Not installed**, with v0.98, whose refusal it holds: the shared haro.exe stays v0.97. The warning is read from `runtime/v99/inst-fast`.
+
 ## The ninety-eighth rung -- Haro v0.98, a whole-number built-in takes an integer -- 2026-12-26, built, not installed
 
 HARO-WHOLE-FAMILY-01 (LEDGER 559; D125, the Principal's "Yes, both"; D126; HF-207). In a `.haro` file twenty-one built-ins take an integer for each whole-number argument, twenty-eight arguments in all: a decimal or a float is refused whatever its value, `Error (INTEGER_EXPECTED)`, naming the built-in, its argument, the number and its type. `haro check` names the calls a file itself shows. A `.ring` file reads as Ring reads.

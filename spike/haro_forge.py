@@ -4693,6 +4693,25 @@ def stage104():
     return 0
 
 
+V99_COURT = os.path.join(HERE, 'v99', 'court.py')
+
+
+def stage105():
+    """Haro v0.99 (D127): `haro check` names, as a warning, a function of a .haro file that carries the name of a built-in haro.exe
+    answers -- it takes the built-in's place in every file of the program, the libraries it loads included. Nothing a program does
+    changes. v99/court.py on haro and its checked build."""
+    print('stage 105 -- a function that takes a built-in\'s place is named by the checker: v99/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V99_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=900)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.99:') or line.startswith('NOT RUN'):
+            print('  ' + line)
+    if p.returncode != 0:
+        print(f'  FAIL the v0.99 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5070,5 +5089,7 @@ if __name__ == '__main__':
         failures += stage103()
     if stage in (None, 104) and os.path.exists(V98_COURT):
         failures += stage104()
+    if stage in (None, 105) and os.path.exists(V99_COURT):
+        failures += stage105()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

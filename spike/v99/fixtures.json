@@ -19,7 +19,7 @@
     ]
    ],
    "has": [
-    "  3:6  warn  haro/builtin-replaced",
+    "  3:6  warn   haro/builtin-replaced",
     "the function `Near` takes the place of the built-in `Near` in every file of the program, the libraries it loads included",
     "0 error, 1 warn"
    ],
@@ -38,7 +38,7 @@
     ]
    ],
    "has": [
-    "  1:6  warn  haro/builtin-replaced",
+    "  1:6  warn   haro/builtin-replaced",
     "the function `near` takes the place of the built-in `Near` in every file of the program, the libraries it loads included",
     "0 error, 1 warn"
    ],
@@ -117,9 +117,9 @@
     ]
    ],
    "has": [
-    "  1:6  warn  haro/builtin-replaced",
+    "  1:6  warn   haro/builtin-replaced",
     "the function `Len` takes the place of the built-in `Len` in every file of the program, the libraries it loads included",
-    "  4:6  warn  haro/builtin-replaced",
+    "  4:6  warn   haro/builtin-replaced",
     "the function `Add` takes the place of the built-in `Add` in every file of the program, the libraries it loads included",
     "0 error, 2 warn"
    ],
@@ -138,9 +138,9 @@
     ]
    ],
    "has": [
-    "  1:6  warn  haro/builtin-replaced",
+    "  1:6  warn   haro/builtin-replaced",
     "the function `Round` takes the place of the built-in `Round` in every file of the program, the libraries it loads included",
-    "  4:6  warn  haro/builtin-replaced",
+    "  4:6  warn   haro/builtin-replaced",
     "the function `Abs` takes the place of the built-in `Abs` in every file of the program, the libraries it loads included",
     "0 error, 2 warn"
    ],
@@ -179,9 +179,9 @@
     ]
    ],
    "has": [
-    "  1:6  warn  haro/builtin-replaced",
+    "  1:6  warn   haro/builtin-replaced",
     "the function `Keys` takes the place of the built-in `Keys` in every file of the program, the libraries it loads included",
-    "  5:6  warn  haro/builtin-replaced",
+    "  5:6  warn   haro/builtin-replaced",
     "the function `HasKey` takes the place of the built-in `HasKey` in every file of the program, the libraries it loads included",
     "2 warn"
    ],
@@ -220,7 +220,7 @@
     ]
    ],
    "has": [
-    "  1:6  warn  haro/builtin-replaced",
+    "  1:6  warn   haro/builtin-replaced",
     "error  haro/integer-expected",
     "1 error, 1 warn"
    ],

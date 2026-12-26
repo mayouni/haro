@@ -929,6 +929,19 @@ const Walker = struct {
             try self.report.add(self.gpa, self.file, ix, .err, "haro/index-not-integer", "the index `{s}` is a {s} — Error (INDEX_NOT_INTEGER) the moment this line runs", .{ ix.text(), typeWordOf(t) }, "A list is indexed by an integer: Integer(x) makes one of a whole decimal or float.");
             return;
         }
+        // v0.99 (D127; HARNESS-NEAR-SHADOW-01): a function that carries the name of a built-in haro.exe answers takes that
+        // built-in's place in EVERY file of the program, the libraries it loads included -- a helper named Near changed what a
+        // library's own call of Near reached, and nothing said so. Named here, as a warning: who may give a built-in's name a
+        // new meaning, and for whom, is not yet ruled. A method (`def`) replaces nothing, and is left.
+        if (std.mem.eql(u8, kind, "function_definition")) {
+            if (n.childCount() == 0 or !std.mem.eql(u8, n.child(0).text(), "func")) return;
+            const nm = n.field("name");
+            if (nm.isNull()) return;
+            const low = lower(self.arena, nm.text()) catch return;
+            if (!answeredByHaro(low)) return;
+            try self.report.add(self.gpa, self.file, nm, .warn, "haro/builtin-replaced", "the function `{s}` takes the place of the built-in `{s}` in every file of the program, the libraries it loads included", .{ nm.text(), builtins.pascalOf(low) orelse nm.text() }, "A call of the built-in, in this program or in a library it loads, reaches this function. Give the function another name, unless that is what is meant.");
+            return;
+        }
         // v0.98 (D125; LEDGER 559): a built-in that takes a whole number takes an integer, and the run refuses a decimal or a
         // float whatever its value. Named here where the file alone shows the type: a literal, a d or an f name, Decimal(...)
         // or Float(...), and a quotient, which is a decimal or a float whatever its two sides.
@@ -1819,6 +1832,25 @@ fn isNearMiss(t: []const u8) bool {
 /// error reported on correct code.
 fn fileLoadsTypehints(src: []const u8) bool {
     return std.mem.indexOf(u8, src, "typehints") != null;
+}
+
+/// v0.99 (D127): a name haro.exe answers by itself -- the compiler's built-ins, the forms it writes by their name, and the natives
+/// it publishes when it starts. A name of the old list of 258 that it does not answer (Lines, Space, Swap) is none of these: a
+/// function of that name takes nothing's place.
+const written_by_name = [_][]const u8{
+    "add",     "ascii",   "char",   "classname", "copy",   "dec",    "del",             "eval",  "fabs", "floor",     "insert", "isglobal",
+    "islist",  "isnull",  "isnumber", "isstring", "left",  "len",    "list",            "lower", "max",  "min",       "newlist", "number",
+    "parentclassname", "raise", "ref", "reference", "right", "string", "substr", "systemcmd", "systemrun", "trim", "upper",
+};
+fn answeredByHaro(low: []const u8) bool {
+    if (@import("compile.zig").isIntrinsic(low)) return true;
+    for (written_by_name) |w| {
+        if (std.mem.eql(u8, w, low)) return true;
+    }
+    for (builtins.own) |w| {
+        if (std.mem.eql(u8, w, low)) return true;
+    }
+    return @import("native.zig").find(low) != null;
 }
 
 /// v0.98 (D125): the built-ins of a .haro file that take a whole number, by the place of each such argument (counted from 0),

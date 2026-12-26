@@ -838,10 +838,14 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   takes an integer, and a decimal or a float is refused whatever its value (`Floor(x)`, `Ceil(x)`, `Integer(x)` say what is meant).
   **v0.98 is built and NOT installed** (D126, HF-207, stage 104): `Error (INTEGER_EXPECTED)`, twenty-eight arguments of twenty-one
   built-ins; `haro check` names the calls a file shows (`haro/integer-expected`); v0.96's FSeek cases and v0.97's report cases are
-  changed by it. **The shared haro.exe stays v0.97** until the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 stands in
-  `runtime/v98/inst-fast` (checked: `inst-safe`, browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN and
-  HARO_WASM naming those builds**: on the shared runtime stages 100, 102, 103 and 104 fail by design. Write new Haro code with an
-  integer where a count, a position or an index is wanted: `Floor(nLen / 2)`, never `nLen / 2`.
+  changed by it. Write new Haro code with an integer where a count, a position or an index is wanted: `Floor(nLen / 2)`, never `nLen / 2`.
+  **v0.99 is built and NOT installed** (D127, HF-208, stage 105; HARNESS-NEAR-SHADOW-01): `haro check` names, as a warning
+  (`haro/builtin-replaced`), a function of a `.haro` file that carries a built-in's name -- it takes the built-in's place in every file
+  of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
+  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97** until
+  the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
+  browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN and HARO_WASM naming those builds**: on the shared
+  runtime stages 100 and 102 to 105 fail by design.
   The shared haro.exe is v0.97 since 2026-12-26 01:24:16 (haro e1b0f54; the checked build and haro.wasm with it).
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood

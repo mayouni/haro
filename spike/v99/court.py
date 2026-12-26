@@ -131,7 +131,7 @@ def main():
     elif browser:
         print('NOT RUN, the browser case (' + ('no module named: --wasm X.wasm' if not WASM else 'no module at ' + WASM) + '): '
               + ', '.join(c['id'] for c in browser))
-    on = [t for t, _ in builds] + (['haro.wasm'] if WASM and os.path.exists(WASM) else [])
+    on = [t for t, _ in builds] + (['haro.wasm'] if browser and WASM and os.path.exists(WASM) else [])
     print(f'v0.99: {ran - fails} of {ran} pass on ' + ' and '.join(on) + f' ({len(fx["cases"])} cases in all)')
     sys.exit(1 if fails or not ran else 0)
 

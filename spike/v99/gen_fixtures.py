@@ -7,7 +7,7 @@ program, the libraries it loads included, and nothing said so: `haro check` repo
 
 This rung changes nothing a program does. In a .haro file `haro check` names such a function, as a warning:
 
-    3:6  warn  haro/builtin-replaced
+    3:6  warn   haro/builtin-replaced
           the function `Near` takes the place of the built-in `Near` in every file of the program, the libraries it loads included
 
 It names a function (`func`), never a method (`def`), and only a built-in haro.exe itself answers. The rule that says who may give a
@@ -21,7 +21,9 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 cases = []
 CHECK = [['check', 'main.haro']]
-RULE = 'warn  haro/builtin-replaced'
+# CHANGED AFTER THE COURT SPOKE, once: the checker prints its kinds in a column five letters wide, so `warn` is followed by three
+# spaces where these cases were written with two. The behaviour they ask for is as written; the spacing was this file's mistake.
+RULE = 'warn   haro/builtin-replaced'
 
 
 def says(written, builtin):
