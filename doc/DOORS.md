@@ -3,7 +3,7 @@
 **Status: a proposal (HARO-DOORS-01), written 2026-11-14 on the Principal's word. Asked how `unjudged` should be brought in -- staged,
 enforced at once, or after the languages its refusals need -- he answered "Option 3": design the languages for paths, hosts and
 commands first, then build `unjudged` whole (CHARTER D87). RULED the same day: "Yes, as recommended" -- the five parts of section 7,
-each as this document recommends (CHARTER D88). Rung 1 is built, 2026-11-14, as v0.72 (CHARTER D89, `spike/v72/GRAMMAR.md`): the language `doors`, ROOT, the judge `Place`, and six doors of the filesystem taking a place. Rung 2 is built the same day, as v0.73 (CHARTER D90, `spike/v73/GRAMMAR.md`): COMMAND (RUNS or ITSELF, TAKES, IN, QUIET), the judge `Invocation`, and `System` and `SystemCmd` taking an invocation with no shell; the refusal of a command line built as text is its next step. Rungs 3 to 5 are designed here. Section 8, a stand-in for a door given by a test, is a proposal of 2026-12-26 (RADAR-DOORSTANDIN-01): nothing of it is ruled or built.**
+each as this document recommends (CHARTER D88). Rung 1 is built, 2026-11-14, as v0.72 (CHARTER D89, `spike/v72/GRAMMAR.md`): the language `doors`, ROOT, the judge `Place`, and six doors of the filesystem taking a place. Rung 2 is built the same day, as v0.73 (CHARTER D90, `spike/v73/GRAMMAR.md`): COMMAND (RUNS or ITSELF, TAKES, IN, QUIET), the judge `Invocation`, and `System` and `SystemCmd` taking an invocation with no shell; the refusal of a command line built as text is its next step. Rungs 3 to 5 are designed here. Section 8, a stand-in for a door given by a test (RADAR-DOORSTANDIN-01), is RULED 2026-12-26: "Yes, as proposed" -- the five parts of section 8.7, each as recommended (CHARTER D124). Nothing of it is built.**
 
 ## 0. The question
 
@@ -176,9 +176,9 @@ was recommended and is now ruled after each --
 
 ## 8. A stand-in for a door, given by a test
 
-**Status: a proposal (RADAR-DOORSTANDIN-01; its questions are HARO-DOORS-02), written 2026-12-26 in answer to the Radar desk's
-proposal of that day, on the Principal's "Answer it". This desk takes the idea in an adapted form (delegated). Nothing here is ruled,
-and nothing is built.**
+**Status: written 2026-12-26 as a proposal (RADAR-DOORSTANDIN-01; its questions are HARO-DOORS-02), in answer to the Radar desk's
+proposal of that day, on the Principal's "Answer it": this desk took the idea in an adapted form (delegated). RULED the same day, the
+Principal: "Yes, as proposed" -- the five parts of 8.7, each as this section recommends (CHARTER D124). Nothing is built.**
 
 ### 8.0 The question
 
@@ -268,14 +268,15 @@ against Testoor's clock, and 872 of 904 clock reads in stzlib's main were not wr
 
 ### 8.7 The questions
 
-**HARO-DOORS-02**, class: judgement, with what this desk recommends after each --
+**HARO-DOORS-02: (a) to (e) RULED 2026-12-26, the Principal: "Yes, as proposed".** As it was put, class: judgement, with what was
+recommended and is now ruled after each --
 
 - **(a) The frame.** A stand-in is a declaration, in the doors language, for a name the program declares; it is given from outside
-  the program by whoever starts the run. *Recommended: yes.*
-- **(b) A folder, never memory.** A root's stand-in is another folder, so the same doors run. *Recommended: yes.*
+  the program by whoever starts the run. **Ruled: yes.**
+- **(b) A folder, never memory.** A root's stand-in is another folder, so the same doors run. **Ruled: yes.**
 - **(c) A run says it, and a program cannot ask.** The first line on the standard error and the facts name each door stood in; no
-  built-in answers whether a door is stood in; the proof profile refuses such a run. *Recommended: yes.*
+  built-in answers whether a door is stood in; the proof profile refuses such a run. **Ruled: yes.**
 - **(d) The clock first.** One declared clock in place of `HARO_CLOCK_AGE`, `HARO_TEMPNAME_SEED` and `HARO_UTC_OFFSET`, which are
-  removed once Haro's courts are converted. *Recommended: yes.*
+  removed once Haro's courts are converted. **Ruled: yes.**
 - **(e) Chance.** `Random` and `TempName` take their seed from the stood-in clock, with no word of their own. Or the stand-in
-  carries a `SEED`. *Recommended: from the clock; a `SEED` when a test needs two runs to differ at one instant.*
+  carries a `SEED`. **Ruled: from the clock; a `SEED` when a test needs two runs to differ at one instant.**

@@ -837,9 +837,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   rules the refusal**; its extent (five natives or twenty) and its form (by value or by type) are asked of the Principal's desk, and it is
   built after the desks' reports are empty.
   The shared haro.exe is v0.97 since 2026-12-26 01:24:16 (haro e1b0f54; the checked build and haro.wasm with it).
-  **A stand-in for a door, given by a test, is PROPOSED** (`doc/DOORS.md` section 8, 2026-12-26; RADAR-DOORSTANDIN-01 adapted by this
-  desk, its five questions HARO-DOORS-02): a declaration for a name the program declares, given from outside the program; the clock
-  first, in place of the three `HARO_` variables a court uses; a root's stand-in a folder, never memory. Nothing ruled, nothing built.
+  **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
+  RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood
+  in and a program cannot ask; the clock first, in place of the three `HARO_` variables a court uses; a root's stand-in a folder,
+  never memory. Nothing built: rung 6 (the clock) comes after LEDGER 559's refusal, rung 7 (a root) after `unjudged`.
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.
