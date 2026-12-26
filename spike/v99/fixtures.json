@@ -1,0 +1,230 @@
+{
+ "version": "0.99",
+ "rows": [
+  "HARNESS-NEAR-SHADOW-01"
+ ],
+ "law": "`haro check` names, as a warning, a function of a .haro file that carries the name of a built-in haro.exe answers; nothing a program does changes",
+ "cases": [
+  {
+   "id": "K01",
+   "what": "a function named as a built-in is named at its name, with the built-in it replaces; a warning, so the check ends with 0",
+   "files": {
+    "main.haro": "load \"lib.haro\"\n\nfunc Near(ptWhat, pxGot, pfWant)\n\treturn false\nend\n\nprint IsClose(1.05f)\n",
+    "lib.haro": "func IsClose(pfX)\n\treturn Near(pfX, 1.0f, 0.1f)\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  3:6  warn  haro/builtin-replaced",
+    "the function `Near` takes the place of the built-in `Near` in every file of the program, the libraries it loads included",
+    "0 error, 1 warn"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K02",
+   "what": "letter case does not hide it: `near` takes the place of `Near`",
+   "files": {
+    "main.haro": "func near(pfA, pfB, pfC)\n\treturn true\nend\nprint near(1.0f, 1.0f, 0.1f)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  1:6  warn  haro/builtin-replaced",
+    "the function `near` takes the place of the built-in `Near` in every file of the program, the libraries it loads included",
+    "0 error, 1 warn"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K03",
+   "what": "a method of that name replaces nothing, and is not named",
+   "files": {
+    "main.haro": "class Finder\n\tdef Find(ptX)\n\t\treturn 0\n\tend\n\tdef Sort(pvX)\n\t\treturn pvX\n\tend\nend\n\noF = new Finder\nprint oF.Find(\"x\")\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error, 0 warn"
+   ],
+   "exit": 0,
+   "lacks": [
+    "builtin-replaced"
+   ]
+  },
+  {
+   "id": "K04",
+   "what": "a function no built-in is named after is not named",
+   "files": {
+    "main.haro": "func CloseTo(pfA, pfB, pfC)\n\treturn Near(pfA, pfB, pfC)\nend\nprint CloseTo(1.0f, 1.0f, 0.1f)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error, 0 warn"
+   ],
+   "exit": 0,
+   "lacks": [
+    "builtin-replaced"
+   ]
+  },
+  {
+   "id": "K05",
+   "what": "a name of the old list that haro.exe does not answer replaces nothing: Lines, Space, Swap",
+   "files": {
+    "main.haro": "func Lines(ptA)\n\treturn 0\nend\nfunc Space(piN)\n\treturn \"\"\nend\nfunc Swap(pvA, piA, piB)\n\treturn pvA\nend\nprint Lines(\"a\")\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error, 0 warn"
+   ],
+   "exit": 0,
+   "lacks": [
+    "builtin-replaced"
+   ]
+  },
+  {
+   "id": "K06",
+   "what": "the built-ins the compiler writes itself are named too: Len, Add",
+   "files": {
+    "main.haro": "func Len(pxA)\n\treturn 99\nend\nfunc Add(pvA, pxB)\n\treturn 0\nend\nprint Len(\"abc\")\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  1:6  warn  haro/builtin-replaced",
+    "the function `Len` takes the place of the built-in `Len` in every file of the program, the libraries it loads included",
+    "  4:6  warn  haro/builtin-replaced",
+    "the function `Add` takes the place of the built-in `Add` in every file of the program, the libraries it loads included",
+    "0 error, 2 warn"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K07",
+   "what": "each such function of a file is named, and the others are left",
+   "files": {
+    "main.haro": "func Round(pxA)\n\treturn pxA\nend\nfunc Abs(pxA)\n\treturn pxA\nend\nfunc Plain(pxA)\n\treturn pxA\nend\nprint Plain(1)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  1:6  warn  haro/builtin-replaced",
+    "the function `Round` takes the place of the built-in `Round` in every file of the program, the libraries it loads included",
+    "  4:6  warn  haro/builtin-replaced",
+    "the function `Abs` takes the place of the built-in `Abs` in every file of the program, the libraries it loads included",
+    "0 error, 2 warn"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K08",
+   "what": "a .ring file is not read by this rule",
+   "files": {
+    "main.ring": "func near a, b, c\n\treturn 1\n\n? near(1, 1, 1)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "0 warn"
+   ],
+   "exit": 0,
+   "lacks": [
+    "builtin-replaced"
+   ]
+  },
+  {
+   "id": "K09",
+   "what": "a library, which holds functions and runs nothing, is read the same way",
+   "files": {
+    "main.haro": "func Keys(pmA)\n\treturn []\nend\n\nfunc HasKey(pmA, pxK)\n\treturn false\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  1:6  warn  haro/builtin-replaced",
+    "the function `Keys` takes the place of the built-in `Keys` in every file of the program, the libraries it loads included",
+    "  5:6  warn  haro/builtin-replaced",
+    "the function `HasKey` takes the place of the built-in `HasKey` in every file of the program, the libraries it loads included",
+    "2 warn"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K10",
+   "what": "nothing a program does changes: its function still takes the built-in's place, in the library too",
+   "files": {
+    "main.haro": "load \"lib.haro\"\n\nfunc Left(ptA, piB)\n\treturn \"the program's Left\"\nend\n\nShow()\n",
+    "lib.haro": "func Show\n\tprint Left(\"abcdef\", 2)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "the program's Left\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "ab\n"
+   ]
+  },
+  {
+   "id": "K11",
+   "what": "a warning beside an error: the error decides how the check ends",
+   "files": {
+    "main.haro": "func Near(pfA, pfB, pfC)\n\treturn true\nend\nprint Left(\"abcdef\", 2.5)\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "  1:6  warn  haro/builtin-replaced",
+    "error  haro/integer-expected",
+    "1 error, 1 warn"
+   ],
+   "exit": 1
+  }
+ ]
+}
