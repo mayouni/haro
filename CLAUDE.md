@@ -833,9 +833,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.97 is built** (D123, HF-206, stage 103; the Principal's "Build it"): in a `.haro` file a `for` loop with no float in it counts exactly --
   `for i = 1 to 2.5` runs 2 turns (it ran 25), a decimal start or step makes the counter a decimal (it was a float), and the loop reads its
   bound's type each turn. `HARO_WHOLE_LOG=<file>` adds one line for each call site that gives a whole-number built-in a decimal or a float
-  (`fraction` or `whole`; the built-in, its argument, the number, the file, the line): twenty built-ins and FSeek, no refusal. **LEDGER 559
-  rules the refusal**; its extent (five natives or twenty) and its form (by value or by type) are asked of the Principal's desk, and it is
-  built after the desks' reports are empty.
+  (`fraction` or `whole`; the built-in, its argument, the number, the file, the line): twenty built-ins and FSeek, no refusal. **The
+  refusal is RULED** (LEDGER 559; D125, 2026-12-26, "Yes, both"): all twenty and FSeek, by type -- in a `.haro` file such an argument
+  takes an integer, and a decimal or a float is refused whatever its value (`Floor(x)`, `Ceil(x)`, `Integer(x)` say what is meant). It is
+  its own version, installed when the desks' reports under `HARO_WHOLE_LOG` are empty.
   The shared haro.exe is v0.97 since 2026-12-26 01:24:16 (haro e1b0f54; the checked build and haro.wasm with it).
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood
