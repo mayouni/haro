@@ -1917,6 +1917,19 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The ninety-eighth rung -- Haro v0.98, a whole-number built-in takes an integer -- 2026-12-26, built, not installed
+
+HARO-WHOLE-FAMILY-01 (LEDGER 559; D125, the Principal's "Yes, both"; D126; HF-207). In a `.haro` file twenty-one built-ins take an integer for each whole-number argument, twenty-eight arguments in all: a decimal or a float is refused whatever its value, `Error (INTEGER_EXPECTED)`, naming the built-in, its argument, the number and its type. `haro check` names the calls a file itself shows. A `.ring` file reads as Ring reads.
+
+    v98/fixtures.json, gen_fixtures.py   46 cases (38a39ed, before the code: 39 failing on v0.97, 7 pinning what stays; none changed after the court spoke)
+    v98/court.py                         the native cases on haro and its checked build, one browser case on haro.wasm; a case's run is a program, or `haro check` on one
+    v98/plants.py                        33 protections switched off in turn, in one build: 28 of them one built-in's one argument each
+    v96/, v97/ fixtures                  CHANGED by this rung, and said: v0.96's FSeek cases refused by value (7 cases); v0.97's report cases held that a call given a fraction answers as it did (27 cases)
+
+**Results.** 46 of 46: 45 on both Windows builds with the same bytes, 1 on the browser build; v0.97's 50 and v0.96's 20 pass with their changed cases; a Linux build passes the native cases of the three under WSL. 33 plants of 33 are caught. The guard passes its 104 stages at the first run, in 1,221 s on four lanes; the courts of v0.95 (13 of 13), v0.94 (22 of 22, asking for 0.98) and the browser build (12 of 12) pass on the new builds. `haro check` of v0.98, run on the 1,369 tracked `.haro` files of 14 repositories that load no other file, names no call. The 684 that load another file are checked with all they load -- for a test of stzlib the whole library, about 40 s and 1.9 GB a file -- and were left to the scan of v0.97's count, which read every file and found no call given a decimal or a float by what the file shows. So the calls to move are among the 1,292 the source does not settle, and only running finds them: this desk 0 under HARO_WHOLE_LOG, stzlib-security 1. The builds, each under jobcap's 6,000 MB cap, one at a time: fast 123 s and 2,305 MB at its peak, checked 133 s and 2,166 MB, the browser build 145 s and 4,827 MB, the Linux build 193 s and 1,938 MB.
+
+**Not installed.** The shared haro.exe stays v0.97 until the desks' reports under `HARO_WHOLE_LOG` are empty (LEDGER 559, condition 2). Until then the guard is run on this rung's builds by naming them: `HARO_VM`, `HARO_TWIN` and `HARO_WASM`.
+
 ## The ninety-seventh rung -- Haro v0.97, a loop counts exactly through decimals, and a report before a refusal -- 2026-12-26
 
 HARO-FORBOUND-DECIMAL-01, HARO-WHOLE-REPORT-01 (D123, HF-206), on the Principal's "Build it". In a `.haro` file `for i = 1 to 2.5` ran 25 turns, a decimal start or step made the counter a float, and a body that gave its counter an integer ran the loop past a decimal or a float bound; a loop with no float in it now counts exactly. `HARO_WHOLE_LOG=<file>` names each call site that gives one of twenty whole-number built-ins, or FSeek, a decimal or a float; nothing is refused (LEDGER 559 rules the refusal, which follows the report).

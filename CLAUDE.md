@@ -835,8 +835,13 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   bound's type each turn. `HARO_WHOLE_LOG=<file>` adds one line for each call site that gives a whole-number built-in a decimal or a float
   (`fraction` or `whole`; the built-in, its argument, the number, the file, the line): twenty built-ins and FSeek, no refusal. **The
   refusal is RULED** (LEDGER 559; D125, 2026-12-26, "Yes, both"): all twenty and FSeek, by type -- in a `.haro` file such an argument
-  takes an integer, and a decimal or a float is refused whatever its value (`Floor(x)`, `Ceil(x)`, `Integer(x)` say what is meant). It is
-  its own version, installed when the desks' reports under `HARO_WHOLE_LOG` are empty.
+  takes an integer, and a decimal or a float is refused whatever its value (`Floor(x)`, `Ceil(x)`, `Integer(x)` say what is meant).
+  **v0.98 is built and NOT installed** (D126, HF-207, stage 104): `Error (INTEGER_EXPECTED)`, twenty-eight arguments of twenty-one
+  built-ins; `haro check` names the calls a file shows (`haro/integer-expected`); v0.96's FSeek cases and v0.97's report cases are
+  changed by it. **The shared haro.exe stays v0.97** until the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 stands in
+  `runtime/v98/inst-fast` (checked: `inst-safe`, browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN and
+  HARO_WASM naming those builds**: on the shared runtime stages 100, 102, 103 and 104 fail by design. Write new Haro code with an
+  integer where a count, a position or an index is wanted: `Floor(nLen / 2)`, never `nLen / 2`.
   The shared haro.exe is v0.97 since 2026-12-26 01:24:16 (haro e1b0f54; the checked build and haro.wasm with it).
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood

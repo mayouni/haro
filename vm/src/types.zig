@@ -927,7 +927,42 @@ const Walker = struct {
             const t = sideType(ix) orelse return;
             if (t != 'd' and t != 'f') return;
             try self.report.add(self.gpa, self.file, ix, .err, "haro/index-not-integer", "the index `{s}` is a {s} — Error (INDEX_NOT_INTEGER) the moment this line runs", .{ ix.text(), typeWordOf(t) }, "A list is indexed by an integer: Integer(x) makes one of a whole decimal or float.");
+            return;
         }
+        // v0.98 (D125; LEDGER 559): a built-in that takes a whole number takes an integer, and the run refuses a decimal or a
+        // float whatever its value. Named here where the file alone shows the type: a literal, a d or an f name, Decimal(...)
+        // or Float(...), and a quotient, which is a decimal or a float whatever its two sides.
+        if (std.mem.eql(u8, kind, "call_expression")) {
+            const name = calleeName(n);
+            if (name.len == 0) return;
+            const argc = argCount(n);
+            for (whole_spots) |sp| {
+                if (!std.mem.eql(u8, sp.name, name)) continue;
+                if (sp.argc != 0 and sp.argc != argc) continue;
+                // Del(mAges, key) removes a key of a map: the map's own rule judges the key
+                if (std.mem.eql(u8, name, "Del")) {
+                    if (argAt(n, 0)) |first| {
+                        if (std.mem.eql(u8, first.kind(), "identifier") and (Comp.letterOf(first.text()) orelse 0) == 'm') continue;
+                    }
+                }
+                const arg = argAt(n, sp.at) orelse continue;
+                const t = numberShown(arg) orelse continue;
+                try self.report.add(self.gpa, self.file, arg, .err, "haro/integer-expected", "`{s}` is a {s}, and {s}'s {s} takes an integer — Error (INTEGER_EXPECTED) the moment this line runs", .{ arg.text(), typeWordOf(t), name, sp.arg }, "In a .haro file this argument takes an integer, whatever the number's value: Floor(x) or Ceil(x) cut a fraction, Integer(x) takes a decimal or a float that is whole.");
+            }
+        }
+    }
+
+    /// v0.98: a decimal ('d') or a float ('f'), as the file itself shows it; null for an integer and for what the file does not say
+    fn numberShown(n0: ts.Node) ?u8 {
+        var n = n0;
+        while (std.mem.eql(u8, n.kind(), "parenthesized_expression") and n.namedChildCount() == 1) n = n.namedChild(0);
+        if (std.mem.eql(u8, n.kind(), "binary_expression") and n.namedChildCount() == 2 and std.mem.eql(u8, Comp.opText(n), "/")) {
+            const ta = sideType(n.namedChild(0)) orelse 0;
+            const tb = sideType(n.namedChild(1)) orelse 0;
+            return if (ta == 'f' or tb == 'f') 'f' else 'd';
+        }
+        const t = sideType(n) orelse return null;
+        return if (t == 'd' or t == 'f') t else null;
     }
 
     fn checkFunction(self: *Walker, n: ts.Node) !void {
@@ -1785,6 +1820,41 @@ fn isNearMiss(t: []const u8) bool {
 fn fileLoadsTypehints(src: []const u8) bool {
     return std.mem.indexOf(u8, src, "typehints") != null;
 }
+
+/// v0.98 (D125): the built-ins of a .haro file that take a whole number, by the place of each such argument (counted from 0),
+/// its name in the refusal, and the count of arguments the form has when the built-in has more than one form (0: any).
+/// The run's own table is the switch in main.zig's bcall; the two say the same built-ins and the same names.
+const WholeSpot = struct { name: []const u8, at: u32, arg: []const u8, argc: u32 = 0 };
+const whole_spots = [_]WholeSpot{
+    .{ .name = "Left", .at = 1, .arg = "count" },
+    .{ .name = "Right", .at = 1, .arg = "count" },
+    .{ .name = "Copy", .at = 1, .arg = "count" },
+    .{ .name = "SubStr", .at = 1, .arg = "start", .argc = 3 },
+    .{ .name = "SubStr", .at = 2, .arg = "count", .argc = 3 },
+    .{ .name = "FRead", .at = 1, .arg = "count" },
+    .{ .name = "FGets", .at = 1, .arg = "count" },
+    .{ .name = "FSeek", .at = 1, .arg = "offset" },
+    .{ .name = "FSeek", .at = 2, .arg = "origin" },
+    .{ .name = "Char", .at = 0, .arg = "code" },
+    .{ .name = "Hex", .at = 0, .arg = "number" },
+    .{ .name = "List", .at = 0, .arg = "size", .argc = 1 },
+    .{ .name = "List", .at = 0, .arg = "rows", .argc = 2 },
+    .{ .name = "List", .at = 1, .arg = "columns", .argc = 2 },
+    .{ .name = "NewList", .at = 0, .arg = "size", .argc = 1 },
+    .{ .name = "NewList", .at = 0, .arg = "rows", .argc = 2 },
+    .{ .name = "NewList", .at = 1, .arg = "columns", .argc = 2 },
+    .{ .name = "Insert", .at = 1, .arg = "index" },
+    .{ .name = "Del", .at = 1, .arg = "index" },
+    .{ .name = "Find", .at = 2, .arg = "column" },
+    .{ .name = "Sort", .at = 1, .arg = "column" },
+    .{ .name = "List2Str", .at = 1, .arg = "start" },
+    .{ .name = "List2Str", .at = 2, .arg = "end" },
+    .{ .name = "Random", .at = 0, .arg = "limit" },
+    .{ .name = "SRandom", .at = 0, .arg = "seed" },
+    .{ .name = "AddDays", .at = 1, .arg = "days" },
+    .{ .name = "Int2Bytes", .at = 0, .arg = "number" },
+    .{ .name = "SysSleep", .at = 0, .arg = "milliseconds" },
+};
 
 fn calleeName(n: ts.Node) []const u8 {
     if (n.childCount() == 0) return "";

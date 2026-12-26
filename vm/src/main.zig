@@ -4620,18 +4620,22 @@ pub const VM = struct {
         }) catch return;
         _ = fwrite(line.ptr, 1, line.len, f);
     }
-    /// v0.96: a native of .haro code that takes a whole number and is given one with a fraction says what it takes, the
-    /// number it was given and its type, under the code Integer(x) refuses with. `todo`: name the rounding that makes it whole.
-    fn notWhole(self: *VM, what: []const u8, v: Value, todo: bool) []const u8 {
-        var buf: [64]u8 = undefined;
+    /// v0.98 (D125): the judge of a whole-number argument. Null for an integer, for what is no number (its built-in says so in
+    /// its own words), and in a .ring file, which reads as Ring reads. For a decimal or a float in .haro code: the call site is
+    /// written when HARO_WHOLE_LOG asks, and the refusal names the built-in, its argument, the number and its type.
+    fn intArg(self: *VM, pc: u32, fsp: u32, builtin_name: []const u8, arg: []const u8, slot: u8, v: Value) ?[]const u8 {
+        if (v.tag != .dec and v.tag != .num) return null;
+        if (!self.strictAt(pc)) return null;
+        if (g_whole_log != null) self.wholeReport(pc, fsp, builtin_name, arg, slot, v);
+        var vb: [64]u8 = undefined;
         const float = v.tag == .num;
-        const t = if (float) floatText(v.p.d, &buf) else numText(v, &buf);
-        return self.haroMsg("Error (NOT_WHOLE) : {s}, and this one is {s} {s}{s}{s}", .{
-            what,
+        const vt = if (float) floatText(v.p.d, &vb) else numText(v, &vb);
+        return self.haroMsg("Error (INTEGER_EXPECTED) : {s}'s {s} takes an integer, and this is {s} {s}{s} -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole", .{
+            builtin_name,
+            arg,
             if (float) @as([]const u8, "the float") else "the decimal",
-            t,
+            vt,
             if (float) @as([]const u8, "f") else "",
-            if (!todo) @as([]const u8, "") else if (float) " -- round it first: Round(f, 0)" else " -- round it first: Decimal(d, 0)",
         });
     }
     fn coerceErr(self: *VM, op: []const u8, x: Value, y: Value) []const u8 {
@@ -7238,7 +7242,10 @@ pub const VM = struct {
                     self.pending = BADPARAM;
                     continue :dispatch .raise;
                 }
-                if (g_whole_log != null) self.wholeReport(pc, fsp, "Insert", "index", 1, regs[base + in.b]);
+                if (self.intArg(pc, fsp, "Insert", "index", 1, regs[base + in.b])) |m| {
+                    self.pending = m;
+                    continue :dispatch .raise;
+                }
                 const pos = asInt(regs[base + in.b]);
                 if (pos < 0 or pos > v.len) {
                     self.pending = BADRANGE;
@@ -7277,7 +7284,10 @@ pub const VM = struct {
                     self.pending = BADPARAM;
                     continue :dispatch .raise;
                 }
-                if (g_whole_log != null) self.wholeReport(pc, fsp, "Del", "index", 1, regs[base + in.b]);
+                if (self.intArg(pc, fsp, "Del", "index", 1, regs[base + in.b])) |m| {
+                    self.pending = m;
+                    continue :dispatch .raise;
+                }
                 const v = self.cowFor(base + in.a, cv);
                 const idx = asInt(regs[base + in.b]);
                 if (idx < 1 or idx > v.len) {
@@ -7879,49 +7889,39 @@ pub const VM = struct {
                 const in = code[pc];
                 const A = base + in.b; // first argument register
                 const which: Builtin = @enumFromInt(@as(u16, @intCast(in.d)));
-                // v0.97 (HARO-WHOLE-REPORT-01): the built-ins that take a whole number and cut a fraction without a word, and
-                // FSeek, which refuses one: with HARO_WHOLE_LOG set, each call site of .haro code that gives one a decimal or a
-                // float is written down, by the built-in's name and its argument's. Insert and Del are reported where they run.
-                if (g_whole_log != null) switch (which) {
-                    .left => self.wholeReport(pc, fsp, "Left", "count", 1, regs[A + 1]),
-                    .right => self.wholeReport(pc, fsp, "Right", "count", 1, regs[A + 1]),
-                    .copystr => self.wholeReport(pc, fsp, "Copy", "count", 1, regs[A + 1]),
-                    .substr3 => {
-                        self.wholeReport(pc, fsp, "SubStr", "start", 1, regs[A + 1]);
-                        self.wholeReport(pc, fsp, "SubStr", "count", 2, regs[A + 2]);
-                    },
-                    .fread => self.wholeReport(pc, fsp, "FRead", "count", 1, regs[A + 1]),
-                    .fgets => self.wholeReport(pc, fsp, "FGets", "count", 1, regs[A + 1]),
-                    .fseek => {
-                        self.wholeReport(pc, fsp, "FSeek", "offset", 1, regs[A + 1]);
-                        self.wholeReport(pc, fsp, "FSeek", "origin", 2, regs[A + 2]);
-                    },
-                    .char => self.wholeReport(pc, fsp, "Char", "code", 0, regs[A]),
-                    .hex => self.wholeReport(pc, fsp, "Hex", "number", 0, regs[A]),
-                    .list1 => self.wholeReport(pc, fsp, "List", "size", 0, regs[A]),
-                    .list2d => {
-                        self.wholeReport(pc, fsp, "List", "rows", 0, regs[A]);
-                        self.wholeReport(pc, fsp, "List", "columns", 1, regs[A + 1]);
-                    },
-                    .newlist1 => self.wholeReport(pc, fsp, "NewList", "size", 0, regs[A]),
-                    .newlist2d => {
-                        self.wholeReport(pc, fsp, "NewList", "rows", 0, regs[A]);
-                        self.wholeReport(pc, fsp, "NewList", "columns", 1, regs[A + 1]);
-                    },
-                    .find3, .find4 => self.wholeReport(pc, fsp, "Find", "column", 2, regs[A + 2]),
-                    .sort2 => self.wholeReport(pc, fsp, "Sort", "column", 1, regs[A + 1]),
-                    .list2str2 => self.wholeReport(pc, fsp, "List2Str", "start", 1, regs[A + 1]),
-                    .list2str3 => {
-                        self.wholeReport(pc, fsp, "List2Str", "start", 1, regs[A + 1]);
-                        self.wholeReport(pc, fsp, "List2Str", "end", 2, regs[A + 2]);
-                    },
-                    .random => self.wholeReport(pc, fsp, "Random", "limit", 0, regs[A]),
-                    .srandom => self.wholeReport(pc, fsp, "SRandom", "seed", 0, regs[A]),
-                    .adddays => self.wholeReport(pc, fsp, "AddDays", "days", 1, regs[A + 1]),
-                    .int2bytes => self.wholeReport(pc, fsp, "Int2Bytes", "number", 0, regs[A]),
-                    .syssleep => self.wholeReport(pc, fsp, "SysSleep", "milliseconds", 0, regs[A]),
-                    else => {},
+                // v0.98 (D125; LEDGER 559): IN .haro CODE A BUILT-IN THAT TAKES A WHOLE NUMBER TAKES AN INTEGER. A decimal or a
+                // float is refused whatever its value, by the built-in's name and its argument's, as a list's index is. Twenty
+                // of them cut a fraction without a word until now, and FSeek refused one by its value (v0.96). With
+                // HARO_WHOLE_LOG set the call site is written down first (v0.97). Insert and Del are judged where they run.
+                const not_int: ?[]const u8 = switch (which) {
+                    .left => self.intArg(pc, fsp, "Left", "count", 1, regs[A + 1]),
+                    .right => self.intArg(pc, fsp, "Right", "count", 1, regs[A + 1]),
+                    .copystr => self.intArg(pc, fsp, "Copy", "count", 1, regs[A + 1]),
+                    .substr3 => self.intArg(pc, fsp, "SubStr", "start", 1, regs[A + 1]) orelse self.intArg(pc, fsp, "SubStr", "count", 2, regs[A + 2]),
+                    .fread => self.intArg(pc, fsp, "FRead", "count", 1, regs[A + 1]),
+                    .fgets => self.intArg(pc, fsp, "FGets", "count", 1, regs[A + 1]),
+                    .fseek => self.intArg(pc, fsp, "FSeek", "offset", 1, regs[A + 1]) orelse self.intArg(pc, fsp, "FSeek", "origin", 2, regs[A + 2]),
+                    .char => self.intArg(pc, fsp, "Char", "code", 0, regs[A]),
+                    .hex => self.intArg(pc, fsp, "Hex", "number", 0, regs[A]),
+                    .list1 => self.intArg(pc, fsp, "List", "size", 0, regs[A]),
+                    .list2d => self.intArg(pc, fsp, "List", "rows", 0, regs[A]) orelse self.intArg(pc, fsp, "List", "columns", 1, regs[A + 1]),
+                    .newlist1 => self.intArg(pc, fsp, "NewList", "size", 0, regs[A]),
+                    .newlist2d => self.intArg(pc, fsp, "NewList", "rows", 0, regs[A]) orelse self.intArg(pc, fsp, "NewList", "columns", 1, regs[A + 1]),
+                    .find3, .find4 => self.intArg(pc, fsp, "Find", "column", 2, regs[A + 2]),
+                    .sort2 => self.intArg(pc, fsp, "Sort", "column", 1, regs[A + 1]),
+                    .list2str2 => self.intArg(pc, fsp, "List2Str", "start", 1, regs[A + 1]),
+                    .list2str3 => self.intArg(pc, fsp, "List2Str", "start", 1, regs[A + 1]) orelse self.intArg(pc, fsp, "List2Str", "end", 2, regs[A + 2]),
+                    .random => self.intArg(pc, fsp, "Random", "limit", 0, regs[A]),
+                    .srandom => self.intArg(pc, fsp, "SRandom", "seed", 0, regs[A]),
+                    .adddays => self.intArg(pc, fsp, "AddDays", "days", 1, regs[A + 1]),
+                    .int2bytes => self.intArg(pc, fsp, "Int2Bytes", "number", 0, regs[A]),
+                    .syssleep => self.intArg(pc, fsp, "SysSleep", "milliseconds", 0, regs[A]),
+                    else => null,
                 };
+                if (not_int) |m| {
+                    self.pending = m;
+                    continue :dispatch .raise;
+                }
                 // v0.72 (doc/DOORS.md 3.3, 3.5): a door of the filesystem given a place -- what its root allows, the second check
                 // where the door opens, then its path, which the door takes as it takes any text
                 switch (which) {
@@ -9331,18 +9331,6 @@ pub const VM = struct {
                         if (!isNum(regs[A + 1]) or !isNum(regs[A + 2])) {
                             self.pending = BADPARAM;
                             continue :dispatch .raise;
-                        }
-                        // v0.96 (HARO-FSEEK-WHOLE-01): in .haro code a position with a fraction is refused by name -- it was cut
-                        // to its whole part, and the file went to another byte without a word. A .ring file reads as Ring reads.
-                        if (self.strictAt(pc)) {
-                            if (hasFraction(regs[A + 1])) {
-                                self.pending = self.notWhole("FSeek's offset is a whole number of bytes", regs[A + 1], true);
-                                continue :dispatch .raise;
-                            }
-                            if (hasFraction(regs[A + 2])) {
-                                self.pending = self.notWhole("FSeek's origin is 0, 1 or 2", regs[A + 2], false);
-                                continue :dispatch .raise;
-                            }
                         }
                         const off = asF64(regs[A + 1]);
                         const wh = asF64(regs[A + 2]);
