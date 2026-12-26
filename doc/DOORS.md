@@ -3,7 +3,7 @@
 **Status: a proposal (HARO-DOORS-01), written 2026-11-14 on the Principal's word. Asked how `unjudged` should be brought in -- staged,
 enforced at once, or after the languages its refusals need -- he answered "Option 3": design the languages for paths, hosts and
 commands first, then build `unjudged` whole (CHARTER D87). RULED the same day: "Yes, as recommended" -- the five parts of section 7,
-each as this document recommends (CHARTER D88). Rung 1 is built, 2026-11-14, as v0.72 (CHARTER D89, `spike/v72/GRAMMAR.md`): the language `doors`, ROOT, the judge `Place`, and six doors of the filesystem taking a place. Rung 2 is built the same day, as v0.73 (CHARTER D90, `spike/v73/GRAMMAR.md`): COMMAND (RUNS or ITSELF, TAKES, IN, QUIET), the judge `Invocation`, and `System` and `SystemCmd` taking an invocation with no shell; the refusal of a command line built as text is its next step. Rungs 3 to 5 are designed here.**
+each as this document recommends (CHARTER D88). Rung 1 is built, 2026-11-14, as v0.72 (CHARTER D89, `spike/v72/GRAMMAR.md`): the language `doors`, ROOT, the judge `Place`, and six doors of the filesystem taking a place. Rung 2 is built the same day, as v0.73 (CHARTER D90, `spike/v73/GRAMMAR.md`): COMMAND (RUNS or ITSELF, TAKES, IN, QUIET), the judge `Invocation`, and `System` and `SystemCmd` taking an invocation with no shell; the refusal of a command line built as text is its next step. Rungs 3 to 5 are designed here. Section 8, a stand-in for a door given by a test, is a proposal of 2026-12-26 (RADAR-DOORSTANDIN-01): nothing of it is ruled or built.**
 
 ## 0. The question
 
@@ -173,3 +173,109 @@ was recommended and is now ruled after each --
   once invocations are built. **Ruled: yes.**
 - **(e) The network's door is the engine's.** Haro judges an endpoint and names its refusal; the check after a name is resolved, and
   at a redirect, is made where the socket is -- stzlib's engine, as its broker does today. **Ruled: yes.**
+
+## 8. A stand-in for a door, given by a test
+
+**Status: a proposal (RADAR-DOORSTANDIN-01; its questions are HARO-DOORS-02), written 2026-12-26 in answer to the Radar desk's
+proposal of that day, on the Principal's "Answer it". This desk takes the idea in an adapted form (delegated). Nothing here is ruled,
+and nothing is built.**
+
+### 8.0 The question
+
+Radar read a language announced on 2026-12-22 in which a function lists the services it uses, and a test replaces one of them -- a
+file system held in memory, a fixed clock -- in one line. It proposes that Haro weigh **a stand-in for a door, declared by a test**:
+the clock and the filesystem first; judged by the same rules as the real door; never available outside a test; so that Testoor's
+`varies` counts a door with a stand-in as controlled.
+
+### 8.1 What exists, measured
+
+Read on haro 39aa43d, stzlib's main (worktree `_wtv`) and testoor's `doc/`, 2026-12-26, by search over tracked files.
+
+- **A door is reached by a declared name** (3.1): a root, a peer, a command, each built (v0.72, v0.73, v0.76). The filesystem's
+  doors take a place of a named root.
+- **`uses [door]` on a function is ruled and waits its turn** (D56 (f), `SG1.md` section 7): a function with no `uses` is pure, and
+  the compiler checks the closure of its calls. It is the half of Radar's source that names what a function reaches.
+- **The VM holds three stand-ins that no declaration names**: `HARO_CLOCK_AGE` (v0.96), `HARO_TEMPNAME_SEED` (v0.84) and
+  `HARO_UTC_OFFSET` (v0.83). Each is an environment variable, each was added for one court, each is honoured by any run, and a run
+  that honours one says so nowhere.
+- **The browser build runs on one folder held in memory** (v0.83), by its platform.
+- **Testoor's stepped clock is a library** (`ClockNow()`, `ClockAdvance(ms)`): a program written against it is controlled, and a
+  program that reads `Clock()` is not. In stzlib's main, `.haro` files read `Clock()` 872 times and `ClockNow()` 32 times, in 5 files.
+- **The clock door in the estate's `.haro` files** (14 repositories): `Clock` 947, `SysSleep` 99, `Random` 58 (its seed is the
+  clock's), `Date` 27, `TempName` 15, `Time` 13, `TimeList` 1, `UpTime` 1.
+- **Testoor states the principle already** (`TESTOOR_ON_HARO.md`, point 4): "a test must say what stands behind each door that its
+  subject opens, or Testoor names the door". Its rung 4, `testoor varies`, lists what each tour reached and does not control.
+
+### 8.2 What Haro takes, and the three things it changes
+
+Taken whole: a stand-in is declared, one door at a time, by the test; it is judged; and the run reports it, so Testoor counts that
+door as controlled.
+
+1. **A stand-in is a declaration for a name the program already declares, never a service handed to a function.** The program says
+   `DEFINE ROOT data AS (AT "data", ALLOWS [read, list])`; the test gives the same name another folder. The program's text does not
+   change and no function's first line is rewritten: in Haro a door is already reached through one declaration, which is the seat a
+   stand-in needs.
+2. **A stand-in for a root is a folder, never a file system written in memory.** The same doors run -- the place's judge, the
+   second check at the open (3.5) -- so "judged by the same rules as the real door" is exact. A file system in memory would be a
+   second writing of every file door, and it would differ from the real one where tests look: links, device names, letter case,
+   a file another program holds. A court already gives each case a folder of its own. The browser build keeps its folder in memory.
+3. **"Only in a test" becomes four rules a run can be held to.** Haro has no word for a test. (a) A stand-in is given by whoever
+   starts the run, from outside the program, and is never written in the program. (b) The run says it: its first line on the
+   standard error, and its facts, name each door that is stood in. (c) The program cannot ask whether a door is stood in, so it
+   cannot do one thing under test and another outside. (d) The proof profile refuses a run with a stand-in.
+
+It is given when the run starts, where Radar's source resolves it when the program is compiled: a place is judged as the program runs.
+
+### 8.3 The clock first
+
+The clock is a door every program opens with no declaration, it is what most often makes two runs differ, and three undeclared
+stand-ins for it already exist. A kind of the doors language gives it a seat, written here with working words (D84):
+
+    DEFINE CLOCK fixed AS (AT "2026-01-01 00:00:00", OFFSET 60, STEP 0) RATIONALE "the day this report is written for"
+
+- `AT`: the instant the program finds when it starts. `OFFSET`: minutes east of UTC. `STEP`: how far the clock moves at each read,
+  0 for a clock that stands still.
+- It answers `Clock`, `Date`, `Time`, `TimeList` and `UpTime`; `SysSleep` moves it and waits for nothing; `Random` and `TempName`
+  take their seed from it, so the dice and the temporary names repeat.
+- The three environment variables are then one declaration, judged like any other. The courts that use them are converted, and the
+  variables go.
+
+### 8.4 The filesystem second, and its bound
+
+A stand-in for a ROOT keeps the root's name and gives another folder; what it ALLOWS is no wider than the program's own.
+
+**Its bound.** It reaches every file door that takes a place. In an ordinary program a path the program wrote itself still goes
+to the door directly (D88 (b)), and the stand-in does not see it. The run's facts then say that the filesystem was reached outside
+its roots, and Testoor goes on naming that door. The stand-in is complete in the strict form (3.3), where every argument of a door
+is a place: one more reason for a library to write it.
+
+A peer and a command take a stand-in in the same shape -- a local endpoint, another program -- after these two.
+
+### 8.5 What it gives Testoor
+
+"Controlled" becomes a fact of the run, reported by Haro. Today it is a habit: a program is controlled when its author wrote it
+against Testoor's clock, and 872 of 904 clock reads in stzlib's main were not written so.
+
+### 8.6 The order
+
+| rung | what | waits for |
+|---|---|---|
+| 6 | the clock's stand-in: the kind, the four rules of 8.2 (3), the three variables converted | its turn |
+| 7 | the root's stand-in, with the facts naming a filesystem reached outside its roots | rung 4 (`unjudged`, whole) |
+| later | a peer's and a command's | a customer |
+
+`uses` (T9) adds, for each function, the list of doors a test must cover. The refusal that LEDGER 559 rules comes before rung 6.
+
+### 8.7 The questions
+
+**HARO-DOORS-02**, class: judgement, with what this desk recommends after each --
+
+- **(a) The frame.** A stand-in is a declaration, in the doors language, for a name the program declares; it is given from outside
+  the program by whoever starts the run. *Recommended: yes.*
+- **(b) A folder, never memory.** A root's stand-in is another folder, so the same doors run. *Recommended: yes.*
+- **(c) A run says it, and a program cannot ask.** The first line on the standard error and the facts name each door stood in; no
+  built-in answers whether a door is stood in; the proof profile refuses such a run. *Recommended: yes.*
+- **(d) The clock first.** One declared clock in place of `HARO_CLOCK_AGE`, `HARO_TEMPNAME_SEED` and `HARO_UTC_OFFSET`, which are
+  removed once Haro's courts are converted. *Recommended: yes.*
+- **(e) Chance.** `Random` and `TempName` take their seed from the stood-in clock, with no word of their own. Or the stand-in
+  carries a `SEED`. *Recommended: from the clock; a `SEED` when a test needs two runs to differ at one instant.*
