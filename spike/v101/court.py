@@ -2,7 +2,7 @@
 folder is runtime/v101/court/<build>/<id>/; its files are written there and `haro <args>` runs in it, given on its standard input
 what the case names: `input`, a JSON object in which `<case>` stands for the case's folder; `stdin_text`, a text as it is; or
 `stdin_spaces`, that many spaces. The case passes when the exit code is the fixture's, every `err_has` is in the standard error
-(`err_empty`: it is empty), and the standard output is what the case names: empty; or holding every `out_has`; or, for `reason_has`,
+(`err_empty`: it is empty), and the standard output is what the case names: empty; or holding every `out_has` and no `out_hasnt`; or, for `reason_has`,
 the hook's answer -- one line in ASCII alone, a JSON object whose `decision` is "block" and whose `reason` holds every `reason_has`
 and, for `report_is_check`, is byte for byte the standard output of `haro check` on that path.
 
@@ -117,6 +117,9 @@ def judge(exe, tag, fx):
             lacking = [h for h in c['out_has'] if h not in said]
             if lacking:
                 bad.append('the standard output lacks ' + ', '.join(repr(m) for m in lacking))
+            held = [h for h in c.get('out_hasnt', []) if h in said]
+            if held:
+                bad.append('the standard output holds ' + ', '.join(repr(m) for m in held))
         elif said:
             bad.append(f'the standard output holds {said[:160]!r}')
         if 'report_is_check' in c and rc is not None:
