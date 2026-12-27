@@ -1,11 +1,12 @@
 # Haro's site
 
 The public site of Haro, https://mayouni.github.io/haro/: what the language is, why it exists, its mission, its story
-and its book.
+and its book; the three places a Haro program runs; and a workbench that runs Haro in the reader's browser.
 
     python -I site/tools/build.py            builds the pages from src/ and checks them
     python -I site/tools/build.py --run      runs every example on haro first, and records what it answers
     python -I site/tools/build.py --verify   runs every example and fails when an answer differs from the record
+    python -I site/tools/build.py --web <haro.wasm>   puts Haro for the browser in assets/, then --run
     python -I site/tools/draw_river.py       draws the picture and the mark again
 
 To read the site on this machine, serve the folder and open the address it prints:
@@ -19,6 +20,13 @@ To read the site on this machine, serve the folder and open the address it print
     assets/haro.css     the one stylesheet; assets/haro.js the phone menu and the year
     assets/img/         river.svg, the picture, and mark.svg, the mark: both written by tools/draw_river.py
     assets/fonts/       the fonts and their licences
+    assets/web/         Haro for the browser (D128): haro.wasm, the browser build with Softanza's engine; BUILD.json, which haro
+                        it is; haro-web.js, haro-worker.js and haro-app.js, which hold it in a page (copies of vm/wasm/);
+                        forge.json, the forge's files; softanza.json, Softanza's core library; examples.json and workbench.js,
+                        the workbench. All but workbench.js are written by --web
+    assets/vendor/      the WASI shim haro.wasm runs under in a page (a copy of vm/vendor/browser_wasi_shim, MIT or Apache-2.0)
+    examples/bench/     the workbench's examples, and index.json, which names them and the answers a visitor gives
+    examples/machine/   the Harobanda machine of the platform page, its Haro program, and what its console wrote
     tools/build.py      the build and its checks
     <page>.html         the built pages, committed, so the site is served as it stands
     llms.txt            the site in plain text, for an AI agent
@@ -26,7 +34,11 @@ To read the site on this machine, serve the folder and open the address it print
 ## The rules a page follows
 
 - **Every answer is run.** A page shows a program by naming its file, and the answer by naming its record. The
-  build copies both. `--verify` runs every example again on haro and fails on a difference.
+  build copies both. `--verify` runs every example again on haro and fails on a difference. An example of the
+  workbench is run in a page: on `assets/web/haro.wasm`, held from Node as a page holds it, with a visitor's answers.
+- **The Haro of the workbench is a build made from a commit.** `--web` takes the module, asks it which haro it is,
+  and writes that in `BUILD.json`; the pages name the version and the commit from there. The build checks that the
+  scripts and the shim in `assets/` are the ones of `vm/`, byte for byte.
 - **A page says what Haro is and does** (PRINCIPAL-AFFIRM-01). The build refuses the phrases that only say what
   is missing, and the words the AYOUNI Writing Framework sets aside. Its list of exceptions holds one entry, with
   its reason: the story page names the language Softanza was first written in, at the author's request of
@@ -56,6 +68,10 @@ To read the site on this machine, serve the folder and open the address it print
 - `examples/proposal_model.rfn` and `proposal_person.rfn` are two of this repository's own refinement cases
   (`spike/fixtures/hello_llm.rfn` and `hello_trusted.rfn`) without their first comment line.
 - The fonts were copied from the Softanza site's repository, where they are self-hosted under the same licence.
+- `examples/machine/haro_hello.machine` is Harobanda's `machines/qemu_hello.machine` (harobanda 6cb0d18, MIT) with
+  a Haro program as its last service; `boot.txt` is what that machine's console wrote on 2026-12-27
+  (`spike/v100/machine/boot.sh` builds and boots it again).
+- `assets/web/softanza.json` is the core of Softanza's library (stzlib, MIT), as `engine/build_web.py` takes it.
 
 ## Publishing
 

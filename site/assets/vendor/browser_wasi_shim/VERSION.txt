@@ -1,0 +1,5 @@
+@bjorn3/browser_wasi_shim 0.4.2 (MIT OR Apache-2.0), the dist/*.js files and both licences, unedited.
+url:     https://registry.npmjs.org/@bjorn3/browser_wasi_shim/-/browser_wasi_shim-0.4.2.tgz
+size:    31373 bytes
+sha256:  9c0281520d0e99f027ec7c1c79b4036c0f8168ed9bf98aba19db4737a1333782
+why:     the WASI shim a browser page uses; vm/wasm/run.mjs runs haro.wasm under it, in Node, so the court judges the browser's path

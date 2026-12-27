@@ -3,13 +3,19 @@
     python -I site/tools/build.py            the pages, from src/ and the recorded answers, then the checks
     python -I site/tools/build.py --run      first run every example on haro and record what it answers
     python -I site/tools/build.py --verify   run every example and fail when an answer differs from the record
+    python -I site/tools/build.py --web <haro.wasm>   put Haro for the browser in assets/: that module, the scripts that hold
+                                             it (vm/wasm), the WASI shim (vm/vendor), the forge's files, Softanza's core
+                                             library, the workbench's examples and the licences of what the module
+                                             contains (--engine <folder>: the one engine/build_web.py wrote, else
+                                             runtime/engine-web); then --run
 
 A page's words are in site/src/<name>.html: a few header lines, a line of three dashes, then the
 page's body. A program shown on a page is a file of site/examples/, and what Haro answers is read
 from site/examples/answers.json, which only --run writes. So no answer on the site is typed.
 
 --run and --verify need a built haro (HARO names it; vm/zig-out/bin/haro.exe when unset) and the
-forge (HARO_HOME; spike/ when unset). The build alone needs Python and nothing else.
+forge (HARO_HOME; spike/ when unset). An example of the workbench runs in a page: on assets/web/haro.wasm, held from Node
+by vm/wasm/page.mjs, with the answers its entry in examples/bench/index.json gives. The build alone needs Python and nothing else.
 
 The checks, each of which fails the build:
   words      a public page says what the project is and does (PRINCIPAL-AFFIRM-01): the phrases of
@@ -20,8 +26,12 @@ The checks, each of which fails the build:
   shape      one h1, a title, a description, the Softanza foot and the Softanza Radar line.
   contrast   every pair the stylesheet names in a "contrast:" line, in its light and dark colours.
   rules      the Softanza type rules the stylesheet must hold.
+  web        the scripts and the shim in assets/ are the ones of vm/, byte for byte, and the workbench's examples are the
+             ones examples/bench/index.json names.
 """
 import datetime
+import gzip
+import hashlib
 import html
 import json
 import os
@@ -36,6 +46,14 @@ REPO = os.path.normpath(os.path.join(SITE, ".."))
 SRC = os.path.join(SITE, "src")
 EX = os.path.join(SITE, "examples")
 ANSWERS = os.path.join(EX, "answers.json")
+BENCH = os.path.join(EX, "bench", "index.json")
+WEB = os.path.join(SITE, "assets", "web")
+SHIM = os.path.join(SITE, "assets", "vendor", "browser_wasi_shim")
+VM_WASM = os.path.join(REPO, "vm", "wasm")
+VM_SHIM = os.path.join(REPO, "vm", "vendor", "browser_wasi_shim")
+HOST_SCRIPTS = ("haro-web.js", "haro-worker.js", "haro-app.js")
+sys.path.insert(0, os.path.join(REPO, "engine"))
+import build_web
 
 # The release the site offers. A new release changes these lines and nothing else.
 RELEASE = {
@@ -50,7 +68,8 @@ RELEASE = {
 REPO_URL = "https://github.com/mayouni/haro"
 
 NAV = [("why", "Why", "why.html"), ("languages", "Languages", "languages.html"),
-       ("refinement", "Refinement", "refinement.html"), ("mission", "Mission", "mission.html"),
+       ("refinement", "Refinement", "refinement.html"), ("platform", "Platform", "platform.html"),
+       ("workbench", "Workbench", "workbench.html"), ("mission", "Mission", "mission.html"),
        ("story", "Story", "story.html"), ("book", "Book", "book.html")]
 
 RADAR = ('<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" '
@@ -103,12 +122,122 @@ def haro_exe():
     return os.environ.get("HARO") or os.path.join(REPO, "vm", "zig-out", "bin", "haro.exe")
 
 
+def bench():
+    """The workbench's examples: each with its files' text, as the page is given them."""
+    out = []
+    for entry in json.loads(read(BENCH)):
+        files = {os.path.basename(f): read(os.path.join(EX, *f.split("/"))) for f in entry["files"]}
+        out.append({"name": entry["name"], "title": entry["title"], "main": entry["main"], "files": files,
+                    "softanza": bool(entry.get("softanza")), "answers": entry.get("answers", []), "exit": entry.get("exit", 0)})
+    return out
+
+
+def examples_json():
+    return json.dumps([{k: e[k] for k in ("name", "title", "main", "files", "softanza")} for e in bench()],
+                      indent=1, ensure_ascii=False) + "\n"
+
+
+def web_build():
+    path = os.path.join(WEB, "BUILD.json")
+    return json.loads(read(path)) if os.path.exists(path) else {}
+
+
+def web_notices(engine):
+    """The licences of what assets/web/haro.wasm contains and of what stands beside it, each reproduced in full. `engine` is the
+    folder engine/build_web.py wrote, whose three C libraries the module holds."""
+    zig = subprocess.run(["zig", "env"], stdout=subprocess.PIPE, timeout=60).stdout.decode("utf-8")
+    lib = re.search(r'\.lib_dir = "([^"]+)"|"lib_dir": "([^"]+)"', zig)
+    lib = (lib.group(1) or lib.group(2)).replace("\\\\", "\\")
+    header = read(os.path.join(engine, "vendor", "utf8proc", "utf8proc.h"))
+    utf8proc = "\n".join(line[3:] if line.startswith(" * ") else "" for line in header[:header.index(" */")].split("\n")[1:])
+    vendor = os.path.join(REPO, "vm", "vendor")
+    parts = [
+        ("Haro", "the language, its compiler and its virtual machine", read(os.path.join(REPO, "LICENSE"))),
+        ("Softanza", "its engine, compiled into the module, and its core library in softanza.json",
+         subprocess.run(["git", "-C", build_web.STZLIB, "show", build_web.REF + ":LICENSE"], stdout=subprocess.PIPE).stdout.decode("utf-8")),
+        ("mimalloc", "the memory allocator", read(os.path.join(vendor, "mimalloc", "LICENSE"))),
+        ("PCRE2", "regular expressions, in Softanza's engine", read(os.path.join(engine, "vendor", "pcre2", "pcre2-10.47", "LICENCE.md"))),
+        ("utf8proc", "Unicode text, in Softanza's engine", utf8proc),
+        ("Snowball", "word stems, in Softanza's engine", read(os.path.join(engine, "vendor", "snowball", "COPYING"))),
+        ("The Zig standard library and compiler-rt", "compiled into the module", read(os.path.join(os.path.dirname(lib), "LICENSE"))),
+        ("WASI libc", "the C library of the module", "\n".join(read(os.path.join(lib, "libc", "wasi", n))
+                                                            for n in ("LICENSE", "LICENSE-MIT", "LICENSE-APACHE-LLVM"))),
+        ("browser_wasi_shim", "the WASI shim in assets/vendor, MIT or Apache-2.0", read(os.path.join(VM_SHIM, "LICENSE-MIT"))),
+    ]
+    out = ["THIRD-PARTY NOTICES", "", "Haro for the browser (haro.wasm and the files beside it) contains the following software, each "
+           "under its own licence, reproduced in full.", ""]
+    for name, role, text in parts:
+        if not text.strip():
+            sys.exit("no licence text for %s" % name)
+        out += ["=" * 78, "%s -- %s" % (name, role), "=" * 78, "", text.replace("\r\n", "\n").strip() + "\n"]
+    return "\n".join(out)
+
+
+def put_web(wasm, engine):
+    """Haro for the browser, into assets/: see the head of this file."""
+    os.makedirs(WEB, exist_ok=True)
+    os.makedirs(SHIM, exist_ok=True)
+    data = open(wasm, "rb").read()
+    open(os.path.join(WEB, "haro.wasm"), "wb").write(data)
+    for name in HOST_SCRIPTS:
+        shutil.copy(os.path.join(VM_WASM, name), os.path.join(WEB, name))
+    for name in sorted(os.listdir(VM_SHIM)):
+        shutil.copy(os.path.join(VM_SHIM, name), os.path.join(SHIM, name))
+    spike = os.path.join(REPO, "spike")
+    write(os.path.join(WEB, "forge.json"), json.dumps({n: read(os.path.join(spike, n)) for n in build_web.forge_files(spike)},
+                                                      ensure_ascii=False))
+    library, stzlib = build_web.library(build_web.REF)
+    write(os.path.join(WEB, "softanza.json"), json.dumps(library, ensure_ascii=False))
+    write(os.path.join(WEB, "examples.json"), examples_json())
+    write(os.path.join(WEB, "THIRD-PARTY-NOTICES.txt"), web_notices(engine))
+    said = subprocess.run(["node", "--no-warnings", os.path.join(VM_WASM, "run.mjs"), wasm, EX, "version"],
+                          stdout=subprocess.PIPE, timeout=120).stdout.decode("utf-8").strip()
+    m = re.match(r"haro (\S+), built from (\S+)$", said)
+    if not m:
+        sys.exit("the module does not say which haro it is: %r" % said)
+    write(os.path.join(WEB, "BUILD.json"), json.dumps({
+        "version": m.group(1), "commit": m.group(2), "bytes": len(data), "gzip": len(gzip.compress(data, 9)),
+        "sha256": hashlib.sha256(data).hexdigest(), "modules": [x[0] for x in build_web.MODULES],
+        "engine": "stzlib " + build_web.REF, "library": "stzlib " + stzlib, "library_files": len(library)}, indent=1) + "\n")
+    print("Haro %s for the browser is in assets/web: %d bytes, %d modules of the engine" % (m.group(1), len(data), len(build_web.MODULES)))
+
+
 def run_examples():
     env = dict(os.environ)
     env.setdefault("HARO_HOME", os.path.join(REPO, "spike"))
     exe = haro_exe()
     work = os.path.join(REPO, "runtime", "site", "run")
     answers = {}
+    page_dir = os.path.join(REPO, "runtime", "site", "page")
+    library = json.loads(read(os.path.join(WEB, "softanza.json"))) if os.path.exists(os.path.join(WEB, "softanza.json")) else {}
+    forge_dir = os.path.join(REPO, "runtime", "site", "forge")
+    shutil.rmtree(forge_dir, ignore_errors=True)
+    os.makedirs(forge_dir)
+    for n in build_web.forge_files(os.path.join(REPO, "spike")):
+        shutil.copy(os.path.join(REPO, "spike", n), forge_dir)
+    for e in bench():
+        # in a page, as the workbench runs it: the answers a visitor gives are the entry's
+        shutil.rmtree(page_dir, ignore_errors=True)
+        os.makedirs(page_dir)
+        for rel, text in list(e["files"].items()) + (list(library.items()) if e["softanza"] else []):
+            path = os.path.join(page_dir, *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            write(path, text)
+        job = os.path.join(REPO, "runtime", "site", "job.json")
+        write(job, json.dumps({"args": [e["main"]], "answers": e["answers"], "forge": forge_dir}))
+        p = subprocess.run(["node", "--no-warnings", os.path.join(VM_WASM, "page.mjs"), os.path.join(WEB, "haro.wasm"), page_dir, job],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+        try:
+            got = json.loads(p.stdout.decode("utf-8"))["runs"][0]
+        except ValueError:
+            got = {"code": None, "out": p.stdout.decode("utf-8", "replace"), "pages": [], "error": "the page's host gave no answer"}
+        text = "\n".join(line.rstrip() for line in got["out"].replace("in file //", "in file ").split("\n")).strip("\n")
+        entry = {"exit": got["code"], "out": text}
+        if got["pages"]:
+            entry["pages"] = len(got["pages"])
+        if got.get("error") or got["code"] != e["exit"]:
+            sys.exit("the workbench's example %s: exit %r, %s\n%s" % (e["name"], got["code"], got.get("error"), text))
+        answers["bench_" + e["name"]] = entry
     for name, kind, target in EXAMPLES:
         if kind == "haro":
             p = subprocess.run([exe, target], cwd=EX, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
@@ -181,11 +310,20 @@ def fill(body, answers, problems, page):
             return ""
         return esc("code   %s\nwhy    %s\ntodo   %s" % (entry["code"], entry["why"], entry["todo"]))
 
-    body = re.sub(r"\{\{code:([\w.]+)\}\}", code, body)
+    body = re.sub(r"\{\{code:([\w./]+)\}\}", code, body)
     body = re.sub(r"\{\{record:(\w+)\}\}", record, body)
     body = re.sub(r"\{\{out:(\w+)(?:\.(\w+))?\}\}", out, body)
     for key, value in RELEASE.items():
         body = body.replace("{{%s}}" % key, value)
+    web = web_build()
+    if "{{web_" in body or "{{modules_" in body:
+        if not web:
+            problems.append("%s: no Haro for the browser in assets/web (--web)" % page)
+        else:
+            names = [n[4:] for n in web["modules"] if n.startswith("stz_")]
+            body = body.replace("{{web_version}}", web["version"]).replace("{{web_commit}}", web["commit"][:12])
+            body = body.replace("{{web_mb}}", "%.1f" % (web["bytes"] / 1e6)).replace("{{web_gzip_mb}}", "%.1f" % (web["gzip"] / 1e6))
+            body = body.replace("{{modules_count}}", str(len(web["modules"]))).replace("{{modules_words}}", ", ".join(names))
     body = body.replace("{{last_decision}}", last_decision())
     body = body.replace("{{repo}}", REPO_URL)
     body = body.replace("{{release_url}}", "%s/releases/tag/%s" % (REPO_URL, RELEASE["tag"]))
@@ -318,6 +456,19 @@ def check(pages, problems):
         if len(reason) < 12:
             problems.append("words: the exception for %s gives no reason" % page)
 
+    # web: what a browser loads to run Haro is what vm/ holds, and the workbench's examples are the ones named
+    for name in HOST_SCRIPTS:
+        if not os.path.exists(os.path.join(WEB, name)) or read(os.path.join(WEB, name)) != read(os.path.join(VM_WASM, name)):
+            problems.append("web: assets/web/%s is not vm/wasm/%s (--web)" % (name, name))
+    for name in sorted(os.listdir(VM_SHIM)):
+        if not os.path.exists(os.path.join(SHIM, name)) or read(os.path.join(SHIM, name)) != read(os.path.join(VM_SHIM, name)):
+            problems.append("web: assets/vendor/browser_wasi_shim/%s is not vm/vendor's (--web)" % name)
+    if not os.path.exists(os.path.join(WEB, "examples.json")) or read(os.path.join(WEB, "examples.json")) != examples_json():
+        problems.append("web: assets/web/examples.json is not what examples/bench/index.json names (--web)")
+    for name in ("haro.wasm", "forge.json", "softanza.json", "BUILD.json", "workbench.js", "THIRD-PARTY-NOTICES.txt"):
+        if not os.path.exists(os.path.join(WEB, name)):
+            problems.append("web: assets/web/%s is missing (--web)" % name)
+
     css = read(os.path.join(SITE, "assets", "haro.css"))
     light = dict(re.findall(r"(--[\w-]+):(#[0-9a-fA-F]{6})", css.split("@media (prefers-color-scheme:dark)")[0]))
     dark = dict(light)
@@ -345,7 +496,10 @@ def check(pages, problems):
 def main():
     args = sys.argv[1:]
     problems = []
-    if "--run" in args:
+    if "--web" in args:
+        engine = args[args.index("--engine") + 1] if "--engine" in args else os.path.join(REPO, "runtime", "engine-web")
+        put_web(args[args.index("--web") + 1], engine)
+    if "--run" in args or "--web" in args:
         answers = run_examples()
         write(ANSWERS, json.dumps(answers, indent=1, ensure_ascii=False) + "\n")
         print("ran %d examples on %s" % (len(answers), haro_exe()))
@@ -378,11 +532,13 @@ def main():
         write(os.path.join(SITE, name), text)
     # llms.txt: the site in plain text, for an AI agent that reads before it writes
     order = ["index.html"] + [href for _, _, href in NAV] + ["start.html"]
+    web = web_build()
     lines = ["# Haro", "",
              "> Haro is the language of languages of the Softanza project, made for agentic programming: a team "
              "declares the language of its domain, AI agents write in it, and a court judges every sentence. "
              "Haro is the first programming language built on refinement-oriented programming.", "",
              "Haro %s for Windows and Linux: %s/releases/tag/%s (MIT licence)." % (RELEASE["version"], REPO_URL, RELEASE["tag"]),
+             "Haro runs in a web page too, as WebAssembly: the workbench page holds Haro %s." % web.get("version", ""),
              "", "## Pages", ""]
     for name in order:
         if name in pages:

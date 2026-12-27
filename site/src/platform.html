@@ -1,0 +1,97 @@
+title: Where a Haro program runs: a desk, a web page, a Harobanda machine
+description: One Haro program runs on a Windows or Linux desk, in a web page as WebAssembly with Softanza's engine, and as a service of a Harobanda machine.
+nav: platform
+kicker: Platform
+h1: One program, three places to run it
+lede: A Haro program runs on a desk, in a web page and on a Harobanda machine. This page shows each of the three, and how Haro, Softanza and Harobanda make one platform.
+---
+<section id="three"><div class="wrap prose">
+<span class="kicker">The three places</span>
+<h2>The same language wherever your solution runs</h2>
+<p>A solution is rarely in one place. Part of it runs on a server, part in the browser of the person who uses it, and part on a machine that does one job for years. Haro is one language for the three, with one set of rules and one court.</p>
+<div class="patches">
+<article class="patch c-plum"><div>
+<p class="tag">A desk or a server</p>
+<h3>One program for Windows and Linux</h3>
+<p>Haro is one program, <code>haro</code>. It compiles a Haro file and runs it, checks one without running it, and serves a page to a browser.</p>
+<p class="more"><a href="start.html">Download Haro {{version}}</a></p>
+</div></article>
+<article class="patch c-orange"><div>
+<p class="tag">A web page</p>
+<h3>Haro inside the browser</h3>
+<p>The same Haro is compiled to WebAssembly, the format in which a browser runs a compiled program. A page holds it, and a Haro program runs where its visitor is.</p>
+<p class="more"><a href="workbench.html">Try it in the workbench</a></p>
+</div></article>
+<article class="patch c-river"><div>
+<p class="tag">A Harobanda machine</p>
+<h3>A service of a declared machine</h3>
+<p>Harobanda is Softanza's operating system. A machine is declared in a text, and a Haro program is one of the services that text names.</p>
+<p class="more"><a href="#harobanda">The machine that ran one</a></p>
+</div></article>
+</div>
+</div></section>
+
+<section id="page"><div class="wrap prose">
+<span class="kicker">In a web page</span>
+<h2>The browser is a place a Haro application runs</h2>
+<p>Haro for the browser is Haro {{web_version}} in one file of {{web_mb}} MB, which a browser receives as {{web_gzip_mb}} MB. It compiles and runs a program in the page: the program's files are held in the page's memory, and nothing is installed.</p>
+<p>A program meets its visitor in two ways, and both are written as on a desk. <code>give</code> waits for a line of text. <code>WebWait</code> shows a page and waits for its form. On a desk the program below serves its page at an address of the machine, and a browser opens it. In a web page the same program shows its page in the page, with no server at all.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program that shows a page</b> desk.haro</figcaption>
+<pre>{{code:bench/desk.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>What it printed</b> for three visits, in a page</div>
+<pre>{{out:bench_desk}}</pre></div></figure>
+</div>
+<p>A program that loads a language's declaration works in a page as well. The forge, which writes a court from a declaration, runs there, so a visitor's sentence is judged in the browser, in the words the declaration gave.</p>
+<p class="more"><a href="workbench.html#yours">Put a Haro program in a page of yours</a></p>
+</div></section>
+
+<section id="softanza"><div class="wrap prose">
+<span class="kicker">With Softanza</span>
+<h2>Softanza's engine and library come with it</h2>
+<p>Softanza is the library Haro programs build on. It has two parts. Its engine is compiled code for the work a program repeats most: text, numbers of any length, lists, tables, graphs, statistics, dates, maps. Its library is written in Haro, and gives that work the names a person reads.</p>
+<p>On a desk the engine is a folder of files that Haro opens. A browser opens no such file, so the modules a page can use are part of Haro for the browser itself. There are {{modules_count}} of them: {{modules_words}}.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> engine.haro</figcaption>
+<pre>{{code:bench/engine.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>In a page</b></div>
+<pre>{{out:bench_engine}}</pre></div></figure>
+</div>
+<p>The core of Softanza's library is written in Haro files, and a page loads it from those files as a desk does.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> library.haro</figcaption>
+<pre>{{code:bench/library.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>In a page</b></div>
+<pre>{{out:bench_library}}</pre></div></figure>
+</div>
+<p>The modules that need a device a page does not give, such as a graphics card, a socket or a camera, stay with the desk and the machine.</p>
+</div></section>
+
+<section id="harobanda"><div class="wrap prose">
+<span class="kicker">On a Harobanda machine</span>
+<h2>A Haro program as a service of a declared machine</h2>
+<p>Harobanda is Softanza's operating system. In Harobanda a machine is declared before it exists: one text names its services, its users, and what each service is allowed to reach. A program called <code>harb</code> reads that text, builds the machine from it, and is the first process the machine starts. The machine holds what the text names and nothing more.</p>
+<p>The language of that text is itself declared in Haro, so Haro's court judges a machine before it is built. And a Haro program runs on the machine as one of its services. The machine below has three: the first prints the machine's own plan, the second says who it runs as, and the third is a Haro program.</p>
+<figure class="listing"><figcaption class="cap"><b>The machine</b> haro_hello.machine</figcaption>
+<pre>{{code:machine/haro_hello.machine}}</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>Its Haro program</b> /app/hello.haro</figcaption>
+<pre>{{code:machine/hello.haro}}</pre></figure>
+<p>This machine was built and started on 27 December 2026, in QEMU, a program that plays the part of an x86-64 computer. Its kernel is Linux 6.12, and its Haro is one file that needs no other. Here is what the machine wrote from its first line to its last. The Haro program reads the declaration of the machine it runs on and counts what it declares.</p>
+<figure class="listing"><div class="answer"><div class="cap"><b>The machine's boot</b> as its console recorded it</div>
+<pre>{{code:machine/boot.txt}}</pre></div></figure>
+<p>Near the end, <code>harb</code> compares the boot with what the declaration said it would be, and says they match.</p>
+<p class="more"><a href="https://mayouni.github.io/harobanda/">Harobanda's own site</a></p>
+</div></section>
+
+<section id="whole"><div class="wrap prose">
+<span class="kicker">The whole</span>
+<h2>Three projects, one platform</h2>
+<p>Haro is the language. It stays at the centre of this site, and the two projects beside it complete it.</p>
+<dl class="facts">
+<div><dt>Haro, the language</dt><dd>A team declares the language of its domain, AI agents write in it, and a court judges every sentence. The same court judges on a desk, in a page and on a machine.</dd></div>
+<div><dt>Softanza, the library</dt><dd>What a program does with text, numbers, lists, tables and graphs, written once and reached from Haro. <a href="https://mayouni.github.io/stzsite/">Softanza's site</a> presents it.</dd></div>
+<div><dt>Harobanda, the operating system</dt><dd>A machine declared in a text and built from it, where a Haro program is a service. Haro takes its name from Harobanda.</dd></div>
+</dl>
+<p>So one team writes a solution in one language. Its rules are a declared language, its logic is Haro, its heavy work is Softanza's, and it is delivered to a server, to the browser of each person who uses it, and to a machine built for it.</p>
+<div class="row"><a class="btn" href="workbench.html">Open the workbench</a><a class="btn ghost" href="start.html">Download Haro {{version}}</a></div>
+</div></section>

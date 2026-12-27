@@ -1,0 +1,85 @@
+[
+ {
+  "name": "hello",
+  "title": "A first program",
+  "main": "hello.haro",
+  "files": {
+   "hello.haro": "func Greet(ptName)\n    return \"Hello, \" + ptName\nend\n\nprint Greet(\"Ada\")\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "exact",
+  "title": "Records and exact numbers",
+  "main": "exact.haro",
+  "files": {
+   "exact.haro": "record Invoice\n    tClient\n    dAmount\nend\n\nfunc Total(pvInvoices)\n    dSum = 0.00\n    for rInvoice in pvInvoices\n        dSum = dSum + rInvoice.dAmount\n    end\n    return dSum\nend\n\nvInvoices = [Invoice(\"ada\", 12.50), Invoice(\"lin\", 7.25)]\nprint Total(vInvoices)\nprint 7 / 2\nprint 0.1 + 0.2\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "named",
+  "title": "A choice and named arguments",
+  "main": "named.haro",
+  "files": {
+   "named.haro": "choice Direction\n    Up\n    Down\nend\n\nfunc Move(piSteps = 1, pkDir of Direction = Direction.Up)\n    return Text(pkDir) + \" \" + String(piSteps)\nend\n\nprint Move()\nprint Move(Steps: 3, Dir: Direction.Down)\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "refused",
+  "title": "A refusal, named at its line",
+  "main": "refused.haro",
+  "files": {
+   "refused.haro": "iCount = 3\nprint \"count: \" + iCount\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "judge",
+  "title": "Declare a language and judge with it",
+  "main": "judge.haro",
+  "files": {
+   "judge.haro": "load \"refunds.haro\"\n\nsRule = refunds.Judge('DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"')\nprint sRule\n\ntry\n    sRule = refunds.Judge('DEFINE REFUND large AS (APPROVER intern) RATIONALE \"over 100\"')\ncatch e\n    print e.Code()\n    print e.Message()\nend\n",
+   "refunds.haro": "DEFINE LANGUAGE refunds AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\",\n  COURT \"refunds_cases.json\",\n  EXTENSION \".refund\"\n) RATIONALE \"Who may approve a refund, declared before anyone approves one\"\n\nDEFINE MENU approvers AS (\n  WORDS [manager, director],\n  MESSAGE \"A refund is approved by a manager or a director\",\n  CODE \"UNKNOWN_APPROVER\"\n) RATIONALE \"The two roles that may approve a refund\"\n\nDEFINE DECLARATION refund AS (\n  VERB \"REFUND\",\n  SEATS [approver: approvers, note: text?]\n) RATIONALE \"A refund and the role that approves it\"\n",
+   "refunds_cases.json": "{\"cases\": []}\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "ask",
+  "title": "A program that asks",
+  "main": "ask.haro",
+  "files": {
+   "ask.haro": "# A program that asks. `give` waits for a line: on a desk it is typed in the shell, in a web page in the field under the output.\n\nprint \"What is your name?\"\ngive tName\nprint \"Hello, \" + tName + \".\"\n\nprint \"How many invoices do you send a month?\"\ngive tCount\nprint \"That is \" + String(Number(tCount) * 12) + \" a year.\"\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "desk",
+  "title": "A program that shows a page",
+  "main": "desk.haro",
+  "files": {
+   "desk.haro": "# A program that shows a page and waits for its visitor.\n# On a desk it serves the page at http://127.0.0.1:8080. In a web page it shows the page in the page.\n\nfunc Page(ptSaid)\n    tHtml = \"<h1>Refund desk</h1><p>\" + ptSaid + \"</p>\"\n    tHtml += \"<form method='post'>\"\n    tHtml += \"<label>Amount <input name='amount' value='40' size='6'></label> \"\n    tHtml += \"<label>Approver <select name='approver'><option>manager</option><option>director</option><option>intern</option></select></label> \"\n    tHtml += \"<button name='do' value='ask'>Ask</button> \"\n    tHtml += \"<button name='do' value='close'>Close the desk</button>\"\n    tHtml += \"</form>\"\n    return tHtml\nend\n\nfunc Field(pvForm, ptName)\n    for vPair in pvForm\n        if vPair[1] = ptName return vPair[2] end\n    end\n    return \"\"\nend\n\nfunc Decide(pnAmount, ptApprover)\n    if ptApprover = \"intern\" return \"Refused: an intern approves no refund.\" end\n    if pnAmount > 100 and ptApprover != \"director\" return \"Refused: over 100, a director approves.\" end\n    return \"Approved: \" + String(pnAmount) + \" by a \" + ptApprover + \".\"\nend\n\nWebServe(8080)\ntSaid = \"Ask for a refund.\"\nwhile true\n    vForm = WebWait(Page(tSaid))\n    if Len(vForm) = 0 or Field(vForm, \"do\") = \"close\" exit end\n    tSaid = Decide(Number(Field(vForm, \"amount\")), Field(vForm, \"approver\"))\n    print tSaid\nend\nWebBye(\"<h1>Refund desk</h1><p>The desk is closed.</p>\")\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "engine",
+  "title": "Softanza's engine: a graph, statistics, a long number",
+  "main": "engine.haro",
+  "files": {
+   "engine.haro": "# Softanza's engine. In a web page its modules are part of Haro, and a module is loaded by its name.\n# On a desk the same call names the module's library file.\n\nxGraphs = LoadLib(\"stz_graph\")\nxRoads = StzEngineGraphCreate(1)\nfor tPlace in [\"home\", \"shop\", \"port\", \"hill\"]\n    StzEngineGraphAddNode(xRoads, tPlace)\nend\nStzEngineGraphAddEdge(xRoads, \"home\", \"shop\", 1)\nStzEngineGraphAddEdge(xRoads, \"shop\", \"port\", 1)\nStzEngineGraphAddEdge(xRoads, \"home\", \"hill\", 1)\nStzEngineGraphAddEdge(xRoads, \"hill\", \"port\", 1)\n\ntWay = \"\"\nfor tPlace in StzEngineGraphShortestPath(xRoads, \"home\", \"port\")\n    if tWay != \"\" tWay += \", then \" end\n    tWay += tPlace\nend\nprint \"The shortest way: \" + tWay\nStzEngineGraphFree(xRoads)\n\nxStatistics = LoadLib(\"stz_stats\")\nxSales = StzEngineStatsCreate([12, 15, 11, 18, 14])\nprint \"Sales: mean \" + String(StzEngineStatsMean(xSales)) + \", median \" + String(StzEngineStatsMedian(xSales))\n\nxNumbers = LoadLib(\"stz_number\")\nxBig = StzEngineBigIntFromString(\"123456789012345678901234567890\")\nprint \"Squared: \" + StzEngineBigIntToString(StzEngineBigIntMul(xBig, xBig))\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "library",
+  "title": "Softanza's core library",
+  "main": "library.haro",
+  "files": {
+   "library.haro": "# Softanza's core library, loaded from its own Haro files.\n\nload \"softanza/core/stkLib.haro\"\n\noOrders = new stkList([30, 12, 45])\noOrders.Append(8)\nprint \"orders: \" + String(oOrders.Size())\nprint \"holds 45: \" + String(oOrders.Contains(45))\nprint \"45 stands at: \" + String(oOrders.FindFirst(45))\n\noPrice = new stkNumber(\"12.5\")\nprint \"a price: \" + String(oPrice.Content())\n"
+  },
+  "softanza": true
+ }
+]

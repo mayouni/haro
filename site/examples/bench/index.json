@@ -1,0 +1,12 @@
+[
+ {"name": "hello", "title": "A first program", "main": "hello.haro", "files": ["hello.haro"]},
+ {"name": "exact", "title": "Records and exact numbers", "main": "exact.haro", "files": ["exact.haro"]},
+ {"name": "named", "title": "A choice and named arguments", "main": "named.haro", "files": ["named.haro"]},
+ {"name": "refused", "title": "A refusal, named at its line", "main": "refused.haro", "files": ["refused.haro"], "exit": 1},
+ {"name": "judge", "title": "Declare a language and judge with it", "main": "judge.haro", "files": ["judge.haro", "refunds.haro", "refunds_cases.json"]},
+ {"name": "ask", "title": "A program that asks", "main": "ask.haro", "files": ["bench/ask.haro"], "answers": [{"line": "Ada"}, {"line": "30"}]},
+ {"name": "desk", "title": "A program that shows a page", "main": "desk.haro", "files": ["bench/desk.haro"],
+  "answers": [{"form": "amount=40&approver=manager&do=ask"}, {"form": "amount=250&approver=manager&do=ask"}, {"form": "amount=40&approver=intern&do=close"}]},
+ {"name": "engine", "title": "Softanza's engine: a graph, statistics, a long number", "main": "engine.haro", "files": ["bench/engine.haro"]},
+ {"name": "library", "title": "Softanza's core library", "main": "library.haro", "files": ["bench/library.haro"], "softanza": true}
+]

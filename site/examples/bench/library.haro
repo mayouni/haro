@@ -1,0 +1,12 @@
+# Softanza's core library, loaded from its own Haro files.
+
+load "softanza/core/stkLib.haro"
+
+oOrders = new stkList([30, 12, 45])
+oOrders.Append(8)
+print "orders: " + String(oOrders.Size())
+print "holds 45: " + String(oOrders.Contains(45))
+print "45 stands at: " + String(oOrders.FindFirst(45))
+
+oPrice = new stkNumber("12.5")
+print "a price: " + String(oPrice.Content())

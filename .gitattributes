@@ -8,3 +8,7 @@
 # Vendored third-party sources check out BYTE-EXACT, never converted: their SHA256SUMS are claims about those bytes (Ring++ found
 # core.autocrlf rewriting the grammar's 21 MB parser.c on checkout, so the copy no longer matched its release).
 vm/vendor/** -text
+
+# The site's copy of the WASI shim is the vendored one, byte for byte; haro.wasm is a compiled module (D128).
+site/assets/vendor/** -text
+site/assets/web/haro.wasm binary

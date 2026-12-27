@@ -1,0 +1,71 @@
+title: The Haro workbench: write Haro and run it in this page
+description: Write a Haro program in your browser and run it here. The workbench runs Haro {{web_version}} itself, compiled to WebAssembly, with Softanza's engine. Nothing is installed.
+nav: workbench
+kicker: Workbench
+h1: Write Haro and run it in this page
+lede: This page holds Haro itself. Choose an example or write your own program, and press Run. The program runs in your browser, and its text and its answers stay there.
+---
+<section id="bench"><div class="wrap">
+<span class="kicker">The workbench</span>
+<h2 id="bench-title">A program, and what Haro answers</h2>
+<div class="bench" id="haro-bench">
+<div class="bench-bar">
+<label for="bench-example">Example</label>
+<select id="bench-example"></select>
+<button class="btn" id="bench-run" type="button">Run</button>
+<button class="btn ghost" id="bench-stop" type="button">Stop</button>
+<button class="btn ghost" id="bench-check" type="button">Check</button>
+<button class="btn ghost" id="bench-format" type="button">Format</button>
+<button class="btn ghost" id="bench-save" type="button">Save as a web page</button>
+<span class="bench-state" id="bench-state" role="status"></span>
+</div>
+<div class="bench-cols">
+<div class="bench-edit">
+<div class="bench-files" id="bench-files" role="tablist" aria-label="The files of the program"></div>
+<textarea id="bench-code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-labelledby="bench-title"></textarea>
+<p class="bench-note" id="bench-note"></p>
+</div>
+<div class="bench-out" id="bench-out" aria-label="What Haro answers"></div>
+</div>
+</div>
+<noscript><p>The workbench runs Haro in this page, and a page runs a program with JavaScript switched on.</p></noscript>
+<script type="module" src="assets/web/workbench.js"></script>
+</div></section>
+
+<section id="buttons"><div class="wrap prose">
+<span class="kicker">The buttons</span>
+<h2>Five things the workbench does</h2>
+<dl class="facts">
+<div><dt>Run</dt><dd>Haro compiles the program and runs it. What the program prints appears on the right. Ctrl and Enter together do the same from the keyboard.</dd></div>
+<div><dt>Check</dt><dd>Haro reads the program and names what a run would refuse, each at its line, and runs nothing. It is the command <code>haro check</code>.</dd></div>
+<div><dt>Format</dt><dd>Haro sets the indentation of the file you are editing. It is the command <code>haro fmt</code>.</dd></div>
+<div><dt>Stop</dt><dd>The program ends where it stands. Use it for a program that waits or loops.</dd></div>
+<div><dt>Save as a web page</dt><dd>The browser downloads one HTML file that holds your program. Open it, or put it on a web server, and the program runs in that page. The file loads Haro from this site.</dd></div>
+</dl>
+<p>Your work stays in this browser between visits. A program can write files: a text file it writes appears beside the others when the program ends.</p>
+</div></section>
+
+<section id="inside"><div class="wrap prose">
+<span class="kicker">What runs here</span>
+<h2>The same Haro, compiled for the browser</h2>
+<p>WebAssembly is the format in which a browser runs a compiled program. The Haro of this page is the Haro you download, compiled to that format: version {{web_version}}, built from commit <code>{{web_commit}}</code>, in one file of {{web_mb}} MB that your browser receives as {{web_gzip_mb}} MB.</p>
+<p>So a program gives the same answer here as on a desk. The court of this version runs each of its cases three times, on Haro as it ships, on its checked build and in a page, and requires the same bytes from all three.</p>
+<dl class="facts">
+<div><dt>A program that asks</dt><dd><code>give</code> waits for a line. The page shows a field, and the program goes on when you send the line.</dd></div>
+<div><dt>A program that shows a page</dt><dd><code>WebWait</code> shows a page and waits for its form. On a desk the program serves that page to a browser. Here the page appears above the output, and the form comes back to the program.</dd></div>
+<div><dt>A language you declare</dt><dd>A program that loads a declaration gets its court here too: the forge, which writes a court from a declaration, runs in this page.</dd></div>
+<div><dt>Softanza's engine</dt><dd>{{modules_count}} modules of Softanza's engine are part of this Haro: {{modules_words}}. A program loads one by its name.</dd></div>
+<div><dt>Softanza's core library</dt><dd>The core of Softanza's library is written in Haro, and a program loads it from its own files, as the last example does.</dd></div>
+</dl>
+<p>Haro is free software under the MIT licence. The licences of the software this file contains are in <a href="assets/web/THIRD-PARTY-NOTICES.txt">one text</a>.</p>
+<p class="more"><a href="platform.html">Where a Haro program runs: a desk, a web page, a Harobanda machine</a></p>
+</div></section>
+
+<section id="yours"><div class="wrap prose">
+<span class="kicker">In your own page</span>
+<h2>Put a Haro program in a page of yours</h2>
+<p>A web page needs one element and a few lines of script to run a Haro program. The script names the program's files and the file to run.</p>
+<figure class="listing"><figcaption class="cap"><b>A page</b> index.html</figcaption>
+<pre>{{code:bench/app.html}}</pre></figure>
+<p>The page loads Haro from this site. To serve Haro from your own server, copy the folders <code>assets/web</code> and <code>assets/vendor</code> of this site beside your page and name that place in the import line.</p>
+</div></section>

@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where a Haro program runs: a desk, a web page, a Harobanda machine</title>
+<meta name="description" content="One Haro program runs on a Windows or Linux desk, in a web page as WebAssembly with Softanza's engine, and as a service of a Harobanda machine.">
+<meta property="og:title" content="Where a Haro program runs: a desk, a web page, a Harobanda machine">
+<meta property="og:description" content="One Haro program runs on a Windows or Linux desk, in a web page as WebAssembly with Softanza's engine, and as a service of a Harobanda machine.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/haro.css">
+<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" integrity="sha384-uM1noNYE/CZ850/UN582KeW4+niy2vfEk0BMgifpx7dqtIjC1Gzo+99zJRpR/vSZ" crossorigin="anonymous" data-audience="developer" data-projects="haro" defer></script>
+<script src="assets/haro.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>A Softanza language</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why</a><a href="languages.html">Languages</a><a href="refinement.html">Refinement</a><a href="platform.html" aria-current="page">Platform</a><a href="workbench.html">Workbench</a><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">Book</a><a class="btn" href="start.html">Download</a></nav>
+</div></header>
+<div class="strip" aria-hidden="true"></div>
+<main id="main">
+<div class="page-head"><div class="wrap"><div><span class="kicker">Platform</span><h1>One program, three places to run it</h1><p class="lede">A Haro program runs on a desk, in a web page and on a Harobanda machine. This page shows each of the three, and how Haro, Softanza and Harobanda make one platform.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
+<section id="three"><div class="wrap prose">
+<span class="kicker">The three places</span>
+<h2>The same language wherever your solution runs</h2>
+<p>A solution is rarely in one place. Part of it runs on a server, part in the browser of the person who uses it, and part on a machine that does one job for years. Haro is one language for the three, with one set of rules and one court.</p>
+<div class="patches">
+<article class="patch c-plum"><div>
+<p class="tag">A desk or a server</p>
+<h3>One program for Windows and Linux</h3>
+<p>Haro is one program, <code>haro</code>. It compiles a Haro file and runs it, checks one without running it, and serves a page to a browser.</p>
+<p class="more"><a href="start.html">Download Haro 0.94</a></p>
+</div></article>
+<article class="patch c-orange"><div>
+<p class="tag">A web page</p>
+<h3>Haro inside the browser</h3>
+<p>The same Haro is compiled to WebAssembly, the format in which a browser runs a compiled program. A page holds it, and a Haro program runs where its visitor is.</p>
+<p class="more"><a href="workbench.html">Try it in the workbench</a></p>
+</div></article>
+<article class="patch c-river"><div>
+<p class="tag">A Harobanda machine</p>
+<h3>A service of a declared machine</h3>
+<p>Harobanda is Softanza's operating system. A machine is declared in a text, and a Haro program is one of the services that text names.</p>
+<p class="more"><a href="#harobanda">The machine that ran one</a></p>
+</div></article>
+</div>
+</div></section>
+
+<section id="page"><div class="wrap prose">
+<span class="kicker">In a web page</span>
+<h2>The browser is a place a Haro application runs</h2>
+<p>Haro for the browser is Haro 0.100 in one file of 4.4 MB, which a browser receives as 1.4 MB. It compiles and runs a program in the page: the program's files are held in the page's memory, and nothing is installed.</p>
+<p>A program meets its visitor in two ways, and both are written as on a desk. <code>give</code> waits for a line of text. <code>WebWait</code> shows a page and waits for its form. On a desk the program below serves its page at an address of the machine, and a browser opens it. In a web page the same program shows its page in the page, with no server at all.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program that shows a page</b> desk.haro</figcaption>
+<pre># A program that shows a page and waits for its visitor.
+# On a desk it serves the page at http://127.0.0.1:8080. In a web page it shows the page in the page.
+
+func Page(ptSaid)
+    tHtml = "&lt;h1&gt;Refund desk&lt;/h1&gt;&lt;p&gt;" + ptSaid + "&lt;/p&gt;"
+    tHtml += "&lt;form method='post'&gt;"
+    tHtml += "&lt;label&gt;Amount &lt;input name='amount' value='40' size='6'&gt;&lt;/label&gt; "
+    tHtml += "&lt;label&gt;Approver &lt;select name='approver'&gt;&lt;option&gt;manager&lt;/option&gt;&lt;option&gt;director&lt;/option&gt;&lt;option&gt;intern&lt;/option&gt;&lt;/select&gt;&lt;/label&gt; "
+    tHtml += "&lt;button name='do' value='ask'&gt;Ask&lt;/button&gt; "
+    tHtml += "&lt;button name='do' value='close'&gt;Close the desk&lt;/button&gt;"
+    tHtml += "&lt;/form&gt;"
+    return tHtml
+end
+
+func Field(pvForm, ptName)
+    for vPair in pvForm
+        if vPair[1] = ptName return vPair[2] end
+    end
+    return ""
+end
+
+func Decide(pnAmount, ptApprover)
+    if ptApprover = "intern" return "Refused: an intern approves no refund." end
+    if pnAmount &gt; 100 and ptApprover != "director" return "Refused: over 100, a director approves." end
+    return "Approved: " + String(pnAmount) + " by a " + ptApprover + "."
+end
+
+WebServe(8080)
+tSaid = "Ask for a refund."
+while true
+    vForm = WebWait(Page(tSaid))
+    if Len(vForm) = 0 or Field(vForm, "do") = "close" exit end
+    tSaid = Decide(Number(Field(vForm, "amount")), Field(vForm, "approver"))
+    print tSaid
+end
+WebBye("&lt;h1&gt;Refund desk&lt;/h1&gt;&lt;p&gt;The desk is closed.&lt;/p&gt;")</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>What it printed</b> for three visits, in a page</div>
+<pre>Approved: 40 by a manager.
+Refused: over 100, a director approves.</pre></div></figure>
+</div>
+<p>A program that loads a language's declaration works in a page as well. The forge, which writes a court from a declaration, runs there, so a visitor's sentence is judged in the browser, in the words the declaration gave.</p>
+<p class="more"><a href="workbench.html#yours">Put a Haro program in a page of yours</a></p>
+</div></section>
+
+<section id="softanza"><div class="wrap prose">
+<span class="kicker">With Softanza</span>
+<h2>Softanza's engine and library come with it</h2>
+<p>Softanza is the library Haro programs build on. It has two parts. Its engine is compiled code for the work a program repeats most: text, numbers of any length, lists, tables, graphs, statistics, dates, maps. Its library is written in Haro, and gives that work the names a person reads.</p>
+<p>On a desk the engine is a folder of files that Haro opens. A browser opens no such file, so the modules a page can use are part of Haro for the browser itself. There are 40 of them: string, regex, unicode, text, similarity, natlang, pattern, stringart, number, arith, numtheory, intseq, bits, random, solver, constraint, list, hashmap, sequence, splitter, table, csv, json, html, url, uuid, datetime, timeline, statemachine, histogram, validator, relations, geo, graph, stats, gridnav, display, bytes, value.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> engine.haro</figcaption>
+<pre># Softanza's engine. In a web page its modules are part of Haro, and a module is loaded by its name.
+# On a desk the same call names the module's library file.
+
+xGraphs = LoadLib("stz_graph")
+xRoads = StzEngineGraphCreate(1)
+for tPlace in ["home", "shop", "port", "hill"]
+    StzEngineGraphAddNode(xRoads, tPlace)
+end
+StzEngineGraphAddEdge(xRoads, "home", "shop", 1)
+StzEngineGraphAddEdge(xRoads, "shop", "port", 1)
+StzEngineGraphAddEdge(xRoads, "home", "hill", 1)
+StzEngineGraphAddEdge(xRoads, "hill", "port", 1)
+
+tWay = ""
+for tPlace in StzEngineGraphShortestPath(xRoads, "home", "port")
+    if tWay != "" tWay += ", then " end
+    tWay += tPlace
+end
+print "The shortest way: " + tWay
+StzEngineGraphFree(xRoads)
+
+xStatistics = LoadLib("stz_stats")
+xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])
+print "Sales: mean " + String(StzEngineStatsMean(xSales)) + ", median " + String(StzEngineStatsMedian(xSales))
+
+xNumbers = LoadLib("stz_number")
+xBig = StzEngineBigIntFromString("123456789012345678901234567890")
+print "Squared: " + StzEngineBigIntToString(StzEngineBigIntMul(xBig, xBig))</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>In a page</b></div>
+<pre>The shortest way: home, then shop, then port
+Sales: mean 14, median 14
+Squared: 15241578753238836750495351562536198787501905199875019052100</pre></div></figure>
+</div>
+<p>The core of Softanza's library is written in Haro files, and a page loads it from those files as a desk does.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>A program</b> library.haro</figcaption>
+<pre># Softanza's core library, loaded from its own Haro files.
+
+load "softanza/core/stkLib.haro"
+
+oOrders = new stkList([30, 12, 45])
+oOrders.Append(8)
+print "orders: " + String(oOrders.Size())
+print "holds 45: " + String(oOrders.Contains(45))
+print "45 stands at: " + String(oOrders.FindFirst(45))
+
+oPrice = new stkNumber("12.5")
+print "a price: " + String(oPrice.Content())</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>In a page</b></div>
+<pre>orders: 4
+holds 45: true
+45 stands at: 3
+a price: 12.5</pre></div></figure>
+</div>
+<p>The modules that need a device a page does not give, such as a graphics card, a socket or a camera, stay with the desk and the machine.</p>
+</div></section>
+
+<section id="harobanda"><div class="wrap prose">
+<span class="kicker">On a Harobanda machine</span>
+<h2>A Haro program as a service of a declared machine</h2>
+<p>Harobanda is Softanza's operating system. In Harobanda a machine is declared before it exists: one text names its services, its users, and what each service is allowed to reach. A program called <code>harb</code> reads that text, builds the machine from it, and is the first process the machine starts. The machine holds what the text names and nothing more.</p>
+<p>The language of that text is itself declared in Haro, so Haro's court judges a machine before it is built. And a Haro program runs on the machine as one of its services. The machine below has three: the first prints the machine's own plan, the second says who it runs as, and the third is a Haro program.</p>
+<figure class="listing"><figcaption class="cap"><b>The machine</b> haro_hello.machine</figcaption>
+<pre>-- haro_hello.machine -- qemu_hello with Haro as its world: a hosted x86_64 machine whose services are Haro programs.
+-- Written by the Haro desk (v0.100) from harobanda machines/qemu_hello.machine; its last service runs a Haro program where qemu_hello runs a Luau one.
+
+DEFINE MACHINE haro_hello AS (
+  PROFILE hosted,
+  ARCH x86_64,
+  KERNEL linux,
+  CONSOLE "/dev/ttyS0"
+) RATIONALE "A machine whose world is written in Haro: kernel, PID 1, the haro program, one Haro file"
+
+DEFINE CAPABILITY process AS (
+  GRANT yes
+) RATIONALE "The services are processes"
+
+DEFINE CAPABILITY filesystem AS (
+  GRANT yes
+) RATIONALE "The initramfs is the filesystem; /tmp is writable"
+
+DEFINE MOUNT tmp AS (
+  AT "/tmp",
+  FS tmpfs
+) RATIONALE "Somewhere writable that vanishes with the machine"
+
+DEFINE SERVICE self AS (
+  RUN ["/harb", "plan", "/etc/machine"],
+  RESTART never,
+  NEEDS [process, filesystem]
+) RATIONALE "The machine narrates its own plan from inside itself: the declaration rode in the image"
+
+DEFINE USER world AS (
+  UID 1000,
+  GID 1000
+) RATIONALE "The world runs as an identity, not as the machine: the smallest machine still says who is who"
+
+DEFINE SERVICE whoami AS (
+  RUN ["/harb", "id"],
+  RESTART never,
+  USER world,
+  AFTER [self],
+  NEEDS [process]
+) RATIONALE "The witness of the USER seat: the identity a service actually has, read from inside the machine"
+
+DEFINE SERVICE hello AS (
+  RUN ["/haro", "/app/hello.haro"],
+  RESTART never,
+  AFTER [whoami],
+  NEEDS [process, filesystem]
+) RATIONALE "A Haro program says hello and reads the declaration of the machine it runs on"</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>Its Haro program</b> /app/hello.haro</figcaption>
+<pre>print "Haro runs on this machine."
+print "7 / 2 is " + String(7 / 2)
+print "0.1 + 0.2 is " + String(0.1 + 0.2)
+
+func Declared(ptWord)
+    iCount = 0
+    for tLine in Str2List(Read("/etc/machine"))
+        if Left(tLine, Len("DEFINE " + ptWord)) = "DEFINE " + ptWord
+            iCount += 1
+        end
+    end
+    return iCount
+end
+
+print "This machine declares " + String(Declared("SERVICE")) + " services and " + String(Declared("CAPABILITY")) + " capabilities."</pre></figure>
+<p>This machine was built and started on 27 December 2026, in QEMU, a program that plays the part of an x86-64 computer. Its kernel is Linux 6.12, and its Haro is one file that needs no other. Here is what the machine wrote from its first line to its last. The Haro program reads the declaration of the machine it runs on and counts what it declares.</p>
+<figure class="listing"><div class="answer"><div class="cap"><b>The machine's boot</b> as its console recorded it</div>
+<pre>boot: harb init -- machine haro_hello (hosted / x86_64 / qemu_pc) -- pid 1
+boot: console /dev/ttyS0
+boot: mount proc at /proc -- done
+boot: mount sysfs at /sys -- done
+boot: mount devtmpfs at /dev -- done
+boot: mount tmpfs at /tmp -- done
+boot: grant process (effectful)
+boot: grant filesystem (effectful)
+boot: confine -- whoami has no sight of /tmp; what a world did not declare, the kernel does not give it
+boot: floor -- the machine is not a world's to change: none may mount or unmount, set the clock, load a module, rename the host, make or enter a namespace, trace another process, take a priority over the other worlds, or reboot the box
+boot: crypto -- the kernel answers a request for its crypto socket (AF_ALG) with EAFNOSUPPORT: it has none for a world to open, and the floor refuses one to every world besides
+boot: start self -- pid 17 -- /harb plan /etc/machine
+machine haro_hello -- hosted / x86_64 / board qemu_pc / kernel linux / libc musl
+  rationale: A machine whose world is written in Haro: kernel, PID 1, the haro program, one Haro file
+console /dev/ttyS0
+mount proc at /proc (implicit, hosted)
+mount sysfs at /sys (implicit, hosted)
+mount devtmpfs at /dev (implicit, hosted)
+mount tmpfs at /tmp
+grant process (effectful)
+grant filesystem (effectful)
+start self -- /harb plan /etc/machine -- restart never -- needs [process, filesystem]
+start whoami -- /harb id -- restart never -- after [self] -- needs [process] -- as world (1000:1000)
+start hello -- /haro /app/hello.haro -- restart never -- after [whoami] -- needs [process, filesystem]
+boot: self (pid 17) exited 0
+boot: start whoami -- pid 18 -- /harb id -- as world (1000:1000)
+id: uid=1000 gid=1000
+boot: whoami (pid 18) exited 0
+boot: start hello -- pid 19 -- /haro /app/hello.haro
+Haro runs on this machine.
+7 / 2 is 3.5
+0.1 + 0.2 is 0.3
+This machine declares 3 services and 2 capabilities.
+boot: hello (pid 19) exited 0
+boot: judge -- the boot matches its expectation (/etc/expected, 17 lines)
+boot: every service has ended -- init has nothing left to keep alive
+boot: init halts the machine -- reboot(RESTART)
+reboot: Restarting system</pre></div></figure>
+<p>Near the end, <code>harb</code> compares the boot with what the declaration said it would be, and says they match.</p>
+<p class="more"><a href="https://mayouni.github.io/harobanda/">Harobanda's own site</a></p>
+</div></section>
+
+<section id="whole"><div class="wrap prose">
+<span class="kicker">The whole</span>
+<h2>Three projects, one platform</h2>
+<p>Haro is the language. It stays at the centre of this site, and the two projects beside it complete it.</p>
+<dl class="facts">
+<div><dt>Haro, the language</dt><dd>A team declares the language of its domain, AI agents write in it, and a court judges every sentence. The same court judges on a desk, in a page and on a machine.</dd></div>
+<div><dt>Softanza, the library</dt><dd>What a program does with text, numbers, lists, tables and graphs, written once and reached from Haro. <a href="https://mayouni.github.io/stzsite/">Softanza's site</a> presents it.</dd></div>
+<div><dt>Harobanda, the operating system</dt><dd>A machine declared in a text and built from it, where a Haro program is a service. Haro takes its name from Harobanda.</dd></div>
+</dl>
+<p>So one team writes a solution in one language. Its rules are a declared language, its logic is Haro, its heavy work is Softanza's, and it is delivered to a server, to the browser of each person who uses it, and to a machine built for it.</p>
+<div class="row"><a class="btn" href="workbench.html">Open the workbench</a><a class="btn ghost" href="start.html">Download Haro 0.94</a></div>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-cols">
+<div>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b></a>
+<p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
+</div>
+<div><h2>This site</h2><ul><li><a href="why.html">Why</a></li><li><a href="languages.html">Languages</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="platform.html">Platform</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">Book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul>
+<li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
+<li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>
+<li><a href="https://mayouni.github.io/stzsite/">Softanza</a></li>
+<li><a href="https://mayouni.github.io/harobanda/">Harobanda</a></li>
+<li><a href="https://mayouni.github.io/ayouni/">AYOUNI Press</a></li>
+<li><a href="https://mayouni.github.io/stzradar/">Softanza Radar</a></li>
+</ul></div>
+</div>
+<p class="legal">Haro is <a href="https://mayouni.github.io/stzsite/">a Softanza project</a>. &copy; 2020&ndash;<span class="year">2026</span> Mansour Ayouni. Released under the <a href="https://github.com/mayouni/haro/blob/main/LICENSE">MIT licence</a>.</p>
+</div></footer>
+</body>
+</html>

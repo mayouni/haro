@@ -1,4 +1,41 @@
 {
+ "bench_hello": {
+  "exit": 0,
+  "out": "Hello, Ada"
+ },
+ "bench_exact": {
+  "exit": 0,
+  "out": "19.75\n3.5\n0.3"
+ },
+ "bench_named": {
+  "exit": 0,
+  "out": "Up 1\nDown 3"
+ },
+ "bench_refused": {
+  "exit": 1,
+  "out": "Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)\nin file refused.haro"
+ },
+ "bench_judge": {
+  "exit": 0,
+  "out": "DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"\nUNKNOWN_APPROVER\nError (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'"
+ },
+ "bench_ask": {
+  "exit": 0,
+  "out": "What is your name?\nHello, Ada.\nHow many invoices do you send a month?\nThat is 360 a year."
+ },
+ "bench_desk": {
+  "exit": 0,
+  "out": "Approved: 40 by a manager.\nRefused: over 100, a director approves.",
+  "pages": 4
+ },
+ "bench_engine": {
+  "exit": 0,
+  "out": "The shortest way: home, then shop, then port\nSales: mean 14, median 14\nSquared: 15241578753238836750495351562536198787501905199875019052100"
+ },
+ "bench_library": {
+  "exit": 0,
+  "out": "orders: 4\nholds 45: true\n45 stands at: 3\na price: 12.5"
+ },
  "hello": {
   "exit": 0,
   "out": "Hello, Ada"

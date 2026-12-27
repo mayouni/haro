@@ -1,0 +1,36 @@
+# A program that shows a page and waits for its visitor.
+# On a desk it serves the page at http://127.0.0.1:8080. In a web page it shows the page in the page.
+
+func Page(ptSaid)
+    tHtml = "<h1>Refund desk</h1><p>" + ptSaid + "</p>"
+    tHtml += "<form method='post'>"
+    tHtml += "<label>Amount <input name='amount' value='40' size='6'></label> "
+    tHtml += "<label>Approver <select name='approver'><option>manager</option><option>director</option><option>intern</option></select></label> "
+    tHtml += "<button name='do' value='ask'>Ask</button> "
+    tHtml += "<button name='do' value='close'>Close the desk</button>"
+    tHtml += "</form>"
+    return tHtml
+end
+
+func Field(pvForm, ptName)
+    for vPair in pvForm
+        if vPair[1] = ptName return vPair[2] end
+    end
+    return ""
+end
+
+func Decide(pnAmount, ptApprover)
+    if ptApprover = "intern" return "Refused: an intern approves no refund." end
+    if pnAmount > 100 and ptApprover != "director" return "Refused: over 100, a director approves." end
+    return "Approved: " + String(pnAmount) + " by a " + ptApprover + "."
+end
+
+WebServe(8080)
+tSaid = "Ask for a refund."
+while true
+    vForm = WebWait(Page(tSaid))
+    if Len(vForm) = 0 or Field(vForm, "do") = "close" exit end
+    tSaid = Decide(Number(Field(vForm, "amount")), Field(vForm, "approver"))
+    print tSaid
+end
+WebBye("<h1>Refund desk</h1><p>The desk is closed.</p>")

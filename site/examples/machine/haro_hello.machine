@@ -1,0 +1,48 @@
+-- haro_hello.machine -- qemu_hello with Haro as its world: a hosted x86_64 machine whose services are Haro programs.
+-- Written by the Haro desk (v0.100) from harobanda machines/qemu_hello.machine; its last service runs a Haro program where qemu_hello runs a Luau one.
+
+DEFINE MACHINE haro_hello AS (
+  PROFILE hosted,
+  ARCH x86_64,
+  KERNEL linux,
+  CONSOLE "/dev/ttyS0"
+) RATIONALE "A machine whose world is written in Haro: kernel, PID 1, the haro program, one Haro file"
+
+DEFINE CAPABILITY process AS (
+  GRANT yes
+) RATIONALE "The services are processes"
+
+DEFINE CAPABILITY filesystem AS (
+  GRANT yes
+) RATIONALE "The initramfs is the filesystem; /tmp is writable"
+
+DEFINE MOUNT tmp AS (
+  AT "/tmp",
+  FS tmpfs
+) RATIONALE "Somewhere writable that vanishes with the machine"
+
+DEFINE SERVICE self AS (
+  RUN ["/harb", "plan", "/etc/machine"],
+  RESTART never,
+  NEEDS [process, filesystem]
+) RATIONALE "The machine narrates its own plan from inside itself: the declaration rode in the image"
+
+DEFINE USER world AS (
+  UID 1000,
+  GID 1000
+) RATIONALE "The world runs as an identity, not as the machine: the smallest machine still says who is who"
+
+DEFINE SERVICE whoami AS (
+  RUN ["/harb", "id"],
+  RESTART never,
+  USER world,
+  AFTER [self],
+  NEEDS [process]
+) RATIONALE "The witness of the USER seat: the identity a service actually has, read from inside the machine"
+
+DEFINE SERVICE hello AS (
+  RUN ["/haro", "/app/hello.haro"],
+  RESTART never,
+  AFTER [whoami],
+  NEEDS [process, filesystem]
+) RATIONALE "A Haro program says hello and reads the declaration of the machine it runs on"

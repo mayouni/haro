@@ -1,0 +1,15 @@
+print "Haro runs on this machine."
+print "7 / 2 is " + String(7 / 2)
+print "0.1 + 0.2 is " + String(0.1 + 0.2)
+
+func Declared(ptWord)
+    iCount = 0
+    for tLine in Str2List(Read("/etc/machine"))
+        if Left(tLine, Len("DEFINE " + ptWord)) = "DEFINE " + ptWord
+            iCount += 1
+        end
+    end
+    return iCount
+end
+
+print "This machine declares " + String(Declared("SERVICE")) + " services and " + String(Declared("CAPABILITY")) + " capabilities."

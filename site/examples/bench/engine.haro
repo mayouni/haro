@@ -1,0 +1,28 @@
+# Softanza's engine. In a web page its modules are part of Haro, and a module is loaded by its name.
+# On a desk the same call names the module's library file.
+
+xGraphs = LoadLib("stz_graph")
+xRoads = StzEngineGraphCreate(1)
+for tPlace in ["home", "shop", "port", "hill"]
+    StzEngineGraphAddNode(xRoads, tPlace)
+end
+StzEngineGraphAddEdge(xRoads, "home", "shop", 1)
+StzEngineGraphAddEdge(xRoads, "shop", "port", 1)
+StzEngineGraphAddEdge(xRoads, "home", "hill", 1)
+StzEngineGraphAddEdge(xRoads, "hill", "port", 1)
+
+tWay = ""
+for tPlace in StzEngineGraphShortestPath(xRoads, "home", "port")
+    if tWay != "" tWay += ", then " end
+    tWay += tPlace
+end
+print "The shortest way: " + tWay
+StzEngineGraphFree(xRoads)
+
+xStatistics = LoadLib("stz_stats")
+xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])
+print "Sales: mean " + String(StzEngineStatsMean(xSales)) + ", median " + String(StzEngineStatsMedian(xSales))
+
+xNumbers = LoadLib("stz_number")
+xBig = StzEngineBigIntFromString("123456789012345678901234567890")
+print "Squared: " + StzEngineBigIntToString(StzEngineBigIntMul(xBig, xBig))
