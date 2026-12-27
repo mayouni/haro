@@ -262,7 +262,7 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 /* under 560px, a phone held upright: the name keeps the first row with the three icons, and Run and Check take a row
    of their own, which they share in two halves */
 @container (max-width:559px){
-.bench-brand{flex:1 1 100%;border-right:0}
+.bench-bar .bench-brand{flex:1 1 100%;border-right:0;padding-right:0}
 .bench-acts{flex:1 1 100%;flex-wrap:nowrap;min-width:0}
 .bench-acts .bench-btn{flex:1 1 0}
 }
