@@ -26,8 +26,8 @@ The checks, each of which fails the build:
   shape      one h1, a title, a description, the Softanza foot and the Softanza Radar line.
   contrast   every pair the stylesheet names in a "contrast:" line, in its light and dark colours.
   rules      the Softanza type rules the stylesheet must hold.
-  web        the scripts and the shim in assets/ are the ones of vm/, byte for byte, and the workbench's examples are the
-             ones examples/bench/index.json names.
+  web        the scripts and the shim in assets/ are the ones of vm/, byte for byte, the workbench's examples are the
+             ones examples/bench/index.json names, and no line of one is longer than the editor shows.
 """
 import datetime
 import gzip
@@ -52,6 +52,8 @@ SHIM = os.path.join(SITE, "assets", "vendor", "browser_wasi_shim")
 VM_WASM = os.path.join(REPO, "vm", "wasm")
 VM_SHIM = os.path.join(REPO, "vm", "vendor", "browser_wasi_shim")
 HOST_SCRIPTS = ("haro-web.js", "haro-worker.js", "haro-app.js")
+# the columns the workbench's editor shows on a desk's screen before it folds a line (assets/haro.css, .bench-hl)
+BENCH_COLUMNS = 60
 sys.path.insert(0, os.path.join(REPO, "engine"))
 import build_web
 
@@ -483,6 +485,16 @@ def check(pages, problems):
     for name in sorted(os.listdir(VM_SHIM)):
         if not os.path.exists(os.path.join(SHIM, name)) or read(os.path.join(SHIM, name)) != read(os.path.join(VM_SHIM, name)):
             problems.append("web: assets/vendor/browser_wasi_shim/%s is not vm/vendor's (--web)" % name)
+    # a program of the workbench is read without moving sideways: no line of it is longer than the editor shows
+    # (the Principal, 2026-12-27: "write all the code so horizontal scroll is never necessary")
+    for e in bench():
+        for name, text in e["files"].items():
+            if not name.endswith(".haro"):
+                continue
+            for n, line in enumerate(text.split("\n"), 1):
+                if len(line.expandtabs(4)) > BENCH_COLUMNS:
+                    problems.append("web: %s of the example %s, line %d, is %d columns, over %d"
+                                    % (name, e["name"], n, len(line.expandtabs(4)), BENCH_COLUMNS))
     if not os.path.exists(os.path.join(WEB, "examples.json")) or read(os.path.join(WEB, "examples.json")) != examples_json():
         problems.append("web: assets/web/examples.json is not what examples/bench/index.json names (--web)")
     for name in ("haro.wasm", "forge.json", "softanza.json", "BUILD.json", "workbench.js", "THIRD-PARTY-NOTICES.txt"):

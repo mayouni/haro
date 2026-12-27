@@ -33,7 +33,7 @@
   VERSION "1.0", GRAMMAR "1.0",
   COURT "refunds_cases.json",
   EXTENSION ".refund"
-) RATIONALE "Who may approve a refund, declared before anyone approves one"
+) RATIONALE "Who may approve a refund, declared first"
 
 DEFINE MENU approvers AS (
   WORDS [manager, director],
@@ -69,11 +69,15 @@ DEFINE DECLARATION refund AS (
 <figure class="listing"><figcaption class="cap"><b>The program</b> judge.haro</figcaption>
 <pre>load "refunds.haro"
 
-sRule = refunds.Judge('DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"')
+tSmall = 'DEFINE REFUND small AS (APPROVER manager)' +
+    ' RATIONALE "under 100"'
+sRule = refunds.Judge(tSmall)
 print sRule
 
+tLarge = 'DEFINE REFUND large AS (APPROVER intern)' +
+    ' RATIONALE "over 100"'
 try
-    sRule = refunds.Judge('DEFINE REFUND large AS (APPROVER intern) RATIONALE "over 100"')
+    sRule = refunds.Judge(tLarge)
 catch e
     print e.Code()
     print e.Message()

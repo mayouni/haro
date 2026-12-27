@@ -1,23 +1,37 @@
-# A payment desk as a web page. The visitor writes an order, and the bank's court judges it.
-# On a desk this program serves the page at http://127.0.0.1:8080. In a web page it shows the page in the page.
+# A payment desk as a web page. The visitor writes an
+# order, and the bank's court judges it. On a desk this
+# program serves the page at http://127.0.0.1:8080.
+# In a web page it shows the page in the page.
 
 load "payments.haro"
 
 func Safe(ptText)
-    return SubStr(SubStr(ptText, "&", "&amp;"), "<", "&lt;")
+    tSafe = SubStr(ptText, "&", "&amp;")
+    return SubStr(tSafe, "<", "&lt;")
+end
+
+func Box(ptLabel, ptName, ptValue)
+    tBox = "<label>" + ptLabel + " <input name='"
+    tBox += ptName + "' value='" + ptValue
+    return tBox + "' size='9'></label> "
+end
+
+func Press(ptValue, ptLabel)
+    tOpen = "<button name='do' value='" + ptValue
+    return tOpen + "'>" + ptLabel + "</button> "
 end
 
 func Page(ptSaid)
-    tHtml = "<body style='font-family:system-ui,sans-serif;margin:24px'>"
-    tHtml += "<h1 style='margin:0 0 8px'>Payment desk</h1><p>" + Safe(ptSaid) + "</p>"
+    tHtml = "<body style='font-family:sans-serif'>"
+    tHtml += "<h1>Payment desk</h1>"
+    tHtml += "<p>" + Safe(ptSaid) + "</p>"
     tHtml += "<form method='post'>"
-    tHtml += "<label>Amount <input name='amount' value='250000' size='8'></label> "
-    tHtml += "<label>Currency <input name='currency' value='xof' size='4'></label> "
-    tHtml += "<label>Approver <input name='approver' value='manager' size='9'></label> "
-    tHtml += "<p><button name='do' value='pay'>Send the order</button> "
-    tHtml += "<button name='do' value='close'>Close the desk</button></p>"
-    tHtml += "</form></body>"
-    return tHtml
+    tHtml += Box("Amount", "amount", "250000")
+    tHtml += Box("Currency", "currency", "xof")
+    tHtml += Box("Approver", "approver", "manager")
+    tHtml += "<p>" + Press("pay", "Send the order")
+    tHtml += Press("close", "Close the desk") + "</p>"
+    return tHtml + "</form></body>"
 end
 
 func Field(pvForm, ptName)
@@ -28,21 +42,31 @@ func Field(pvForm, ptName)
 end
 
 func Judged(pvForm)
-    tSeats = "AMOUNT " + Field(pvForm, "amount") + ", CURRENCY " + Field(pvForm, "currency") + ", APPROVER " + Field(pvForm, "approver")
+    tAmount = Field(pvForm, "amount")
+    tCurrency = Field(pvForm, "currency")
+    tApprover = Field(pvForm, "approver")
+    tOrder = "DEFINE PAY order AS (AMOUNT " + tAmount +
+        ", CURRENCY " + tCurrency +
+        ", APPROVER " + tApprover +
+        ') RATIONALE "from the desk"'
     try
-        sOrder = payments.Judge("DEFINE PAY order AS (" + tSeats + ') RATIONALE "from the desk"')
-        return "Accepted: " + Field(pvForm, "amount") + " " + Field(pvForm, "currency") + ", approved by a " + Field(pvForm, "approver") + "."
+        sOrder = payments.Judge(tOrder)
+        return "Accepted: " + tAmount + " " + tCurrency +
+            ", approved by a " + tApprover + "."
     catch eRefusal
         return "Refused. " + eRefusal.Message()
     end
 end
 
 WebServe(8080)
-tSaid = "Write an order. The bank's declared language decides."
+tSaid = "Write an order. The bank's language decides."
 while true
     vForm = WebWait(Page(tSaid))
-    if Len(vForm) = 0 or Field(vForm, "do") = "close" exit end
+    if Len(vForm) = 0 exit end
+    if Field(vForm, "do") = "close" exit end
     tSaid = Judged(vForm)
     print tSaid
 end
-WebBye("<body style='font-family:system-ui,sans-serif;margin:24px'><h1>Payment desk</h1><p>The desk is closed.</p></body>")
+tBye = "<body style='font-family:sans-serif'>"
+tBye += "<h1>Payment desk</h1><p>The desk is closed.</p>"
+WebBye(tBye + "</body>")

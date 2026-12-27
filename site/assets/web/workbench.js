@@ -10,7 +10,6 @@ const select = $('bench-example');
 const tabs = $('bench-files');
 const code = $('bench-code');
 const paint = $('bench-hl');
-const gutter = $('bench-gutter');
 const state = $('bench-state');
 const note = $('bench-note');
 const about = $('bench-about');
@@ -55,21 +54,20 @@ function coloured(text) {
 }
 
 function repaint() {
-  const text = code.value;
   const haro = work.current.endsWith('.haro');
-  // one more line than the text has, so the last line scrolls as it does in the field
-  paint.innerHTML = (haro ? coloured(text) : esc(text)) + '\n\n';
-  const lines = text.split('\n').length;
-  let numbers = '';
-  for (let n = 1; n <= lines; n += 1) numbers += marked.has(n) ? `<span class="bad">${n}</span>\n` : n + '\n';
-  gutter.innerHTML = numbers + '\n';
+  const lines = code.value.split('\n');
+  let html = '';
+  for (let n = 0; n < lines.length; n += 1) {
+    html += `<div class="ln${marked.has(n + 1) ? ' bad' : ''}">${haro ? coloured(lines[n]) : esc(lines[n])}</div>`;
+  }
+  paint.innerHTML = html;
+  // the field keeps room for its scroll bar: the painted layer keeps the same, so both fold a line at the same place
+  paint.style.paddingRight = (16 + code.offsetWidth - code.clientWidth) + 'px';
   follow();
 }
 
 function follow() {
   paint.scrollTop = code.scrollTop;
-  paint.scrollLeft = code.scrollLeft;
-  gutter.scrollTop = code.scrollTop;
 }
 
 /// The lines Haro named in what it printed: `Line 9 ...` of a run, `9:7  error` of a check.
@@ -102,7 +100,6 @@ function show(name) {
   work.current = name;
   code.value = work.files[name] ?? '';
   code.scrollTop = 0;
-  code.scrollLeft = 0;
   marked = new Set();
   repaint();
   tabs.textContent = '';
@@ -117,7 +114,8 @@ function show(name) {
   }
   const add = document.createElement('button');
   add.type = 'button';
-  add.textContent = '+ file';
+  add.textContent = 'New file';
+  add.title = 'Add a file to this program: a Haro program can load other files';
   add.addEventListener('click', () => {
     const given = prompt('The name of the new file', 'notes.haro');
     if (!given || work.files[given] !== undefined) return;
@@ -175,7 +173,7 @@ function maximise(on) {
   document.documentElement.classList.toggle('bench-max', on);
   maxButton.textContent = on ? 'Restore' : 'Maximise';
   maxButton.setAttribute('aria-pressed', on ? 'true' : 'false');
-  follow();
+  repaint();
 }
 
 $('bench-run').addEventListener('click', () => run([work.main]));
@@ -230,6 +228,7 @@ select.addEventListener('change', () => {
 });
 code.addEventListener('input', () => { marked = new Set(); keep(); repaint(); });
 code.addEventListener('scroll', follow);
+addEventListener('resize', repaint);
 code.addEventListener('keydown', (ev) => {
   if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
     ev.preventDefault();

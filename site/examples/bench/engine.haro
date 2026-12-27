@@ -1,5 +1,6 @@
-# Softanza's engine. In a web page its modules are part of Haro, and a module is loaded by its name.
-# On a desk the same call names the module's library file.
+# Softanza's engine. In a web page its modules are part
+# of Haro, and a module is loaded by its name. On a desk
+# the same call names the module's library file.
 
 xGraphs = LoadLib("stz_graph")
 xRoads = StzEngineGraphCreate(1)
@@ -11,8 +12,9 @@ StzEngineGraphAddEdge(xRoads, "shop", "port", 1)
 StzEngineGraphAddEdge(xRoads, "home", "hill", 1)
 StzEngineGraphAddEdge(xRoads, "hill", "port", 1)
 
+vWay = StzEngineGraphShortestPath(xRoads, "home", "port")
 tWay = ""
-for tPlace in StzEngineGraphShortestPath(xRoads, "home", "port")
+for tPlace in vWay
     if tWay != "" tWay += ", then " end
     tWay += tPlace
 end
@@ -21,8 +23,13 @@ StzEngineGraphFree(xRoads)
 
 xStatistics = LoadLib("stz_stats")
 xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])
-print "Sales: mean " + String(StzEngineStatsMean(xSales)) + ", median " + String(StzEngineStatsMedian(xSales))
+nMean = StzEngineStatsMean(xSales)
+nMedian = StzEngineStatsMedian(xSales)
+print "Sales: mean " + String(nMean) +
+    ", median " + String(nMedian)
 
 xNumbers = LoadLib("stz_number")
-xBig = StzEngineBigIntFromString("123456789012345678901234567890")
-print "Squared: " + StzEngineBigIntToString(StzEngineBigIntMul(xBig, xBig))
+tLong = "123456789012345678901234567890"
+xBig = StzEngineBigIntFromString(tLong)
+xSquare = StzEngineBigIntMul(xBig, xBig)
+print "Squared: " + StzEngineBigIntToString(xSquare)

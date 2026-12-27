@@ -17,19 +17,19 @@
  },
  "bench_orders": {
   "exit": 0,
-  "out": "DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE \"the office rent\"\n  accepted\nDEFINE PAY fleet AS (AMOUNT 900000, CURRENCY xof, APPROVER director) RATIONALE \"four cars\"\n  refused -- Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, and 900000 is outside that\nDEFINE PAY gift AS (AMOUNT 40, CURRENCY usd, APPROVER manager) RATIONALE \"a present\"\n  refused -- Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'\nDEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER intern) RATIONALE \"a team lunch\"\n  refused -- Error (UNKNOWN_APPROVER) : A payment is approved by a teller, a manager or a director, not 'intern'"
+  "out": "DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE \"an order\"\n  accepted\nDEFINE PAY fleet AS (AMOUNT 900000, CURRENCY xof, APPROVER director) RATIONALE \"an order\"\n  refused -- Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, not 900000\nDEFINE PAY gift AS (AMOUNT 40, CURRENCY usd, APPROVER manager) RATIONALE \"an order\"\n  refused -- Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'\nDEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER intern) RATIONALE \"an order\"\n  refused -- Error (UNKNOWN_APPROVER) : A teller, a manager or a director approves, not 'intern'"
  },
  "bench_agent": {
   "exit": 0,
-  "out": "the agent drafts: rent\n  try 1: refused\n    Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'cfa'\n  try 2: accepted\n    DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE \"written by the agent\"\nthe agent drafts: lunch\n  try 1: refused\n    Error (UNKNOWN_APPROVER) : A payment is approved by a teller, a manager or a director, not 'boss'\n  try 2: accepted\n    DEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER manager) RATIONALE \"written by the agent\"\nthe agent drafts: salaries\n  try 1: refused\n    Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'cfa'\n  try 2: refused\n    Error (UNKNOWN_APPROVER) : A payment is approved by a teller, a manager or a director, not 'boss'\n  try 3: accepted\n    DEFINE PAY salaries AS (AMOUNT 480000, CURRENCY xof, APPROVER manager) RATIONALE \"written by the agent\"\nthe agent drafts: fleet\n  try 1: refused\n    Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, and 900000 is outside that\n    the agent stops, and hands this order to a person\n3 of 4 orders passed the court; the others wait for a person"
+  "out": "the agent drafts: rent\n  try 1: refused\n    Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'cfa'\n  try 2: accepted\n    DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE \"by the agent\"\nthe agent drafts: lunch\n  try 1: refused\n    Error (UNKNOWN_APPROVER) : A teller, a manager or a director approves, not 'boss'\n  try 2: accepted\n    DEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER manager) RATIONALE \"by the agent\"\nthe agent drafts: salaries\n  try 1: refused\n    Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'cfa'\n  try 2: refused\n    Error (UNKNOWN_APPROVER) : A teller, a manager or a director approves, not 'boss'\n  try 3: accepted\n    DEFINE PAY salaries AS (AMOUNT 480000, CURRENCY xof, APPROVER manager) RATIONALE \"by the agent\"\nthe agent drafts: fleet\n  try 1: refused\n    Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, not 900000\n    stopped: a person decides\n3 of 4 orders passed the court; a person sees the rest"
  },
  "bench_doors": {
   "exit": 0,
-  "out": "ada.txt         Dear bank, please confirm my order.\n../payroll.txt  Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `letters`\n/etc/passwd     Error (PLACE_ESCAPES) : `/etc/passwd` leaves the root `letters`\nwrite ada.txt   Error (PLACE_NOT_ALLOWED) : the root `letters` does not allow write\nada.txt again   Dear bank, please confirm my order."
+  "out": "ada.txt\n  Dear bank, please confirm my order.\n../payroll.txt\n  Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `letters`\n/etc/passwd\n  Error (PLACE_ESCAPES) : `/etc/passwd` leaves the root `letters`\nwrite ada.txt\n  Error (PLACE_NOT_ALLOWED) : the root `letters` does not allow write"
  },
  "bench_desk": {
   "exit": 0,
-  "out": "Accepted: 250000 xof, approved by a manager.\nRefused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, and 900000 is outside that\nRefused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'",
+  "out": "Accepted: 250000 xof, approved by a manager.\nRefused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, not 900000\nRefused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'",
   "pages": 5
  },
  "bench_ask": {
@@ -38,7 +38,7 @@
  },
  "bench_chart": {
   "exit": 0,
-  "out": "mean 15, median 14.5, highest 20",
+  "out": "mean 15, median 14.5",
   "pages": 1
  },
  "bench_engine": {

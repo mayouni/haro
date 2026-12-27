@@ -1,10 +1,14 @@
 load "refunds.haro"
 
-sRule = refunds.Judge('DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"')
+tSmall = 'DEFINE REFUND small AS (APPROVER manager)' +
+    ' RATIONALE "under 100"'
+sRule = refunds.Judge(tSmall)
 print sRule
 
+tLarge = 'DEFINE REFUND large AS (APPROVER intern)' +
+    ' RATIONALE "over 100"'
 try
-    sRule = refunds.Judge('DEFINE REFUND large AS (APPROVER intern) RATIONALE "over 100"')
+    sRule = refunds.Judge(tLarge)
 catch e
     print e.Code()
     print e.Message()

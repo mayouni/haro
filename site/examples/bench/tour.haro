@@ -1,5 +1,7 @@
-# Haro in one page. A name says what it holds by its first letter:
-# t a text, i an integer, d an exact decimal, k a choice, v a vector, m a map, r a record, and p marks a parameter.
+# Haro in one page. The first letter of a name says
+# what it holds: t a text, i an integer, d an exact
+# decimal, k a choice, v a vector, m a map, r a record.
+# A p before it marks a parameter.
 
 record Invoice
     tClient
@@ -19,21 +21,26 @@ func Total(pvInvoices)
     return dSum
 end
 
-func Reminder(ptClient, pkState of Status = Status.Late, piDays = 7)
-    return ptClient + ": " + Text(pkState) + ", in " + String(piDays) + " days"
+func Remind(ptWho, pkState of Status, piDays = 7)
+    tWhen = ", in " + String(piDays) + " days"
+    return ptWho + ": " + Text(pkState) + tWhen
 end
 
-# Money is exact: these are decimals, and no cent is lost.
-vInvoices = [Invoice("ada", 12.50), Invoice("lin", 7.25)]
+# Money is exact: these are decimals, no cent is lost.
+vInvoices = [
+    Invoice("ada", 12.50),
+    Invoice("lin", 7.25)
+]
 print "total     " + String(Total(vInvoices))
 print "0.1 + 0.2 " + String(0.1 + 0.2)
 print "7 / 2     " + String(7 / 2)
 
-# A map's read may find nothing, and the program says what stands then.
+# A map's read may find nothing: the program says
+# what stands then.
 mLimits = ["ada": 100, "lin": 250]
 print "ada       " + String(mLimits["ada"] else 0)
 print "eve       " + String(mLimits["eve"] else 0)
 
-# An argument is given by its name, in any order, and a parameter has a default.
-print Reminder("ada")
-print Reminder("lin", Days: 30, State: Status.Paid)
+# An argument is given by its name, in any order.
+print Remind("ada", Status.Late)
+print Remind("lin", Days: 30, State: Status.Paid)

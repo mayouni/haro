@@ -1,4 +1,6 @@
-# A program that asks. `give` waits for a line: on a desk it is typed in the shell, in a web page in the field under the output.
+# A program that asks. `give` waits for a line. On a
+# desk it is typed in the shell. In a web page it is
+# typed in the field under the output.
 
 print "What is your name?"
 give tName
@@ -6,4 +8,5 @@ print "Hello, " + tName + "."
 
 print "How many invoices do you send a month?"
 give tCount
-print "That is " + String(Number(tCount) * 12) + " a year."
+nYear = Number(tCount) * 12
+print "That is " + String(nYear) + " a year."

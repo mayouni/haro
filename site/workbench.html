@@ -44,11 +44,8 @@
 <div class="bench-edit">
 <div class="bench-files" id="bench-files" role="tablist" aria-label="The files of the program"></div>
 <div class="bench-editor">
-<div class="bench-gutter" id="bench-gutter" aria-hidden="true"></div>
-<div class="bench-stack">
-<pre class="bench-hl" id="bench-hl" aria-hidden="true"></pre>
-<textarea id="bench-code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-labelledby="bench-title"></textarea>
-</div>
+<div class="bench-hl" id="bench-hl" aria-hidden="true"></div>
+<textarea id="bench-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="bench-title"></textarea>
 </div>
 <p class="bench-note" id="bench-note"></p>
 </div>
@@ -70,8 +67,8 @@
 <div><dt>Save as a web page</dt><dd>The browser downloads one HTML file that holds your program. Open it, or put it on a web server, and the program runs in that page. The file loads Haro from this site.</dd></div>
 <div><dt>Maximise</dt><dd>The workbench takes the whole window, with the program on one side and its answer on the other. Restore, or the Escape key, brings the page back.</dd></div>
 </dl>
-<p>The editor colours a program as Haro reads it. In a name, the letter that says its type is gold: <code>t</code> for a text, <code>i</code> for an integer, <code>d</code> for an exact decimal. When Haro names a line, in a refusal or in a check, the editor marks that line's number.</p>
-<p>Your work stays in this browser between visits. A program can write files: a text file it writes appears beside the others when the program ends.</p>
+<p>Every example is written to fit the editor's width, and a longer line you type is folded onto the next row, so the program is read without moving sideways. The editor colours a program as Haro reads it. In a name, the letter that says its type is gold: <code>t</code> for a text, <code>i</code> for an integer, <code>d</code> for an exact decimal. When Haro names a line, in a refusal or in a check, the editor marks that line's number.</p>
+<p>Your work stays in this browser between visits. A Haro program can be several files, since one file loads another: New file adds one beside the others. A program can also write files, and a text file it writes appears there when the program ends.</p>
 </div></section>
 
 <section id="inside"><div class="wrap prose">

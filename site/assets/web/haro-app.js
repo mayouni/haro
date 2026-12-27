@@ -33,7 +33,7 @@ const STYLE = `
 :where(.haro-typed){color:#9fc3c8}
 :where(.haro-ask){display:flex;gap:8px;margin-top:8px}
 :where(.haro-field){flex:1;font:16px/1.4 ui-monospace,Consolas,monospace;padding:6px 10px}
-.haro-page[hidden],.haro-ask[hidden]{display:none}
+.haro-ask[hidden]{display:none}
 `;
 
 function ensureStyle() {
@@ -97,11 +97,11 @@ export class HaroApp {
     this.over = el('button', 'haro-over', 'End of input');
     this.over.type = 'button';
     this.ask.append(this.field, send, this.over);
-    this.frame = el('iframe', 'haro-page');
-    this.frame.setAttribute('sandbox', 'allow-scripts allow-forms');
-    this.frame.title = 'The page the program shows';
-    this.frame.hidden = true;
-    mount.append(this.frame, this.out, this.ask);
+    // the frame of the page a program shows is made when a page is shown (showPage): a frame kept hidden and shown later
+    // loaded its page and painted nothing
+    this.frame = null;
+    this.mount = mount;
+    mount.append(this.out, this.ask);
     this.ask.addEventListener('submit', (ev) => {
       ev.preventDefault();
       this.print(this.field.value + '\n', 'haro-typed');
@@ -111,7 +111,7 @@ export class HaroApp {
     });
     this.over.addEventListener('click', () => { this.post({ type: 'end' }); this.ask.hidden = true; });
     addEventListener('message', (ev) => {
-      if (ev.source !== this.frame.contentWindow || !ev.data || typeof ev.data.haroForm !== 'string') return;
+      if (!this.frame || ev.source !== this.frame.contentWindow || !ev.data || typeof ev.data.haroForm !== 'string') return;
       if (this.waits !== 'page') return;
       this.waits = null;
       this.state('running');
@@ -128,9 +128,19 @@ export class HaroApp {
   }
   clear() {
     this.out.textContent = '';
-    this.frame.hidden = true;
-    this.frame.srcdoc = '';
+    if (this.frame) this.frame.remove();
+    this.frame = null;
     this.ask.hidden = true;
+  }
+
+  /// The page a program shows, in a sandboxed frame made for it: it takes the place of the page before it.
+  showPage(html) {
+    const frame = el('iframe', 'haro-page');
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+    frame.title = 'The page the program shows';
+    frame.srcdoc = FORM_SCRIPT + html;
+    if (this.frame) this.frame.replaceWith(frame); else this.mount.prepend(frame);
+    this.frame = frame;
   }
 
   /// Run haro with `args` on `files` (path -> text or bytes). A program that still runs is stopped first.
@@ -143,7 +153,7 @@ export class HaroApp {
       const m = ev.data;
       if (m.type === 'out') this.print(m.text);
       else if (m.type === 'err') this.print(m.text, 'haro-err');
-      else if (m.type === 'page') { this.frame.hidden = false; this.frame.srcdoc = FORM_SCRIPT + m.html; }
+      else if (m.type === 'page') this.showPage(m.html);
       else if (m.type === 'wait') {
         this.waits = m.kind;
         if (m.kind === 'line') { this.ask.hidden = false; this.field.focus(); }

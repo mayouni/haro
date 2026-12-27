@@ -57,26 +57,40 @@
 <p>A program meets its visitor in two ways, and both are written as on a desk. <code>give</code> waits for a line of text. <code>WebWait</code> shows a page and waits for its form. On a desk the program below serves its page at an address of the machine, and a browser opens it. In a web page the same program shows its page in the page, with no server at all.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program that shows a page</b> desk.haro</figcaption>
-<pre># A payment desk as a web page. The visitor writes an order, and the bank's court judges it.
-# On a desk this program serves the page at http://127.0.0.1:8080. In a web page it shows the page in the page.
+<pre># A payment desk as a web page. The visitor writes an
+# order, and the bank's court judges it. On a desk this
+# program serves the page at http://127.0.0.1:8080.
+# In a web page it shows the page in the page.
 
 load "payments.haro"
 
 func Safe(ptText)
-    return SubStr(SubStr(ptText, "&amp;", "&amp;amp;"), "&lt;", "&amp;lt;")
+    tSafe = SubStr(ptText, "&amp;", "&amp;amp;")
+    return SubStr(tSafe, "&lt;", "&amp;lt;")
+end
+
+func Box(ptLabel, ptName, ptValue)
+    tBox = "&lt;label&gt;" + ptLabel + " &lt;input name='"
+    tBox += ptName + "' value='" + ptValue
+    return tBox + "' size='9'&gt;&lt;/label&gt; "
+end
+
+func Press(ptValue, ptLabel)
+    tOpen = "&lt;button name='do' value='" + ptValue
+    return tOpen + "'&gt;" + ptLabel + "&lt;/button&gt; "
 end
 
 func Page(ptSaid)
-    tHtml = "&lt;body style='font-family:system-ui,sans-serif;margin:24px'&gt;"
-    tHtml += "&lt;h1 style='margin:0 0 8px'&gt;Payment desk&lt;/h1&gt;&lt;p&gt;" + Safe(ptSaid) + "&lt;/p&gt;"
+    tHtml = "&lt;body style='font-family:sans-serif'&gt;"
+    tHtml += "&lt;h1&gt;Payment desk&lt;/h1&gt;"
+    tHtml += "&lt;p&gt;" + Safe(ptSaid) + "&lt;/p&gt;"
     tHtml += "&lt;form method='post'&gt;"
-    tHtml += "&lt;label&gt;Amount &lt;input name='amount' value='250000' size='8'&gt;&lt;/label&gt; "
-    tHtml += "&lt;label&gt;Currency &lt;input name='currency' value='xof' size='4'&gt;&lt;/label&gt; "
-    tHtml += "&lt;label&gt;Approver &lt;input name='approver' value='manager' size='9'&gt;&lt;/label&gt; "
-    tHtml += "&lt;p&gt;&lt;button name='do' value='pay'&gt;Send the order&lt;/button&gt; "
-    tHtml += "&lt;button name='do' value='close'&gt;Close the desk&lt;/button&gt;&lt;/p&gt;"
-    tHtml += "&lt;/form&gt;&lt;/body&gt;"
-    return tHtml
+    tHtml += Box("Amount", "amount", "250000")
+    tHtml += Box("Currency", "currency", "xof")
+    tHtml += Box("Approver", "approver", "manager")
+    tHtml += "&lt;p&gt;" + Press("pay", "Send the order")
+    tHtml += Press("close", "Close the desk") + "&lt;/p&gt;"
+    return tHtml + "&lt;/form&gt;&lt;/body&gt;"
 end
 
 func Field(pvForm, ptName)
@@ -87,27 +101,37 @@ func Field(pvForm, ptName)
 end
 
 func Judged(pvForm)
-    tSeats = "AMOUNT " + Field(pvForm, "amount") + ", CURRENCY " + Field(pvForm, "currency") + ", APPROVER " + Field(pvForm, "approver")
+    tAmount = Field(pvForm, "amount")
+    tCurrency = Field(pvForm, "currency")
+    tApprover = Field(pvForm, "approver")
+    tOrder = "DEFINE PAY order AS (AMOUNT " + tAmount +
+        ", CURRENCY " + tCurrency +
+        ", APPROVER " + tApprover +
+        ') RATIONALE "from the desk"'
     try
-        sOrder = payments.Judge("DEFINE PAY order AS (" + tSeats + ') RATIONALE "from the desk"')
-        return "Accepted: " + Field(pvForm, "amount") + " " + Field(pvForm, "currency") + ", approved by a " + Field(pvForm, "approver") + "."
+        sOrder = payments.Judge(tOrder)
+        return "Accepted: " + tAmount + " " + tCurrency +
+            ", approved by a " + tApprover + "."
     catch eRefusal
         return "Refused. " + eRefusal.Message()
     end
 end
 
 WebServe(8080)
-tSaid = "Write an order. The bank's declared language decides."
+tSaid = "Write an order. The bank's language decides."
 while true
     vForm = WebWait(Page(tSaid))
-    if Len(vForm) = 0 or Field(vForm, "do") = "close" exit end
+    if Len(vForm) = 0 exit end
+    if Field(vForm, "do") = "close" exit end
     tSaid = Judged(vForm)
     print tSaid
 end
-WebBye("&lt;body style='font-family:system-ui,sans-serif;margin:24px'&gt;&lt;h1&gt;Payment desk&lt;/h1&gt;&lt;p&gt;The desk is closed.&lt;/p&gt;&lt;/body&gt;")</pre></figure>
+tBye = "&lt;body style='font-family:sans-serif'&gt;"
+tBye += "&lt;h1&gt;Payment desk&lt;/h1&gt;&lt;p&gt;The desk is closed.&lt;/p&gt;"
+WebBye(tBye + "&lt;/body&gt;")</pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>What it printed</b> for three visits, in a page</div>
 <pre>Accepted: 250000 xof, approved by a manager.
-Refused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, and 900000 is outside that
+Refused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, not 900000
 Refused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'</pre></div></figure>
 </div>
 <p>A program that loads a language's declaration works in a page as well. The forge is the part of Haro that writes a court from a declaration. It runs in the page, so a visitor's sentence is judged in the browser, in the words the declaration gave.</p>
@@ -121,8 +145,9 @@ Refused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'</pre
 <p>On a desk the engine is a folder of files that Haro opens. A browser opens no such file, so the modules a page can use are part of Haro for the browser itself. There are 40 of them: string, regex, unicode, text, similarity, natlang, pattern, stringart, number, arith, numtheory, intseq, bits, random, solver, constraint, list, hashmap, sequence, splitter, table, csv, json, html, url, uuid, datetime, timeline, statemachine, histogram, validator, relations, geo, graph, stats, gridnav, display, bytes, value.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> engine.haro</figcaption>
-<pre># Softanza's engine. In a web page its modules are part of Haro, and a module is loaded by its name.
-# On a desk the same call names the module's library file.
+<pre># Softanza's engine. In a web page its modules are part
+# of Haro, and a module is loaded by its name. On a desk
+# the same call names the module's library file.
 
 xGraphs = LoadLib("stz_graph")
 xRoads = StzEngineGraphCreate(1)
@@ -134,8 +159,9 @@ StzEngineGraphAddEdge(xRoads, "shop", "port", 1)
 StzEngineGraphAddEdge(xRoads, "home", "hill", 1)
 StzEngineGraphAddEdge(xRoads, "hill", "port", 1)
 
+vWay = StzEngineGraphShortestPath(xRoads, "home", "port")
 tWay = ""
-for tPlace in StzEngineGraphShortestPath(xRoads, "home", "port")
+for tPlace in vWay
     if tWay != "" tWay += ", then " end
     tWay += tPlace
 end
@@ -144,11 +170,16 @@ StzEngineGraphFree(xRoads)
 
 xStatistics = LoadLib("stz_stats")
 xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])
-print "Sales: mean " + String(StzEngineStatsMean(xSales)) + ", median " + String(StzEngineStatsMedian(xSales))
+nMean = StzEngineStatsMean(xSales)
+nMedian = StzEngineStatsMedian(xSales)
+print "Sales: mean " + String(nMean) +
+    ", median " + String(nMedian)
 
 xNumbers = LoadLib("stz_number")
-xBig = StzEngineBigIntFromString("123456789012345678901234567890")
-print "Squared: " + StzEngineBigIntToString(StzEngineBigIntMul(xBig, xBig))</pre></figure>
+tLong = "123456789012345678901234567890"
+xBig = StzEngineBigIntFromString(tLong)
+xSquare = StzEngineBigIntMul(xBig, xBig)
+print "Squared: " + StzEngineBigIntToString(xSquare)</pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>In a page</b></div>
 <pre>The shortest way: home, then shop, then port
 Sales: mean 14, median 14

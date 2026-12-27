@@ -1,9 +1,12 @@
-# An agent writes payment orders in the bank's language, and the court judges each one.
-# A refused order comes back with the name of the rule it broke. The agent repairs what it can and tries again.
-# What it cannot repair inside the bank's bounds, it hands to a person.
+# An agent writes payment orders in the bank's language,
+# and the court judges each one. A refused order comes
+# back with the name of the rule it broke. The agent
+# repairs what it can and tries again. What it cannot
+# repair inside the bank's bounds goes to a person.
 #
-# Here a small function plays the agent, so the example runs anywhere. A real agent is an AI model:
-# it reads the same code and the same words.
+# Here a small function plays the agent, so the example
+# runs anywhere. A real agent is an AI model: it reads
+# the same code and the same words.
 
 load "payments.haro"
 
@@ -15,21 +18,28 @@ record Draft
 end
 
 func Sentence(prDraft)
-    tSeats = "AMOUNT " + String(prDraft.iAmount) + ", CURRENCY " + prDraft.tCurrency + ", APPROVER " + prDraft.tApprover
-    return "DEFINE PAY " + prDraft.tName + " AS (" + tSeats + ') RATIONALE "written by the agent"'
+    tSeats = "AMOUNT " + String(prDraft.iAmount) +
+        ", CURRENCY " + prDraft.tCurrency +
+        ", APPROVER " + prDraft.tApprover
+    return "DEFINE PAY " + prDraft.tName +
+        " AS (" + tSeats + ') RATIONALE "by the agent"'
 end
 
-# What the agent knows how to mend: a word the bank's menus do not hold.
+# What the agent knows how to mend: a word that the
+# bank's menus do not hold.
 func Mendable(ptCode)
-    return ptCode = "UNKNOWN_CURRENCY" or ptCode = "UNKNOWN_APPROVER"
+    if ptCode = "UNKNOWN_CURRENCY" return true end
+    return ptCode = "UNKNOWN_APPROVER"
 end
 
 # The agent's second thought.
 func Repaired(prDraft, ptCode)
-    if ptCode = "UNKNOWN_CURRENCY"
-        return Draft(prDraft.tName, prDraft.iAmount, "xof", prDraft.tApprover)
-    end
-    return Draft(prDraft.tName, prDraft.iAmount, prDraft.tCurrency, "manager")
+    tCurrency = prDraft.tCurrency
+    tApprover = prDraft.tApprover
+    if ptCode = "UNKNOWN_CURRENCY" tCurrency = "xof" end
+    if ptCode = "UNKNOWN_APPROVER" tApprover = "manager" end
+    return Draft(prDraft.tName, prDraft.iAmount,
+        tCurrency, tApprover)
 end
 
 func Submit(prDraft)
@@ -45,7 +55,7 @@ func Submit(prDraft)
             print "  try " + String(iTry) + ": refused"
             print "    " + eRefusal.Message()
             if not Mendable(eRefusal.Code())
-                print "    the agent stops, and hands this order to a person"
+                print "    stopped: a person decides"
                 return false
             end
             rDraft = Repaired(rDraft, eRefusal.Code())
@@ -68,4 +78,5 @@ for rDraft in vDrafts
         iAccepted += 1
     end
 end
-print String(iAccepted) + " of " + String(Len(vDrafts)) + " orders passed the court; the others wait for a person"
+print String(iAccepted) + " of " + String(Len(vDrafts)) +
+    " orders passed the court; a person sees the rest"

@@ -68,6 +68,13 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   refusal names. Twelve examples in five groups (`examples/bench/index.json`): Haro itself, a language of your own, agents
   within bounds, applications in a page, with Softanza. A new visitor meets "An agent writes, the court judges".
 
+- **No sideways scrolling**: "write all the code so horizontal scroll is never necessary". Every file of a workbench example is
+  written within 60 columns, which the editor shows whole on a desk's screen, and the build refuses a longer line
+  (`BENCH_COLUMNS`). A longer line a person types is folded onto the next row, in the editor and in a listing of any page.
+- **The page a program shows was blank**, in his screenshot of the published workbench. Its frame was made hidden and shown
+  later, and then painted nothing though its page had loaded. A frame is made for each page as it is shown.
+- **"+ file"**, which he asked about, reads "New file": it adds a file to the program, since one Haro file loads another.
+
 ## The identity
 
 - **The picture** is a pirogue on the Niger River at Niamey, at low sun. Haro takes its name from Harobanda,
