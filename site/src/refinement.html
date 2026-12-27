@@ -1,5 +1,5 @@
 title: Refinement-oriented programming in Haro: every change is a refinement
-description: Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. Haro is the first language built on it.
+description: Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. It is the paradigm of agentic programming, and Haro is built on it.
 nav: refinement
 kicker: Refinement-oriented programming
 h1: Every change is a refinement
@@ -13,6 +13,33 @@ lede: When AI agents write the code, the question that matters is which changes 
 <cite>Mansour Ayouni, Refinement-Oriented Programming</cite></blockquote>
 <p>A commit records that some text changed. A refinement says which declared point changes, from what value to what value, who asks, and why. It is judged before it lands, and its inverse is known before it lands.</p>
 <p>Haro takes the paradigm into the language. Every named thing in a declaration is a point that a refinement can target. The language decides where the points are, so the bounds of a change come with the language.</p>
+</div></section>
+
+<section id="why"><div class="wrap prose">
+<span class="kicker">Why now</span>
+<h2>The paradigm of agentic programming</h2>
+<p class="lede">Each paradigm of programming answers the question of its time. Structured programming ordered the flow of a program, and object-oriented programming ordered its parts. Both describe a program that a person writes and a colleague reads.</p>
+<p>Both leave the change itself to people: one person writes it, and another reviews it line by line. That holds while people write the code.</p>
+<p>An AI agent changes a system many times in an hour. A person who reads each change line by line gives back the time the agent saved. A person who stops reading no longer answers for the system. So the change itself must carry what the reviewer used to supply.</p>
+<div class="patches two">
+<article class="patch c-plum"><div>
+<h3>Bounded</h3>
+<p>The change names one declared point of the system and stays inside it, so its reach is known before anyone reads it.</p>
+</div></article>
+<article class="patch c-orange"><div>
+<h3>Judged before it lands</h3>
+<p>Declared rules judge the change, and a program applies them at the pace of the agent. A change that breaks a rule lands nowhere.</p>
+</div></article>
+<article class="patch c-river"><div>
+<h3>Signed</h3>
+<p>The change says who proposed it, an AI model or a person, and with which trust. Each point of the system says which trust it asks for.</p>
+</div></article>
+<article class="patch c-gold"><div>
+<h3>Reversible</h3>
+<p>The inverse of the change is known before the change lands, so any step of an agent is undone as one step.</p>
+</div></article>
+</div>
+<p>These four properties are the definition of a refinement. This is why Softanza holds refinement-oriented programming to be the only paradigm in which agentic programming is feasible. The agent proposes, declared rules judge, and people govern the rules and the trust, in place of reading every line.</p>
 </div></section>
 
 <section id="sentence"><div class="wrap prose">

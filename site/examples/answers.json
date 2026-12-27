@@ -81,6 +81,22 @@
   "exit": 1,
   "out": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n\nLine 3 Haro refused this statement (the court of refunds refuses this literal -- UNKNOWN_APPROVER: A refund is approved by a manager or a director, not 'intern'; written `'DEFINE REFUND large AS (APPROVER intern) RATIONALE \"over 100\"'`, line 3 of literal.haro) and did not compile it -- running past it would give a wrong answer\nin file literal.haro"
  },
+ "guide": {
+  "exit": 0,
+  "out": "orders   2\ntotal    44.75\nwaiting  lin\na third  14.92\npen: 40 left\nink: none left\nrefused: a share needs at least one person"
+ },
+ "forms": {
+  "exit": 0,
+  "out": "blocks   ten\ntext     ADA lovelace 12\npart     Love at 5\nchanged  Lady Lovelace\ntrimmed  [x]\nempty    true\nlines    2\nexact    0.3 3.5\nplaces   3.33 3.14\nwhole    3 4 1\nasked    13 13.5 3.5\nnear     true\nbounds   9 3 3\nvector   3 4 2\nmap      1 false 0\nclass    ada 12.75\nnamed    Hello, Ada / Salam, Ada\nfile     kept true\nremoved  true"
+ },
+ "facts": {
+  "exit": 0,
+  "out": "{\"name\": \"Tax\", \"line\": 1, \"end_line\": 3,\n \"calls_static\": []}\n{\"name\": \"Net\", \"line\": 5, \"end_line\": 7,\n \"calls_static\": [\"Tax\"]}\n{\"name\": \"Report\", \"line\": 9, \"end_line\": 12,\n \"impure\": {\"why\": \"calls Write()\", \"line\": 11},\n \"calls_static\": [\"Net\"]}"
+ },
+ "invoices": {
+  "exit": 0,
+  "out": "total owed   704.75\nowes most    sam\nwhole total  900.00\n\nada  120.00  paid  13.3%\nlin  250.50  due  27.8%\neve  75.25  paid  8.4%\nsam  400.00  due  44.4%\njoe  54.25  due  6.0%"
+ },
  "check": {
   "exit": 1,
   "out": "refused.haro\n  2:7  error  haro/no-coercion\n          text + integer — Error (NO_COERCION) the moment this line runs\n          In a .haro file a value changes type only when asked: String(x) makes text\n          of a number, Number(t) a number of a text. Both sides of this expression\n          show their type -- a literal, a type letter, or a call that answers one\n          type -- so the run's refusal is certain here."

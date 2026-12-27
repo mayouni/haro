@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Refinement-oriented programming in Haro: every change is a refinement</title>
-<meta name="description" content="Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. Haro is the first language built on it.">
+<meta name="description" content="Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. It is the paradigm of agentic programming, and Haro is built on it.">
 <meta property="og:title" content="Refinement-oriented programming in Haro: every change is a refinement">
-<meta property="og:description" content="Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. Haro is the first language built on it.">
+<meta property="og:description" content="Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. It is the paradigm of agentic programming, and Haro is built on it.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/img/mark-small.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +19,7 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="46" height="46"><b>Haro</b><span>The Softanza language</span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why Haro</a><div class="nav-group"><button class="nav-top here" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="languages.html">Declare a language</a><a href="refinement.html" aria-current="page">Refinement</a><a href="runs.html">Where it runs</a></div></div><a href="workbench.html">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
+<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why Haro</a><a href="agents.html">With your AI</a><div class="nav-group"><button class="nav-top here" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="languages.html">Declare a language</a><a href="refinement.html" aria-current="page">Refinement</a><a href="runs.html">Where it runs</a></div></div><a href="workbench.html">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
 </div></header>
 <div class="strip" aria-hidden="true"></div>
 <main id="main">
@@ -32,6 +32,33 @@
 <cite>Mansour Ayouni, Refinement-Oriented Programming</cite></blockquote>
 <p>A commit records that some text changed. A refinement says which declared point changes, from what value to what value, who asks, and why. It is judged before it lands, and its inverse is known before it lands.</p>
 <p>Haro takes the paradigm into the language. Every named thing in a declaration is a point that a refinement can target. The language decides where the points are, so the bounds of a change come with the language.</p>
+</div></section>
+
+<section id="why"><div class="wrap prose">
+<span class="kicker">Why now</span>
+<h2>The paradigm of agentic programming</h2>
+<p class="lede">Each paradigm of programming answers the question of its time. Structured programming ordered the flow of a program, and object-oriented programming ordered its parts. Both describe a program that a person writes and a colleague reads.</p>
+<p>Both leave the change itself to people: one person writes it, and another reviews it line by line. That holds while people write the code.</p>
+<p>An AI agent changes a system many times in an hour. A person who reads each change line by line gives back the time the agent saved. A person who stops reading no longer answers for the system. So the change itself must carry what the reviewer used to supply.</p>
+<div class="patches two">
+<article class="patch c-plum"><div>
+<h3>Bounded</h3>
+<p>The change names one declared point of the system and stays inside it, so its reach is known before anyone reads it.</p>
+</div></article>
+<article class="patch c-orange"><div>
+<h3>Judged before it lands</h3>
+<p>Declared rules judge the change, and a program applies them at the pace of the agent. A change that breaks a rule lands nowhere.</p>
+</div></article>
+<article class="patch c-river"><div>
+<h3>Signed</h3>
+<p>The change says who proposed it, an AI model or a person, and with which trust. Each point of the system says which trust it asks for.</p>
+</div></article>
+<article class="patch c-gold"><div>
+<h3>Reversible</h3>
+<p>The inverse of the change is known before the change lands, so any step of an agent is undone as one step.</p>
+</div></article>
+</div>
+<p>These four properties are the definition of a refinement. This is why Softanza holds refinement-oriented programming to be the only paradigm in which agentic programming is feasible. The agent proposes, declared rules judge, and people govern the rules and the trust, in place of reading every line.</p>
 </div></section>
 
 <section id="sentence"><div class="wrap prose">
@@ -122,10 +149,10 @@ line 49, after:   RESTART always,</pre></div></figure>
 <div class="foot-cols">
 <div>
 <a class="brand" href="index.html"><picture><source media="(prefers-color-scheme:dark)" srcset="assets/img/mark-white.svg"><img src="assets/img/mark-black.svg" alt="" width="46" height="46"></picture><b>Haro</b></a>
-<p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p>The language of languages of the Softanza project, made for governed AI. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
 <p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
 </div>
-<div><h2>This site</h2><ul><li><a href="why.html">Why Haro</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>This site</h2><ul><li><a href="why.html">Why Haro</a></li><li><a href="agents.html">With your AI</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
 <div><h2>Elsewhere</h2><ul>
 <li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
 <li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>

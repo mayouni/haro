@@ -3,8 +3,8 @@
 # It runs on a push to main that changes site/ or this file, and by hand. Published since 2026-12-24,
 # on the author's word (D120).
 #
-# Only what a browser loads is served: the built pages, llms.txt and assets/. The pages' sources, the
-# examples and the tools stay in the repository. Every page links to the others relatively, so the
+# Only what a reader loads is served: the built pages, llms.txt, assets/ and agent/ (the guide an AI
+# assistant reads, in its three forms). The pages' sources, the examples and the tools stay in the repository. Every page links to the others relatively, so the
 # site works under the /haro/ path as it does from the folder.
 name: site
 
@@ -38,6 +38,7 @@ jobs:
           mkdir _site
           cp site/*.html site/llms.txt _site/
           cp -r site/assets _site/assets
+          cp -r site/agent _site/agent
           touch _site/.nojekyll
           echo "$(find _site -type f | wc -l) files published"
       - uses: actions/configure-pages@v5

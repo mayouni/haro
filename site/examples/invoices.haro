@@ -1,0 +1,73 @@
+# Five invoices: what is still owed, who owes the most,
+# and each invoice's share of the whole total.
+
+record Invoice
+    tClient
+    dAmount
+    bPaid
+end
+
+func Total(pvInvoices)
+    dSum = 0.00
+    for rInvoice in pvInvoices
+        dSum += rInvoice.dAmount
+    end
+    return dSum
+end
+
+func Unpaid(pvInvoices)
+    dSum = 0.00
+    for rInvoice in pvInvoices
+        if not rInvoice.bPaid
+            dSum += rInvoice.dAmount
+        end
+    end
+    return dSum
+end
+
+func MostOwing(pvInvoices) maybe
+    tWho = ""
+    dMost = 0.00
+    for rInvoice in pvInvoices
+        if not rInvoice.bPaid and rInvoice.dAmount > dMost
+            tWho = rInvoice.tClient
+            dMost = rInvoice.dAmount
+        end
+    end
+    if IsEmpty(tWho)
+        return none
+    end
+    return tWho
+end
+
+func Percent(pdPart, pdWhole)
+    if pdWhole = 0.00
+        return 0.0
+    end
+    return Divide(pdPart * 100, pdWhole, 1)
+end
+
+vInvoices = [
+    Invoice("ada", 120.00, true),
+    Invoice("lin", 250.50, false),
+    Invoice("eve", 75.25, true),
+    Invoice("sam", 400.00, false),
+    Invoice("joe", 54.25, false)
+]
+
+dTotal = Total(vInvoices)
+dOwed = Unpaid(vInvoices)
+tWorst = MostOwing(vInvoices) else "nobody"
+
+print "total owed   " + String(dOwed)
+print "owes most    " + tWorst
+print "whole total  " + String(dTotal)
+print ""
+for rInvoice in vInvoices
+    tMark = "paid"
+    if not rInvoice.bPaid
+        tMark = "due"
+    end
+    print rInvoice.tClient + "  " + String(rInvoice.dAmount) +
+        "  " + tMark + "  " + String(Percent(rInvoice.dAmount, dTotal)) + "%"
+end

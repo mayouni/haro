@@ -17,7 +17,11 @@ from site/examples/answers.json, which only --run writes. So no answer on the si
 forge (HARO_HOME; spike/ when unset). An example of the workbench runs in a page: on assets/web/haro.wasm, held from Node
 by vm/wasm/page.mjs, with the answers its entry in examples/bench/index.json gives. The build alone needs Python and nothing else.
 
+The guide an AI assistant reads is src/guide.md. The build fills it as it fills a page and writes it into agent/: HARO.md,
+SKILL.md (a Claude Code skill) and haro.instructions.md (the instructions VS Code reads for .haro files).
+
 The checks, each of which fails the build:
+  guide      the guide's words pass the checks of a page's words, and it stays under GUIDE_LINES lines.
   words      a public page says what the project is and does (PRINCIPAL-AFFIRM-01): the phrases of
              LACK are refused, and so are the words of STYLE (the AYOUNI Writing Framework). ALLOW
              holds the exceptions, each with its reason, and an entry nothing uses is refused too.
@@ -68,10 +72,22 @@ RELEASE = {
     "linux_sha": "dae3bbf3076278bd078c62cffdc4c2082fc430ae667d34110042e46a12cad3d8",
 }
 REPO_URL = "https://github.com/mayouni/haro"
+SITE_URL = "https://mayouni.github.io/haro"
 
-# The menu at the top of every page: four entries and the download button. An entry is a page, or a group of pages that opens
+# The guide an AI assistant reads before it writes Haro (the Principal, 2026-12-27: "how a programmer can easily adopt it in
+# it's Claude Code or VS Code etc"). Its words are src/guide.md; the build writes it into agent/ in the three forms an
+# assistant takes it: HARO.md as it is, SKILL.md with the header of a Claude Code skill, haro.instructions.md with the header
+# VS Code reads. An assistant keeps it in mind whole, so it stays under GUIDE_LINES lines.
+GUIDE = os.path.join(SRC, "guide.md")
+AGENT = os.path.join(SITE, "agent")
+GUIDE_LINES = 200
+GUIDE_ABOUT = ("How to write, check and run a program in the Haro language (files ending with .haro). "
+               "Read it before you write or edit any .haro file.")
+
+# The menu at the top of every page: five entries and the download button. An entry is a page, or a group of pages that opens
 # under its word (the Principal, 2026-12-27: "the main menu of the site contains a lot of options! reorganize").
 MENU = [("why", "Why Haro", "why.html"),
+        ("agents", "With your AI", "agents.html"),
         ("language", "The language", [("languages", "Declare a language", "languages.html"),
                                       ("refinement", "Refinement", "refinement.html"),
                                       ("runs", "Where it runs", "runs.html")]),
@@ -96,6 +112,10 @@ EXAMPLES = [
     ("absent", "haro", "absent.haro"),
     ("judge", "haro", "judge.haro"),
     ("literal", "haro", "literal.haro"),
+    ("guide", "haro", "guide.haro"),
+    ("forms", "haro", "forms.haro"),
+    ("facts", "facts", "facts.haro"),
+    ("invoices", "haro", "invoices.haro"),
     ("check", "check", "refused.haro"),
     ("refine_model", "refine", "proposal_model.rfn"),
     ("refine_person", "refine", "proposal_person.rfn"),
@@ -257,6 +277,8 @@ def run_examples():
             p = subprocess.run([exe, target], cwd=EX, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
         elif kind == "check":
             p = subprocess.run([exe, "check", target], cwd=EX, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        elif kind == "facts":
+            p = subprocess.run([exe, "check", "--facts", target], cwd=EX, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=120)
         else:
             shutil.rmtree(work, ignore_errors=True)
             os.makedirs(work)
@@ -271,6 +293,15 @@ def run_examples():
         if kind == "check":
             # the report's first part: the finding. The lines after it count rules this page does not show.
             entry["out"] = text.split("\n\n")[0]
+        if kind == "facts":
+            # each function's record, with the fields this page speaks of, in the record's own order and words. The record
+            # holds more: the build that checked, each file's sum, the findings, the calls made by a name held in a value.
+            shown = ("name", "line", "end_line", "impure", "calls_static")
+            # one function's record over a few lines, each a part of it: still the record's JSON
+            entry["out"] = "\n".join(
+                "{" + ",\n ".join([", ".join('"%s": %s' % (k, json.dumps(f[k], ensure_ascii=False)) for k in shown[:3])] +
+                                  ['"%s": %s' % (k, json.dumps(f[k], ensure_ascii=False)) for k in shown[3:] if k in f]) + "}"
+                for f in json.loads(text)["functions"])
         if kind == "refine":
             lines = text.split("\n")
             entry["out"] = lines[0]
@@ -324,7 +355,15 @@ def fill(body, answers, problems, page):
             return ""
         return esc("code   %s\nwhy    %s\ntodo   %s" % (entry["code"], entry["why"], entry["todo"]))
 
+    def lines(m):
+        path = os.path.join(EX, m.group(1)) if m.group(1) != "guide" else os.path.join(AGENT, "HARO.md")
+        if not os.path.exists(path):
+            problems.append("%s: no file to count, %s" % (page, m.group(1)))
+            return ""
+        return str(len(read(path).strip("\n").split("\n")))
+
     body = re.sub(r"\{\{code:([\w./]+)\}\}", code, body)
+    body = re.sub(r"\{\{lines:([\w./]+)\}\}", lines, body)
     body = re.sub(r"\{\{record:(\w+)\}\}", record, body)
     body = re.sub(r"\{\{out:(\w+)(?:\.(\w+))?\}\}", out, body)
     for key, value in RELEASE.items():
@@ -339,13 +378,48 @@ def fill(body, answers, problems, page):
             body = body.replace("{{web_mb}}", "%.1f" % (web["bytes"] / 1e6)).replace("{{web_gzip_mb}}", "%.1f" % (web["gzip"] / 1e6))
             body = body.replace("{{modules_count}}", str(len(web["modules"]))).replace("{{modules_words}}", ", ".join(names))
     body = body.replace("{{last_decision}}", last_decision())
-    body = body.replace("{{repo}}", REPO_URL)
+    body = body.replace("{{repo}}", REPO_URL).replace("{{site}}", SITE_URL)
     body = body.replace("{{release_url}}", "%s/releases/tag/%s" % (REPO_URL, RELEASE["tag"]))
     body = body.replace("{{download}}", "%s/releases/download/%s" % (REPO_URL, RELEASE["tag"]))
     left = re.findall(r"\{\{[^}]*\}\}", body)
     if left:
         problems.append("%s: unfilled %s" % (page, ", ".join(sorted(set(left)))))
     return body
+
+
+def guide_files(answers, problems):
+    """Writes the guide into agent/ in its three forms, and checks its words as a page's are checked."""
+    text = read(GUIDE)
+    text = re.sub(r"\{\{code:([\w./]+)\}\}", lambda m: read(os.path.join(EX, m.group(1))).strip("\n"), text)
+
+    def out(m):
+        entry = answers.get(m.group(1))
+        if entry is None:
+            problems.append("guide.md: no recorded answer %s (run with --run)" % m.group(1))
+            return ""
+        return entry["out"]
+
+    text = re.sub(r"\{\{out:(\w+)\}\}", out, text)
+    for key, value in RELEASE.items():
+        text = text.replace("{{%s}}" % key, value)
+    text = text.replace("{{repo}}", REPO_URL).replace("{{site}}", SITE_URL)
+    text = text.replace("{{release_url}}", "%s/releases/tag/%s" % (REPO_URL, RELEASE["tag"]))
+    left = re.findall(r"\{\{[^}]*\}\}", text)
+    if left:
+        problems.append("guide.md: unfilled %s" % ", ".join(sorted(set(left))))
+    count = len(text.strip("\n").split("\n"))
+    if count > GUIDE_LINES:
+        problems.append("guide.md: %d lines, over the %d an assistant keeps in mind whole" % (count, GUIDE_LINES))
+    words = re.sub(r"(?s)```.*?```", " ", text)
+    for label, patterns, flags in (("words", LACK + STYLE, re.I), ("former", FORMER, 0)):
+        for pattern in patterns:
+            for m in re.finditer(pattern, words, flags):
+                problems.append("%s guide.md: '%s' in: ...%s..." % (label, m.group(0), words[max(0, m.start() - 50):m.end() + 50].strip()))
+    os.makedirs(AGENT, exist_ok=True)
+    write(os.path.join(AGENT, "HARO.md"), text)
+    write(os.path.join(AGENT, "SKILL.md"), "---\nname: haro\ndescription: %s\n---\n\n%s" % (GUIDE_ABOUT, text))
+    write(os.path.join(AGENT, "haro.instructions.md"), "---\napplyTo: '**/*.haro'\ndescription: %s\n---\n\n%s" % (GUIDE_ABOUT, text))
+    return count
 
 
 def layout(meta, body, year):
@@ -398,7 +472,7 @@ def layout(meta, body, year):
 <div class="foot-cols">
 <div>
 <a class="brand" href="index.html"><picture><source media="(prefers-color-scheme:dark)" srcset="assets/img/mark-white.svg"><img src="assets/img/mark-black.svg" alt="" width="46" height="46"></picture><b>Haro</b></a>
-<p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p>The language of languages of the Softanza project, made for governed AI. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
 <p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
 </div>
 <div><h2>This site</h2><ul>%(foot_pages)s<li><a href="start.html">Start</a></li></ul></div>
@@ -546,6 +620,7 @@ def main():
         answers = json.loads(read(ANSWERS)) if os.path.exists(ANSWERS) else {}
 
     year = datetime.date.today().year
+    guide_lines = guide_files(answers, problems)
     pages = {}
     for source in sorted(os.listdir(SRC)):
         if not source.endswith(".html"):
@@ -568,7 +643,8 @@ def main():
     lines = ["# Haro", "",
              "> Haro is the language of languages of the Softanza project, made for agentic programming: a team "
              "declares the language of its domain, AI agents write in it, and a court judges every sentence. "
-             "Haro is the first programming language built on refinement-oriented programming.", "",
+             "Its purpose is governed AI: AI agents do the work inside rules that people declared, and a program keeps "
+             "those rules. Haro is the first programming language built on refinement-oriented programming.", "",
              "Haro %s for Windows and Linux: %s/releases/tag/%s (MIT licence)." % (RELEASE["version"], REPO_URL, RELEASE["tag"]),
              "Haro runs in a web page too, as WebAssembly: the workbench page holds Haro %s." % web.get("version", ""),
              "", "## Pages", ""]
@@ -577,14 +653,17 @@ def main():
             title = html.unescape(re.search(r"<title>(.*?)</title>", pages[name]).group(1))
             about = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', pages[name]).group(1))
             lines.append("- [%s](%s): %s" % (title, name, about))
-    lines += ["", "## Source and documents", "",
+    lines += ["", "## For an AI assistant that writes Haro", "",
+              "- [Writing Haro](agent/HARO.md): the loop to follow, one finished program and the rules of the language, in %d lines" % guide_lines,
+              "- [Every form of the guide in one program](%s/blob/main/site/examples/forms.haro)" % REPO_URL,
+              "", "## Source and documents", "",
               "- [The repository](%s): the virtual machine, the compiler, the forge and every court" % REPO_URL,
               "- [The charter](%s/blob/main/doc/CHARTER.md): the design and its decisions, D1 to %s" % (REPO_URL, last_decision()),
               "- [The principles](%s/blob/main/doc/PRINCIPLES.md): each founding rule and its reason" % REPO_URL,
               "- [The examples of this site](%s/tree/main/site/examples): each one run by the site's build" % REPO_URL, ""]
     write(os.path.join(SITE, "llms.txt"), "\n".join(lines))
     pairs = check(pages, problems)
-    print("%d pages written, %d examples, %d colour pairs measured" % (len(pages), len(answers), pairs))
+    print("%d pages written, the guide in %d lines, %d examples, %d colour pairs measured" % (len(pages), guide_lines, len(answers), pairs))
     if problems:
         for p in problems:
             print("  FAIL", p)

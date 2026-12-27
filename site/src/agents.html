@@ -1,0 +1,140 @@
+title: Haro with your AI assistant: one page teaches it the language
+description: Haro is made for AI agents to write. Give your assistant one page of rules, in Claude Code, in VS Code or in any other tool, and it writes Haro, checks it and runs it.
+nav: agents
+kicker: With your AI assistant
+h1: A language made for an AI to write
+lede: Haro is designed first for the AI agent that writes the code, and for the person who answers for what it wrote. Your own assistant learns Haro from one page, and Haro tells it at each step what to correct.
+---
+<section id="first"><div class="wrap prose">
+<span class="kicker">Its first writer</span>
+<h2>Designed for the model that writes</h2>
+<p class="lede">An AI model writes a program one word at a time, and each word is a choice. A language that offers several spellings for one thing, or that lets a value change its type in silence, gives the model choices that carry no meaning. Each of them is a place to be wrong.</p>
+<p>Haro removes those choices, and it names each mistake in words the model can act on. Six properties of the language serve an AI agent directly.</p>
+<div class="patches">
+<article class="patch c-plum"><div>
+<p class="tag">To write</p>
+<h3>One form for each construct</h3>
+<p>A block ends with <code>end</code>, a function is written with <code>func</code>, and equality is <code>=</code>. The model has one way to write a thing, so it spends no choice on style.</p>
+</div></article>
+<article class="patch c-orange"><div>
+<p class="tag">To read</p>
+<h3>A name says what it holds</h3>
+<p><code>tName</code> is a text, <code>iCount</code> an integer, <code>dPrice</code> an exact decimal. An agent that reads one line of a large program knows the type of every value on that line.</p>
+</div></article>
+<article class="patch c-river"><div>
+<p class="tag">To be right</p>
+<h3>A program means what it says</h3>
+<p>A value changes type only when asked, a number is exact, and a value that may be absent says so. What the agent wrote is what runs.</p>
+</div></article>
+<article class="patch c-gold"><div>
+<p class="tag">To correct</p>
+<h3>A refusal says what to write</h3>
+<p>Each refusal has a code, a line, and the form to use instead. An agent reads it and corrects its program in one step, with no person in between.</p>
+</div></article>
+<article class="patch c-teal"><div>
+<p class="tag">To know</p>
+<h3>The program as data</h3>
+<p>Haro gives a record of each function: its lines, the functions it calls, and its first effect outside the program. An agent reads the record in place of the source.</p>
+</div></article>
+<article class="patch c-indigo"><div>
+<p class="tag">To stay in bounds</p>
+<h3>Bounds the agent cannot leave</h3>
+<p>A program reaches the folders, the network peers and the commands it declared, and no others. A change is a refinement, judged before it lands.</p>
+</div></article>
+</div>
+<div class="row"><a class="btn ghost" href="why.html">Each rule, with a program that shows it</a></div>
+</div></section>
+
+<section id="loop"><div class="wrap prose">
+<span class="kicker">The loop</span>
+<h2>Write, check, correct, run</h2>
+<p>An agent works in a loop of four steps. It writes the program. It asks <code>haro check</code>, which reads the program without running it. It corrects what the check names. Then it runs the program.</p>
+<p>This program joins a text and a number. The check names the rule, the line and the column, and says what to write.</p>
+<figure class="listing"><figcaption class="cap"><b>A program</b> refused.haro</figcaption>
+<pre>{{code:refused.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>haro check refused.haro</b></div>
+<pre>{{out:check}}</pre></div></figure>
+<p>The check ends with 1 when it counts an error and with 0 when it counts none. A script, or an agent's own tool, reads that verdict without reading the words.</p>
+
+<h3>The facts of a program</h3>
+<p>For a large program, an agent asks for the facts. The command <code>haro check --facts</code> prints one record for each function, as JSON, a format every program reads. Here is a program of three functions, and five fields of each function's record.</p>
+<figure class="listing"><figcaption class="cap"><b>A program</b> facts.haro</figcaption>
+<pre>{{code:facts.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>haro check --facts facts.haro</b></div>
+<pre>{{out:facts}}</pre></div></figure>
+<p>The record says that <code>Report</code> writes a file, and at which line, and that <code>Net</code> calls <code>Tax</code>. The whole record also holds the SHA-256 sum of each file and the commit of the Haro that checked it, so a later reader knows what was checked, and by which Haro.</p>
+</div></section>
+
+<section id="adopt"><div class="wrap prose">
+<span class="kicker">Adopt it</span>
+<h2>Three steps, in the tool you already use</h2>
+
+<h3>1. Install Haro</h3>
+<p>Haro is one program, in an archive of under two megabytes. <a href="start.html">Download it</a> for Windows or Linux and put <code>haro</code> where your shell finds programs.</p>
+
+<h3>2. Give your assistant the guide</h3>
+<p>The guide is one page of plain text, {{lines:guide}} lines long: the loop above, one finished program, and the rules of the language. This site's build runs its programs on Haro, so the guide says what Haro does. It comes in the form each tool reads.</p>
+<dl class="facts">
+<div><dt>Claude Code</dt><dd>Save <a href="agent/SKILL.md">SKILL.md</a> in your project as <code>.claude/skills/haro/SKILL.md</code>. It is a skill: Claude Code reads it by itself when a task concerns Haro, in the terminal, in the desktop application and in its extension for VS Code.</dd></div>
+<div><dt>VS Code with GitHub Copilot</dt><dd>Save <a href="agent/haro.instructions.md">haro.instructions.md</a> in your project as <code>.github/instructions/haro.instructions.md</code>. Its first lines apply it to every file whose name ends with <code>.haro</code>.</dd></div>
+<div><dt>Codex, Cursor, Gemini CLI, Zed and other assistants</dt><dd>Save <a href="agent/HARO.md">HARO.md</a> at the root of your project. Then add one line to <code>AGENTS.md</code>, the file these assistants read first: <code>Before you write or edit a .haro file, read HARO.md.</code></dd></div>
+<div><dt>An assistant in a chat</dt><dd>Give it the address of the guide: <code>{{site}}/agent/HARO.md</code></dd></div>
+</dl>
+<p>For Claude Code, two commands put the guide in place.</p>
+<figure class="listing"><figcaption class="cap"><b>In a shell</b> on Linux or macOS</figcaption>
+<pre>mkdir -p .claude/skills/haro
+curl -o .claude/skills/haro/SKILL.md \
+  {{site}}/agent/SKILL.md</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>In PowerShell</b> on Windows</figcaption>
+<pre>New-Item -ItemType Directory -Force .claude\skills\haro
+Invoke-WebRequest {{site}}/agent/SKILL.md `
+  -OutFile .claude\skills\haro\SKILL.md</pre></figure>
+
+<h3>3. Ask for a program</h3>
+<p>Ask in your own words, as you would in any language: <q>Write a Haro program that reads the orders of the day and prints their total.</q> The assistant writes the file, checks it with <code>haro check</code>, corrects what the check names, and runs it.</p>
+
+<h3>In VS Code, one key checks the file</h3>
+<p>A task of VS Code runs <code>haro check</code> on the file you have open. Save these lines as <code>.vscode/tasks.json</code> in your project. The key of the default build task, Ctrl+Shift+B, then checks the open file and shows the report in VS Code's terminal.</p>
+<figure class="listing"><figcaption class="cap"><b>The task</b> .vscode/tasks.json</figcaption>
+<pre>{{code:tasks.json}}</pre></figure>
+</div></section>
+
+<section id="measured"><div class="wrap prose">
+<span class="kicker">Measured</span>
+<h2>Claude Code, the guide, and an empty folder</h2>
+<p>On 27 December 2026 the guide went, as a skill, into an empty folder, with Haro {{version}} beside it. Claude Code received one request, in a programmer's words:</p>
+<blockquote class="quote"><p>Write a Haro program in invoices.haro. It holds five invoices: each has a client, an amount of money, and whether it is paid. It prints the total of the unpaid invoices, the client who owes the most, and for each invoice its share of the whole total as a percentage with one decimal place. Check it and run it, and show me what it prints.</p></blockquote>
+<p>Claude Code read the skill by itself and wrote the file. Its first <code>haro check</code> counted 0 errors, and the program ran. The session took seven turns and 51 seconds. This is the file as Claude Code wrote it, and what Haro answers.</p>
+<figure class="listing"><figcaption class="cap"><b>Written by Claude Code</b> invoices.haro</figcaption>
+<pre>{{code:invoices.haro}}</pre></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>{{out:invoices}}</pre></div></figure>
+<p>The same request went to a smaller model, Claude Haiku 4.5, with the same guide. The file it wrote is correct Haro as written: <code>haro check</code> counts 0 errors on it, and the program prints the right figures.</p>
+<p class="note">Claude Code 2.1.229 with the model Claude Opus 5, on Windows. The file is among this site's examples, and the site's build runs it again at each change.</p>
+</div></section>
+
+<section id="bounds"><div class="wrap prose">
+<span class="kicker">Governed AI</span>
+<h2>An agent that works inside declared bounds</h2>
+<p>A correct program is the first step. Softanza is made for governed AI: AI that works inside rules which people declared, and which a program keeps. Haro is the language of those rules. It says what an agent may write at all, and which of its changes may land.</p>
+<div class="patches">
+<article class="patch c-river"><div>
+<p class="tag">What it may say</p>
+<h3>A language of the domain</h3>
+<p>A team declares the small language of its field, and the agent writes in it. The court of that language refuses what the field forbids.</p>
+<p class="more"><a href="languages.html">A language of languages</a></p>
+</div></article>
+<article class="patch c-orange"><div>
+<p class="tag">What may land</p>
+<h3>Every change is a refinement</h3>
+<p>The agent proposes a change to a declared point. A gate judges the proposal, and an actor with the required trust commits it.</p>
+<p class="more"><a href="refinement.html">Refinement in Haro</a></p>
+</div></article>
+<article class="patch c-plum"><div>
+<p class="tag">See it</p>
+<h3>Agents within bounds, in your browser</h3>
+<p>Two programs of the workbench show an agent at work: its sentences judged by a bank's court, and a program held to the one folder it declared.</p>
+<p class="more"><a href="workbench.html">Open the workbench</a></p>
+</div></article>
+</div>
+</div></section>

@@ -1,0 +1,103 @@
+# Every form the guide names, in one program.
+
+# Blocks: if, for, while, switch. Each ends with end.
+iCount = 0
+for iStep = 1 to 10 step 3
+    if iStep = 4
+        loop
+    elseif iStep > 7
+        exit
+    else
+        iCount += iStep
+    end
+end
+while iCount < 10
+    iCount++
+end
+switch iCount
+case 10
+    print "blocks   ten"
+else
+    print "blocks   other"
+end
+
+# A text.
+tName = "Ada Lovelace"
+print "text     " + Upper(Left(tName, 3)) + " " +
+    Lower(Right(tName, 8)) + " " + String(Len(tName))
+print "part     " + SubStr(tName, 5, 4) + " at " +
+    String(SubStr(tName, "Love"))
+print "changed  " + SubStr(tName, "Ada", "Lady")
+print "trimmed  [" + Trim("  x  ") + "]"
+print "empty    " + String(IsEmpty(""))
+vLines = Str2List("one" + nl + "two")
+print "lines    " + String(Len(vLines))
+
+# Numbers: integers, exact decimals, floats.
+print "exact    " + String(0.1 + 0.2) + " " + String(7 / 2)
+print "places   " + String(Divide(10, 3, 2)) + " " +
+    String(Round(3.14159, 2))
+print "whole    " + String(Floor(7 / 2)) + " " +
+    String(Ceil(7 / 2)) + " " + String(10 % 3)
+print "asked    " + String(Integer("12") + 1) + " " +
+    String(Decimal("12.5") + 1) + " " +
+    String(Float(3) + 0.5f)
+print "near     " +
+    String(Near(0.1f + 0.2f, 0.3f, 0.0001f))
+print "bounds   " + String(Max(3, 9)) + " " +
+    String(Min(3, 9)) + " " + String(Abs(-3))
+
+# A vector: its first place is 1.
+vNumbers = [5, 3, 9]
+Add(vNumbers, 7)
+vNumbers[2] = 4
+Del(vNumbers, 1)
+vSorted = Sort(vNumbers)
+print "vector   " + String(Len(vNumbers)) + " " +
+    String(vSorted[1]) + " " + String(Find(vNumbers, 9))
+
+# A map: a read may find nothing.
+mAges = ["ada": 36]
+mAges["lin"] = 41
+Del(mAges, "ada")
+print "map      " + String(Len(Keys(mAges))) + " " +
+    String(HasKey(mAges, "ada")) + " " +
+    String(mAges["eve"] else 0)
+
+# A class: its methods are written with def.
+class Account
+    tOwner = ""
+    dBalance = 0.00
+
+    def Deposit(pdAmount)
+        dBalance = dBalance + pdAmount
+        return this
+    end
+end
+
+oAccount = new Account
+oAccount.tOwner = "ada"
+oAccount.Deposit(12.50).Deposit(0.25)
+print "class    " + oAccount.tOwner + " " +
+    String(oAccount.dBalance)
+
+# A parameter with a default, an argument by its name.
+func Greet(ptName, ptGreeting = "Hello")
+    return ptGreeting + ", " + ptName
+end
+
+print "named    " + Greet("Ada") + " / " +
+    Greet("Ada", Greeting: "Salam")
+
+# A file, and what always runs at the end of a try.
+try
+    Write("forms_note.txt", "kept")
+    print "file     " + Read("forms_note.txt") + " " +
+        String(FExists("forms_note.txt"))
+finally
+    Remove("forms_note.txt")
+end
+bGone = not FExists("forms_note.txt")
+if bGone and true
+    print "removed  " + String(bGone)
+end

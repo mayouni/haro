@@ -573,7 +573,10 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
     doc/             the design documents and records, every one: a new one is written here, never at the root
     site/            the public site (D119): src/ the pages' words, examples/ every program shown, tools/build.py the build and
                      its checks (--run records each answer on haro, --verify compares), tools/draw_river.py the picture. A page
-                     names no number or answer by hand. Published at https://mayouni.github.io/haro/ (D120): a push to main that changes site/ publishes it
+                     names no number or answer by hand. Published at https://mayouni.github.io/haro/ (D120): a push to main that changes site/ publishes it.
+                     src/guide.md is the guide an AI assistant reads before it writes Haro; the build writes it into agent/ (HARO.md,
+                     SKILL.md for Claude Code, haro.instructions.md for VS Code). A rung that changes a form, a built-in or a
+                     refusal the guide names changes the guide in the same commit
     runtime/         gitignored: what runs write (the second judge's forge folder, scratch)
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in

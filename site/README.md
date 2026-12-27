@@ -30,6 +30,9 @@ To read the site on this machine, serve the folder and open the address it print
     tools/build.py      the build and its checks
     <page>.html         the built pages, committed, so the site is served as it stands
     llms.txt            the site in plain text, for an AI agent
+    src/guide.md        the guide an AI assistant reads before it writes Haro: the loop, one finished program, the rules
+    agent/              that guide as the build writes it, in the three forms an assistant takes it: HARO.md as it is,
+                        SKILL.md with the header of a Claude Code skill, haro.instructions.md with the header VS Code reads
 
 ## The rules a page follows
 
@@ -128,6 +131,46 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   At the foot of every page the mark is in one colour too ("the bottom logo should be non colored"): black on a light
   page, white where the reader's device asks for a dark one. The coloured mark stands once on a page, in its header.
 
+## For AI agents, for small languages, on refinement, for governed AI (the Principal, 2026-12-27)
+
+The Principal, in this desk's chat, in four sentences:
+
+- "The langage is mainly made to be used by AIs, so this hsould be enhanced in the site and the features (how a
+  programmer can easily adopt it in it's Claude Code or VS Code etc)"
+- "It's also a language of languages, hance for making DSLs. This hould be explained and promoted to understand
+  it's importance in this eara."
+- "And it's made for Refinement-oriented programming the only paradigm we think feasible for agentic programming."
+- "I think the "Governed AI" aspect, Softanza is made for, is also important to amphasize in Haro, right?"
+
+What the site does with them:
+
+- **A page of its own, `agents.html`** ("With your AI" in the menu): what the language gives an AI model, the loop an
+  agent follows, the three steps that bring Haro into Claude Code, VS Code or another assistant, and one session measured.
+- **The guide, `src/guide.md`**, which the build writes into `agent/`. Its two programs, `examples/guide.haro` and
+  `examples/forms.haro`, are examples of the build like any other; every other form it names was run by hand on the
+  published Haro 0.94 before it was written. The build refuses a guide over 200 lines: Claude Code's own advice for a
+  file an assistant keeps in mind whole.
+- **The first page** opens on governed AI (what an agent may say, what may change, what a program may reach, why each
+  rule exists, who keeps it), then gives the three purposes. **The languages page** opens on what a domain-specific
+  language is and why AI agents make small languages matter. **The refinement page** says why Softanza holds
+  refinement to be the paradigm of agentic programming; the sentence is written as Softanza's position.
+- **The menu** has five entries, and folds behind its button under 1100 px (it was 980 px with four).
+
+What was measured, on 2026-12-27, with the published Haro 0.94 on the path and Claude Code 2.1.229 (`claude -p`), in
+an empty folder each time; the records are `runtime/v100/adopt1.jsonl`, `adopt2.jsonl` and `ctrl1.jsonl`:
+
+- **With the guide as a skill, Claude Opus 5**: it loaded the skill unasked, wrote `invoices.haro`, and its first
+  `haro check` counted 0 errors; the program printed the right figures (checked by hand). 7 turns, 51 seconds. The file
+  is `examples/invoices.haro`, byte for byte, and the agents page shows it.
+- **With the guide, Claude Haiku 4.5**: it wrote its file in one write; `haro check` counts 0 errors on it and its
+  figures are right. Its own check did not run: the trial's permissions refused the form of its command.
+- **Without the guide, Claude Opus 5** (the control): it spent the 20 turns the trial allowed learning the language from
+  Haro's refusals and from the program's own messages, and had written no `invoices.haro` when the turns ended. So the
+  guide is what the first trial stood on.
+
+What this desk did not run: VS Code is not on this machine. The file of instructions for GitHub Copilot, the line in
+`AGENTS.md` and `examples/tasks.json` are written from VS Code's documentation and from agents.md, read on 2026-12-27.
+
 ## The identity
 
 - **The picture** is a pirogue on the Niger River at Niamey, at low sun. Haro takes its name from Harobanda,
@@ -154,5 +197,5 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
 
 The site is at https://mayouni.github.io/haro/, published since 2026-12-24 on the author's word. The workflow
 `.github/workflows/pages.yml` publishes it on every push to main that changes this folder: it runs the build and
-its checks, then serves the pages, `llms.txt` and `assets/`, and nothing else of this folder. So a change to a
+its checks, then serves the pages, `llms.txt`, `assets/` and `agent/`, and nothing else of this folder. So a change to a
 page is public as soon as main is pushed.

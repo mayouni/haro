@@ -1,0 +1,14 @@
+func Tax(pdSum)
+    return Round(pdSum * 0.18, 2)
+end
+
+func Net(pdSum)
+    return pdSum - Tax(pdSum)
+end
+
+func Report(pdSum)
+    tNet = String(Net(pdSum))
+    Write("net.txt", tNet)
+end
+
+print Net(1250.00)

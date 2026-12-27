@@ -1,0 +1,66 @@
+# A shop's orders: a record, a choice, exact money,
+# a value that may be absent, a map, and a refusal
+# that the program catches and reads.
+
+record Order
+    tClient
+    iQuantity
+    dPrice
+    kState
+end
+
+choice State
+    Paid
+    Waiting
+end
+
+func Total(pvOrders)
+    dSum = 0.00
+    for rOrder in pvOrders
+        dSum += rOrder.iQuantity * rOrder.dPrice
+    end
+    return dSum
+end
+
+func FirstWaiting(pvOrders) maybe
+    for rOrder in pvOrders
+        if rOrder.kState = State.Waiting
+            return rOrder.tClient
+        end
+    end
+    return none
+end
+
+func Share(pdAmount, piPeople)
+    if piPeople < 1
+        Raise("a share needs at least one person")
+    end
+    return Divide(pdAmount, piPeople, 2)
+end
+
+vOrders = [
+    Order("ada", 3, 12.50, State.Paid),
+    Order("lin", 1, 7.25, State.Waiting)
+]
+dTotal = Total(vOrders)
+tWaiting = FirstWaiting(vOrders) else "nobody"
+print "orders   " + String(Len(vOrders))
+print "total    " + String(dTotal)
+print "waiting  " + tWaiting
+print "a third  " + String(Share(dTotal, 3))
+
+mStock = ["pen": 40, "ink": 0]
+for tItem in Keys(mStock)
+    iLeft = mStock[tItem] else 0
+    if iLeft > 0
+        print tItem + ": " + String(iLeft) + " left"
+    else
+        print tItem + ": none left"
+    end
+end
+
+try
+    print Share(dTotal, 0)
+catch eRefusal
+    print "refused: " + eRefusal.Message()
+end
