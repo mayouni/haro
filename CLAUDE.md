@@ -816,6 +816,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **The shared engine is stzlib e3d77d24a since 2026-12-23 16:43**, 73 of its 96 libraries from Rust (RUST-WAVE3A-SHARE-01, the
   Principal's "Yes, share it"); the all-Zig one of before is kept in runtime/engine-6113ab594-shared. Its stz_process.dll is 8e2c22d89's
   since 23:12 the same day (RUST-RULESLEFT-SHARE-01), the file of before beside it as stz_process.dll.e3d77d24a.
+  **A library replaced since is listed in `%HAROENGINE%\REPLACED.txt`**, with its commit, its sha256 and the file of before, kept
+  beside it: seven built by Zig from stzlib b1df173d2 (2026-12-27 10:00:04, HARO-ENGINE-READERS-01) and eight from Rust at
+  729d85b9a (2026-12-27 17:09:29, HARO-ENGINE-SHARE8-01, the Principal's "Share them": stz_crypto, stz_list, stz_yielder,
+  stz_string, stk_string, stz_number, stz_stats, stz_matrix). A shared change is made by `rename, then copy`, never by writing
+  into a file: five of the Zig files of before are also the live files of another desk's folder.
   **v0.94 is built** (D117, HF-203, stage 100): in a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules, one
   written in a `.ring` file by that file's, and a `.ring` program is as it was, the `.haro` libraries it loads included (its text is its
   own); `haro version` prints the version and the commit. A rung raises `vm/src/version.zig`. A change to what an `Eval` or a library
