@@ -150,7 +150,7 @@ var sbuf_next: usize = 0;
 pub fn ring_vm_api_getstring(p: *anyopaque, n: c_int) [*]const u8 {
     const v = arg(p, n);
     if (v.tag != @intFromEnum(Tag.str)) return "";
-    const src: [*]const u8 = @ptrFromInt(v.bits);
+    const src: [*]const u8 = @ptrFromInt(@as(usize, @intCast(v.bits)));
     const len: usize = v.len;
     const slot = sbuf_next % sbuf.len;
     sbuf_next += 1;
@@ -360,7 +360,7 @@ inline fn itemOf(p: *anyopaque) *Item {
 pub fn ring_vm_api_getlist(p: *anyopaque, n: c_int) ?*anyopaque {
     const v = arg(p, n);
     if (v.tag != @intFromEnum(Tag.list)) return null;
-    return @ptrFromInt(v.bits);
+    return @ptrFromInt(@as(usize, @intCast(v.bits)));
 }
 
 pub fn ring_vm_api_islist(p: *anyopaque, n: c_int) c_int {

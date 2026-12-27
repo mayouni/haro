@@ -563,6 +563,8 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
                      GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 50 stages, --stage=N runs one,
                      --plant must fail it. spike/f/ringflex_record.json: RingFlex's own court's answers, recorded (D41)
+    vm/wasm/         Haro in a web page (D128): haro-web.js holds haro.wasm in a page, a worker or Node; haro-worker.js and haro-app.js
+                     are what a page uses; page.mjs plays a visitor's answers from Node; run.mjs is the host that answers nothing
     engine/          Softanza's engine built for Haro's ABI: build_engine.py (a copy of stzlib's engine at a stated ref, by git archive) and
                      ring_api_haro.zig, the backend; the build lives outside the tree (--dst, %HAROENGINE%) and stzlib finds it by
                      STZ_ENGINE_DIR. No part of Ring is carried (D50)
@@ -844,8 +846,17 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
   put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97** until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
-  browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN and HARO_WASM naming those builds**: on the shared
-  runtime stages 100 and 102 to 105 fail by design.
+  browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
+  `runtime/v100/`**: on the shared runtime stages 100 and 102 to 106 fail by design.
+  **v0.100 is built and NOT installed** (D128, HF-209, stage 106; the Principal's request of 2026-12-27): a web page holds a whole
+  Haro program. Under a host that says `HARO_PAGE`, `WebWait`, `give`, `FGets`, `FRead` and `FGetc` end the program's turn and
+  `haro_resume` goes on at the instruction that waited (`vm/src/page.zig`); a wait in an `Eval`'s text is `Error (WAIT_IN_EVAL)`;
+  a declaration's load has the host run the forge; `haro engine` names the forty modules of Softanza's engine a browser build
+  holds (`engine/build_web.py`; `-Dengine=<folder>`), and `LoadLib` finds one by its name. `vm/wasm/haro-web.js` is the host a
+  page, a worker or Node runs; `site/workbench.html` is the workbench and `site/platform.html` the three places a program runs.
+  The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
+  from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
+  (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
   The shared haro.exe is v0.97 since 2026-12-26 01:24:16 (haro e1b0f54; the checked build and haro.wasm with it).
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood

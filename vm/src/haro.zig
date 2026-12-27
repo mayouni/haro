@@ -649,10 +649,11 @@ fn forgeDeclaration(alloc: std.mem.Allocator, p: []const u8, decl: []const u8) F
 }
 
 fn forgeDeclarationNow(alloc: std.mem.Allocator, p: []const u8, decl: []const u8) Forged {
-    if (plat.wasi) return forgeRefused(alloc, p, "a declaration is loaded and this haro starts no forge where no program can be started (a browser); written", 1);
+    // v0.100: in a page the host starts the forge (page.zig); under a host that starts nothing the load is refused, as it was
+    if (plat.wasi and !vm.page.held()) return forgeRefused(alloc, p, "a declaration is loaded and this haro starts no forge where no program can be started (a browser); written", 1);
     const home = forgeHome(alloc) orelse
         return forgeRefused(alloc, p, "a declaration is loaded and this haro finds no forge (HARO_HOME names its folder); written", 1);
-    const self = plat.selfExePathAlloc(alloc) catch return forgeRefused(alloc, p, "this haro cannot name itself to run the forge; written", 1);
+    const self = if (plat.wasi) "" else plat.selfExePathAlloc(alloc) catch return forgeRefused(alloc, p, "this haro cannot name itself to run the forge; written", 1);
     const abs = plat.realpathAlloc(alloc, p) catch p;
     // kept by what it is made from: the declaration's bytes, this haro, and the forge's three files as they stand
     var h = std.hash.Wyhash.init(0x70);
@@ -681,13 +682,23 @@ fn forgeDeclarationNow(alloc: std.mem.Allocator, p: []const u8, decl: []const u8
     }
     if (lang.len == 0) {
         std.fs.cwd().makePath(out) catch return forgeRefused(alloc, p, "no folder to forge into; written", 1);
-        const res = std.process.Child.run(.{
-            .allocator = alloc,
-            .argv = &.{ self, "forge.haro", abs, out },
-            .cwd = home,
-            .max_output_bytes = 1 << 20,
-        }) catch return forgeRefused(alloc, p, "the forge could not be run on this declaration; written", 1);
-        const said = std.mem.trim(u8, res.stdout, " \r\n\t");
+        const forge_said = if (plat.wasi) blk: {
+            // the forge's answer, kept beside what it forged: there once the host has run it, and this program was started again
+            const answer = std.fs.path.join(alloc, &.{ out, "forge.out" }) catch return forgeRefused(alloc, p, "no folder to forge into; written", 1);
+            break :blk std.fs.cwd().readFileAlloc(alloc, answer, 1 << 20) catch {
+                const forge = std.fs.path.join(alloc, &.{ home, "forge.haro" }) catch return forgeRefused(alloc, p, "no folder to forge into; written", 1);
+                vm.page.start(&.{ forge, abs, out }, answer);
+            };
+        } else blk: {
+            const res = std.process.Child.run(.{
+                .allocator = alloc,
+                .argv = &.{ self, "forge.haro", abs, out },
+                .cwd = home,
+                .max_output_bytes = 1 << 20,
+            }) catch return forgeRefused(alloc, p, "the forge could not be run on this declaration; written", 1);
+            break :blk res.stdout;
+        };
+        const said = std.mem.trim(u8, forge_said, " \r\n\t");
         const line = said[0 .. std.mem.indexOfScalar(u8, said, '\n') orelse said.len];
         if (!std.mem.startsWith(u8, line, "forged ")) {
             // the meta-court's own line: `haro (line N): <what it refuses>`
@@ -733,21 +744,27 @@ fn judgeLiteral(alloc: std.mem.Allocator, lang: FileLang, text: []const u8) ?[]c
 fn judgeLiteralNow(alloc: std.mem.Allocator, lang: FileLang, text: []const u8) ?[]const u8 {
     const f = lang.forged;
     if (f.out.len == 0) return "the language's court was not forged";
-    if (plat.wasi) return "this haro starts no court where no program can be started (a browser)";
-    const self = plat.selfExePathAlloc(alloc) catch return "this haro cannot name itself to run the court";
+    if (plat.wasi and !vm.page.held()) return "this haro starts no court where no program can be started (a browser)";
+    const self = if (plat.wasi) "" else plat.selfExePathAlloc(alloc) catch return "this haro cannot name itself to run the court";
     var hh = std.hash.Wyhash.init(0x71);
     hh.update(text);
     const file = std.fs.path.join(alloc, &.{ f.out, std.fmt.allocPrint(alloc, "literal-{x:0>16}.{s}", .{ hh.final(), lang.name }) catch return null }) catch return null;
     const body = std.fmt.allocPrint(alloc, "{s}\n", .{text}) catch return null;
     std.fs.cwd().writeFile(.{ .sub_path = file, .data = body }) catch return "the literal could not be given to its court";
     const court = std.fs.path.join(alloc, &.{ f.out, std.fmt.allocPrint(alloc, "{s}_court.haro", .{lang.name}) catch return null }) catch return null;
-    const res = std.process.Child.run(.{
-        .allocator = alloc,
-        .argv = &.{ self, court, "diagnose", file },
-        .cwd = f.home,
-        .max_output_bytes = 4 << 20,
-    }) catch return "the court could not be run on this literal";
-    const parsed = std.json.parseFromSlice(std.json.Value, alloc, std.mem.trim(u8, res.stdout, " \r\n\t"), .{}) catch
+    const court_said = if (plat.wasi) blk: {
+        const answer = std.fmt.allocPrint(alloc, "{s}.out", .{file}) catch return null;
+        break :blk std.fs.cwd().readFileAlloc(alloc, answer, 4 << 20) catch vm.page.start(&.{ court, "diagnose", file }, answer);
+    } else blk: {
+        const res = std.process.Child.run(.{
+            .allocator = alloc,
+            .argv = &.{ self, court, "diagnose", file },
+            .cwd = f.home,
+            .max_output_bytes = 4 << 20,
+        }) catch return "the court could not be run on this literal";
+        break :blk res.stdout;
+    };
+    const parsed = std.json.parseFromSlice(std.json.Value, alloc, std.mem.trim(u8, court_said, " \r\n\t"), .{}) catch
         return "the court answered nothing that can be read";
     const ds = switch (parsed.value) {
         .object => |o| o.get("diagnostics") orelse return "the court answered no verdict",
@@ -1877,6 +1894,13 @@ fn isSubcommand(a: []const u8) bool {
     return false;
 }
 
+/// A program is started. In a page it may end its turn to wait for its visitor and go on later (page.zig): the stack as it stands
+/// here is where it goes on from, so the frames above -- this one's caller holds the VM, `main` holds the allocators -- are kept.
+noinline fn runProgram(m: *vm.VM, entry: u32) void {
+    vm.page.resume_sp = plat.stackPointer();
+    _ = m.run(entry);
+}
+
 /// Run a program whose compilation happened on some earlier run.
 ///
 /// This is the tail of `exec` with the compiler removed, and the two have to
@@ -1959,7 +1983,7 @@ fn runImage(p: image.Parts, root_as_typed: []const u8) !void {
     };
     status("running the top level...\n", .{});
     vm.armWatchdog();
-    _ = m.run(p.main_tramp);
+    runProgram(&m, p.main_tramp);
     vm.outFlush();
     status("TOP LEVEL RAN TO COMPLETION\n", .{});
 }
@@ -4657,6 +4681,17 @@ pub fn main() !void {
         return;
     }
 
+    // `haro engine` (v0.100): the modules of Softanza's engine this haro holds in itself, one a line -- a browser build made with
+    // them (engine/build_web.py). A haro that opens the engine's libraries as files holds none, and prints nothing.
+    if (argv.len == 2 and std.mem.eql(u8, argv[1], "engine")) {
+        var ebuf: [256]u8 = undefined;
+        var ew = std.fs.File.stdout().writerStreaming(&ebuf);
+        var it = std.mem.tokenizeScalar(u8, @import("native.zig").heldModules(), ' ');
+        while (it.next()) |name| try ew.interface.print("{s}\n", .{name});
+        try ew.interface.flush();
+        return;
+    }
+
     // `haro check --facts <file>` is `haro check <file> --facts` (v0.51): the file is argv[2] from here on
     if (argv.len >= 4 and std.mem.eql(u8, argv[1], "check") and std.mem.eql(u8, argv[2], "--facts")) {
         const t = argv[2];
@@ -5387,7 +5422,7 @@ pub fn main() !void {
         @memset(m.globals, vm.Value.nil());
         status("running the top level...\n", .{});
         vm.armWatchdog();
-        _ = m.run(main_tramp);
+        runProgram(&m, main_tramp);
         // Reached only if the VM did not panic or exit. The program's stdout
         // is flushed FIRST, so our completion line cannot overtake the last
         // thing the program printed.

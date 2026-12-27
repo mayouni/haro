@@ -55,6 +55,12 @@ pub fn build(b: *std.Build) void {
     const grammar = b.option(bool, "grammar", "read .ring files with the vendored grammar") orelse (target.result.os.tag != .wasi);
     opts.addOption(bool, "grammar", grammar);
 
+    // v0.100 (D128): Softanza's engine inside haro.wasm -- the folder engine/build_web.py wrote. A page has no library to open while a
+    // program runs, so the modules it may load are part of the module itself (native.zig, loadLib). Without it, none.
+    const engine = b.option([]const u8, "engine", "the folder engine/build_web.py wrote: the engine's modules, linked into a browser build");
+    if (engine != null and target.result.os.tag != .wasi) @panic("-Dengine is for the browser build: elsewhere haro opens the engine's libraries");
+    opts.addOption(bool, "engine", engine != null);
+
     const vendor = b.pathFromRoot("vendor");
     const mod = b.createModule(.{
         .root_source_file = b.path("src/haro.zig"),
@@ -87,5 +93,45 @@ pub fn build(b: *std.Build) void {
         .file = .{ .cwd_relative = b.fmt("{s}/mimalloc/src/static.c", .{vendor}) },
         .flags = &.{ "-O2", "-DNDEBUG" },
     });
+    if (engine) |dir| addEngine(b, mod, dir, target, optimize);
+    // v0.100: what a page calls to learn that a program waits, and to let it go on (src/page.zig)
+    if (target.result.os.tag == .wasi) mod.export_symbol_names = &.{ "haro_waiting", "haro_resume" };
     b.installArtifact(b.addExecutable(.{ .name = "haro", .root_module = mod }));
+}
+
+/// The engine's modules, a library of their own (compiled apart from the VM: one compiler holding both needs over 6 GB, and an
+/// edit of the VM then compiles the VM alone), and the three C libraries they stand on, with the flags the engine's own build gives them
+/// (stzlib, libraries/stzlib/engine/build.zig: addUtf8proc, addSnowball, addPcre2).
+fn addEngine(b: *std.Build, mod: *std.Build.Module, dir: []const u8, target: std.Build.ResolvedTarget, optimize: std.builtin.OptimizeMode) void {
+    const eng = b.createModule(.{
+        .root_source_file = .{ .cwd_relative = b.pathJoin(&.{ dir, "src", "haro_web_engine.zig" }) },
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+        .strip = mod.strip,
+    });
+    mod.linkLibrary(b.addLibrary(.{ .name = "haro_web_engine", .root_module = eng, .linkage = .static }));
+    const pcre2 = b.pathJoin(&.{ dir, "vendor", "pcre2", "pcre2-10.47", "src" });
+    const utf8proc = b.pathJoin(&.{ dir, "vendor", "utf8proc" });
+    const snowball = b.pathJoin(&.{ dir, "vendor", "snowball" });
+    for ([_][]const u8{ pcre2, utf8proc, b.pathJoin(&.{ snowball, "runtime" }), b.pathJoin(&.{ snowball, "src_c" }), b.pathJoin(&.{ dir, "vendor", "wgpu", "include" }) }) |p|
+        eng.addIncludePath(.{ .cwd_relative = p });
+    eng.addCSourceFile(.{ .file = .{ .cwd_relative = b.pathJoin(&.{ utf8proc, "utf8proc.c" }) }, .flags = &.{"-DUTF8PROC_STATIC"} });
+    eng.addCSourceFiles(.{ .root = .{ .cwd_relative = pcre2 }, .files = &.{
+        "pcre2_auto_possess.c", "pcre2_chartables.c", "pcre2_chkdint.c",      "pcre2_compile.c",        "pcre2_compile_cgroup.c", "pcre2_compile_class.c",
+        "pcre2_config.c",       "pcre2_context.c",    "pcre2_convert.c",      "pcre2_dfa_match.c",      "pcre2_error.c",          "pcre2_extuni.c",
+        "pcre2_find_bracket.c", "pcre2_jit_compile.c", "pcre2_maketables.c",  "pcre2_match.c",          "pcre2_match_data.c",     "pcre2_match_next.c",
+        "pcre2_newline.c",      "pcre2_ord2utf.c",    "pcre2_pattern_info.c", "pcre2_script_run.c",     "pcre2_serialize.c",      "pcre2_string_utils.c",
+        "pcre2_study.c",        "pcre2_substitute.c", "pcre2_substring.c",    "pcre2_tables.c",         "pcre2_ucd.c",            "pcre2_valid_utf.c",
+        "pcre2_xclass.c",
+    }, .flags = &.{ "-DHAVE_CONFIG_H", "-DPCRE2_CODE_UNIT_WIDTH=8", "-DSUPPORT_PCRE2_8", "-DSUPPORT_UNICODE", "-DPCRE2_STATIC" } });
+    eng.addCSourceFiles(.{ .root = .{ .cwd_relative = snowball }, .files = &.{
+        "runtime/api.c",                    "runtime/utilities.c",              "src_c/stem_UTF_8_arabic.c",     "src_c/stem_UTF_8_basque.c",
+        "src_c/stem_UTF_8_catalan.c",       "src_c/stem_UTF_8_danish.c",        "src_c/stem_UTF_8_dutch.c",      "src_c/stem_UTF_8_english.c",
+        "src_c/stem_UTF_8_finnish.c",       "src_c/stem_UTF_8_french.c",        "src_c/stem_UTF_8_german.c",     "src_c/stem_UTF_8_greek.c",
+        "src_c/stem_UTF_8_hindi.c",         "src_c/stem_UTF_8_hungarian.c",     "src_c/stem_UTF_8_indonesian.c", "src_c/stem_UTF_8_irish.c",
+        "src_c/stem_UTF_8_italian.c",       "src_c/stem_UTF_8_lithuanian.c",    "src_c/stem_UTF_8_nepali.c",     "src_c/stem_UTF_8_norwegian.c",
+        "src_c/stem_UTF_8_portuguese.c",    "src_c/stem_UTF_8_romanian.c",      "src_c/stem_UTF_8_russian.c",    "src_c/stem_UTF_8_spanish.c",
+        "src_c/stem_UTF_8_swedish.c",       "src_c/stem_UTF_8_tamil.c",         "src_c/stem_UTF_8_turkish.c",
+    }, .flags = &.{} });
 }

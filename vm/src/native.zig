@@ -253,9 +253,38 @@ pub fn find(name: []const u8) ?RppFn {
 /// NULL instead of raising. It was wrong: R46 IS that case.
 pub const LoadResult = enum { ok, cannot_open, no_init, too_new };
 
+/// v0.100 (D128): the engine's modules linked into a browser build (`-Dengine`, build.zig; engine/build_web.py writes them); without
+/// it a page holds none.
+const has_engine = @import("config").engine;
+extern fn haro_web_engine_init(host: *const anyopaque, name_ptr: [*]const u8, name_len: usize) callconv(.c) bool;
+extern fn haro_web_engine_names(len: *usize) callconv(.c) [*]const u8;
+
+/// The modules of the engine this haro holds, one space between two; "" when it opens the engine's libraries instead.
+pub fn heldModules() []const u8 {
+    if (!has_engine) return "";
+    var n: usize = 0;
+    const p = haro_web_engine_names(&n);
+    return p[0..n];
+}
+
+/// The module a library's path names: `C:/engine/zig-out/bin/stz_graph.dll`, `.../lib/libstz_graph.so` and `stz_graph` are one,
+/// so a program written for a desktop's engine loads the same module in a page.
+pub fn moduleOf(path: []const u8) []const u8 {
+    const at = if (std.mem.lastIndexOfAny(u8, path, "/\\")) |i| i + 1 else 0;
+    var name = path[at..];
+    if (std.mem.lastIndexOfScalar(u8, name, '.')) |d| name = name[0..d];
+    return if (std.mem.startsWith(u8, name, "libst")) name[3..] else name;
+}
+
 pub fn loadLib(alloc: std.mem.Allocator, path: []const u8) LoadResult {
     reg_alloc = alloc;
-    if (@import("plat.zig").wasi) return .cannot_open; // no dynamic library where haro runs in a browser
+    if (@import("plat.zig").wasi) {
+        // no dynamic library where haro runs in a browser: the module is part of haro.wasm, or is not there
+        host_api.register = &register;
+        if (!has_engine) return .cannot_open;
+        const name = moduleOf(path);
+        return if (haro_web_engine_init(&host_api, name.ptr, name.len)) .ok else .cannot_open;
+    }
     var lib = std.DynLib.open(path) catch return .cannot_open;
     const init = lib.lookup(*const fn (*const HostApi) callconv(.c) c_int, INIT_SYMBOL) orelse {
         lib.close();

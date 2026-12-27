@@ -32,6 +32,8 @@ const fds = [
 // the person's offset from UTC, in minutes east, as a page gives it: WASI has no time zone (main.zig utcOffsetSeconds)
 const env = ['HARO_CACHE=.haro-cache', `HARO_UTC_OFFSET=${-new Date().getTimezoneOffset()}`];
 if (process.env.HARO_IMAGE) env.push('HARO_IMAGE=1');
+// a plant's number, for the courts that switch a protection off (spike/v100/plants.py)
+if (process.env.HARO_PLANT) env.push(`HARO_PLANT=${process.env.HARO_PLANT}`);
 const wasi = new WASI(['haro', ...rest], env, fds, { debug: false });
 const inst = await WebAssembly.instantiate(await WebAssembly.compile(readFileSync(wasmPath)), {
   wasi_snapshot_preview1: wasi.wasiImport,

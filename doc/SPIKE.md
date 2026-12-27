@@ -1917,6 +1917,25 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The hundredth rung -- Haro v0.100, a web page holds a whole Haro program -- 2026-12-27, built, not installed
+
+HARO-WORKBENCH-01, the Principal's request (D128, HF-209): a workbench to try the language online, the WebAssembly target for applications, Softanza's engine and selected modules there, the whole shown on the site, and Haro on Harobanda explained. In a page a Haro program now waits for a form or a typed line and goes on, declares a language and judges with it, and calls forty modules of Softanza's engine; the same program gives the same bytes on a desk.
+
+    v100/fixtures.json, gen_fixtures.py   33 cases (82fde18, before the code). CHANGED before the court passed, each for the test's own mistake; GRAMMAR.md names each
+    v100/court.py                         each case on haro, its checked build and in the page, the same bytes; a form is sent over HTTP on a desk
+    v100/plants.py                        10 protections switched off in turn, in one browser build
+    v100/machine/boot.sh                  Haro on a Harobanda machine: the image derived by harb, booted in QEMU
+    vm/src/page.zig                       what a page gives, and how a program ends its turn and goes on
+    vm/wasm/haro-web.js                   the host of haro.wasm: a page, a worker or Node; haro-worker.js, haro-app.js, page.mjs
+    engine/build_web.py                   Softanza's engine and core library for the browser build
+    site/workbench.html, platform.html    the workbench, and the three places a program runs
+
+- **A wait**: haro keeps the instruction and its depths and ends its turn; `haro_resume` enters the loop there. Three files of the host's folder cross, and the module asks its host for WASI alone.
+- **The forge**: run by the host in a second haro, while the program is compiled; the program is started again and finds its court.
+- **The engine**: compiled into the module as a library of its own; `LoadLib` by name or by a desktop's path; `haro engine`.
+- **Measured**: 1.8 MB for the language, 4.4 MB with the engine (0.65 MB and 1.4 MB as a browser receives them); the workbench's nine examples run in a browser; a Harobanda machine boots with a Haro program as its service.
+- **Not installed**: the builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm`, `inst-wasm-engine`. The site's pages are built and not pushed.
+
 ## The ninety-ninth rung -- Haro v0.99, the checker names a function that takes a built-in's place -- 2026-12-27, built, not installed
 
 HARNESS-NEAR-SHADOW-01, found by harness-vision (D127, HF-208), on the Principal's "Build it". A function of a program comes before a built-in of the same name in every file of the program, the libraries it loads included, and nothing said so. In a `.haro` file `haro check` now names such a function, as a warning, `haro/builtin-replaced`. Nothing a program does changes; the rule that says who may do this is put to the Principal.

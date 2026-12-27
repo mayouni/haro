@@ -53,6 +53,11 @@
     "<p>turn 2, 5</p>",
     "<p>turn 3, 12</p>"
    ],
+   "seen": [
+    "",
+    "turn 1 is over\n",
+    "turn 1 is over\nturn 2 is over\n"
+   ],
    "prints": "turn 1 is over\nturn 2 is over\nturn 3 is over\n30\n",
    "exit": 0
   },
@@ -143,7 +148,7 @@
    "id": "P07",
    "what": "a page's program that waits inside the text of an Eval is refused by name, and can catch it: the text runs inside the call that reads it",
    "files": {
-    "main.haro": "WebServe({PORT})\ntry\n\tEval(\"vForm = WebWait('<p>x</p>')\")\ncatch eWhy\n\tprint eWhy.Code()\nend\ntry\n\tEval(\"give tLine\")\ncatch eWhy\n\tprint eWhy.Code()\nend\nprint \"end\"\n"
+    "main.haro": "WebServe({PORT})\ntry\n\tEval(\"vForm = WebWait('<p>x</p>')\")\ncatch eWhy\n\tprint eWhy.Code()\nend\ntry\n\tEval(\"xLine = FGets(stdin, 10)\")\ncatch eWhy\n\tprint eWhy.Code()\nend\nprint \"end\"\n"
    },
    "on": [
     "page"
@@ -163,7 +168,9 @@
     "page"
    ],
    "runs": 2,
-   "image": true,
+   "env": [
+    "HARO_PATH=1"
+   ],
    "answers": [
     {
      "form": "n=a"
@@ -176,7 +183,13 @@
     "<p>1</p>",
     "<p>2</p>"
    ],
-   "prints": "a\nb\n",
+   "has": [
+    "a\nb\n"
+   ],
+   "second_has": [
+    "path: kept image",
+    "a\nb\n"
+   ],
    "exit": 0
   },
   {
@@ -221,7 +234,7 @@
    "id": "I02",
    "what": "FGets reads the same lines, and FEOF is true once the input has ended",
    "files": {
-    "main.haro": "while true\n\ttLine = FGets(stdin, 100)\n\tif FEOF(stdin) exit end\n\tprint \"[\" + Trim(tLine) + \"]\"\nend\nprint \"over\"\n"
+    "main.haro": "while true\n\txLine = FGets(stdin, 100)\n\tif FEOF(stdin) exit end\n\tprint \"[\" + Left(xLine, Len(xLine) - 1) + \"]\"\nend\nprint \"over\"\n"
    },
    "on": [
     "desk",
@@ -266,7 +279,7 @@
    "id": "I04",
    "what": "a short read leaves the rest of the line for the next one, which does not wait",
    "files": {
-    "main.haro": "tA = FGets(stdin, 4)\ntB = FGets(stdin, 100)\ngive tC\nprint \"[\" + tA + \"][\" + Trim(tB) + \"][\" + tC + \"]\"\n"
+    "main.haro": "tA = FGets(stdin, 4)\ntB = FGets(stdin, 100)\ngive tC\nprint \"[\" + tA + \"][\" + Left(tB, Len(tB) - 1) + \"][\" + tC + \"]\"\n"
    },
    "on": [
     "page"
@@ -413,6 +426,25 @@
    "exit": 0
   },
   {
+   "id": "L07",
+   "what": "a declaration in a folder beneath the program is loaded from there: its court is found from the declaration's own folder",
+   "files": {
+    "main.haro": "load \"rules/refunds.haro\"\nsRule = refunds.Judge('DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"')\nprint sRule\n"
+   },
+   "on": [
+    "desk",
+    "page"
+   ],
+   "site_into": {
+    "rules": [
+     "refunds.haro",
+     "refunds_cases.json"
+    ]
+   },
+   "exit": 0,
+   "prints": "DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"\n"
+  },
+  {
    "id": "E01",
    "what": "haro names the modules of the engine it holds, the ones engine/build_web.py lists; each loads by its name and by the path a desktop's library has; a module it does not hold is refused, as a missing library is",
    "files": {
@@ -422,7 +454,11 @@
     "page"
    ],
    "modules": true,
-   "prints": "all\nrefused\n",
+   "has": [
+    "all\n",
+    "Library File : stz_window",
+    "refused\n"
+   ],
    "exit": 0
   },
   {
@@ -501,7 +537,10 @@
     "page"
    ],
    "lean": true,
-   "prints": "refused\n",
+   "has": [
+    "Library File : stz_graph",
+    "refused\n"
+   ],
    "exit": 0
   },
   {

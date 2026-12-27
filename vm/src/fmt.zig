@@ -2020,7 +2020,8 @@ fn runIt(alloc: Alloc, argv: []const []const u8) !u8 {
             try std.fs.cwd().rename(tmp, p);
         } else {
             var buf: [64 * 1024]u8 = undefined;
-            var wr = std.fs.File.stdout().writer(&buf);
+            // as it comes, never at a place: a page's standard output has no places to write at (v0.100; it answered WriteFailed there)
+            var wr = std.fs.File.stdout().writerStreaming(&buf);
             try wr.interface.writeAll(out);
             try wr.interface.flush();
         }

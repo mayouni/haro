@@ -30,6 +30,29 @@ pub fn selfExeDirPath(buf: []u8) ![]const u8 {
     return if (wasi) error.Unsupported else std.fs.selfExeDirPath(buf);
 }
 
+/// The stack pointer of a WebAssembly module, read and set: a page's program that waited goes on below the frames `_start` left
+/// (page.zig). Elsewhere nothing reads it.
+pub inline fn stackPointer() usize {
+    if (wasi) {
+        return asm volatile (
+            \\ global.get __stack_pointer
+            \\ local.set %[sp]
+            : [sp] "=r" (-> usize),
+        );
+    } else return 0;
+}
+
+pub inline fn setStackPointer(p: usize) void {
+    if (wasi) {
+        asm volatile (
+            \\ local.get %[ptr]
+            \\ global.set __stack_pointer
+            :
+            : [ptr] "r" (p),
+        );
+    }
+}
+
 /// The web server's natives (main.zig's web_* opcodes) where there are no sockets: nothing is served, and a wait ends at once.
 pub const web_none = struct {
     pub const Pair = struct { k0: usize, k1: usize, v0: usize, v1: usize };

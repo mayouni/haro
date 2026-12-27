@@ -35,7 +35,7 @@ case('P02', 'what the program holds stands across each wait: an object, a loop, 
           '\t\t\tiSum += poTill.Ask("turn " + String(i))\n\t\tfinally\n\t\t\tprint "turn " + String(i) + " is over"\n\t\tend\n\tend\n\treturn iSum\nend\n\n'
           'WebServe({PORT})\nprint Turns(new Till)\nWebDone()\n'),
      DP, answers=[{'form': 'n=5'}, {'form': 'n=7'}, {'form': 'n=1'}],
-     pages=['<p>turn 1, 0</p>', '<p>turn 2, 5</p>', '<p>turn 3, 12</p>'],
+     pages=['<p>turn 1, 0</p>', '<p>turn 2, 5</p>', '<p>turn 3, 12</p>'], seen=['', 'turn 1 is over\n', 'turn 1 is over\nturn 2 is over\n'],
      prints='turn 1 is over\nturn 2 is over\nturn 3 is over\n30\n', exit=0)
 case('P03', 'a form is read as a browser writes it: accents, a plus, a percent sign, an ampersand, an empty value, one name twice, in order',
      main('WebServe({PORT})\nfor vPair in WebWait("<p>form</p>")\n\tprint vPair[1] + "=[" + vPair[2] + "]"\nend\nWebDone()\n'),
@@ -51,11 +51,11 @@ case('P05', 'three thousand waits, one after another: a wait leaves nothing behi
 case('P06', 'under a host that shows no page, WebWait answers an empty list at once, as before this rung',
      main('print WebServe({PORT})\nprint Len(WebWait("<p>x</p>"))\nprint "end"\n'), ['plain'], prints='0\n0\nend\n', exit=0)
 case('P07', 'a page\'s program that waits inside the text of an Eval is refused by name, and can catch it: the text runs inside the call that reads it',
-     main('WebServe({PORT})\ntry\n\tEval("vForm = WebWait(\'<p>x</p>\')")\ncatch eWhy\n\tprint eWhy.Code()\nend\ntry\n\tEval("give tLine")\ncatch eWhy\n\tprint eWhy.Code()\nend\nprint "end"\n'),
+     main('WebServe({PORT})\ntry\n\tEval("vForm = WebWait(\'<p>x</p>\')")\ncatch eWhy\n\tprint eWhy.Code()\nend\ntry\n\tEval("xLine = FGets(stdin, 10)")\ncatch eWhy\n\tprint eWhy.Code()\nend\nprint "end"\n'),
      ['page'], answers=[], pages=[], prints='WAIT_IN_EVAL\nWAIT_IN_EVAL\nend\n', exit=0)
 case('P08', 'a program run from its kept image waits as a fresh one does',
      main('WebServe({PORT})\nfor i = 1 to 2\n\tvForm = WebWait("<p>" + String(i) + "</p>")\n\tprint vForm[1][2]\nend\n'),
-     ['page'], runs=2, image=True, answers=[{'form': 'n=a'}, {'form': 'n=b'}], pages=['<p>1</p>', '<p>2</p>'], prints='a\nb\n', exit=0)
+     ['page'], runs=2, env=['HARO_PATH=1'], answers=[{'form': 'n=a'}, {'form': 'n=b'}], pages=['<p>1</p>', '<p>2</p>'], has=['a\nb\n'], second_has=['path: kept image', 'a\nb\n'], exit=0)
 case('P09', 'WebServe answers 1 in a page as on a desktop: there is one place to show a page, whatever the port',
      main('print WebServe({PORT})\nWebDone()\n'), DP, prints='1\n', exit=0)
 
@@ -65,13 +65,13 @@ case('I01', 'give waits for a line; what was printed before is seen before the w
      DP, answers=[{'line': 'Ada'}, {'line': 'Bob Loë'}], seen=['name?\n', 'name?\nhello Ada\n'],
      prints='name?\nhello Ada\nthen Bob Loë\n', exit=0)
 case('I02', 'FGets reads the same lines, and FEOF is true once the input has ended',
-     main('while true\n\ttLine = FGets(stdin, 100)\n\tif FEOF(stdin) exit end\n\tprint "[" + Trim(tLine) + "]"\nend\nprint "over"\n'),
+     main('while true\n\txLine = FGets(stdin, 100)\n\tif FEOF(stdin) exit end\n\tprint "[" + Left(xLine, Len(xLine) - 1) + "]"\nend\nprint "over"\n'),
      DP, answers=[{'line': 'one'}, {'line': 'two'}, {'end': True}], prints='[one]\n[two]\nover\n', exit=0)
 case('I03', 'the input ends: give answers the empty text, at once from then on',
      main('give tA\ngive tB\ngive tC\nprint "[" + tA + "][" + tB + "][" + tC + "]"\nprint FEOF(stdin)\n'),
      DP, answers=[{'line': 'one'}, {'end': True}], prints='[one][][]\ntrue\n', exit=0)
 case('I04', 'a short read leaves the rest of the line for the next one, which does not wait',
-     main('tA = FGets(stdin, 4)\ntB = FGets(stdin, 100)\ngive tC\nprint "[" + tA + "][" + Trim(tB) + "][" + tC + "]"\n'),
+     main('tA = FGets(stdin, 4)\ntB = FGets(stdin, 100)\ngive tC\nprint "[" + tA + "][" + Left(tB, Len(tB) - 1) + "][" + tC + "]"\n'),
      ['page'], answers=[{'line': 'abcdef'}, {'line': 'next'}], prints='[abc][def][next]\n', exit=0)
 case('I05', 'under a host whose input is already there, give reads it as before this rung',
      main('give tA\ngive tB\nprint tA + "," + tB\n'), ['desk', 'plain'], stdin='x\ny\n', prints='x,y\n', exit=0)
@@ -97,6 +97,9 @@ case('L06', 'a program that waits for a page and judges what the visitor typed',
                    '\tcatch eWhy\n\t\tprint eWhy.Code()\n\tend\nend\nWebDone()\n'},
      DP, site=REF, answers=[{'form': 'who=director'}, {'form': 'who=intern'}], pages=['<p>who approves?</p>'] * 2,
      prints='accepted\nUNKNOWN_APPROVER\n', exit=0)
+case('L07', 'a declaration in a folder beneath the program is loaded from there: its court is found from the declaration\'s own folder',
+     {'main.haro': 'load "rules/refunds.haro"\nsRule = refunds.Judge(\'DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"\')\nprint sRule\n'},
+     DP, site_into={'rules': REF}, exit=0, prints='DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"\n')
 
 # ---- E: Softanza's engine in a page
 E2 = 'func Engine(ptName)\n\treturn LoadLib(SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/" + ptName + ".dll")\nend\nxLib = Engine("stz_graph")\nxG = StzEngineGraphCreate(1)\nfor tN in ["home", "shop", "port", "hill"]\n\tStzEngineGraphAddNode(xG, tN)\nend\nStzEngineGraphAddEdge(xG, "home", "shop", 1)\nStzEngineGraphAddEdge(xG, "shop", "port", 1)\nStzEngineGraphAddEdge(xG, "home", "hill", 1)\nStzEngineGraphAddEdge(xG, "hill", "port", 1)\nprint StzEngineGraphShortestPath(xG, "home", "port")\nprint StzEngineGraphPathExists(xG, "port", "home")\nprint StzEngineGraphHasCycle(xG)\nprint StzEngineGraphTopologicalSort(xG)\nprint StzEngineGraphReachable(xG, "shop")\nStzEngineGraphFree(xG)\n'
@@ -107,7 +110,7 @@ case('E01', 'haro names the modules of the engine it holds, the ones engine/buil
      'a module it does not hold is refused, as a missing library is',
      main('for tName in Str2List(Read("modules.txt"))\n\tif tName = "" loop end\n\txLib = LoadLib(tName)\n\txLib = LoadLib("C:/engine/zig-out/bin/" + tName + ".dll")\n'
           '\txLib = LoadLib("/engine/zig-out/lib/lib" + tName + ".so")\nend\nprint "all"\ntry\n\txLib = LoadLib("stz_window")\ncatch eWhy\n\tprint "refused"\nend\n'),
-     ['page'], modules=True, prints='all\nrefused\n', exit=0)
+     ['page'], modules=True, has=['all\n', 'Library File : stz_window', 'refused\n'], exit=0)
 case('E02', 'a graph: its shortest path, its order, its cycle and what one node reaches, the same in a page as with the engine\'s library',
      main(E2), DP, engine=True, exit=0, has=['home'])
 case('E03', 'a solver, whole numbers of any length, a prime test, statistics and a dot product: the same in a page as with the engine\'s libraries',
@@ -117,7 +120,7 @@ case('E04', 'a function whose dictionary a page is not given is refused by its n
 case('E05', 'Softanza\'s core library, read from its own files, loads in a page and answers as on a desktop',
      main(E5), DP, engine=True, core=True, exit=0, has=['true\n', '12.5\n'])
 case('E06', 'the build without the engine refuses each module, as a missing library is refused',
-     main('try\n\txLib = LoadLib("stz_graph")\ncatch eWhy\n\tprint "refused"\nend\n'), ['page'], lean=True, prints='refused\n', exit=0)
+     main('try\n\txLib = LoadLib("stz_graph")\ncatch eWhy\n\tprint "refused"\nend\n'), ['page'], lean=True, has=['Library File : stz_graph', 'refused\n'], exit=0)
 
 # ---- F: files, and haro's own commands
 case('F01', 'the files a program writes are given back by the page\'s host, and a later run given them reads them',

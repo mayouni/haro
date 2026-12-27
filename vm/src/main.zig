@@ -18,7 +18,9 @@ const std = @import("std");
 const sigs = @import("sig.zig");
 const decimal = @import("decimal.zig");
 const plat = @import("plat.zig");
-const web = if (plat.wasi) plat.web_none else @import("web.zig");
+// v0.100: in a browser the page itself shows what a program shows (page.zig); under a host that shows nothing, nothing is served
+const web = if (plat.wasi) page else @import("web.zig");
+pub const page = @import("page.zig");
 pub const native = @import("native.zig");
 const builtins = @import("builtins.zig");
 const config = @import("config");
@@ -3171,6 +3173,32 @@ pub const VM = struct {
     const NULLPTR = "Error in parameter, NULL pointer!";
     const R29 = "Error (R29) : Using bad data type in for loop";
     const BADPARAM = "Bad parameter type!";
+    /// v0.100: a page's program that must wait inside the text an Eval runs. That text runs inside the call that reads it, and a
+    /// program that ends its turn keeps the place of its own code alone.
+    const WAIT_IN_EVAL = "Error (WAIT_IN_EVAL) : a program in a page waits for its visitor in its own code, and this wait is in the text an Eval runs";
+
+    fn inEvalText(self: *VM) bool {
+        return self.eval_nsites != 0 or self.hsp_floor != 0;
+    }
+
+    /// The program ends its turn here and goes on at this instruction when the host calls `haro_resume` (page.zig). What it has
+    /// printed is sent first, as before any wait.
+    noinline fn pageWait(self: *VM, w: page.Wait, pc: u32, base: u32, fsp: u32, hsp: u32) noreturn {
+        outFlush();
+        _ = fflush(cStream(1));
+        _ = fflush(cStream(2));
+        page.who = self;
+        page.resume_fn = &pageResume;
+        page.waitFor(w, pc, base, fsp, hsp);
+    }
+
+    fn pageResume() void {
+        const self: *VM = @ptrCast(@alignCast(page.who.?));
+        _ = self.runFrom(page.at.pc, page.at.base, page.at.fsp, page.at.hsp);
+        // the program ran to its end: what `main` does when the run returns to it
+        outFlush();
+        std.process.exit(0);
+    }
     /// v0.44 (HARO-PORTED-FINDINGS-01 (1)): Ring's math library raises R51 on a domain or pole error -- read off Ring 1.27
     const R51 = "Error (R51) : Value Error";
     const R7 = "Error (R7) : Can't assign to a string letter more than one character";
@@ -8884,6 +8912,15 @@ pub const VM = struct {
                         // the page in, the browser's whole form out, as
                         // [ [name, value], ... ] in document order. An
                         // empty list means the listener is gone.
+                        // v0.100: in a page the program shows it and ends its turn; it goes on here once the form has come
+                        if (plat.wasi and page.held() and !page.formHere()) {
+                            if (self.inEvalText()) {
+                                self.pending = WAIT_IN_EVAL;
+                                continue :dispatch .raise;
+                            }
+                            page.show(strOf(regs[A]));
+                            self.pageWait(.page, pc, base, fsp, hsp);
+                        }
                         const v = self.newVec(4);
                         if (web.wait(strOf(regs[A]))) {
                             var i: usize = 0;
@@ -8907,6 +8944,26 @@ pub const VM = struct {
                         // the line is read whole, where 4,096 bytes cut it (Ring's give cuts at 255: a named divergence); and a
                         // read that finds no more input is remembered for feof(stdin).
                         outFlush();
+                        // v0.100: in a page a line comes when it is typed; the program ends its turn until then
+                        if (plat.wasi and page.held()) {
+                            switch (page.line()) {
+                                .text => |t| out = Value.str(self.newStr(t)),
+                                .end => {
+                                    stdin_ended = true;
+                                    out = Value.str(self.newStr(""));
+                                },
+                                .wait => {
+                                    if (self.inEvalText()) {
+                                        self.pending = WAIT_IN_EVAL;
+                                        continue :dispatch .raise;
+                                    }
+                                    self.pageWait(.line, pc, base, fsp, hsp);
+                                },
+                            }
+                            self.setRegB(base + in.a, out, out.tag != .int);
+                            pc += 1;
+                            continue :dispatch code[pc].op;
+                        }
                         var line: std.ArrayListUnmanaged(u8) = .{};
                         defer line.deinit(self.alloc);
                         const stdin = std.fs.File.stdin();
@@ -9226,6 +9283,22 @@ pub const VM = struct {
                                 out = Value.int(fflush(fp));
                             },
                             .fgetc => {
+                                if (plat.wasi and page.held() and fp == cStream(0)) {
+                                    switch (page.take(1, true)) {
+                                        .text => |t| out = Value.str(self.newStr(t)),
+                                        .end => out = Value.int(-1),
+                                        .wait => {
+                                            if (self.inEvalText()) {
+                                                self.pending = WAIT_IN_EVAL;
+                                                continue :dispatch .raise;
+                                            }
+                                            self.pageWait(.line, pc, base, fsp, hsp);
+                                        },
+                                    }
+                                    self.setRegB(base + in.a, out, out.tag != .int);
+                                    pc += 1;
+                                    continue :dispatch code[pc].op;
+                                }
                                 const ch = fgetc(fp);
                                 if (ch < 0) {
                                     out = Value.int(-1);
@@ -9240,7 +9313,7 @@ pub const VM = struct {
                                 out = Value.str(&empty_str);
                             },
                             // `feof(stdin)` is also 1 once `give` found no more input (v0.50, HARO-STDIOFLUSH-01 (c))
-                            .feof => out = Value.int(if (fp == cStream(0) and stdin_ended) 1 else feof(fp)),
+                            .feof => out = Value.int(if (fp == cStream(0) and (stdin_ended or (plat.wasi and page.held() and page.atEnd()))) 1 else feof(fp)),
                             .ferror => out = Value.int(ferror(fp)),
                             .clearerr => {
                                 clearerr(fp);
@@ -9310,6 +9383,24 @@ pub const VM = struct {
                             continue :dispatch .raise;
                         }
                         const n: usize = @intFromFloat(nf);
+                        // v0.100: in a page the standard input is what the visitor types, line by line
+                        if (plat.wasi and page.held() and fp == cStream(0)) {
+                            // FGets reads at most n-1 characters, as C's does
+                            switch (page.take(if (which == .fread) n else @max(n, 2) - 1, which == .fread)) {
+                                .text => |t| out = Value.str(self.newStr(t)),
+                                .end => out = Value.int(0),
+                                .wait => {
+                                    if (self.inEvalText()) {
+                                        self.pending = WAIT_IN_EVAL;
+                                        continue :dispatch .raise;
+                                    }
+                                    self.pageWait(.line, pc, base, fsp, hsp);
+                                },
+                            }
+                            self.setRegB(base + in.a, out, out.tag != .int);
+                            pc += 1;
+                            continue :dispatch code[pc].op;
+                        }
                         const buf = self.alloc.alloc(u8, n + 1) catch @panic("oom");
                         defer self.alloc.free(buf);
                         if (which == .fread) {

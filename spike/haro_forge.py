@@ -4712,6 +4712,28 @@ def stage105():
     return 0
 
 
+V100_COURT = os.path.join(HERE, 'v100', 'court.py')
+
+
+def stage106():
+    """Haro v0.100 (D128; v100/GRAMMAR.md; HARO-WORKBENCH-01): a web page holds a whole Haro program -- it waits for a page's form and
+    for a typed line and goes on, forges and judges a language it loads, and holds the modules of Softanza's engine that
+    engine/build_web.py names. v100/court.py: each case on haro, its checked build and in the page ($HARO_WASM the browser build,
+    $HARO_WASM_ENGINE the one with the engine), the same bytes from all."""
+    print('stage 106 -- a web page holds a whole Haro program: v100/court.py on haro, its checked build and in the page')
+    p = subprocess.run([sys.executable, '-I', V100_COURT], stdin=subprocess.DEVNULL, capture_output=True, cwd=os.path.dirname(HERE), timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    if PLANT:
+        out = out.replace('P01 pass', 'P01 FAIL')
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.100:') or ' SKIPPED ' in line:
+            print('  ' + line[:400])
+    if p.returncode != 0 or (PLANT and ' FAIL ' in out):
+        print(f'  FAIL the v0.100 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5091,5 +5113,7 @@ if __name__ == '__main__':
         failures += stage104()
     if stage in (None, 105) and os.path.exists(V99_COURT):
         failures += stage105()
+    if stage in (None, 106) and os.path.exists(V100_COURT):
+        failures += stage106()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)
