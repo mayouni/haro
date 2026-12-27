@@ -1917,6 +1917,23 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The hundred-and-first rung -- Haro v0.101, the check an AI assistant's hook runs -- 2026-12-27, built, not installed
+
+HARO-HOOK-01, the Principal's "Build it" (D129, HF-210). `haro check --hook` is one line in an assistant's settings: after each edit of a `.haro` file the assistant's model is given Haro's refusal, with its line and what to write instead, and nothing when the file stands. HARO-CHECK-CALLTYPE-01, found by its first real session: a call of a built-in whose answer has one type shows that type to `haro check`.
+
+    v101/fixtures.json     42 cases: 27 of the hook (0d0de9a, changed at a21be45 when a real session showed the ending with 2 lost in the shell), 13 of a call's type, each before its code
+    v101/court.py          on haro and its checked build, the same bytes; what the check says of a line, the run is asked to refuse
+    v101/plants.py         20 protections switched off in turn, in one build, four courts at a time
+    v101/estate.py         the new findings on this machine's repositories, each file checked alone
+    guard_lanes.py         the guard's stages in the four lanes that ran it for v0.97 to v0.99, tracked now
+    vm/src/hook.zig        the hook's input read, and its answer written
+
+- **The line**, the same in bash and in PowerShell: `"PostToolUse": [{"matcher": "Edit|Write|MultiEdit", "hooks": [{"type": "command", "command": "haro check --hook"}]}]`.
+- **Results.** 42 of 42 on both Windows builds with the same bytes, 42 of 42 on a Linux build under WSL; 20 plants of 20 caught. The guard on the builds made from c6e1a97: 107 stages owned, 107 run, 0 failed, in 1,000 s on four lanes, against 2,888 s one after another; stage 24 takes 925 s of it alone and stage 23 551 s, and each owes a diet or a split (PX).
+- **Real sessions of Claude Code 2.1.229** (`runtime/v101/`): the first form told the model nothing; the final form was given to it each time. No guide, Claude Opus 5: three files named by the hook, the fourth passed the check and holds `let`, which the run refuses. The guide and the hook, Claude Haiku 4.5: right at the first file, the hook silent.
+- **Counted**: 2,121 tracked `.haro` files of 14 repositories, 11 new findings, all in stzlib's main and each refused by the run; its desk is told.
+- **Not installed**: the builds stand in `runtime/v101/`: `inst-fast`, `inst-safe`, `inst-wasm`, `inst-wasm-engine`, `inst-linux`. The published release, 0.94, has no `--hook`; the site says nothing of it until a release holds it.
+
 ## The hundredth rung -- Haro v0.100, a web page holds a whole Haro program -- 2026-12-27, built, not installed
 
 HARO-WORKBENCH-01, the Principal's request (D128, HF-209): a workbench to try the language online, the WebAssembly target for applications, Softanza's engine and selected modules there, the whole shown on the site, and Haro on Harobanda explained. In a page a Haro program now waits for a form or a typed line and goes on, declares a language and judges with it, and calls forty modules of Softanza's engine; the same program gives the same bytes on a desk.

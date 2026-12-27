@@ -561,7 +561,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
                      (one heavy job each: the grammar's parser is 21 MB of C). vm/NOTES.md: what the fork kept and why
     spike/           the meta-court (haro.haro, haro_lib.haro), the forge (forge.haro), the libraries, the forged courts and grammars,
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
-                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 50 stages, --stage=N runs one,
+                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 107 stages, --stage=N runs one,
                      --plant must fail it. spike/f/ringflex_record.json: RingFlex's own court's answers, recorded (D41)
     vm/wasm/         Haro in a web page (D128): haro-web.js holds haro.wasm in a page, a worker or Node; haro-worker.js and haro-app.js
                      are what a page uses; page.mjs plays a visitor's answers from Node; run.mjs is the host that answers nothing
@@ -855,7 +855,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97** until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
-  `runtime/v100/`**: on the shared runtime stages 100 and 102 to 106 fail by design.
+  `runtime/v101/`**: on the shared runtime stages 100 and 102 to 107 fail by design.
   **v0.100 is built and NOT installed** (D128, HF-209, stage 106; the Principal's request of 2026-12-27): a web page holds a whole
   Haro program. Under a host that says `HARO_PAGE`, `WebWait`, `give`, `FGets`, `FRead` and `FGetc` end the program's turn and
   `haro_resume` goes on at the instruction that waited (`vm/src/page.zig`); a wait in an `Eval`'s text is `Error (WAIT_IN_EVAL)`;
@@ -865,6 +865,13 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
+  **v0.101 is built and NOT installed** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI
+  assistant's hook runs after an edit -- it reads the hook's JSON from the standard input, and answers in JSON on the standard output
+  only when the edited `.haro` file holds an error. **Never tell an assistant by an ending of 2**: PowerShell runs a hook here and folds
+  it into 1. A call of a built-in whose answer has one type shows it to `haro check` (`Len`, `Floor`, `FExists`...). Left:
+  HARO-CHECK-BARENAME-01, `let vX = ...` passes the check. Its builds stand in `runtime/v101/` (`inst-fast`, `inst-safe`, `inst-wasm`,
+  `inst-wasm-engine`, `inst-linux`): name them by HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE. **Run the guard with
+  `python spike/guard_lanes.py`**: every stage, in four lanes, with its wall time.
   The shared haro.exe is v0.97 since 2026-12-26 01:24:16 (haro e1b0f54; the checked build and haro.wasm with it).
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood
