@@ -2,8 +2,9 @@
 folder is runtime/v101/court/<build>/<id>/; its files are written there and `haro <args>` runs in it, given on its standard input
 what the case names: `input`, a JSON object in which `<case>` stands for the case's folder; `stdin_text`, a text as it is; or
 `stdin_spaces`, that many spaces. The case passes when the exit code is the fixture's, every `err_has` is in the standard error
-(`err_empty`: it is empty), the standard output is empty unless `out_has` names what it holds, and, for `report_is_check`, the
-standard error is byte for byte the standard output of `haro check` on that path.
+(`err_empty`: it is empty), and the standard output is what the case names: empty; or holding every `out_has`; or, for `reason_has`,
+the hook's answer -- one line in ASCII alone, a JSON object whose `decision` is "block" and whose `reason` holds every `reason_has`
+and, for `report_is_check`, is byte for byte the standard output of `haro check` on that path.
 
   python spike/v101/court.py                haro and the checked build, as paths.py finds them
   python spike/v101/court.py --vm X.exe      one build only (the plants)
@@ -27,11 +28,11 @@ import paths
 WORK = os.path.join(ROOT, 'runtime', 'v101', 'court')
 
 
-def write(d, files):
+def write(d, files, encoding='utf-8'):
     for rel, text in files.items():
         p = os.path.join(d, *rel.split('/'))
         os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, 'w', encoding='utf-8', newline='\n').write(text)
+        open(p, 'w', encoding=encoding, newline='\n').write(text)
 
 
 def placed(value, d, slashes):
@@ -80,6 +81,7 @@ def judge(exe, tag, fx):
         d = os.path.join(base, c['id'])
         os.makedirs(d)
         write(d, c['files'])
+        write(d, c.get('files_latin1', {}), 'latin-1')
         try:
             r = subprocess.run([exe] + c['args'], input=given(c, d), capture_output=True, env=env, timeout=300, cwd=d)
             said, err, rc = text(r.stdout), text(r.stderr), r.returncode
@@ -93,7 +95,25 @@ def judge(exe, tag, fx):
             bad.append('the standard error lacks ' + ', '.join(repr(m) for m in missing))
         if c.get('err_empty') and err:
             bad.append(f'the standard error holds {err[:160]!r}')
-        if 'out_has' in c:
+        reason = None
+        if 'reason_has' in c:
+            raw = r.stdout if rc is not None else b''
+            try:
+                answer = json.loads(raw.decode('ascii'))
+                if not isinstance(answer, dict) or answer.get('decision') != 'block' or not isinstance(answer.get('reason'), str):
+                    bad.append(f'the standard output is no hook\'s answer: {said[:160]!r}')
+                else:
+                    reason = answer['reason'].replace('\r\n', '\n')
+                    if set(answer) != {'decision', 'reason'}:
+                        bad.append(f'the answer holds {sorted(answer)}')
+            except (ValueError, UnicodeDecodeError) as e:
+                bad.append(f'the standard output is not one JSON object in ASCII ({type(e).__name__}): {said[:160]!r}')
+            if raw.count(b'\n') != 1 or not raw.endswith(b'\n'):
+                bad.append(f'the answer is not one line: {raw.count(chr(10).encode())} line ends')
+            lacking = [h for h in c['reason_has'] if h not in (reason or '')]
+            if lacking:
+                bad.append('the reason lacks ' + ', '.join(repr(m) for m in lacking))
+        elif 'out_has' in c:
             lacking = [h for h in c['out_has'] if h not in said]
             if lacking:
                 bad.append('the standard output lacks ' + ', '.join(repr(m) for m in lacking))
@@ -102,10 +122,12 @@ def judge(exe, tag, fx):
         if 'report_is_check' in c and rc is not None:
             path = placed(c['report_is_check'], d, c.get('path_form') == 'slashes')
             k = subprocess.run([exe, 'check', path], stdin=subprocess.DEVNULL, capture_output=True, env=env, timeout=300, cwd=d)
-            if text(k.stdout) != err or not err:
-                bad.append(f'the standard error is not the report of haro check: {err[:160]!r} against {text(k.stdout)[:160]!r}')
-        # the case's folder differs between the builds
-        shown = (said + '\x1f' + err).replace(d, '<case>').replace(d.replace('\\', '/'), '<case>')
+            if text(k.stdout) != reason or not reason:
+                bad.append(f'the reason is not the report of haro check: {(reason or "")[:160]!r} against {text(k.stdout)[:160]!r}')
+        # the case's folder differs between the builds; in a JSON text its separators are written twice
+        shown = said + '\x1f' + err
+        for form in (json.dumps(d)[1:-1], d, d.replace('\\', '/')):
+            shown = shown.replace(form, '<case>')
         out[c['id']] = (not bad, '; '.join(bad) + ('' if not bad else f' -- said {(said + err)[-300:]!r}'), f'{rc}|{shown}')
     return out
 
@@ -115,7 +137,7 @@ def main():
     if PLANT:
         for c in fx['cases']:
             if c['id'] == 'H02':
-                c['exit'] = 0
+                c['exit'] = 2
     builds = [('vm', VM)] if VM else list(zip(('haro', 'checked'), paths.need_bins()))
     results = [(tag, judge(exe, tag, fx)) for tag, exe in builds]
     fails = 0
