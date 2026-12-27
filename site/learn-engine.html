@@ -27,32 +27,32 @@
 <section id="stats"><div class="wrap prose">
 <h2>Statistics, and a number of forty digits</h2>
 <p>Softanza's engine is native code, built from Rust and Zig: 96 libraries for text, numbers, data, graphs, geography, images and more. A program opens a module by its name and calls it.</p>
-<figure class="listing"><pre>xStatistics = LoadLib("stz_stats")
-xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])
-print "mean    " + String(StzEngineStatsMean(xSales))
-print "median  " + String(StzEngineStatsMedian(xSales))
-
-xNumbers = LoadLib("stz_number")
-xBig = StzEngineBigIntFromString("123456789012345678901")
-xSquare = StzEngineBigIntMul(xBig, xBig)
-print "square  " + StzEngineBigIntToString(xSquare)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-engine/stats">Open it in the workbench</a></div><pre>mean    14
-median  14
-square  15241578753238836750437433565526596567801</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">xStatistics = LoadLib("stz_stats")</span>
+<span class="ln" style="--i:0">xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])</span>
+<span class="ln" style="--i:0">print "mean    " + String(StzEngineStatsMean(xSales))</span>
+<span class="ln" style="--i:0">print "median  " + String(StzEngineStatsMedian(xSales))</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">xNumbers = LoadLib("stz_number")</span>
+<span class="ln" style="--i:0">xBig = StzEngineBigIntFromString("123456789012345678901")</span>
+<span class="ln" style="--i:0">xSquare = StzEngineBigIntMul(xBig, xBig)</span>
+<span class="ln" style="--i:0">print "square  " + StzEngineBigIntToString(xSquare)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-engine/stats">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">mean    14</span>
+<span class="ln" style="--i:0">median  14</span>
+<span class="ln" style="--i:0">square  15241578753238836750437433565526596567801</span></pre></div></figure>
 </div></section>
 <section id="graph"><div class="wrap prose">
 <h2>The shortest way through a town</h2>
-<figure class="listing"><pre>xGraphs = LoadLib("stz_graph")
-xRoads = StzEngineGraphCreate(1)
-for tPlace in ["home", "shop", "port", "hill"]
-    StzEngineGraphAddNode(xRoads, tPlace)
-end
-StzEngineGraphAddEdge(xRoads, "home", "shop", 1)
-StzEngineGraphAddEdge(xRoads, "shop", "port", 1)
-StzEngineGraphAddEdge(xRoads, "home", "hill", 1)
-print StzEngineGraphShortestPath(xRoads, "home", "port")
-StzEngineGraphFree(xRoads)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-engine/graph">Open it in the workbench</a></div><pre>home
-shop
-port</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">xGraphs = LoadLib("stz_graph")</span>
+<span class="ln" style="--i:0">xRoads = StzEngineGraphCreate(1)</span>
+<span class="ln" style="--i:0">for tPlace in ["home", "shop", "port", "hill"]</span>
+<span class="ln" style="--i:4">    StzEngineGraphAddNode(xRoads, tPlace)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">StzEngineGraphAddEdge(xRoads, "home", "shop", 1)</span>
+<span class="ln" style="--i:0">StzEngineGraphAddEdge(xRoads, "shop", "port", 1)</span>
+<span class="ln" style="--i:0">StzEngineGraphAddEdge(xRoads, "home", "hill", 1)</span>
+<span class="ln" style="--i:0">print StzEngineGraphShortestPath(xRoads, "home", "port")</span>
+<span class="ln" style="--i:0">StzEngineGraphFree(xRoads)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-engine/graph">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">home</span>
+<span class="ln" style="--i:0">shop</span>
+<span class="ln" style="--i:0">port</span></pre></div></figure>
 <p>In a web page, forty of these modules are part of Haro itself. On a desk or a server the same call opens the module's library.</p>
 </div></section>
 <section id="together"><div class="wrap prose">

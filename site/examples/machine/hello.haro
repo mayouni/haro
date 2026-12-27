@@ -12,4 +12,6 @@ func Declared(ptWord)
     return iCount
 end
 
-print "This machine declares " + String(Declared("SERVICE")) + " services and " + String(Declared("CAPABILITY")) + " capabilities."
+print "This machine declares " + String(Declared("SERVICE")) +
+    " services and " + String(Declared("CAPABILITY")) +
+    " capabilities."

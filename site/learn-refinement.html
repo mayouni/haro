@@ -27,32 +27,32 @@
 <section id="sentence"><div class="wrap prose">
 <h2>A change is a sentence</h2>
 <p>A refinement says which declared point changes, from what value to what value, who asks, and why. This one was composed by an AI agent, and its posture, <code>llm</code>, says so. It proposes that a service of a machine restart when it stops.</p>
-<figure class="listing"><figcaption class="cap"><b>A proposal by an AI agent</b></figcaption><pre>DEFINE REFINE keep_hello_alive AS (
-  TARGET "hello.RESTART", KIND knob,
-  FROM "never", TO "always",
-  AUTHOR "aicha", POSTURE llm,
-  REASON "the hello world should come back when it exits, so the box always answers"
-) RATIONALE "A restart policy is a knob; a model may propose it and a trusted actor may commit it"</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A proposal by an AI agent</b></figcaption><pre><span class="ln" style="--i:0">DEFINE REFINE keep_hello_alive AS (</span>
+<span class="ln" style="--i:2">  TARGET "hello.RESTART", KIND knob,</span>
+<span class="ln" style="--i:2">  FROM "never", TO "always",</span>
+<span class="ln" style="--i:2">  AUTHOR "aicha", POSTURE llm,</span>
+<span class="ln" style="--i:2">  REASON "hello should come back when it exits"</span>
+<span class="ln" style="--i:0">) RATIONALE "A model proposes it, and a trusted actor commits it"</span></pre></figure>
 </div></section>
 <section id="gate"><div class="wrap prose">
 <h2>The gate answers</h2>
 <p>The language of the machine says which trust each point asks for. Restarting a service asks for more than a model's.</p>
-<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers</b></div><pre>machine (line 1): trust: posture :llm below the required floor :external for 'hello.RESTART'</pre></div></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers</b></div><pre><span class="ln" style="--i:0">machine (line 1): trust: posture :llm below the required floor :external for 'hello.RESTART'</span></pre></div></figure>
 <p>A person reads the proposal, agrees, and signs it. Only the author and the posture change.</p>
-<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers the person</b></div><pre>admitted: hello.RESTART never -&gt; always [trusted] (structural + constraint + derivation + governance + trust passed); inverse in hello.machine.revert.rfn
-
-line 49, before:  RESTART never,
-line 49, after:   RESTART always,</pre></div></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers the person</b></div><pre><span class="ln" style="--i:0">admitted: hello.RESTART never -&gt; always [trusted] (structural + constraint + derivation + governance + trust passed); inverse in hello.machine.revert.rfn</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">line 49, before:  RESTART never,</span>
+<span class="ln" style="--i:0">line 49, after:   RESTART always,</span></pre></div></figure>
 </div></section>
 <section id="inverse"><div class="wrap prose">
 <h2>The way back is written first</h2>
 <p>Before the change landed, the gate wrote its inverse, a refinement like the other. Going back is one step, with its own author and its own reason.</p>
-<figure class="listing"><div class="answer"><div class="cap"><b>The inverse</b></div><pre>DEFINE REFINE revert_of_keep_hello_alive AS (
-  TARGET "hello.RESTART", KIND knob,
-  FROM "always", TO "never",
-  AUTHOR "mansour", POSTURE trusted,
-  REASON "the inverse of keep_hello_alive, computed before it landed"
-) RATIONALE "A revert is its own event; nothing is erased"</pre></div></figure>
+<figure class="listing"><div class="answer"><div class="cap"><b>The inverse</b></div><pre><span class="ln" style="--i:0">DEFINE REFINE revert_of_keep_hello_alive AS (</span>
+<span class="ln" style="--i:2">  TARGET "hello.RESTART", KIND knob,</span>
+<span class="ln" style="--i:2">  FROM "always", TO "never",</span>
+<span class="ln" style="--i:2">  AUTHOR "mansour", POSTURE trusted,</span>
+<span class="ln" style="--i:2">  REASON "the inverse of keep_hello_alive, computed before it landed"</span>
+<span class="ln" style="--i:0">) RATIONALE "A revert is its own event; nothing is erased"</span></pre></div></figure>
 </div></section>
 <section id="team"><div class="wrap prose">
 <h2>What it changes for a team</h2>

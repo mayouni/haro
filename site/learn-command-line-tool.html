@@ -27,45 +27,45 @@
 <section id="tool"><div class="wrap prose">
 <h2>The tool</h2>
 <p>This tool counts the words of a file, and refuses to guess.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> words.haro</figcaption><pre>func Words(ptText)
-    iCount = 0
-    bInside = false
-    for tLetter in ptText
-        if IsSpace(tLetter)
-            bInside = false
-        elseif not bInside
-            bInside = true
-            iCount++
-        end
-    end
-    return iCount
-end
-
-if Len(SysArgv) != 3
-    print "usage: haro words.haro &lt;file&gt;"
-    Shutdown(2)
-end
-tPath = SysArgv[3]
-if not FExists(tPath)
-    print "no file named " + tPath
-    Shutdown(1)
-end
-print Words(Read(tPath))</pre></figure>
-<figure class="listing"><figcaption class="cap"><b>A file</b> poem.txt</figcaption><pre>the river the bridge
-the city</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> words.haro</figcaption><pre><span class="ln" style="--i:0">func Words(ptText)</span>
+<span class="ln" style="--i:4">    iCount = 0</span>
+<span class="ln" style="--i:4">    bInside = false</span>
+<span class="ln" style="--i:4">    for tLetter in ptText</span>
+<span class="ln" style="--i:8">        if IsSpace(tLetter)</span>
+<span class="ln" style="--i:12">            bInside = false</span>
+<span class="ln" style="--i:8">        elseif not bInside</span>
+<span class="ln" style="--i:12">            bInside = true</span>
+<span class="ln" style="--i:12">            iCount++</span>
+<span class="ln" style="--i:8">        end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return iCount</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">if Len(SysArgv) != 3</span>
+<span class="ln" style="--i:4">    print "usage: haro words.haro &lt;file&gt;"</span>
+<span class="ln" style="--i:4">    Shutdown(2)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">tPath = SysArgv[3]</span>
+<span class="ln" style="--i:0">if not FExists(tPath)</span>
+<span class="ln" style="--i:4">    print "no file named " + tPath</span>
+<span class="ln" style="--i:4">    Shutdown(1)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print Words(Read(tPath))</span></pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> poem.txt</figcaption><pre><span class="ln" style="--i:0">the river the bridge</span>
+<span class="ln" style="--i:0">the city</span></pre></figure>
 </div></section>
 <section id="use"><div class="wrap prose">
 <h2>Use it</h2>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro words.haro poem.txt</b>
-6
-<b>$ haro words.haro absent.txt</b>
-no file named absent.txt
-<b>$ echo $?</b>
-1
-<b>$ haro words.haro</b>
-usage: haro words.haro &lt;file&gt;
-<b>$ echo $?</b>
-2</pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro words.haro poem.txt</b></span>
+<span class="ln" style="--i:0">6</span>
+<span class="ln" style="--i:0"><b>$ haro words.haro absent.txt</b></span>
+<span class="ln" style="--i:0">no file named absent.txt</span>
+<span class="ln" style="--i:0"><b>$ echo $?</b></span>
+<span class="ln" style="--i:0">1</span>
+<span class="ln" style="--i:0"><b>$ haro words.haro</b></span>
+<span class="ln" style="--i:0">usage: haro words.haro &lt;file&gt;</span>
+<span class="ln" style="--i:0"><b>$ echo $?</b></span>
+<span class="ln" style="--i:0">2</span></pre></figure>
 <p>A script reads the ending: 0 when the tool did its work, 1 when the file is missing, 2 when it was called wrongly. <a href="cli.html">The command line</a> shows how the same tool takes its place in a pipeline.</p>
 </div></section>
 <section id="everywhere"><div class="wrap prose">

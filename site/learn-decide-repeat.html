@@ -26,61 +26,61 @@
 <div class="page-head"><div class="wrap"><div><span class="kicker">Tutorial 8 of 22, the forms</span><h1>Decide and repeat</h1><p class="lede">You write programs that choose with if and switch, and repeat with for and while.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
 <section id="choose"><div class="wrap prose">
 <h2>Choose</h2>
-<figure class="listing"><pre>func Greeting(piHour)
-    if piHour &lt; 12
-        return "good morning"
-    elseif piHour &lt; 18
-        return "good afternoon"
-    end
-    return "good evening"
-end
-
-print Greeting(9)
-print Greeting(15)
-print Greeting(21)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/choose">Open it in the workbench</a></div><pre>good morning
-good afternoon
-good evening</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Greeting(piHour)</span>
+<span class="ln" style="--i:4">    if piHour &lt; 12</span>
+<span class="ln" style="--i:8">        return "good morning"</span>
+<span class="ln" style="--i:4">    elseif piHour &lt; 18</span>
+<span class="ln" style="--i:8">        return "good afternoon"</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return "good evening"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Greeting(9)</span>
+<span class="ln" style="--i:0">print Greeting(15)</span>
+<span class="ln" style="--i:0">print Greeting(21)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/choose">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">good morning</span>
+<span class="ln" style="--i:0">good afternoon</span>
+<span class="ln" style="--i:0">good evening</span></pre></div></figure>
 <p><code>switch</code> compares one value with several.</p>
-<figure class="listing"><pre>func Season(piMonth)
-    switch piMonth
-    case 12, 1, 2
-        return "cool and dry"
-    case 3, 4, 5
-        return "hot"
-    case 6, 7, 8, 9
-        return "rains"
-    else
-        return "harvest"
-    end
-end
-
-print Season(1)
-print Season(8)
-print Season(10)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/switch">Open it in the workbench</a></div><pre>cool and dry
-rains
-harvest</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Season(piMonth)</span>
+<span class="ln" style="--i:4">    switch piMonth</span>
+<span class="ln" style="--i:4">    case 12, 1, 2</span>
+<span class="ln" style="--i:8">        return "cool and dry"</span>
+<span class="ln" style="--i:4">    case 3, 4, 5</span>
+<span class="ln" style="--i:8">        return "hot"</span>
+<span class="ln" style="--i:4">    case 6, 7, 8, 9</span>
+<span class="ln" style="--i:8">        return "rains"</span>
+<span class="ln" style="--i:4">    else</span>
+<span class="ln" style="--i:8">        return "harvest"</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Season(1)</span>
+<span class="ln" style="--i:0">print Season(8)</span>
+<span class="ln" style="--i:0">print Season(10)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/switch">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">cool and dry</span>
+<span class="ln" style="--i:0">rains</span>
+<span class="ln" style="--i:0">harvest</span></pre></div></figure>
 </div></section>
 <section id="repeat"><div class="wrap prose">
 <h2>Repeat</h2>
 <p><code>for</code> takes the elements of a vector, or counts.</p>
-<figure class="listing"><pre>for tDay in ["mon", "tue"]
-    print tDay
-end
-for iCount = 10 to 1 step -4
-    print iCount
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/for">Open it in the workbench</a></div><pre>mon
-tue
-10
-6
-2</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">for tDay in ["mon", "tue"]</span>
+<span class="ln" style="--i:4">    print tDay</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">for iCount = 10 to 1 step -4</span>
+<span class="ln" style="--i:4">    print iCount</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/for">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">mon</span>
+<span class="ln" style="--i:0">tue</span>
+<span class="ln" style="--i:0">10</span>
+<span class="ln" style="--i:0">6</span>
+<span class="ln" style="--i:0">2</span></pre></div></figure>
 <p><code>while</code> repeats as long as a question answers <code>true</code>. <code>exit</code> leaves the loop, and <code>loop</code> goes to its next turn.</p>
-<figure class="listing"><pre>dSaved = 100.00
-iYears = 0
-while dSaved &lt; 200.00
-    dSaved = Round(dSaved * 1.07, 2)
-    iYears++
-end
-print String(iYears) + " years: " + String(dSaved)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/while">Open it in the workbench</a></div><pre>11 years: 210.50</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">dSaved = 100.00</span>
+<span class="ln" style="--i:0">iYears = 0</span>
+<span class="ln" style="--i:0">while dSaved &lt; 200.00</span>
+<span class="ln" style="--i:4">    dSaved = Round(dSaved * 1.07, 2)</span>
+<span class="ln" style="--i:4">    iYears++</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print String(iYears) + " years: " + String(dSaved)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-decide-repeat/while">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">11 years: 210.50</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

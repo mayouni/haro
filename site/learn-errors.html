@@ -27,48 +27,48 @@
 <section id="raise"><div class="wrap prose">
 <h2>Say no early</h2>
 <p>A function that is given something it cannot use says so at once, in words its caller understands.</p>
-<figure class="listing"><pre>func Withdraw(pdBalance, pdAmount)
-    if pdAmount &gt; pdBalance
-        Raise("the account holds " + String(pdBalance))
-    end
-    return pdBalance - pdAmount
-end
-
-try
-    print Withdraw(50.00, 20.00)
-    print Withdraw(50.00, 80.00)
-catch eRefusal
-    print "refused: " + eRefusal.Message()
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-errors/raise">Open it in the workbench</a></div><pre>30.00
-refused: the account holds 50.00</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Withdraw(pdBalance, pdAmount)</span>
+<span class="ln" style="--i:4">    if pdAmount &gt; pdBalance</span>
+<span class="ln" style="--i:8">        Raise("the account holds " + String(pdBalance))</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return pdBalance - pdAmount</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">try</span>
+<span class="ln" style="--i:4">    print Withdraw(50.00, 20.00)</span>
+<span class="ln" style="--i:4">    print Withdraw(50.00, 80.00)</span>
+<span class="ln" style="--i:0">catch eRefusal</span>
+<span class="ln" style="--i:4">    print "refused: " + eRefusal.Message()</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-errors/raise">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">30.00</span>
+<span class="ln" style="--i:0">refused: the account holds 50.00</span></pre></div></figure>
 </div></section>
 <section id="finally"><div class="wrap prose">
 <h2>Finish, whatever happens</h2>
 <p><code>finally</code> runs on every way out: the end, a <code>return</code>, or an error on its way to a caller.</p>
-<figure class="listing"><pre>func Count(ptPath)
-    Write(ptPath, "one" + nl + "two")
-    try
-        return Len(Str2List(Read(ptPath)))
-    finally
-        Remove(ptPath)
-    end
-end
-
-print Count("notes.txt")
-print FExists("notes.txt")</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-errors/finally">Open it in the workbench</a></div><pre>2
-false</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Count(ptPath)</span>
+<span class="ln" style="--i:4">    Write(ptPath, "one" + nl + "two")</span>
+<span class="ln" style="--i:4">    try</span>
+<span class="ln" style="--i:8">        return Len(Str2List(Read(ptPath)))</span>
+<span class="ln" style="--i:4">    finally</span>
+<span class="ln" style="--i:8">        Remove(ptPath)</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Count("notes.txt")</span>
+<span class="ln" style="--i:0">print FExists("notes.txt")</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-errors/finally">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">2</span>
+<span class="ln" style="--i:0">false</span></pre></div></figure>
 </div></section>
 <section id="codes"><div class="wrap prose">
 <h2>Haro's codes, and yours</h2>
 <p><code>Code()</code> answers the code of a refusal of Haro's own, so a program tells a wrong number from a wrong type.</p>
-<figure class="listing"><pre>for tGiven in ["12", "twelve"]
-    try
-        print 100 / Integer(tGiven)
-    catch eRefusal
-        print tGiven + " -&gt; " + eRefusal.Code()
-    end
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-errors/codes">Open it in the workbench</a></div><pre>12 -&gt; DECIMAL_INEXACT
-twelve -&gt; R41</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">for tGiven in ["12", "twelve"]</span>
+<span class="ln" style="--i:4">    try</span>
+<span class="ln" style="--i:8">        print 100 / Integer(tGiven)</span>
+<span class="ln" style="--i:4">    catch eRefusal</span>
+<span class="ln" style="--i:8">        print tGiven + " -&gt; " + eRefusal.Code()</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-errors/codes">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">12 -&gt; DECIMAL_INEXACT</span>
+<span class="ln" style="--i:0">twelve -&gt; R41</span></pre></div></figure>
 <p><code>100 / 12</code> has no exact decimal, and <code>twelve</code> holds no number: two causes, two codes.</p>
 </div></section>
 <section id="try"><div class="wrap prose">

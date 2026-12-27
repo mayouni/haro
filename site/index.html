@@ -84,44 +84,44 @@
 <h2>A language, a sentence, a verdict</h2>
 <p>This file declares a small language for one decision of a business: who may approve a refund. Each part of it ends with its reason, because Haro asks every declaration to say why it exists.</p>
 <figure class="listing"><figcaption class="cap"><b>The declaration</b> refunds.haro</figcaption>
-<pre>DEFINE LANGUAGE refunds AS (
-  VERSION "1.0", GRAMMAR "1.0",
-  COURT "refunds_cases.json",
-  EXTENSION ".refund"
-) RATIONALE "Who may approve a refund, declared first"
-
-DEFINE MENU approvers AS (
-  WORDS [manager, director],
-  MESSAGE "A refund is approved by a manager or a director",
-  CODE "UNKNOWN_APPROVER"
-) RATIONALE "The two roles that may approve a refund"
-
-DEFINE DECLARATION refund AS (
-  VERB "REFUND",
-  SEATS [approver: approvers, note: text?]
-) RATIONALE "A refund and the role that approves it"</pre></figure>
+<pre><span class="ln" style="--i:0">DEFINE LANGUAGE refunds AS (</span>
+<span class="ln" style="--i:2">  VERSION "1.0", GRAMMAR "1.0",</span>
+<span class="ln" style="--i:2">  COURT "refunds_cases.json",</span>
+<span class="ln" style="--i:2">  EXTENSION ".refund"</span>
+<span class="ln" style="--i:0">) RATIONALE "Who may approve a refund, declared first"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE MENU approvers AS (</span>
+<span class="ln" style="--i:2">  WORDS [manager, director],</span>
+<span class="ln" style="--i:2">  MESSAGE "A refund is approved by a manager or a director",</span>
+<span class="ln" style="--i:2">  CODE "UNKNOWN_APPROVER"</span>
+<span class="ln" style="--i:0">) RATIONALE "The two roles that may approve a refund"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE DECLARATION refund AS (</span>
+<span class="ln" style="--i:2">  VERB "REFUND",</span>
+<span class="ln" style="--i:2">  SEATS [approver: approvers, note: text?]</span>
+<span class="ln" style="--i:0">) RATIONALE "A refund and the role that approves it"</span></pre></figure>
 <p>A program loads the declaration and gives the court two sentences. The second names a role the language does not have.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>The program</b> judge.haro</figcaption>
-<pre>load "refunds.haro"
-
-tSmall = 'DEFINE REFUND small AS (APPROVER manager)' +
-    ' RATIONALE "under 100"'
-sRule = refunds.Judge(tSmall)
-print sRule
-
-tLarge = 'DEFINE REFUND large AS (APPROVER intern)' +
-    ' RATIONALE "over 100"'
-try
-    sRule = refunds.Judge(tLarge)
-catch e
-    print e.Code()
-    print e.Message()
-end</pre></figure>
+<pre><span class="ln" style="--i:0">load "refunds.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">tSmall = 'DEFINE REFUND small AS (APPROVER manager)' +</span>
+<span class="ln" style="--i:4">    ' RATIONALE "under 100"'</span>
+<span class="ln" style="--i:0">sRule = refunds.Judge(tSmall)</span>
+<span class="ln" style="--i:0">print sRule</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">tLarge = 'DEFINE REFUND large AS (APPROVER intern)' +</span>
+<span class="ln" style="--i:4">    ' RATIONALE "over 100"'</span>
+<span class="ln" style="--i:0">try</span>
+<span class="ln" style="--i:4">    sRule = refunds.Judge(tLarge)</span>
+<span class="ln" style="--i:0">catch e</span>
+<span class="ln" style="--i:4">    print e.Code()</span>
+<span class="ln" style="--i:4">    print e.Message()</span>
+<span class="ln" style="--i:0">end</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"
-UNKNOWN_APPROVER
-Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</pre></div></figure>
+<pre><span class="ln" style="--i:0">DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"</span>
+<span class="ln" style="--i:0">UNKNOWN_APPROVER</span>
+<span class="ln" style="--i:0">Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</span></pre></div></figure>
 </div>
 <p class="note">Run on Haro 0.102. Every program on this site is run by the site's build, and its answer is copied from that run.</p>
 </div></section>
@@ -165,7 +165,7 @@ Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 
 </div></section>
 
 <section id="beside"><div class="wrap prose">
-<span class="kicker">Side by side</span>
+<span class="kicker">By example</span>
 <h2>The same task, in Haro and in the languages you know</h2>
 <p>Money that adds up, a form that says what it holds, a slip that is named before the program runs, a path that stays in its folder. Eight everyday situations are written in Haro and in Python or JavaScript, with what each one answers, and eight tasks are timed in the three.</p>
 <div class="row"><a class="btn" href="compare.html">Haro and other languages</a><a class="btn ghost" href="compare.html#speed">The measured times</a></div>

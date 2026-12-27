@@ -30,6 +30,8 @@ The checks, each of which fails the build:
   shape      one h1, a title, a description, the Softanza foot and the Softanza Radar line.
   contrast   every pair the stylesheet names in a "contrast:" line, in its light and dark colours.
   rules      the Softanza type rules the stylesheet must hold.
+  flow       programs stand one above the other, never side by side (Zayn's One Flow), and no line of a program shown is over
+             CODE_COLUMNS characters, so none is split on a desk's screen.
   web        the scripts and the shim in assets/ are the ones of vm/, byte for byte, the workbench's examples are the
              ones examples/bench/index.json names, and no line of one is longer than the editor shows.
 """
@@ -58,6 +60,13 @@ VM_SHIM = os.path.join(REPO, "vm", "vendor", "browser_wasi_shim")
 HOST_SCRIPTS = ("haro-web.js", "haro-worker.js", "haro-app.js")
 # the columns the workbench's editor shows on a desk's screen before it folds a line (assets/haro.css, .bench-hl)
 BENCH_COLUMNS = 60
+# the longest line of a program on a page: a code line is never split (Zayn's corpus Z320), and the page shows about a hundred
+CODE_COLUMNS = 72
+# (page, a text the line holds, why it stands as it was written): its long lines hang under their own indentation
+KEPT_LINES = [
+    ("agents.html", "Percent(rInvoice.dAmount", "The file is shown as Claude Code wrote it."),
+    ("runs.html", "", "The machine's file is the one that was booted, and the console's lines are what that machine printed."),
+]
 sys.path.insert(0, os.path.join(REPO, "engine"))
 sys.path.insert(0, HERE)
 import build_web
@@ -581,7 +590,25 @@ FINDER = """<section class="finder"><div class="wrap prose">
 """
 
 
+def laid_out(page_html):
+    """Each line of a program in an element of its own, so that a line too long for a narrow screen hangs under its own indentation, two
+    columns further, and never comes back at the block's edge (Zayn's K27). The line keeps its spaces: copied code is the code."""
+    def block(m):
+        lines = m.group(2).split("\n")
+        out = []
+        for line in lines:
+            plain = html.unescape(re.sub(r"<[^>]+>", "", line)).expandtabs(4)
+            indent = len(plain) - len(plain.lstrip(" "))
+            out.append('<span class="ln" style="--i:%d">%s</span>' % (indent, line))
+        return m.group(1) + "\n".join(out) + "</pre>"
+    return re.sub(r"(?s)(<pre>)(.*?)</pre>", block, page_html)
+
+
 def layout(meta, body, year):
+    return laid_out(whole_page(meta, body, year))
+
+
+def whole_page(meta, body, year):
     here = meta.get("nav")
     nav = ""
     for key, label, target in MENU:
@@ -760,6 +787,15 @@ def check(pages, problems):
                          ("text-decoration:underline", "a link underlined in a sentence")):
         if needle not in css:
             problems.append("rules: the stylesheet lacks %s" % what)
+    # flow: one program under the other, each on the whole width, and no line of one too long for it
+    for rule in re.findall(r"\.pair[^{},]*\{[^}]*\}", css):
+        if "grid" in rule or "flex" in rule or "float" in rule:
+            problems.append("flow: the stylesheet sets programs side by side: " + rule[:90])
+    for name, text in sorted(pages.items()):
+        for block in re.findall(r"(?s)<figure class=\"listing\">(?:<figcaption.*?</figcaption>)?\s*<pre>(.*?)</pre>", text):
+            for line in html.unescape(re.sub(r"<[^>]+>", "", block)).split("\n"):
+                if len(line.expandtabs(4)) > CODE_COLUMNS and not any(name == p and held in line for p, held, _ in KEPT_LINES):
+                    problems.append("flow %s: a line of %d characters, over %d: %s" % (name, len(line.expandtabs(4)), CODE_COLUMNS, line.strip()[:60]))
     for size in re.findall(r"font-size:(\d+)px", css):
         if int(size) < 13:
             problems.append("rules: a text of %s px" % size)

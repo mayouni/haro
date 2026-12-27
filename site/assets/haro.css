@@ -192,7 +192,7 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 @media (max-width:900px){.patches,.patches.two{grid-template-columns:1fr}}
 
 /* a program, and what Haro answers */
-.listing{margin-top:28px;border:2px solid var(--outline);border-radius:14px;overflow:hidden;background:var(--code);max-width:none}
+.listing{margin:28px 0 0;border:2px solid var(--outline);border-radius:14px;overflow:hidden;background:var(--code);max-width:none}
 .listing+.listing{margin-top:18px}
 .listing figcaption,.listing .cap{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:var(--label);letter-spacing:.06em;color:var(--code-dim);padding:12px 20px 0}
 .listing .cap b{color:var(--code-ink);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
@@ -201,10 +201,13 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 .listing .answer .cap{color:#5a4a2c}
 .listing .answer .cap b{color:#17140f}
 .listing .answer pre{color:#17140f;white-space:pre-wrap;overflow-wrap:anywhere}
-.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px;max-width:none;align-items:start}
+/* programs that are read together stand one above the other, each on the whole width (Zayn's One Flow, K26; the Principal, 2026-12-28:
+   "Put them vertically to let each part of code confortably dispalyed on all the available width") */
+.pair{margin-top:28px;max-width:none}
+/* the line break stands between two lines, outside both, so a copied program holds its own line breaks and no more */
+.listing .ln{display:inline-block;width:100%;box-sizing:border-box;vertical-align:top;padding-left:calc((var(--i) + 2)*1ch);text-indent:calc((var(--i) + 2)*-1ch)}
 .pair .listing{margin:0}
-.pair>div>.listing+.listing{margin-top:18px}
-@media (max-width:900px){.pair{grid-template-columns:1fr}}
+.pair .listing+.listing,.pair>*+*{margin-top:18px}
 
 .listing .cap .open{margin-left:auto;color:#0e5a6b;font-weight:600;text-decoration:underline;letter-spacing:.02em}
 .session pre b{color:#f3d28a;font-weight:600}

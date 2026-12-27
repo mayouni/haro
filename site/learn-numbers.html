@@ -26,42 +26,42 @@
 <div class="page-head"><div class="wrap"><div><span class="kicker">Tutorial 5 of 22, an opinionated design</span><h1>Numbers that add up</h1><p class="lede">You use exact decimals for money, round when you choose to, and know when a float is the right tool.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
 <section id="exact"><div class="wrap prose">
 <h2>A price is exact</h2>
-<figure class="listing"><pre>print 0.1 + 0.2
-print 19.99 * 3
-print 7 / 2</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/exact">Open it in the workbench</a></div><pre>0.3
-59.97
-3.5</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">print 0.1 + 0.2</span>
+<span class="ln" style="--i:0">print 19.99 * 3</span>
+<span class="ln" style="--i:0">print 7 / 2</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/exact">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">0.3</span>
+<span class="ln" style="--i:0">59.97</span>
+<span class="ln" style="--i:0">3.5</span></pre></div></figure>
 <p>A number with a point is an exact decimal: what you write is what is held. The computer's usual numbers, called floats, hold <code>0.1</code> as a near value, and small differences add up in a long column.</p>
 </div></section>
 <section id="rounding"><div class="wrap prose">
 <h2>You choose the rounding</h2>
 <p>Ten shared among three has no exact answer. Haro asks you for the number of places.</p>
-<figure class="listing"><pre>dBill = 100.00
-dEach = Divide(dBill, 3, 2)
-print "each pays  " + String(dEach)
-print "left over  " + String(dBill - dEach * 3)
-print "written    " + Text(1234.5, 2)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/rounding">Open it in the workbench</a></div><pre>each pays  33.33
-left over  0.01
-written    1234.50</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">dBill = 100.00</span>
+<span class="ln" style="--i:0">dEach = Divide(dBill, 3, 2)</span>
+<span class="ln" style="--i:0">print "each pays  " + String(dEach)</span>
+<span class="ln" style="--i:0">print "left over  " + String(dBill - dEach * 3)</span>
+<span class="ln" style="--i:0">print "written    " + Text(1234.5, 2)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/rounding">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">each pays  33.33</span>
+<span class="ln" style="--i:0">left over  0.01</span>
+<span class="ln" style="--i:0">written    1234.50</span></pre></div></figure>
 <p>The cent that is left over is visible, so a program can give it to someone.</p>
 </div></section>
 <section id="large"><div class="wrap prose">
 <h2>Large integers</h2>
 <p>An integer is exact to 64 bits, which is more than nine billion billions. A sum past that is refused by name, and never wraps into a wrong number.</p>
-<figure class="listing"><pre>iMany = 9000000000000000000
-print iMany + 1
-print iMany + iMany</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/large">Open it in the workbench</a></div><pre>9000000000000000001
-
-Line 3 Error (INTEGER_OVERFLOW) : integer + integer leaves 64 bits
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iMany = 9000000000000000000</span>
+<span class="ln" style="--i:0">print iMany + 1</span>
+<span class="ln" style="--i:0">print iMany + iMany</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/large">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">9000000000000000001</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">Line 3 Error (INTEGER_OVERFLOW) : integer + integer leaves 64 bits</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 </div></section>
 <section id="floats"><div class="wrap prose">
 <h2>A float, for measures</h2>
 <p>For physics, statistics and graphics, a float is the right tool. It ends with <code>f</code>, and it stays apart from the other numbers.</p>
-<figure class="listing"><pre>fAngle = 0.5f
-print Sin(fAngle)
-print Near(0.1f + 0.2f, 0.3f, 0.0001f)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/floats">Open it in the workbench</a></div><pre>0.479425538604203
-true</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">fAngle = 0.5f</span>
+<span class="ln" style="--i:0">print Sin(fAngle)</span>
+<span class="ln" style="--i:0">print Near(0.1f + 0.2f, 0.3f, 0.0001f)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-numbers/floats">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">0.479425538604203</span>
+<span class="ln" style="--i:0">true</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Haro and other languages: the same task, side by side</title>
+<title>Haro and other languages: the same task in each</title>
 <meta name="description" content="Eight everyday situations, written in Haro and in Python or JavaScript, with what each one answers. Then the time eight tasks take, and where one Haro program runs.">
-<meta property="og:title" content="Haro and other languages: the same task, side by side">
+<meta property="og:title" content="Haro and other languages: the same task in each">
 <meta property="og:description" content="Eight everyday situations, written in Haro and in Python or JavaScript, with what each one answers. Then the time eight tasks take, and where one Haro program runs.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/img/mark-small.svg" type="image/svg+xml">
@@ -23,7 +23,7 @@
 </div></header>
 <div class="strip" aria-hidden="true"></div>
 <main id="main">
-<div class="page-head"><div class="wrap"><div><span class="kicker">Haro and other languages</span><h1>The same task, side by side</h1><p class="lede">Every program on this page is run as it stands, and its answer is copied from that run. The situations are ordinary: money, a form, a missing value, a slip of the keyboard, a path from outside.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
+<div class="page-head"><div class="wrap"><div><span class="kicker">Haro and other languages</span><h1>The same task, in each language</h1><p class="lede">Every program on this page is run as it stands, and its answer is copied from that run. The situations are ordinary: money, a form, a missing value, a slip of the keyboard, a path from outside.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
 <section id="how"><div class="wrap prose">
 <span class="kicker">How to read this page</span>
 <h2>Small differences, large consequences</h2>
@@ -35,19 +35,19 @@
 <span class="kicker">Money</span>
 <h2>Ten times ten cents</h2>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>total = 0
-for coin in range(10):
-    total += 0.1
-print(total)
-print(total == 1)</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>0.9999999999999999
-False</pre></div></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>dTotal = 0.0
-for iCoin = 1 to 10
-    dTotal += 0.1
-end
-print dTotal
-print dTotal = 1</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>1.0
-true</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre><span class="ln" style="--i:0">total = 0</span>
+<span class="ln" style="--i:0">for coin in range(10):</span>
+<span class="ln" style="--i:4">    total += 0.1</span>
+<span class="ln" style="--i:0">print(total)</span>
+<span class="ln" style="--i:0">print(total == 1)</span></pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre><span class="ln" style="--i:0">0.9999999999999999</span>
+<span class="ln" style="--i:0">False</span></pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre><span class="ln" style="--i:0">dTotal = 0.0</span>
+<span class="ln" style="--i:0">for iCoin = 1 to 10</span>
+<span class="ln" style="--i:4">    dTotal += 0.1</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print dTotal</span>
+<span class="ln" style="--i:0">print dTotal = 1</span></pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre><span class="ln" style="--i:0">1.0</span>
+<span class="ln" style="--i:0">true</span></pre></div></figure>
 </div>
 <p>In Haro a number written with a point is an exact decimal. The total of an invoice, of a payroll or of a year is the total, with no library to remember. Floats are there too, for science and graphics, written with an <code>f</code>.</p>
 </div></section>
@@ -56,15 +56,15 @@ true</pre></div></figure>
 <span class="kicker">A form</span>
 <h2>Twelve guests, and one hundred and twenty-two chairs</h2>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>JavaScript</b></figcaption><pre>// the number of guests, as a form sends it
-const guests = "12";
-console.log("chairs: " + (guests + 2));
-console.log("plates: " + guests * 2);</pre><div class="answer"><div class="cap"><b>JavaScript answers</b></div><pre>chairs: 122
-plates: 24</pre></div></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre># the number of guests, as a form sends it
-tGuests = "12"
-print "chairs: " + String(tGuests + 2)</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>Line 3 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)
-in file types.haro</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>JavaScript</b></figcaption><pre><span class="ln" style="--i:0">// the number of guests, as a form sends it</span>
+<span class="ln" style="--i:0">const guests = "12";</span>
+<span class="ln" style="--i:0">console.log("chairs: " + (guests + 2));</span>
+<span class="ln" style="--i:0">console.log("plates: " + guests * 2);</span></pre><div class="answer"><div class="cap"><b>JavaScript answers</b></div><pre><span class="ln" style="--i:0">chairs: 122</span>
+<span class="ln" style="--i:0">plates: 24</span></pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre><span class="ln" style="--i:0"># the number of guests, as a form sends it</span>
+<span class="ln" style="--i:0">tGuests = "12"</span>
+<span class="ln" style="--i:0">print "chairs: " + String(tGuests + 2)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre><span class="ln" style="--i:0">Line 3 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)</span>
+<span class="ln" style="--i:0">in file types.haro</span></pre></div></figure>
 </div>
 <p>What a form sends is a text. In Haro a value changes type only when the program asks, and the refusal says how to ask: <code>Integer(tGuests) + 2</code>. An AI agent reads that line and corrects its program at once.</p>
 </div></section>
@@ -73,15 +73,15 @@ in file types.haro</pre></div></figure>
 <span class="kicker">A missing value</span>
 <h2>The shelf that nobody counted</h2>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>JavaScript</b></figcaption><pre>const stock = { pen: 40, ink: 3 };
-const left = stock.paper - 5;
-console.log("paper left: " + left);
-console.log(left &lt; 0 ? "order some" : "all is well");</pre><div class="answer"><div class="cap"><b>JavaScript answers</b></div><pre>paper left: NaN
-all is well</pre></div></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>mStock = ["pen": 40, "ink": 3]
-iLeft = mStock["paper"] - 5
-print "paper left: " + String(iLeft)</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>Line 2 Haro refused this statement (a map's read may find nothing -- resolve it where it lands: x = E else D; written `mStock["paper"]`, line 2 of absent.haro) and did not compile it -- running past it would give a wrong answer
-in file absent.haro</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>JavaScript</b></figcaption><pre><span class="ln" style="--i:0">const stock = { pen: 40, ink: 3 };</span>
+<span class="ln" style="--i:0">const left = stock.paper - 5;</span>
+<span class="ln" style="--i:0">console.log("paper left: " + left);</span>
+<span class="ln" style="--i:0">console.log(left &lt; 0 ? "order some" : "all is well");</span></pre><div class="answer"><div class="cap"><b>JavaScript answers</b></div><pre><span class="ln" style="--i:0">paper left: NaN</span>
+<span class="ln" style="--i:0">all is well</span></pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre><span class="ln" style="--i:0">mStock = ["pen": 40, "ink": 3]</span>
+<span class="ln" style="--i:0">iLeft = mStock["paper"] - 5</span>
+<span class="ln" style="--i:0">print "paper left: " + String(iLeft)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre><span class="ln" style="--i:0">Line 2 Haro refused this statement (a map's read may find nothing -- resolve it where it lands: x = E else D; written `mStock["paper"]`, line 2 of absent.haro) and did not compile it -- running past it would give a wrong answer</span>
+<span class="ln" style="--i:0">in file absent.haro</span></pre></div></figure>
 </div>
 <p>The shop has no paper, and the first program says that all is well. Haro stops while the program is read: a map may lack the key, so the line must say what stands then, as in <code>mStock["paper"] else 0</code>.</p>
 </div></section>
@@ -90,22 +90,22 @@ in file absent.haro</pre></div></figure>
 <span class="kicker">A slip of the keyboard</span>
 <h2>Thirty boxes ordered, three delivered</h2>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>class Order:
-    def __init__(self, client, quantity):
-        self.client = client
-        self.quantity = quantity
-
-order = Order("ada", 3)
-order.quantty = 30
-print(order.client, "gets", order.quantity)</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>ada gets 3</pre></div></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>record Order
-    tClient
-    iQuantity
-end
-
-rOrder = Order("ada", 3)
-rOrder.iQuantty = 30</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>Line 7 Error (NO_FIELD) : `Order` has no field `iQuantty` -- did you mean iQuantity
-in file slip.haro</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre><span class="ln" style="--i:0">class Order:</span>
+<span class="ln" style="--i:4">    def __init__(self, client, quantity):</span>
+<span class="ln" style="--i:8">        self.client = client</span>
+<span class="ln" style="--i:8">        self.quantity = quantity</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">order = Order("ada", 3)</span>
+<span class="ln" style="--i:0">order.quantty = 30</span>
+<span class="ln" style="--i:0">print(order.client, "gets", order.quantity)</span></pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre><span class="ln" style="--i:0">ada gets 3</span></pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre><span class="ln" style="--i:0">record Order</span>
+<span class="ln" style="--i:4">    tClient</span>
+<span class="ln" style="--i:4">    iQuantity</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">rOrder = Order("ada", 3)</span>
+<span class="ln" style="--i:0">rOrder.iQuantty = 30</span></pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre><span class="ln" style="--i:0">Line 7 Error (NO_FIELD) : `Order` has no field `iQuantty` -- did you mean iQuantity</span>
+<span class="ln" style="--i:0">in file slip.haro</span></pre></div></figure>
 </div>
 <p>One letter is missing in <code>quantity</code>. A record of Haro has the fields it declared, so the slip is refused, and the refusal proposes the right name.</p>
 </div></section>
@@ -114,25 +114,25 @@ in file slip.haro</pre></div></figure>
 <span class="kicker">The branch that runs tonight</span>
 <h2>A fault that waits for six o'clock</h2>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>def greeting(hour, name):
-    if hour &lt; 18:
-        return "good day " + name
-    return "good evening " + nme
-
-print(greeting(9, "ada"))</pre><div class="answer"><div class="cap"><b>Python answers, in the morning</b></div><pre>good day ada</pre></div></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>func Greeting(piHour, ptName)
-    if piHour &lt; 18
-        return "good day " + ptName
-    end
-    return "good evening " + ptname
-end
-
-print Greeting(9, "ada")</pre><div class="answer"><div class="cap"><b>haro check answers, before any run</b></div><pre>later.haro
-  5:30  error  haro/refused-form
-          one spelling per name -- declared `ptName` at line 1; written `ptname`
-          The compiler refuses this form and does not compile the statement: a run
-          stops at this line, or raises when the function that holds it is called.
-          The run gives the same line and the same words.</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre><span class="ln" style="--i:0">def greeting(hour, name):</span>
+<span class="ln" style="--i:4">    if hour &lt; 18:</span>
+<span class="ln" style="--i:8">        return "good day " + name</span>
+<span class="ln" style="--i:4">    return "good evening " + nme</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print(greeting(9, "ada"))</span></pre><div class="answer"><div class="cap"><b>Python answers, in the morning</b></div><pre><span class="ln" style="--i:0">good day ada</span></pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre><span class="ln" style="--i:0">func Greeting(piHour, ptName)</span>
+<span class="ln" style="--i:4">    if piHour &lt; 18</span>
+<span class="ln" style="--i:8">        return "good day " + ptName</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return "good evening " + ptname</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Greeting(9, "ada")</span></pre><div class="answer"><div class="cap"><b>haro check answers, before any run</b></div><pre><span class="ln" style="--i:0">later.haro</span>
+<span class="ln" style="--i:2">  5:30  error  haro/refused-form</span>
+<span class="ln" style="--i:10">          one spelling per name -- declared `ptName` at line 1; written `ptname`</span>
+<span class="ln" style="--i:10">          The compiler refuses this form and does not compile the statement: a run</span>
+<span class="ln" style="--i:10">          stops at this line, or raises when the function that holds it is called.</span>
+<span class="ln" style="--i:10">          The run gives the same line and the same words.</span></pre></div></figure>
 </div>
 <p>Both programs hold the same slip, in the line for the evening. <code>haro check</code> is part of Haro, reads the whole file, and names it before the program runs once.</p>
 </div></section>
@@ -141,23 +141,23 @@ print Greeting(9, "ada")</pre><div class="answer"><div class="cap"><b>haro check
 <span class="kicker">A path from outside</span>
 <h2>A visitor asks for the payroll</h2>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre># the name of a note, as a visitor sends it
-given = "../payroll.txt"
-with open("notes/" + given) as note:
-    print(note.read().strip())</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>the salaries of the house</pre></div></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>load "doors.haro"
-
-sDoors = doors.Judge('DEFINE ROOT notes AS (' +
-    'AT "notes", ALLOWS [read]' +
-    ') RATIONALE "What a visitor may read"')
-
-# the name of a note, as a visitor sends it
-tGiven = "../payroll.txt"
-try
-    print Read(sDoors.Place("notes", tGiven))
-catch eRefusal
-    print eRefusal.Message()
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `notes`</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre><span class="ln" style="--i:0"># the name of a note, as a visitor sends it</span>
+<span class="ln" style="--i:0">given = "../payroll.txt"</span>
+<span class="ln" style="--i:0">with open("notes/" + given) as note:</span>
+<span class="ln" style="--i:4">    print(note.read().strip())</span></pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre><span class="ln" style="--i:0">the salaries of the house</span></pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre><span class="ln" style="--i:0">load "doors.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">sDoors = doors.Judge('DEFINE ROOT notes AS (' +</span>
+<span class="ln" style="--i:4">    'AT "notes", ALLOWS [read]' +</span>
+<span class="ln" style="--i:4">    ') RATIONALE "What a visitor may read"')</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0"># the name of a note, as a visitor sends it</span>
+<span class="ln" style="--i:0">tGiven = "../payroll.txt"</span>
+<span class="ln" style="--i:0">try</span>
+<span class="ln" style="--i:4">    print Read(sDoors.Place("notes", tGiven))</span>
+<span class="ln" style="--i:0">catch eRefusal</span>
+<span class="ln" style="--i:4">    print eRefusal.Message()</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre><span class="ln" style="--i:0">Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `notes`</span></pre></div></figure>
 </div>
 <p>The Haro program declares the folder it reads, with its reason. The path is judged against that sentence, and the payroll stays closed. When an AI wrote the program, this is the difference between trusting and knowing.</p>
 </div></section>
@@ -166,16 +166,16 @@ end</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>Erro
 <span class="kicker">A command</span>
 <h2>A name that brings its own command</h2>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>import subprocess
-
-# a name, as a visitor sends it
-name = "ada &amp; echo and this ran too"
-subprocess.run("echo hello " + name, shell=True)</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>hello ada
-and this ran too</pre></div></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre># a name, as a visitor sends it
-tName = "ada &amp; echo and this ran too"
-System("echo hello " + tName)</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>Line 3 Haro refused this statement (a command line is written at the call, or is an invocation of a declared COMMAND; written `"echo hello " + tName`, line 3 of command.haro) and did not compile it -- running past it would give a wrong answer
-in file command.haro</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre><span class="ln" style="--i:0">import subprocess</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0"># a name, as a visitor sends it</span>
+<span class="ln" style="--i:0">name = "ada &amp; echo and this ran too"</span>
+<span class="ln" style="--i:0">subprocess.run("echo hello " + name, shell=True)</span></pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre><span class="ln" style="--i:0">hello ada</span>
+<span class="ln" style="--i:0">and this ran too</span></pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre><span class="ln" style="--i:0"># a name, as a visitor sends it</span>
+<span class="ln" style="--i:0">tName = "ada &amp; echo and this ran too"</span>
+<span class="ln" style="--i:0">System("echo hello " + tName)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre><span class="ln" style="--i:0">Line 3 Haro refused this statement (a command line is written at the call, or is an invocation of a declared COMMAND; written `"echo hello " + tName`, line 3 of command.haro) and did not compile it -- running past it would give a wrong answer</span>
+<span class="ln" style="--i:0">in file command.haro</span></pre></div></figure>
 </div>
 <p>The visitor's name held a second command, and the first program ran it. Haro reads a command line as something a programmer writes in full. What comes from outside travels as an argument of a declared command, with no shell in between.</p>
 </div></section>
@@ -185,81 +185,81 @@ in file command.haro</pre></div></figure>
 <h2>Who may approve a refund</h2>
 <p>A team wants a small language for one decision, so that people and AI agents write it in the same words and a program judges it. Here is what a team writes in each case to get the same verdicts.</p>
 <div class="pair">
-<figure class="listing"><figcaption class="cap"><b>Python</b> 44 lines</figcaption><pre>import re
-
-APPROVERS = ("manager", "director")
-FORM = re.compile(r'DEFINE\s+(\w+)\s+(\w+)\s+AS\s+\((.*)\)'
-                  r'\s+RATIONALE\s+"([^"]*)"\s*$')
-
-class Refused(Exception):
-    pass
-
-def judge(text):
-    match = FORM.match(text.strip())
-    if not match:
-        raise Refused("this is not a sentence")
-    verb, name, body, reason = match.groups()
-    if verb != "REFUND":
-        raise Refused("unknown verb " + verb)
-    seats = {}
-    for part in body.split(","):
-        words = part.split(None, 1)
-        if len(words) != 2:
-            raise Refused("a seat needs a value")
-        key, value = words[0].lower(), words[1].strip()
-        if key not in ("approver", "note"):
-            raise Refused("unknown seat " + key)
-        if key in seats:
-            raise Refused(key + " is given twice")
-        seats[key] = value
-    if "approver" not in seats:
-        raise Refused("the approver is missing")
-    if seats["approver"] not in APPROVERS:
-        raise Refused("a refund is approved by a manager "
-                      "or a director")
-    if not reason:
-        raise Refused("the reason is missing")
-    return seats
-
-for who in ("manager", "intern"):
-    sentence = ('DEFINE REFUND small AS (APPROVER ' + who
-                + ') RATIONALE "under 100"')
-    try:
-        judge(sentence)
-        print(who + ": accepted")
-    except Refused as why:
-        print(who + ": " + str(why))</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>manager: accepted
-intern: a refund is approved by a manager or a director</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Python</b> 44 lines</figcaption><pre><span class="ln" style="--i:0">import re</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">APPROVERS = ("manager", "director")</span>
+<span class="ln" style="--i:0">FORM = re.compile(r'DEFINE\s+(\w+)\s+(\w+)\s+AS\s+\((.*)\)'</span>
+<span class="ln" style="--i:18">                  r'\s+RATIONALE\s+"([^"]*)"\s*$')</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">class Refused(Exception):</span>
+<span class="ln" style="--i:4">    pass</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">def judge(text):</span>
+<span class="ln" style="--i:4">    match = FORM.match(text.strip())</span>
+<span class="ln" style="--i:4">    if not match:</span>
+<span class="ln" style="--i:8">        raise Refused("this is not a sentence")</span>
+<span class="ln" style="--i:4">    verb, name, body, reason = match.groups()</span>
+<span class="ln" style="--i:4">    if verb != "REFUND":</span>
+<span class="ln" style="--i:8">        raise Refused("unknown verb " + verb)</span>
+<span class="ln" style="--i:4">    seats = {}</span>
+<span class="ln" style="--i:4">    for part in body.split(","):</span>
+<span class="ln" style="--i:8">        words = part.split(None, 1)</span>
+<span class="ln" style="--i:8">        if len(words) != 2:</span>
+<span class="ln" style="--i:12">            raise Refused("a seat needs a value")</span>
+<span class="ln" style="--i:8">        key, value = words[0].lower(), words[1].strip()</span>
+<span class="ln" style="--i:8">        if key not in ("approver", "note"):</span>
+<span class="ln" style="--i:12">            raise Refused("unknown seat " + key)</span>
+<span class="ln" style="--i:8">        if key in seats:</span>
+<span class="ln" style="--i:12">            raise Refused(key + " is given twice")</span>
+<span class="ln" style="--i:8">        seats[key] = value</span>
+<span class="ln" style="--i:4">    if "approver" not in seats:</span>
+<span class="ln" style="--i:8">        raise Refused("the approver is missing")</span>
+<span class="ln" style="--i:4">    if seats["approver"] not in APPROVERS:</span>
+<span class="ln" style="--i:8">        raise Refused("a refund is approved by a manager "</span>
+<span class="ln" style="--i:22">                      "or a director")</span>
+<span class="ln" style="--i:4">    if not reason:</span>
+<span class="ln" style="--i:8">        raise Refused("the reason is missing")</span>
+<span class="ln" style="--i:4">    return seats</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">for who in ("manager", "intern"):</span>
+<span class="ln" style="--i:4">    sentence = ('DEFINE REFUND small AS (APPROVER ' + who</span>
+<span class="ln" style="--i:16">                + ') RATIONALE "under 100"')</span>
+<span class="ln" style="--i:4">    try:</span>
+<span class="ln" style="--i:8">        judge(sentence)</span>
+<span class="ln" style="--i:8">        print(who + ": accepted")</span>
+<span class="ln" style="--i:4">    except Refused as why:</span>
+<span class="ln" style="--i:8">        print(who + ": " + str(why))</span></pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre><span class="ln" style="--i:0">manager: accepted</span>
+<span class="ln" style="--i:0">intern: a refund is approved by a manager or a director</span></pre></div></figure>
 <div>
-<figure class="listing"><figcaption class="cap"><b>The declaration</b> 16 lines</figcaption><pre>DEFINE LANGUAGE refunds AS (
-  VERSION "1.0", GRAMMAR "1.0",
-  COURT "refunds_cases.json",
-  EXTENSION ".refund"
-) RATIONALE "Who may approve a refund, declared first"
-
-DEFINE MENU approvers AS (
-  WORDS [manager, director],
-  MESSAGE "A refund is approved by a manager or a director",
-  CODE "UNKNOWN_APPROVER"
-) RATIONALE "The two roles that may approve a refund"
-
-DEFINE DECLARATION refund AS (
-  VERB "REFUND",
-  SEATS [approver: approvers, note: text?]
-) RATIONALE "A refund and the role that approves it"</pre></figure>
-<figure class="listing"><figcaption class="cap"><b>Haro</b> 12 lines</figcaption><pre>load "refunds.haro"
-
-for tWho in ["manager", "intern"]
-    tText = "DEFINE REFUND small AS (APPROVER " + tWho +
-        ') RATIONALE "under 100"'
-    try
-        sRule = refunds.Judge(tText)
-        print tWho + ": accepted"
-    catch eRefusal
-        print tWho + ": " + eRefusal.Message()
-    end
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>manager: accepted
-intern: Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>The declaration</b> 16 lines</figcaption><pre><span class="ln" style="--i:0">DEFINE LANGUAGE refunds AS (</span>
+<span class="ln" style="--i:2">  VERSION "1.0", GRAMMAR "1.0",</span>
+<span class="ln" style="--i:2">  COURT "refunds_cases.json",</span>
+<span class="ln" style="--i:2">  EXTENSION ".refund"</span>
+<span class="ln" style="--i:0">) RATIONALE "Who may approve a refund, declared first"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE MENU approvers AS (</span>
+<span class="ln" style="--i:2">  WORDS [manager, director],</span>
+<span class="ln" style="--i:2">  MESSAGE "A refund is approved by a manager or a director",</span>
+<span class="ln" style="--i:2">  CODE "UNKNOWN_APPROVER"</span>
+<span class="ln" style="--i:0">) RATIONALE "The two roles that may approve a refund"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE DECLARATION refund AS (</span>
+<span class="ln" style="--i:2">  VERB "REFUND",</span>
+<span class="ln" style="--i:2">  SEATS [approver: approvers, note: text?]</span>
+<span class="ln" style="--i:0">) RATIONALE "A refund and the role that approves it"</span></pre></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b> 12 lines</figcaption><pre><span class="ln" style="--i:0">load "refunds.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">for tWho in ["manager", "intern"]</span>
+<span class="ln" style="--i:4">    tText = "DEFINE REFUND small AS (APPROVER " + tWho +</span>
+<span class="ln" style="--i:8">        ') RATIONALE "under 100"'</span>
+<span class="ln" style="--i:4">    try</span>
+<span class="ln" style="--i:8">        sRule = refunds.Judge(tText)</span>
+<span class="ln" style="--i:8">        print tWho + ": accepted"</span>
+<span class="ln" style="--i:4">    catch eRefusal</span>
+<span class="ln" style="--i:8">        print tWho + ": " + eRefusal.Message()</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre><span class="ln" style="--i:0">manager: accepted</span>
+<span class="ln" style="--i:0">intern: Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</span></pre></div></figure>
 </div>
 </div>
 <p>The declaration is read by the person who knows the rule. From it Haro makes the court, the refusals, a grammar for an AI model and a printer. Changing the rule is changing one word of that text. <a href="languages.html">Declare a language</a> goes further.</p>

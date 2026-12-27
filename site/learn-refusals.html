@@ -27,33 +27,33 @@
 <section id="wrong"><div class="wrap prose">
 <h2>A program that is wrong</h2>
 <p>This program joins a text and a number.</p>
-<figure class="listing"><pre>iGuests = 12
-print "guests: " + iGuests</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-refusals/joined">Open it in the workbench</a></div><pre>Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iGuests = 12</span>
+<span class="ln" style="--i:0">print "guests: " + iGuests</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-refusals/joined">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 <p>Haro stops, and says three things: the line, the name of the refusal, and what to write instead. In many languages this line runs, and prints something that nobody asked for. Haro prefers a clear stop to a silent surprise.</p>
 </div></section>
 <section id="corrected"><div class="wrap prose">
 <h2>The same program, corrected</h2>
-<figure class="listing"><pre>iGuests = 12
-print "guests: " + String(iGuests)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-refusals/asked">Open it in the workbench</a></div><pre>guests: 12</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iGuests = 12</span>
+<span class="ln" style="--i:0">print "guests: " + String(iGuests)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-refusals/asked">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">guests: 12</span></pre></div></figure>
 <p><code>String</code> makes a text of the number. You asked for the change, so the reader of the program sees it.</p>
 </div></section>
 <section id="caught"><div class="wrap prose">
 <h2>A refusal your program reads</h2>
 <p>A refusal is a value. A program catches it, reads its code and its words, and goes on. An AI agent does the same with the refusals of its own programs.</p>
-<figure class="listing"><pre>func Total(piGuests, piTables)
-    return piGuests / piTables
-end
-
-try
-    print Total(12, 5)
-    print Total(12, 0)
-catch eRefusal
-    print "code:  " + eRefusal.Code()
-    print "words: " + eRefusal.Message()
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-refusals/caught">Open it in the workbench</a></div><pre>2.4
-code:  R1
-words: Error (R1) : Can't divide by zero</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Total(piGuests, piTables)</span>
+<span class="ln" style="--i:4">    return piGuests / piTables</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">try</span>
+<span class="ln" style="--i:4">    print Total(12, 5)</span>
+<span class="ln" style="--i:4">    print Total(12, 0)</span>
+<span class="ln" style="--i:0">catch eRefusal</span>
+<span class="ln" style="--i:4">    print "code:  " + eRefusal.Code()</span>
+<span class="ln" style="--i:4">    print "words: " + eRefusal.Message()</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-refusals/caught">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">2.4</span>
+<span class="ln" style="--i:0">code:  R1</span>
+<span class="ln" style="--i:0">words: Error (R1) : Can't divide by zero</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

@@ -40,31 +40,31 @@
 <p>A block ends with <code>end</code>. A function is written with <code>func</code> and a method with <code>def</code>. A name carries the letter of its type: <code>tName</code> holds a text, <code>iCount</code> an integer, <code>dAmount</code> a decimal, <code>bOpen</code> a boolean. An agent has one way to write a thing, and a reader knows the type of a value from its name.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> named.haro</figcaption>
-<pre>choice Direction
-    Up
-    Down
-end
-
-func Move(piSteps = 1, pkDir of Direction = Direction.Up)
-    return Text(pkDir) + " " + String(piSteps)
-end
-
-print Move()
-print Move(Steps: 3, Dir: Direction.Down)</pre></figure>
+<pre><span class="ln" style="--i:0">choice Direction</span>
+<span class="ln" style="--i:4">    Up</span>
+<span class="ln" style="--i:4">    Down</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Move(piSteps = 1, pkDir of Direction = Direction.Up)</span>
+<span class="ln" style="--i:4">    return Text(pkDir) + " " + String(piSteps)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Move()</span>
+<span class="ln" style="--i:0">print Move(Steps: 3, Dir: Direction.Down)</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>Up 1
-Down 3</pre></div></figure>
+<pre><span class="ln" style="--i:0">Up 1</span>
+<span class="ln" style="--i:0">Down 3</span></pre></div></figure>
 </div>
 
 <h3>A value changes type only when asked</h3>
 <p>Haro refuses to join a text and a number in silence, and it names the refusal. The refusal says what to write instead, so an agent can act on it at once.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> refused.haro</figcaption>
-<pre>iCount = 3
-print "count: " + iCount</pre></figure>
+<pre><span class="ln" style="--i:0">iCount = 3</span>
+<span class="ln" style="--i:0">print "count: " + iCount</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)
-in file refused.haro</pre></div></figure>
+<pre><span class="ln" style="--i:0">Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)</span>
+<span class="ln" style="--i:0">in file refused.haro</span></pre></div></figure>
 </div>
 <p>The same program, with the change asked for, prints <code>count: 3</code>.</p>
 
@@ -72,52 +72,52 @@ in file refused.haro</pre></div></figure>
 <p>A number written with a point is an exact decimal, so money adds up: <code>0.1 + 0.2</code> is <code>0.3</code>. A division that has an exact answer gives it: <code>7 / 2</code> is <code>3.5</code>. A float is written with the letter f, as in <code>0.5f</code>, and it mixes with no other kind of number.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> exact.haro</figcaption>
-<pre>record Invoice
-    tClient
-    dAmount
-end
-
-func Total(pvInvoices)
-    dSum = 0.00
-    for rInvoice in pvInvoices
-        dSum = dSum + rInvoice.dAmount
-    end
-    return dSum
-end
-
-vInvoices = [Invoice("ada", 12.50), Invoice("lin", 7.25)]
-print Total(vInvoices)
-print 7 / 2
-print 0.1 + 0.2</pre></figure>
+<pre><span class="ln" style="--i:0">record Invoice</span>
+<span class="ln" style="--i:4">    tClient</span>
+<span class="ln" style="--i:4">    dAmount</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Total(pvInvoices)</span>
+<span class="ln" style="--i:4">    dSum = 0.00</span>
+<span class="ln" style="--i:4">    for rInvoice in pvInvoices</span>
+<span class="ln" style="--i:8">        dSum = dSum + rInvoice.dAmount</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return dSum</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">vInvoices = [Invoice("ada", 12.50), Invoice("lin", 7.25)]</span>
+<span class="ln" style="--i:0">print Total(vInvoices)</span>
+<span class="ln" style="--i:0">print 7 / 2</span>
+<span class="ln" style="--i:0">print 0.1 + 0.2</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>19.75
-3.5
-0.3</pre></div></figure>
+<pre><span class="ln" style="--i:0">19.75</span>
+<span class="ln" style="--i:0">3.5</span>
+<span class="ln" style="--i:0">0.3</span></pre></div></figure>
 </div>
 
 <h3>Absence is declared</h3>
 <p>A value that may be absent says so, and the program says what to use in its place. Reading a key of a map is such a value, and <code>else</code> gives the answer for a key the map does not hold.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> absent.haro</figcaption>
-<pre>mAges = ["ada": 36, "lin": 29]
-
-print mAges["ada"] else 0
-print mAges["eve"] else 0</pre></figure>
+<pre><span class="ln" style="--i:0">mAges = ["ada": 36, "lin": 29]</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print mAges["ada"] else 0</span>
+<span class="ln" style="--i:0">print mAges["eve"] else 0</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>36
-0</pre></div></figure>
+<pre><span class="ln" style="--i:0">36</span>
+<span class="ln" style="--i:0">0</span></pre></div></figure>
 </div>
 
 <h3>A program is checked before it runs</h3>
 <p>The command <code>haro check</code> reads a program without running it and names what the run would refuse, at its line. With <code>--facts</code> it prints one record for each function, as JSON: its lines, the functions it calls, and the first effect it has on the world outside the program. An agent reads that record in place of the whole source.</p>
 <figure class="listing"><div class="answer"><div class="cap"><b>haro check refused.haro</b></div>
-<pre>refused.haro
-  2:7  error  haro/no-coercion
-          text + integer — Error (NO_COERCION) the moment this line runs
-          In a .haro file a value changes type only when asked: String(x) makes text
-          of a number, Number(t) a number of a text. Both sides of this expression
-          show their type -- a literal, a type letter, or a call that answers one
-          type -- so the run's refusal is certain here.</pre></div></figure>
+<pre><span class="ln" style="--i:0">refused.haro</span>
+<span class="ln" style="--i:2">  2:7  error  haro/no-coercion</span>
+<span class="ln" style="--i:10">          text + integer — Error (NO_COERCION) the moment this line runs</span>
+<span class="ln" style="--i:10">          In a .haro file a value changes type only when asked: String(x) makes text</span>
+<span class="ln" style="--i:10">          of a number, Number(t) a number of a text. Both sides of this expression</span>
+<span class="ln" style="--i:10">          show their type -- a literal, a type letter, or a call that answers one</span>
+<span class="ln" style="--i:10">          type -- so the run's refusal is certain here.</span></pre></div></figure>
 
 <h3>Every effect passes a declared door</h3>
 <p>A program declares, in one sentence, the folders it may use, the network peers it may reach and the commands it may start. A path, an address or a list of arguments that arrives from outside is judged against that sentence, and what passes becomes a place, an endpoint or an invocation the program can use.</p>

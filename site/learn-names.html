@@ -27,32 +27,32 @@
 <section id="letters"><div class="wrap prose">
 <h2>One letter, one type</h2>
 <p>In Haro a name begins with the letter of its type, then a capital.</p>
-<figure class="listing"><pre>tCity = "Niamey"
-iPeople = 1400000
-dRate = 3.9
-bCapital = true
-vRivers = ["Niger"]
-print tCity + ": " + String(iPeople)
-print "a year more: " + String(iPeople * dRate / 100)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-names/letters">Open it in the workbench</a></div><pre>Niamey: 1400000
-a year more: 54600</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">tCity = "Niamey"</span>
+<span class="ln" style="--i:0">iPeople = 1400000</span>
+<span class="ln" style="--i:0">dRate = 3.9</span>
+<span class="ln" style="--i:0">bCapital = true</span>
+<span class="ln" style="--i:0">vRivers = ["Niger"]</span>
+<span class="ln" style="--i:0">print tCity + ": " + String(iPeople)</span>
+<span class="ln" style="--i:0">print "a year more: " + String(iPeople * dRate / 100)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-names/letters">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Niamey: 1400000</span>
+<span class="ln" style="--i:0">a year more: 54600</span></pre></div></figure>
 <p><code>t</code> is a text, <code>i</code> an integer, <code>d</code> an exact decimal, <code>b</code> a boolean, <code>v</code> a vector, which is a row of values. The whole list is in <a href="reference.html#names">the reference</a>.</p>
 </div></section>
 <section id="why"><div class="wrap prose">
 <h2>Why Haro insists</h2>
 <p>A person reads one line of a long program and knows the type of each value on it. An AI assistant that edits ten lines of a file it has only partly read knows the same. And Haro checks the promise: a name lettered <code>i</code> never holds a text.</p>
-<figure class="listing"><pre>iPeople = 1400000
-iPeople = "many"</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-names/promise">Open it in the workbench</a></div><pre>Line 2 Haro refused this statement (i is the letter of an integer, and this literal is a text; written `iPeople`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iPeople = 1400000</span>
+<span class="ln" style="--i:0">iPeople = "many"</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-names/promise">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Line 2 Haro refused this statement (i is the letter of an integer, and this literal is a text; written `iPeople`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 </div></section>
 <section id="parameters"><div class="wrap prose">
 <h2>The parameter's own letter</h2>
 <p>A parameter puts <code>p</code> before its letter, so a reader tells what a function received from what it made.</p>
-<figure class="listing"><pre>func Density(piPeople, pdArea)
-    dPeople = Divide(piPeople, pdArea, 1)
-    return dPeople
-end
-
-print Density(1400000, 239.0)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-names/parameters">Open it in the workbench</a></div><pre>5857.7</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Density(piPeople, pdArea)</span>
+<span class="ln" style="--i:4">    dPeople = Divide(piPeople, pdArea, 1)</span>
+<span class="ln" style="--i:4">    return dPeople</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Density(1400000, 239.0)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-names/parameters">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">5857.7</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

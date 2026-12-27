@@ -27,61 +27,61 @@
 <section id="records"><div class="wrap prose">
 <h2>A record</h2>
 <p>A record is a thing with named fields. Each field carries its letter, so Haro checks what it is given.</p>
-<figure class="listing"><pre>record Parcel
-    tCity
-    dWeight
-end
-
-rParcel = Parcel("Zinder", 2.50)
-rParcel.dWeight = 3.75
-print rParcel.tCity + " " + String(rParcel.dWeight)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/records">Open it in the workbench</a></div><pre>Zinder 3.75</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">record Parcel</span>
+<span class="ln" style="--i:4">    tCity</span>
+<span class="ln" style="--i:4">    dWeight</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">rParcel = Parcel("Zinder", 2.50)</span>
+<span class="ln" style="--i:0">rParcel.dWeight = 3.75</span>
+<span class="ln" style="--i:0">print rParcel.tCity + " " + String(rParcel.dWeight)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/records">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Zinder 3.75</span></pre></div></figure>
 <p>A field written wrongly is refused, and the refusal proposes the nearest one.</p>
-<figure class="listing"><pre>record Parcel
-    tCity
-    dWeight
-end
-
-rParcel = Parcel("Zinder", 2.50)
-rParcel.dWieght = 3.75</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/field">Open it in the workbench</a></div><pre>Line 7 Error (NO_FIELD) : `Parcel` has no field `dWieght` -- did you mean dWeight
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">record Parcel</span>
+<span class="ln" style="--i:4">    tCity</span>
+<span class="ln" style="--i:4">    dWeight</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">rParcel = Parcel("Zinder", 2.50)</span>
+<span class="ln" style="--i:0">rParcel.dWieght = 3.75</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/field">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Line 7 Error (NO_FIELD) : `Parcel` has no field `dWieght` -- did you mean dWeight</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 </div></section>
 <section id="choices"><div class="wrap prose">
 <h2>A choice</h2>
 <p>A state such as "sent" is one of a few. Written as a text, a slip passes unseen. Written as a choice, the list is closed.</p>
-<figure class="listing"><pre>choice Stage
-    Received
-    Sent
-    Delivered
-end
-
-func After(pkStage of Stage)
-    switch pkStage
-    case Stage.Received
-        return Stage.Sent
-    case Stage.Sent
-        return Stage.Delivered
-    end
-    return pkStage
-end
-
-kStage = After(Stage.Received)
-print Text(kStage)
-print Text(After(kStage))</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/choices">Open it in the workbench</a></div><pre>Sent
-Delivered</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">choice Stage</span>
+<span class="ln" style="--i:4">    Received</span>
+<span class="ln" style="--i:4">    Sent</span>
+<span class="ln" style="--i:4">    Delivered</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func After(pkStage of Stage)</span>
+<span class="ln" style="--i:4">    switch pkStage</span>
+<span class="ln" style="--i:4">    case Stage.Received</span>
+<span class="ln" style="--i:8">        return Stage.Sent</span>
+<span class="ln" style="--i:4">    case Stage.Sent</span>
+<span class="ln" style="--i:8">        return Stage.Delivered</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return pkStage</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">kStage = After(Stage.Received)</span>
+<span class="ln" style="--i:0">print Text(kStage)</span>
+<span class="ln" style="--i:0">print Text(After(kStage))</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/choices">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Sent</span>
+<span class="ln" style="--i:0">Delivered</span></pre></div></figure>
 </div></section>
 <section id="named"><div class="wrap prose">
 <h2>From a text to a choice</h2>
 <p>What arrives from a file or a person is a text. <code>Named</code> reads it, and may find nothing.</p>
-<figure class="listing"><pre>choice Stage
-    Received
-    Sent
-end
-
-for tGiven in ["Sent", "Lost"]
-    kStage = Stage.Named(tGiven) else Stage.Received
-    print tGiven + " -&gt; " + Text(kStage)
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/reading">Open it in the workbench</a></div><pre>Sent -&gt; Sent
-Lost -&gt; Received</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">choice Stage</span>
+<span class="ln" style="--i:4">    Received</span>
+<span class="ln" style="--i:4">    Sent</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">for tGiven in ["Sent", "Lost"]</span>
+<span class="ln" style="--i:4">    kStage = Stage.Named(tGiven) else Stage.Received</span>
+<span class="ln" style="--i:4">    print tGiven + " -&gt; " + Text(kStage)</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-records-choices/reading">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Sent -&gt; Sent</span>
+<span class="ln" style="--i:0">Lost -&gt; Received</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

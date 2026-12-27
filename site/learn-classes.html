@@ -26,71 +26,71 @@
 <div class="page-head"><div class="wrap"><div><span class="kicker">Tutorial 12 of 22, the forms</span><h1>Classes and objects</h1><p class="lede">You write a class with its attributes and methods, and a second class from the first.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
 <section id="class"><div class="wrap prose">
 <h2>A class holds its data and its verbs</h2>
-<figure class="listing"><pre>class Counter
-    tName = ""
-    iCount = 0
-
-    def Init(ptName)
-        tName = ptName
-    end
-
-    def Up(piBy = 1)
-        iCount += piBy
-        return this
-    end
-
-    def Say
-        print tName + ": " + String(iCount)
-    end
-end
-
-oVisits = new Counter("visits")
-oVisits.Up().Up(5)
-oVisits.Say()</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-classes/class">Open it in the workbench</a></div><pre>visits: 6</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">class Counter</span>
+<span class="ln" style="--i:4">    tName = ""</span>
+<span class="ln" style="--i:4">    iCount = 0</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Init(ptName)</span>
+<span class="ln" style="--i:8">        tName = ptName</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Up(piBy = 1)</span>
+<span class="ln" style="--i:8">        iCount += piBy</span>
+<span class="ln" style="--i:8">        return this</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Say</span>
+<span class="ln" style="--i:8">        print tName + ": " + String(iCount)</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">oVisits = new Counter("visits")</span>
+<span class="ln" style="--i:0">oVisits.Up().Up(5)</span>
+<span class="ln" style="--i:0">oVisits.Say()</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-classes/class">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">visits: 6</span></pre></div></figure>
 <p><code>Init</code> receives what <code>new</code> is given. A method that answers <code>this</code> lets the next one follow on the same line.</p>
 </div></section>
 <section id="from"><div class="wrap prose">
 <h2>A class from another</h2>
-<figure class="listing"><pre>class Shape
-    dSide = 1.00
-
-    def Area
-        return 0.00
-    end
-
-    def Say
-        print "area " + Text(this.Area(), 2)
-    end
-end
-
-class Square from Shape
-    def Area
-        return dSide * dSide
-    end
-end
-
-oSquare = new Square
-oSquare.dSide = 2.50
-oSquare.Say()</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-classes/from">Open it in the workbench</a></div><pre>area 6.25</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">class Shape</span>
+<span class="ln" style="--i:4">    dSide = 1.00</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Area</span>
+<span class="ln" style="--i:8">        return 0.00</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Say</span>
+<span class="ln" style="--i:8">        print "area " + Text(this.Area(), 2)</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">class Square from Shape</span>
+<span class="ln" style="--i:4">    def Area</span>
+<span class="ln" style="--i:8">        return dSide * dSide</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">oSquare = new Square</span>
+<span class="ln" style="--i:0">oSquare.dSide = 2.50</span>
+<span class="ln" style="--i:0">oSquare.Say()</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-classes/from">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">area 6.25</span></pre></div></figure>
 <p><code>Say</code> was written once, in the parent, and it uses the area of the child.</p>
 </div></section>
 <section id="using"><div class="wrap prose">
 <h2>An object that closes itself</h2>
 <p><code>using</code> calls the object's <code>Close</code> when the block ends, on every way out, an error included.</p>
-<figure class="listing"><pre>class Journal
-    def Note(ptLine)
-        print "noted: " + ptLine
-    end
-
-    def Close
-        print "journal closed"
-    end
-end
-
-using oJournal = new Journal
-    oJournal.Note("work begins")
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-classes/using">Open it in the workbench</a></div><pre>noted: work begins
-journal closed</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">class Journal</span>
+<span class="ln" style="--i:4">    def Note(ptLine)</span>
+<span class="ln" style="--i:8">        print "noted: " + ptLine</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Close</span>
+<span class="ln" style="--i:8">        print "journal closed"</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">using oJournal = new Journal</span>
+<span class="ln" style="--i:4">    oJournal.Note("work begins")</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-classes/using">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">noted: work begins</span>
+<span class="ln" style="--i:0">journal closed</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

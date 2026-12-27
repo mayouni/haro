@@ -27,66 +27,66 @@
 <section id="loop"><div class="wrap prose">
 <h2>The loop</h2>
 <p>The agent drafts a sentence. The court judges it. A refusal comes back with its code and its words, and the agent mends what it can. What it cannot mend goes to a person.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> leave.haro</figcaption><pre>DEFINE LANGUAGE leave AS (
-  VERSION "1.0", GRAMMAR "1.0",
-  COURT "leave_cases.json",
-  EXTENSION ".leave"
-) RATIONALE "Who may be away, and for how long"
-
-DEFINE MENU kinds AS (
-  WORDS [annual, sick],
-  MESSAGE "A leave is annual or sick",
-  CODE "UNKNOWN_LEAVE"
-) RATIONALE "The two leaves the team knows"
-
-DEFINE RANGE days AS (
-  MIN 1, MAX 30,
-  MESSAGE "A leave lasts 1 to 30 days, not {value}",
-  CODE "TOO_LONG"
-) RATIONALE "A month is the most the team can cover"
-
-DEFINE DECLARATION leave_of AS (
-  VERB "LEAVE",
-  SEATS [kind: kinds, days: days, note: text?]
-) RATIONALE "One person's leave"</pre></figure>
-<figure class="listing"><figcaption class="cap"><b>A file</b> leave_cases.json</figcaption><pre>{"cases": []}</pre></figure>
-<figure class="listing"><pre>load "leave.haro"
-
-record Draft
-    tKind
-    iDays
-end
-
-# A small function plays the agent. A real one is an AI
-# model that reads the same code and the same words.
-func Mended(prDraft, ptCode)
-    if ptCode = "UNKNOWN_LEAVE"
-        return Draft("annual", prDraft.iDays)
-    end
-    return prDraft
-end
-
-func Asked(prDraft)
-    rDraft = prDraft
-    for iTry = 1 to 2
-        tSeats = "KIND " + rDraft.tKind + ", DAYS " +
-            String(rDraft.iDays)
-        tLeave = "DEFINE LEAVE ada AS (" + tSeats +
-            ') RATIONALE "by the agent"'
-        try
-            sLeave = leave.Judge(tLeave)
-            return "accepted at try " + String(iTry)
-        catch eRefusal
-            tWhy = eRefusal.Message()
-            rDraft = Mended(rDraft, eRefusal.Code())
-        end
-    end
-    return "to a person: " + tWhy
-end
-
-print Asked(Draft("holiday", 10))
-print Asked(Draft("annual", 60))</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-agent/agent">Open it in the workbench</a></div><pre>accepted at try 2
-to a person: Error (TOO_LONG) : A leave lasts 1 to 30 days, not 60</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> leave.haro</figcaption><pre><span class="ln" style="--i:0">DEFINE LANGUAGE leave AS (</span>
+<span class="ln" style="--i:2">  VERSION "1.0", GRAMMAR "1.0",</span>
+<span class="ln" style="--i:2">  COURT "leave_cases.json",</span>
+<span class="ln" style="--i:2">  EXTENSION ".leave"</span>
+<span class="ln" style="--i:0">) RATIONALE "Who may be away, and for how long"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE MENU kinds AS (</span>
+<span class="ln" style="--i:2">  WORDS [annual, sick],</span>
+<span class="ln" style="--i:2">  MESSAGE "A leave is annual or sick",</span>
+<span class="ln" style="--i:2">  CODE "UNKNOWN_LEAVE"</span>
+<span class="ln" style="--i:0">) RATIONALE "The two leaves the team knows"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE RANGE days AS (</span>
+<span class="ln" style="--i:2">  MIN 1, MAX 30,</span>
+<span class="ln" style="--i:2">  MESSAGE "A leave lasts 1 to 30 days, not {value}",</span>
+<span class="ln" style="--i:2">  CODE "TOO_LONG"</span>
+<span class="ln" style="--i:0">) RATIONALE "A month is the most the team can cover"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE DECLARATION leave_of AS (</span>
+<span class="ln" style="--i:2">  VERB "LEAVE",</span>
+<span class="ln" style="--i:2">  SEATS [kind: kinds, days: days, note: text?]</span>
+<span class="ln" style="--i:0">) RATIONALE "One person's leave"</span></pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> leave_cases.json</figcaption><pre><span class="ln" style="--i:0">{"cases": []}</span></pre></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">load "leave.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">record Draft</span>
+<span class="ln" style="--i:4">    tKind</span>
+<span class="ln" style="--i:4">    iDays</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0"># A small function plays the agent. A real one is an AI</span>
+<span class="ln" style="--i:0"># model that reads the same code and the same words.</span>
+<span class="ln" style="--i:0">func Mended(prDraft, ptCode)</span>
+<span class="ln" style="--i:4">    if ptCode = "UNKNOWN_LEAVE"</span>
+<span class="ln" style="--i:8">        return Draft("annual", prDraft.iDays)</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return prDraft</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Asked(prDraft)</span>
+<span class="ln" style="--i:4">    rDraft = prDraft</span>
+<span class="ln" style="--i:4">    for iTry = 1 to 2</span>
+<span class="ln" style="--i:8">        tSeats = "KIND " + rDraft.tKind + ", DAYS " +</span>
+<span class="ln" style="--i:12">            String(rDraft.iDays)</span>
+<span class="ln" style="--i:8">        tLeave = "DEFINE LEAVE ada AS (" + tSeats +</span>
+<span class="ln" style="--i:12">            ') RATIONALE "by the agent"'</span>
+<span class="ln" style="--i:8">        try</span>
+<span class="ln" style="--i:12">            sLeave = leave.Judge(tLeave)</span>
+<span class="ln" style="--i:12">            return "accepted at try " + String(iTry)</span>
+<span class="ln" style="--i:8">        catch eRefusal</span>
+<span class="ln" style="--i:12">            tWhy = eRefusal.Message()</span>
+<span class="ln" style="--i:12">            rDraft = Mended(rDraft, eRefusal.Code())</span>
+<span class="ln" style="--i:8">        end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return "to a person: " + tWhy</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Asked(Draft("holiday", 10))</span>
+<span class="ln" style="--i:0">print Asked(Draft("annual", 60))</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-agent/agent">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">accepted at try 2</span>
+<span class="ln" style="--i:0">to a person: Error (TOO_LONG) : A leave lasts 1 to 30 days, not 60</span></pre></div></figure>
 <p>The first draft used a word the language does not have, and the agent chose one it has. The second passes the bound the team set. The agent has no right to move that bound, so a person sees it.</p>
 </div></section>
 <section id="model"><div class="wrap prose">

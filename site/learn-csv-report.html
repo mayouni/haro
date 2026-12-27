@@ -26,55 +26,55 @@
 <div class="page-head"><div class="wrap"><div><span class="kicker">Tutorial 19 of 22, put it to work</span><h1>A sales report from a file</h1><p class="lede">You read a file of sales, group it by city, and print a report whose cents add up.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
 <section id="file"><div class="wrap prose">
 <h2>The file</h2>
-<figure class="listing"><figcaption class="cap"><b>A file</b> sales.csv</figcaption><pre>city,product,amount
-Niamey,pen,12.50
-Zinder,paper,7.25
-Niamey,ink,30.10
-Maradi,pen,5.00
-Zinder,ink,30.10</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> sales.csv</figcaption><pre><span class="ln" style="--i:0">city,product,amount</span>
+<span class="ln" style="--i:0">Niamey,pen,12.50</span>
+<span class="ln" style="--i:0">Zinder,paper,7.25</span>
+<span class="ln" style="--i:0">Niamey,ink,30.10</span>
+<span class="ln" style="--i:0">Maradi,pen,5.00</span>
+<span class="ln" style="--i:0">Zinder,ink,30.10</span></pre></figure>
 </div></section>
 <section id="report"><div class="wrap prose">
 <h2>Read, group, sort, print</h2>
-<figure class="listing"><pre>func Fields(ptLine)
-    vOut = []
-    tNow = ""
-    for tLetter in ptLine + ","
-        if tLetter = ","
-            Add(vOut, tNow)
-            tNow = ""
-        else
-            tNow += tLetter
-        end
-    end
-    return vOut
-end
-
-mByCity = [:]
-dAll = 0.00
-vLines = Str2List(Read("sales.csv"))
-for iLine = 2 to Len(vLines)
-    vField = Fields(vLines[iLine])
-    if Len(vField) = 3
-        dAmount = Decimal(vField[3])
-        dSoFar = mByCity[vField[1]] else 0.00
-        mByCity[vField[1]] = dSoFar + dAmount
-        dAll += dAmount
-    end
-end
-
-vRows = []
-for tCity in Keys(mByCity)
-    Add(vRows, [tCity, mByCity[tCity] else 0.00])
-end
-for vRow in Reverse(Sort(vRows, 2))
-    nShare = Divide(vRow[2] * 100, dAll, 1)
-    print Left(vRow[1] + Copy(" ", 10), 10) +
-        Text(vRow[2], 2) + "  " + String(nShare) + "%"
-end
-print Left("total" + Copy(" ", 10), 10) + Text(dAll, 2)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-csv-report/report">Open it in the workbench</a></div><pre>Niamey    42.60  50.1%
-Zinder    37.35  44.0%
-Maradi    5.00  5.9%
-total     84.95</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Fields(ptLine)</span>
+<span class="ln" style="--i:4">    vOut = []</span>
+<span class="ln" style="--i:4">    tNow = ""</span>
+<span class="ln" style="--i:4">    for tLetter in ptLine + ","</span>
+<span class="ln" style="--i:8">        if tLetter = ","</span>
+<span class="ln" style="--i:12">            Add(vOut, tNow)</span>
+<span class="ln" style="--i:12">            tNow = ""</span>
+<span class="ln" style="--i:8">        else</span>
+<span class="ln" style="--i:12">            tNow += tLetter</span>
+<span class="ln" style="--i:8">        end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return vOut</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">mByCity = [:]</span>
+<span class="ln" style="--i:0">dAll = 0.00</span>
+<span class="ln" style="--i:0">vLines = Str2List(Read("sales.csv"))</span>
+<span class="ln" style="--i:0">for iLine = 2 to Len(vLines)</span>
+<span class="ln" style="--i:4">    vField = Fields(vLines[iLine])</span>
+<span class="ln" style="--i:4">    if Len(vField) = 3</span>
+<span class="ln" style="--i:8">        dAmount = Decimal(vField[3])</span>
+<span class="ln" style="--i:8">        dSoFar = mByCity[vField[1]] else 0.00</span>
+<span class="ln" style="--i:8">        mByCity[vField[1]] = dSoFar + dAmount</span>
+<span class="ln" style="--i:8">        dAll += dAmount</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">vRows = []</span>
+<span class="ln" style="--i:0">for tCity in Keys(mByCity)</span>
+<span class="ln" style="--i:4">    Add(vRows, [tCity, mByCity[tCity] else 0.00])</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">for vRow in Reverse(Sort(vRows, 2))</span>
+<span class="ln" style="--i:4">    nShare = Divide(vRow[2] * 100, dAll, 1)</span>
+<span class="ln" style="--i:4">    print Left(vRow[1] + Copy(" ", 10), 10) +</span>
+<span class="ln" style="--i:8">        Text(vRow[2], 2) + "  " + String(nShare) + "%"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print Left("total" + Copy(" ", 10), 10) + Text(dAll, 2)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-csv-report/report">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Niamey    42.60  50.1%</span>
+<span class="ln" style="--i:0">Zinder    37.35  44.0%</span>
+<span class="ln" style="--i:0">Maradi    5.00  5.9%</span>
+<span class="ln" style="--i:0">total     84.95</span></pre></div></figure>
 <p>The amounts are exact decimals from the file to the total, so the report agrees with the ledger to the cent.</p>
 </div></section>
 <section id="try"><div class="wrap prose">

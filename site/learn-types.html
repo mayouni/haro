@@ -27,41 +27,41 @@
 <section id="condition"><div class="wrap prose">
 <h2>A condition asks a question</h2>
 <p>A condition in Haro is a boolean: a question whose answer is <code>true</code> or <code>false</code>.</p>
-<figure class="listing"><pre>iStock = 0
-if iStock = 0
-    print "order some more"
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/condition">Open it in the workbench</a></div><pre>order some more</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iStock = 0</span>
+<span class="ln" style="--i:0">if iStock = 0</span>
+<span class="ln" style="--i:4">    print "order some more"</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/condition">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">order some more</span></pre></div></figure>
 <p>Writing <code>if iStock</code> would leave the reader to guess: is it "there is a stock", or "the stock is known"? Haro asks you to write the question.</p>
-<figure class="listing"><pre>iStock = 3
-if iStock
-    print "some"
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/guess">Open it in the workbench</a></div><pre>Line 2 Error (BOOLEAN_EXPECTED) : a condition takes a boolean, and this is an integer -- say what is meant: x != 0
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iStock = 3</span>
+<span class="ln" style="--i:0">if iStock</span>
+<span class="ln" style="--i:4">    print "some"</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/guess">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Line 2 Error (BOOLEAN_EXPECTED) : a condition takes a boolean, and this is an integer -- say what is meant: x != 0</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 </div></section>
 <section id="askings"><div class="wrap prose">
 <h2>The four askings</h2>
 <p><code>String</code>, <code>Integer</code>, <code>Decimal</code> and <code>Float</code> each ask for a type by its name.</p>
-<figure class="listing"><pre>tTyped = "42"
-print Integer(tTyped) + 1
-print Decimal("12.50") * 2
-print "half: " + String(Float(1) * 0.5f)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/askings">Open it in the workbench</a></div><pre>43
-25.00
-half: 0.5</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">tTyped = "42"</span>
+<span class="ln" style="--i:0">print Integer(tTyped) + 1</span>
+<span class="ln" style="--i:0">print Decimal("12.50") * 2</span>
+<span class="ln" style="--i:0">print "half: " + String(Float(1) * 0.5f)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/askings">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">43</span>
+<span class="ln" style="--i:0">25.00</span>
+<span class="ln" style="--i:0">half: 0.5</span></pre></div></figure>
 </div></section>
 <section id="reading"><div class="wrap prose">
 <h2>A text that holds no number</h2>
 <p>What a person types may be anything. Reading it as a number is a question that can fail, so the program says what happens then.</p>
-<figure class="listing"><pre>func Quantity(ptTyped)
-    try
-        return Integer(ptTyped)
-    catch eRefusal
-        return 0
-    end
-end
-
-print Quantity("12")
-print Quantity("a dozen")</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/reading">Open it in the workbench</a></div><pre>12
-0</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Quantity(ptTyped)</span>
+<span class="ln" style="--i:4">    try</span>
+<span class="ln" style="--i:8">        return Integer(ptTyped)</span>
+<span class="ln" style="--i:4">    catch eRefusal</span>
+<span class="ln" style="--i:8">        return 0</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Quantity("12")</span>
+<span class="ln" style="--i:0">print Quantity("a dozen")</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-types/reading">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">12</span>
+<span class="ln" style="--i:0">0</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

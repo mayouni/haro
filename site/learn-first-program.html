@@ -27,22 +27,22 @@
 <section id="write"><div class="wrap prose">
 <h2>Write</h2>
 <p>A Haro program is a text file. This one holds a function and a line that calls it.</p>
-<figure class="listing"><pre>func Greeting(ptName)
-    return "Hello, " + ptName
-end
-
-print Greeting("Ada")</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-first-program/first">Open it in the workbench</a></div><pre>Hello, Ada</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Greeting(ptName)</span>
+<span class="ln" style="--i:4">    return "Hello, " + ptName</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Greeting("Ada")</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-first-program/first">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Hello, Ada</span></pre></div></figure>
 <p>Read it aloud. <code>func</code> begins a function and <code>end</code> closes it. <code>ptName</code> is its parameter: the <code>p</code> says parameter, the <code>t</code> says that it holds a text. <code>print</code> writes a value and ends the line.</p>
 </div></section>
 <section id="check"><div class="wrap prose">
 <h2>Check</h2>
 <p>On your own machine, save the program as <code>first.haro</code> and ask Haro to read it without running it:</p>
-<figure class="listing"><pre>haro check first.haro</pre></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">haro check first.haro</span></pre></figure>
 <p>The report ends with <code>0 error</code>. The check is the habit to take from the first day: it costs a fraction of a second, and it names what the run would refuse.</p>
 </div></section>
 <section id="run"><div class="wrap prose">
 <h2>Run</h2>
-<figure class="listing"><pre>haro first.haro</pre></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">haro first.haro</span></pre></figure>
 <p>In this browser, the button under the program opens it in the workbench, where Run does the same.</p>
 </div></section>
 <section id="try"><div class="wrap prose">

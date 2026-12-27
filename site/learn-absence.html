@@ -27,32 +27,32 @@
 <section id="maps"><div class="wrap prose">
 <h2>A read that may find nothing</h2>
 <p>A map holds values under names. Asking for a name it does not hold is an ordinary event, and Haro has you write what stands then.</p>
-<figure class="listing"><pre>mStock = ["pen": 40, "ink": 0]
-print mStock["pen"] else 0
-print mStock["paper"] else 0</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-absence/maps">Open it in the workbench</a></div><pre>40
-0</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">mStock = ["pen": 40, "ink": 0]</span>
+<span class="ln" style="--i:0">print mStock["pen"] else 0</span>
+<span class="ln" style="--i:0">print mStock["paper"] else 0</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-absence/maps">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">40</span>
+<span class="ln" style="--i:0">0</span></pre></div></figure>
 <p><code>else</code> gives the answer for the absent name. Without it, Haro refuses the line when it reads the program: the question is asked while you write, and not by a customer at night.</p>
-<figure class="listing"><pre>mStock = ["pen": 40]
-iLeft = mStock["paper"]</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-absence/unsaid">Open it in the workbench</a></div><pre>Line 2 Haro refused this statement (a map's read may find nothing -- resolve it where it lands: x = E else D; written `mStock["paper"]`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">mStock = ["pen": 40]</span>
+<span class="ln" style="--i:0">iLeft = mStock["paper"]</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-absence/unsaid">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Line 2 Haro refused this statement (a map's read may find nothing -- resolve it where it lands: x = E else D; written `mStock["paper"]`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 </div></section>
 <section id="maybe"><div class="wrap prose">
 <h2>A function that may find nothing</h2>
 <p><code>maybe</code> after the header says so, and <code>none</code> is the answer. Each caller then decides.</p>
-<figure class="listing"><pre>func OwnerOf(pmRooms, ptRoom) maybe
-    for tName in Keys(pmRooms)
-        tHas = pmRooms[tName] else ""
-        if tHas = ptRoom
-            return tName
-        end
-    end
-    return none
-end
-
-mRooms = ["ada": "blue", "lin": "red"]
-print OwnerOf(mRooms, "red") else "nobody"
-print OwnerOf(mRooms, "green") else "nobody"</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-absence/maybe">Open it in the workbench</a></div><pre>lin
-nobody</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func OwnerOf(pmRooms, ptRoom) maybe</span>
+<span class="ln" style="--i:4">    for tName in Keys(pmRooms)</span>
+<span class="ln" style="--i:8">        tHas = pmRooms[tName] else ""</span>
+<span class="ln" style="--i:8">        if tHas = ptRoom</span>
+<span class="ln" style="--i:12">            return tName</span>
+<span class="ln" style="--i:8">        end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return none</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">mRooms = ["ada": "blue", "lin": "red"]</span>
+<span class="ln" style="--i:0">print OwnerOf(mRooms, "red") else "nobody"</span>
+<span class="ln" style="--i:0">print OwnerOf(mRooms, "green") else "nobody"</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-absence/maybe">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">lin</span>
+<span class="ln" style="--i:0">nobody</span></pre></div></figure>
 </div></section>
 <section id="empty"><div class="wrap prose">
 <h2>Empty is not absent</h2>

@@ -31,152 +31,155 @@
 </div></section>
 <section id="run"><div class="wrap prose">
 <h2>Run a program</h2>
-<figure class="listing"><figcaption class="cap"><b>A file</b> greet.haro</figcaption><pre>if Len(SysArgv) &lt; 3
-    print "give me a name"
-    Shutdown(2)
-end
-print "Hello, " + SysArgv[3]</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> greet.haro</figcaption><pre><span class="ln" style="--i:0">if Len(SysArgv) &lt; 3</span>
+<span class="ln" style="--i:4">    print "give me a name"</span>
+<span class="ln" style="--i:4">    Shutdown(2)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print "Hello, " + SysArgv[3]</span></pre></figure>
 <p>What you type after the file reaches the program in <code>SysArgv</code>, after <code>haro</code> and the file. A program ends with the code it gives to <code>Shutdown</code>, and with 0 when it reaches its end.</p>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro greet.haro Ada</b>
-Hello, Ada
-<b>$ haro greet.haro</b>
-give me a name
-<b>$ echo $?</b>
-2</pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro greet.haro Ada</b></span>
+<span class="ln" style="--i:0">Hello, Ada</span>
+<span class="ln" style="--i:0"><b>$ haro greet.haro</b></span>
+<span class="ln" style="--i:0">give me a name</span>
+<span class="ln" style="--i:0"><b>$ echo $?</b></span>
+<span class="ln" style="--i:0">2</span></pre></figure>
 <p>A refusal that nothing catches stops the program at its line, and the program ends with 1.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> share.haro</figcaption><pre>print "sharing"
-iPeople = 0
-print 100 / iPeople
-print "shared"</pre></figure>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro share.haro</b>
-sharing
-
-Line 3 Error (R1) : Can't divide by zero
-in file share.haro
-<b>$ echo $?</b>
-1</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> share.haro</figcaption><pre><span class="ln" style="--i:0">print "sharing"</span>
+<span class="ln" style="--i:0">iPeople = 0</span>
+<span class="ln" style="--i:0">print 100 / iPeople</span>
+<span class="ln" style="--i:0">print "shared"</span></pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro share.haro</b></span>
+<span class="ln" style="--i:0">sharing</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">Line 3 Error (R1) : Can't divide by zero</span>
+<span class="ln" style="--i:0">in file share.haro</span>
+<span class="ln" style="--i:0"><b>$ echo $?</b></span>
+<span class="ln" style="--i:0">1</span></pre></figure>
 <h3 id="pipe">A program in a pipeline</h3>
 <p>A program reads its standard input as a file that is open from the start, <code>stdin</code>. It takes its place between other tools.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> longest.haro</figcaption><pre>tLongest = ""
-for tName in Str2List(FRead(stdin, 100000))
-    if Len(tName) &gt; Len(tLongest)
-        tLongest = tName
-    end
-end
-print tLongest</pre></figure>
-<figure class="listing"><figcaption class="cap"><b>A file</b> names.txt</figcaption><pre>ada
-lovelace
-lin</pre></figure>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro longest.haro &lt; names.txt</b>
-lovelace</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> longest.haro</figcaption><pre><span class="ln" style="--i:0">tLongest = ""</span>
+<span class="ln" style="--i:0">for tName in Str2List(FRead(stdin, 100000))</span>
+<span class="ln" style="--i:4">    if Len(tName) &gt; Len(tLongest)</span>
+<span class="ln" style="--i:8">        tLongest = tName</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print tLongest</span></pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> names.txt</figcaption><pre><span class="ln" style="--i:0">ada</span>
+<span class="ln" style="--i:0">lovelace</span>
+<span class="ln" style="--i:0">lin</span></pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro longest.haro &lt; names.txt</b></span>
+<span class="ln" style="--i:0">lovelace</span></pre></figure>
 </div></section>
 <section id="check"><div class="wrap prose">
 <h2>Check before you run</h2>
 <p><code>haro check</code> reads the file you name, the files it loads, and says what the run would refuse. Each finding gives its line and column, the name of its rule and what to write.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> total.haro</figcaption><pre>vPrices = [12.50, 7.25]
-print "total: " + String(Total(vPrices))
-
-func Total(pvPrices)
-    dSum = 0.00
-    for dPrice in pvPrices
-        dSum += dprice
-    end
-    return dSum
-end</pre></figure>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro check total.haro</b>
-total.haro
-  7:17  error  haro/refused-form
-          one spelling per name -- declared `dPrice` at line 6; written `dprice`
-          The compiler refuses this form and does not compile the statement: a run
-          stops at this line, or raises when the function that holds it is called.
-          The run gives the same line and the same words.
-
-  1 error, 0 warn, 0 perf, 0 note   in 1 file(s)
-  1 place(s) where a measured idiom is faster -- add --advise to see them
-<b>$ echo $?</b>
-1</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> total.haro</figcaption><pre><span class="ln" style="--i:0">vPrices = [12.50, 7.25]</span>
+<span class="ln" style="--i:0">print "total: " + String(Total(vPrices))</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Total(pvPrices)</span>
+<span class="ln" style="--i:4">    dSum = 0.00</span>
+<span class="ln" style="--i:4">    for dPrice in pvPrices</span>
+<span class="ln" style="--i:8">        dSum += dprice</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return dSum</span>
+<span class="ln" style="--i:0">end</span></pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro check total.haro</b></span>
+<span class="ln" style="--i:0">total.haro</span>
+<span class="ln" style="--i:2">  7:17  error  haro/refused-form</span>
+<span class="ln" style="--i:10">          one spelling per name -- declared `dPrice` at line 6; written `dprice`</span>
+<span class="ln" style="--i:10">          The compiler refuses this form and does not compile the statement: a run</span>
+<span class="ln" style="--i:10">          stops at this line, or raises when the function that holds it is called.</span>
+<span class="ln" style="--i:10">          The run gives the same line and the same words.</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:2">  1 error, 0 warn, 0 perf, 0 note   in 1 file(s)</span>
+<span class="ln" style="--i:2">  1 place(s) where a measured idiom is faster -- add --advise to see them</span>
+<span class="ln" style="--i:0"><b>$ echo $?</b></span>
+<span class="ln" style="--i:0">1</span></pre></figure>
 <ul><li><b>It ends with 1 when it counts an error</b>, and with 0 when it counts none. A warning leaves the 0. So a script, a pipeline or an assistant reads the verdict without reading the words.</li><li><b>It reports the files of the folder</b> of the file you name. Add <code>--all</code> after the file for every file the program loads.</li><li>**<code>--advise</code>** after the file adds places where another form is faster.</li></ul>
 <h3 id="facts">The facts, as JSON</h3>
 <p><code>--facts</code> prints one record of each function: its lines, the functions it calls, its first effect outside the program, and what the check found in it. A tool or an assistant reads it in place of a long source.</p>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro check total.haro --facts</b>
-{
-"format": "haro-check-facts/1",
-"checker": {"name": "haro", "commit": "..."},
-"files": [
-  {"path": "total.haro", "sha256": "36690fd4da9088c9e35c12884dcb3b4a3b3d4647769b07ea5b7b552c567845de", "surface": "haro", "top_findings": []}
-],
-"not_checked": [
-  {"rules": ["haro/listener-binds-all"], "why": "no listening native named (--listeners=), so no call was looked at"}
-],
-"impurity": "direct only: a function that writes a $global, prints with see, or calls random, clock, date, time, epochtime, read, write, fopen, fwrite, fread, remove, system, eval, loadlib, loadlibfile or input, in its own lines; calls are not followed",
-"functions": [
-  {"file": 0, "name": "Total", "class": null, "line": 4, "end_line": 10, "findings": [{"rule": "haro/advise-forin", "severity": "adv", "line": 6, "col": 5, "message": "for-in loop — an indexed for is ~2x faster"}, {"rule": "haro/refused-form", "severity": "error", "line": 7, "col": 17, "message": "one spelling per name -- declared `dPrice` at line 6; written `dprice`"}], "calls_static": [], "calls_dynamic": [], "calls_late": [], "compiled": false, "refused": {"why": "one spelling per name -- declared `dPrice` at line 6; written", "line": 7}, "reaches_uncompiled": false}
-]
-}</pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro check total.haro --facts</b></span>
+<span class="ln" style="--i:0">{</span>
+<span class="ln" style="--i:0">"format": "haro-check-facts/1",</span>
+<span class="ln" style="--i:0">"checker": {"name": "haro", "commit": "..."},</span>
+<span class="ln" style="--i:0">"files": [</span>
+<span class="ln" style="--i:2">  {"path": "total.haro", "sha256": "36690fd4da9088c9e35c12884dcb3b4a3b3d4647769b07ea5b7b552c567845de", "surface": "haro", "top_findings": []}</span>
+<span class="ln" style="--i:0">],</span>
+<span class="ln" style="--i:0">"not_checked": [</span>
+<span class="ln" style="--i:2">  {"rules": ["haro/listener-binds-all"], "why": "no listening native named (--listeners=), so no call was looked at"}</span>
+<span class="ln" style="--i:0">],</span>
+<span class="ln" style="--i:0">"impurity": "direct only: a function that writes a $global, prints with see, or calls random, clock, date, time, epochtime, read, write, fopen, fwrite, fread, remove, system, eval, loadlib, loadlibfile or input, in its own lines; calls are not followed",</span>
+<span class="ln" style="--i:0">"functions": [</span>
+<span class="ln" style="--i:2">  {"file": 0, "name": "Total", "class": null, "line": 4, "end_line": 10, "findings": [{"rule": "haro/advise-forin", "severity": "adv", "line": 6, "col": 5, "message": "for-in loop — an indexed for is ~2x faster"}, {"rule": "haro/refused-form", "severity": "error", "line": 7, "col": 17, "message": "one spelling per name -- declared `dPrice` at line 6; written `dprice`"}], "calls_static": [], "calls_dynamic": [], "calls_late": [], "compiled": false, "refused": {"why": "one spelling per name -- declared `dPrice` at line 6; written", "line": 7}, "reaches_uncompiled": false}</span>
+<span class="ln" style="--i:0">]</span>
+<span class="ln" style="--i:0">}</span></pre></figure>
 <h3 id="hook">After each edit of an assistant</h3>
 <p><code>haro check --hook</code> is the form an AI assistant's hook runs. It reads the hook's input from the standard input, checks the <code>.haro</code> file that was edited, and answers only when the file holds an error, in the JSON the assistant gives to its model. <a href="agents.html#adopt">With your AI assistant</a> shows where to write it.</p>
 </div></section>
 <section id="fmt"><div class="wrap prose">
 <h2>One layout</h2>
 <p><code>haro fmt</code> prints the program with one tab for each block a line stands in. It changes nothing else, so two programmers and an assistant write the same file. <code>--write</code> puts the result in the file, and <code>--check</code> ends with 1 when the file is laid out otherwise.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> loose.haro</figcaption><pre>if true
-print "in"
-  end</pre></figure>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro fmt --check loose.haro</b>
-haro fmt: loose.haro is not canonical
-<b>$ haro fmt --write loose.haro</b>
-<b>$ haro fmt --check loose.haro</b>
-<b>$ echo $?</b>
-0</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> loose.haro</figcaption><pre><span class="ln" style="--i:0">if true</span>
+<span class="ln" style="--i:0">print "in"</span>
+<span class="ln" style="--i:2">  end</span></pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro fmt --check loose.haro</b></span>
+<span class="ln" style="--i:0">haro fmt: loose.haro is not canonical</span>
+<span class="ln" style="--i:0"><b>$ haro fmt --write loose.haro</b></span>
+<span class="ln" style="--i:0"><b>$ haro fmt --check loose.haro</b></span>
+<span class="ln" style="--i:0"><b>$ echo $?</b></span>
+<span class="ln" style="--i:0">0</span></pre></figure>
 </div></section>
 <section id="graph"><div class="wrap prose">
 <h2>Read a program as data</h2>
 <p><code>haro graph</code> prints one line for each function, class and call, with fields parted by <code>|</code>. A diagram, a review tool or an assistant reads it as it stands.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> tax.haro</figcaption><pre>func Tax(pdSum)
-    return Round(pdSum * 0.18, 2)
-end
-
-func Keep(pdSum)
-    Write("tax.txt", String(Tax(pdSum)))
-end</pre></figure>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro graph tax.haro</b>
-FILE|tax.haro
-FUNC|Tax|1
-FUNC|Keep|5
-CALL|Keep|Tax|static
-graph: 1 file(s), 0 class(es), 0 method(s), 2 function(s); 1 static and 0 dynamic call edge(s); 0 function(s) the compiler could not finish</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> tax.haro</figcaption><pre><span class="ln" style="--i:0">func Tax(pdSum)</span>
+<span class="ln" style="--i:4">    return Round(pdSum * 0.18, 2)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Keep(pdSum)</span>
+<span class="ln" style="--i:4">    Write("tax.txt", String(Tax(pdSum)))</span>
+<span class="ln" style="--i:0">end</span></pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro graph tax.haro</b></span>
+<span class="ln" style="--i:0">FILE|tax.haro</span>
+<span class="ln" style="--i:0">FUNC|Tax|1</span>
+<span class="ln" style="--i:0">FUNC|Keep|5</span>
+<span class="ln" style="--i:0">CALL|Keep|Tax|static</span>
+<span class="ln" style="--i:0">graph: 1 file(s), 0 class(es), 0 method(s), 2 function(s); 1 static and 0 dynamic call edge(s); 0 function(s) the compiler could not finish</span></pre></figure>
 <p><code>haro call</code> runs one function alone, with integers as its arguments: a quick question to a program.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> twice.haro</figcaption><pre>func Twice(piNumber)
-    return piNumber * 2
-end</pre></figure>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro call twice.haro Twice 21</b>
-CHECK Twice 42</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> twice.haro</figcaption><pre><span class="ln" style="--i:0">func Twice(piNumber)</span>
+<span class="ln" style="--i:4">    return piNumber * 2</span>
+<span class="ln" style="--i:0">end</span></pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro call twice.haro Twice 21</b></span>
+<span class="ln" style="--i:0">CHECK Twice 42</span></pre></figure>
 </div></section>
 <section id="prefix"><div class="wrap prose">
 <h2>Keep what is compiled</h2>
 <p>Haro keeps the compiled form of a program, so its second run starts at once. For a large library, <code>haro prefix</code> compiles it once and keeps it, and each program whose first statement loads it is compiled on top. With <code>HARO_PATH=1</code> a run says which way it took.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> bill.haro</figcaption><pre>load "tax.haro"
-print Tax(250.00)</pre></figure>
-<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><b>$ haro prefix tax.haro</b>
-prefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB
-   ...\cache\lib18e117c9b90a9381.harop
-<b>$ HARO_PATH=1 haro bill.haro</b>
-path: kept library
-45.00
-<b>$ HARO_PATH=1 haro bill.haro</b>
-path: kept image
-45.00</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> bill.haro</figcaption><pre><span class="ln" style="--i:0">load "tax.haro"</span>
+<span class="ln" style="--i:0">print Tax(250.00)</span></pre></figure>
+<figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro prefix tax.haro</b></span>
+<span class="ln" style="--i:0">prefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB</span>
+<span class="ln" style="--i:3">   ...\cache\lib18e117c9b90a9381.harop</span>
+<span class="ln" style="--i:0"><b>$ HARO_PATH=1 haro bill.haro</b></span>
+<span class="ln" style="--i:0">path: kept library</span>
+<span class="ln" style="--i:0">45.00</span>
+<span class="ln" style="--i:0"><b>$ HARO_PATH=1 haro bill.haro</b></span>
+<span class="ln" style="--i:0">path: kept image</span>
+<span class="ln" style="--i:0">45.00</span></pre></figure>
 <p>A kept form is used while its files are the same, byte for byte, and is made again when one changes.</p>
 </div></section>
 <section id="ci"><div class="wrap prose">
 <h2>In a pipeline of checks</h2>
 <p>A project's own checks run Haro as they run any tool. This step of GitHub Actions downloads Haro, checks the program and runs its tests.</p>
-<figure class="listing"><pre>- name: Check and test with Haro
-  run: |
-    curl -L https://github.com/mayouni/haro/releases/download/v0.102-fa877c1/haro-v0.102-fa877c1-linux-x86_64.tar.gz | tar xz
-    export PATH="$PWD/haro-v0.102-fa877c1-linux-x86_64:$PATH"
-    haro check main.haro
-    haro tests.haro</pre></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">- name: Check and test with Haro</span>
+<span class="ln" style="--i:2">  run: |</span>
+<span class="ln" style="--i:4">    F=haro-v0.102-fa877c1-linux-x86_64.tar.gz</span>
+<span class="ln" style="--i:4">    U=https://github.com/mayouni/haro/releases/download</span>
+<span class="ln" style="--i:4">    curl -LO $U/v0.102-fa877c1/$F</span>
+<span class="ln" style="--i:4">    tar xzf $F</span>
+<span class="ln" style="--i:4">    export PATH="$PWD/haro-v0.102-fa877c1-linux-x86_64:$PATH"</span>
+<span class="ln" style="--i:4">    haro check main.haro</span>
+<span class="ln" style="--i:4">    haro tests.haro</span></pre></figure>
 <div class="table"><table><thead><tr><th scope="col">Ending</th><th scope="col">It says |</th></tr></thead><tbody><tr><td><code>0</code></td><td>the program reached its end, or the check counted no error |</td></tr><tr><td><code>1</code></td><td>a refusal stopped the program, or the check counted an error |</td></tr><tr><td>the code of <code>Shutdown</code></td><td>what the program itself decided |</td></tr></tbody></table></div>
 </div></section>
 <section id="variables"><div class="wrap prose">

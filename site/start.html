@@ -37,7 +37,7 @@
 <p>To try Haro before you download it, open <a href="workbench.html">the workbench</a>: it runs Haro in your browser.</p>
 <p>Ask the program which Haro it is. It answers with its version and the commit it was built from:</p>
 <figure class="listing"><figcaption class="cap"><b>In a shell</b></figcaption>
-<pre>haro version</pre></figure>
+<pre><span class="ln" style="--i:0">haro version</span></pre></figure>
 </div></section>
 
 <section id="first"><div class="wrap prose">
@@ -46,13 +46,13 @@
 <p>A Haro program is a text file whose name ends with <code>.haro</code>. This one defines a function and prints what it returns. The name <code>ptName</code> says two things by its letters: <code>p</code> marks a parameter, and <code>t</code> says it holds a text.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> hello.haro</figcaption>
-<pre>func Greet(ptName)
-    return "Hello, " + ptName
-end
-
-print Greet("Ada")</pre></figure>
+<pre><span class="ln" style="--i:0">func Greet(ptName)</span>
+<span class="ln" style="--i:4">    return "Hello, " + ptName</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Greet("Ada")</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>haro hello.haro</b></div>
-<pre>Hello, Ada</pre></div></figure>
+<pre><span class="ln" style="--i:0">Hello, Ada</span></pre></div></figure>
 </div>
 </div></section>
 
@@ -80,10 +80,10 @@ print Greet("Ada")</pre></figure>
 <h2>Declare a language and judge with it</h2>
 <p>A program that loads a declaration needs Haro's forge, the part of Haro that makes a court from a declaration. The forge is in the folder <code>spike</code> of the repository. Copy the repository, and give the path of that folder in the variable <code>HARO_HOME</code>:</p>
 <figure class="listing"><figcaption class="cap"><b>In a shell</b></figcaption>
-<pre>git clone https://github.com/mayouni/haro
-export HARO_HOME=$PWD/haro/spike
-cd haro/site/examples
-haro judge.haro</pre></figure>
+<pre><span class="ln" style="--i:0">git clone https://github.com/mayouni/haro</span>
+<span class="ln" style="--i:0">export HARO_HOME=$PWD/haro/spike</span>
+<span class="ln" style="--i:0">cd haro/site/examples</span>
+<span class="ln" style="--i:0">haro judge.haro</span></pre></figure>
 <p>In PowerShell the second line is <code>$env:HARO_HOME = "$PWD\haro\spike"</code>. The page on <a href="languages.html">declaring a language</a> shows the declaration and the program that the last line runs.</p>
 </div></section>
 

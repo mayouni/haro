@@ -57,96 +57,96 @@
 <p>A program meets its visitor in two ways, and both are written as on a desk. <code>give</code> waits for a line of text. <code>WebWait</code> shows a page and waits for its form. On a desk the program below serves its page at an address of the machine, and a browser opens it. In a web page the same program shows its page in the page, with no server at all.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program that shows a page</b> desk.haro</figcaption>
-<pre># A payment desk as a web page. The visitor writes an
-# order, and the bank's court judges it. On a desk this
-# program serves the page at http://127.0.0.1:8080.
-# In a web page it shows the page in the page.
-
-load "payments.haro"
-
-func Safe(ptText)
-    tSafe = SubStr(ptText, "&amp;", "&amp;amp;")
-    return SubStr(tSafe, "&lt;", "&amp;lt;")
-end
-
-func Look
-    tCss = "body{font:16px system-ui,sans-serif;"
-    tCss += "margin:20px;color:#17140f}"
-    tCss += "h1{font-size:22px;margin:0 0 10px}"
-    tCss += ".said{margin:0 0 14px;padding:9px 12px;"
-    tCss += "background:#f2eada;border-left:4px solid"
-    tCss += " #0e5a6b}"
-    tCss += "label{display:inline-block;margin:0 12px"
-    tCss += " 10px 0;font-weight:600}"
-    tCss += "input{display:block;font:inherit;"
-    tCss += "width:8em;padding:5px 8px;margin-top:3px}"
-    tCss += "button{font:inherit;padding:7px 14px;"
-    tCss += "margin:6px 8px 0 0}"
-    return "&lt;style&gt;" + tCss + "&lt;/style&gt;"
-end
-
-func Box(ptLabel, ptName, ptValue)
-    tBox = "&lt;label&gt;" + ptLabel + "&lt;input name='"
-    tBox += ptName + "' value='" + ptValue
-    return tBox + "'&gt;&lt;/label&gt;"
-end
-
-func Press(ptValue, ptLabel)
-    tOpen = "&lt;button name='do' value='" + ptValue
-    return tOpen + "'&gt;" + ptLabel + "&lt;/button&gt;"
-end
-
-func Page(ptSaid)
-    tHtml = Look() + "&lt;h1&gt;Payment desk&lt;/h1&gt;"
-    tHtml += "&lt;p class='said'&gt;" + Safe(ptSaid) + "&lt;/p&gt;"
-    tHtml += "&lt;form method='post'&gt;"
-    tHtml += Box("Amount", "amount", "250000")
-    tHtml += Box("Currency", "currency", "xof")
-    tHtml += Box("Approver", "approver", "manager")
-    tHtml += "&lt;div&gt;" + Press("pay", "Send the order")
-    tHtml += Press("close", "Close the desk") + "&lt;/div&gt;"
-    return tHtml + "&lt;/form&gt;"
-end
-
-func Field(pvForm, ptName)
-    for vPair in pvForm
-        if vPair[1] = ptName return vPair[2] end
-    end
-    return ""
-end
-
-func Judged(pvForm)
-    tAmount = Field(pvForm, "amount")
-    tCurrency = Field(pvForm, "currency")
-    tApprover = Field(pvForm, "approver")
-    tOrder = "DEFINE PAY order AS (AMOUNT " + tAmount +
-        ", CURRENCY " + tCurrency +
-        ", APPROVER " + tApprover +
-        ') RATIONALE "from the desk"'
-    try
-        sOrder = payments.Judge(tOrder)
-        return "Accepted: " + tAmount + " " + tCurrency +
-            ", approved by a " + tApprover + "."
-    catch eRefusal
-        return "Refused. " + eRefusal.Message()
-    end
-end
-
-WebServe(8080)
-tSaid = "Write an order. The bank's language decides."
-while true
-    vForm = WebWait(Page(tSaid))
-    if Len(vForm) = 0 exit end
-    if Field(vForm, "do") = "close" exit end
-    tSaid = Judged(vForm)
-    print tSaid
-end
-tBye = Look() + "&lt;h1&gt;Payment desk&lt;/h1&gt;"
-WebBye(tBye + "&lt;p class='said'&gt;The desk is closed.&lt;/p&gt;")</pre></figure>
+<pre><span class="ln" style="--i:0"># A payment desk as a web page. The visitor writes an</span>
+<span class="ln" style="--i:0"># order, and the bank's court judges it. On a desk this</span>
+<span class="ln" style="--i:0"># program serves the page at http://127.0.0.1:8080.</span>
+<span class="ln" style="--i:0"># In a web page it shows the page in the page.</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">load "payments.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Safe(ptText)</span>
+<span class="ln" style="--i:4">    tSafe = SubStr(ptText, "&amp;", "&amp;amp;")</span>
+<span class="ln" style="--i:4">    return SubStr(tSafe, "&lt;", "&amp;lt;")</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Look</span>
+<span class="ln" style="--i:4">    tCss = "body{font:16px system-ui,sans-serif;"</span>
+<span class="ln" style="--i:4">    tCss += "margin:20px;color:#17140f}"</span>
+<span class="ln" style="--i:4">    tCss += "h1{font-size:22px;margin:0 0 10px}"</span>
+<span class="ln" style="--i:4">    tCss += ".said{margin:0 0 14px;padding:9px 12px;"</span>
+<span class="ln" style="--i:4">    tCss += "background:#f2eada;border-left:4px solid"</span>
+<span class="ln" style="--i:4">    tCss += " #0e5a6b}"</span>
+<span class="ln" style="--i:4">    tCss += "label{display:inline-block;margin:0 12px"</span>
+<span class="ln" style="--i:4">    tCss += " 10px 0;font-weight:600}"</span>
+<span class="ln" style="--i:4">    tCss += "input{display:block;font:inherit;"</span>
+<span class="ln" style="--i:4">    tCss += "width:8em;padding:5px 8px;margin-top:3px}"</span>
+<span class="ln" style="--i:4">    tCss += "button{font:inherit;padding:7px 14px;"</span>
+<span class="ln" style="--i:4">    tCss += "margin:6px 8px 0 0}"</span>
+<span class="ln" style="--i:4">    return "&lt;style&gt;" + tCss + "&lt;/style&gt;"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Box(ptLabel, ptName, ptValue)</span>
+<span class="ln" style="--i:4">    tBox = "&lt;label&gt;" + ptLabel + "&lt;input name='"</span>
+<span class="ln" style="--i:4">    tBox += ptName + "' value='" + ptValue</span>
+<span class="ln" style="--i:4">    return tBox + "'&gt;&lt;/label&gt;"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Press(ptValue, ptLabel)</span>
+<span class="ln" style="--i:4">    tOpen = "&lt;button name='do' value='" + ptValue</span>
+<span class="ln" style="--i:4">    return tOpen + "'&gt;" + ptLabel + "&lt;/button&gt;"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Page(ptSaid)</span>
+<span class="ln" style="--i:4">    tHtml = Look() + "&lt;h1&gt;Payment desk&lt;/h1&gt;"</span>
+<span class="ln" style="--i:4">    tHtml += "&lt;p class='said'&gt;" + Safe(ptSaid) + "&lt;/p&gt;"</span>
+<span class="ln" style="--i:4">    tHtml += "&lt;form method='post'&gt;"</span>
+<span class="ln" style="--i:4">    tHtml += Box("Amount", "amount", "250000")</span>
+<span class="ln" style="--i:4">    tHtml += Box("Currency", "currency", "xof")</span>
+<span class="ln" style="--i:4">    tHtml += Box("Approver", "approver", "manager")</span>
+<span class="ln" style="--i:4">    tHtml += "&lt;div&gt;" + Press("pay", "Send the order")</span>
+<span class="ln" style="--i:4">    tHtml += Press("close", "Close the desk") + "&lt;/div&gt;"</span>
+<span class="ln" style="--i:4">    return tHtml + "&lt;/form&gt;"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Field(pvForm, ptName)</span>
+<span class="ln" style="--i:4">    for vPair in pvForm</span>
+<span class="ln" style="--i:8">        if vPair[1] = ptName return vPair[2] end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return ""</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Judged(pvForm)</span>
+<span class="ln" style="--i:4">    tAmount = Field(pvForm, "amount")</span>
+<span class="ln" style="--i:4">    tCurrency = Field(pvForm, "currency")</span>
+<span class="ln" style="--i:4">    tApprover = Field(pvForm, "approver")</span>
+<span class="ln" style="--i:4">    tOrder = "DEFINE PAY order AS (AMOUNT " + tAmount +</span>
+<span class="ln" style="--i:8">        ", CURRENCY " + tCurrency +</span>
+<span class="ln" style="--i:8">        ", APPROVER " + tApprover +</span>
+<span class="ln" style="--i:8">        ') RATIONALE "from the desk"'</span>
+<span class="ln" style="--i:4">    try</span>
+<span class="ln" style="--i:8">        sOrder = payments.Judge(tOrder)</span>
+<span class="ln" style="--i:8">        return "Accepted: " + tAmount + " " + tCurrency +</span>
+<span class="ln" style="--i:12">            ", approved by a " + tApprover + "."</span>
+<span class="ln" style="--i:4">    catch eRefusal</span>
+<span class="ln" style="--i:8">        return "Refused. " + eRefusal.Message()</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">WebServe(8080)</span>
+<span class="ln" style="--i:0">tSaid = "Write an order. The bank's language decides."</span>
+<span class="ln" style="--i:0">while true</span>
+<span class="ln" style="--i:4">    vForm = WebWait(Page(tSaid))</span>
+<span class="ln" style="--i:4">    if Len(vForm) = 0 exit end</span>
+<span class="ln" style="--i:4">    if Field(vForm, "do") = "close" exit end</span>
+<span class="ln" style="--i:4">    tSaid = Judged(vForm)</span>
+<span class="ln" style="--i:4">    print tSaid</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">tBye = Look() + "&lt;h1&gt;Payment desk&lt;/h1&gt;"</span>
+<span class="ln" style="--i:0">WebBye(tBye + "&lt;p class='said'&gt;The desk is closed.&lt;/p&gt;")</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>What it printed</b> for three visits, in a page</div>
-<pre>Accepted: 250000 xof, approved by a manager.
-Refused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, not 900000
-Refused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'</pre></div></figure>
+<pre><span class="ln" style="--i:0">Accepted: 250000 xof, approved by a manager.</span>
+<span class="ln" style="--i:0">Refused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, not 900000</span>
+<span class="ln" style="--i:0">Refused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'</span></pre></div></figure>
 </div>
 <p>A program that loads a language's declaration works in a page as well. The forge is the part of Haro that writes a court from a declaration. It runs in the page, so a visitor's sentence is judged in the browser, in the words the declaration gave.</p>
 <p class="more"><a href="workbench.html#yours">Put a Haro program in a page of yours</a></p>
@@ -159,66 +159,66 @@ Refused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'</pre
 <p>On a desk the engine is a folder of files that Haro opens. A browser opens no such file, so the modules a page can use are part of Haro for the browser itself. There are 40 of them: string, regex, unicode, text, similarity, natlang, pattern, stringart, number, arith, numtheory, intseq, bits, random, solver, constraint, list, hashmap, sequence, splitter, table, csv, json, html, url, uuid, datetime, timeline, statemachine, histogram, validator, relations, geo, graph, stats, gridnav, display, bytes, value.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> engine.haro</figcaption>
-<pre># Softanza's engine. In a web page its modules are part
-# of Haro, and a module is loaded by its name. On a desk
-# the same call names the module's library file.
-
-xGraphs = LoadLib("stz_graph")
-xRoads = StzEngineGraphCreate(1)
-for tPlace in ["home", "shop", "port", "hill"]
-    StzEngineGraphAddNode(xRoads, tPlace)
-end
-StzEngineGraphAddEdge(xRoads, "home", "shop", 1)
-StzEngineGraphAddEdge(xRoads, "shop", "port", 1)
-StzEngineGraphAddEdge(xRoads, "home", "hill", 1)
-StzEngineGraphAddEdge(xRoads, "hill", "port", 1)
-
-vWay = StzEngineGraphShortestPath(xRoads, "home", "port")
-tWay = ""
-for tPlace in vWay
-    if tWay != "" tWay += ", then " end
-    tWay += tPlace
-end
-print "The shortest way: " + tWay
-StzEngineGraphFree(xRoads)
-
-xStatistics = LoadLib("stz_stats")
-xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])
-nMean = StzEngineStatsMean(xSales)
-nMedian = StzEngineStatsMedian(xSales)
-print "Sales: mean " + String(nMean) +
-    ", median " + String(nMedian)
-
-xNumbers = LoadLib("stz_number")
-tLong = "123456789012345678901234567890"
-xBig = StzEngineBigIntFromString(tLong)
-xSquare = StzEngineBigIntMul(xBig, xBig)
-print "Squared: " + StzEngineBigIntToString(xSquare)</pre></figure>
+<pre><span class="ln" style="--i:0"># Softanza's engine. In a web page its modules are part</span>
+<span class="ln" style="--i:0"># of Haro, and a module is loaded by its name. On a desk</span>
+<span class="ln" style="--i:0"># the same call names the module's library file.</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">xGraphs = LoadLib("stz_graph")</span>
+<span class="ln" style="--i:0">xRoads = StzEngineGraphCreate(1)</span>
+<span class="ln" style="--i:0">for tPlace in ["home", "shop", "port", "hill"]</span>
+<span class="ln" style="--i:4">    StzEngineGraphAddNode(xRoads, tPlace)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">StzEngineGraphAddEdge(xRoads, "home", "shop", 1)</span>
+<span class="ln" style="--i:0">StzEngineGraphAddEdge(xRoads, "shop", "port", 1)</span>
+<span class="ln" style="--i:0">StzEngineGraphAddEdge(xRoads, "home", "hill", 1)</span>
+<span class="ln" style="--i:0">StzEngineGraphAddEdge(xRoads, "hill", "port", 1)</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">vWay = StzEngineGraphShortestPath(xRoads, "home", "port")</span>
+<span class="ln" style="--i:0">tWay = ""</span>
+<span class="ln" style="--i:0">for tPlace in vWay</span>
+<span class="ln" style="--i:4">    if tWay != "" tWay += ", then " end</span>
+<span class="ln" style="--i:4">    tWay += tPlace</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print "The shortest way: " + tWay</span>
+<span class="ln" style="--i:0">StzEngineGraphFree(xRoads)</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">xStatistics = LoadLib("stz_stats")</span>
+<span class="ln" style="--i:0">xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])</span>
+<span class="ln" style="--i:0">nMean = StzEngineStatsMean(xSales)</span>
+<span class="ln" style="--i:0">nMedian = StzEngineStatsMedian(xSales)</span>
+<span class="ln" style="--i:0">print "Sales: mean " + String(nMean) +</span>
+<span class="ln" style="--i:4">    ", median " + String(nMedian)</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">xNumbers = LoadLib("stz_number")</span>
+<span class="ln" style="--i:0">tLong = "123456789012345678901234567890"</span>
+<span class="ln" style="--i:0">xBig = StzEngineBigIntFromString(tLong)</span>
+<span class="ln" style="--i:0">xSquare = StzEngineBigIntMul(xBig, xBig)</span>
+<span class="ln" style="--i:0">print "Squared: " + StzEngineBigIntToString(xSquare)</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>In a page</b></div>
-<pre>The shortest way: home, then shop, then port
-Sales: mean 14, median 14
-Squared: 15241578753238836750495351562536198787501905199875019052100</pre></div></figure>
+<pre><span class="ln" style="--i:0">The shortest way: home, then shop, then port</span>
+<span class="ln" style="--i:0">Sales: mean 14, median 14</span>
+<span class="ln" style="--i:0">Squared: 15241578753238836750495351562536198787501905199875019052100</span></pre></div></figure>
 </div>
 <p>The core of Softanza's library is written in Haro files, and a page loads it from those files as a desk does.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>A program</b> library.haro</figcaption>
-<pre># Softanza's core library, loaded from its own Haro files.
-
-load "softanza/core/stkLib.haro"
-
-oOrders = new stkList([30, 12, 45])
-oOrders.Append(8)
-print "orders: " + String(oOrders.Size())
-print "holds 45: " + String(oOrders.Contains(45))
-print "45 stands at: " + String(oOrders.FindFirst(45))
-
-oPrice = new stkNumber("12.5")
-print "a price: " + String(oPrice.Content())</pre></figure>
+<pre><span class="ln" style="--i:0"># Softanza's core library, loaded from its own Haro files.</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">load "softanza/core/stkLib.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">oOrders = new stkList([30, 12, 45])</span>
+<span class="ln" style="--i:0">oOrders.Append(8)</span>
+<span class="ln" style="--i:0">print "orders: " + String(oOrders.Size())</span>
+<span class="ln" style="--i:0">print "holds 45: " + String(oOrders.Contains(45))</span>
+<span class="ln" style="--i:0">print "45 stands at: " + String(oOrders.FindFirst(45))</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">oPrice = new stkNumber("12.5")</span>
+<span class="ln" style="--i:0">print "a price: " + String(oPrice.Content())</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>In a page</b></div>
-<pre>orders: 4
-holds 45: true
-45 stands at: 3
-a price: 12.5</pre></div></figure>
+<pre><span class="ln" style="--i:0">orders: 4</span>
+<span class="ln" style="--i:0">holds 45: true</span>
+<span class="ln" style="--i:0">45 stands at: 3</span>
+<span class="ln" style="--i:0">a price: 12.5</span></pre></div></figure>
 </div>
 <p>The modules that need a device a page does not give, such as a graphics card, a socket or a camera, stay with the desk and the machine.</p>
 </div></section>
@@ -229,110 +229,112 @@ a price: 12.5</pre></div></figure>
 <p>Harobanda is Softanza's operating system. In Harobanda a machine is declared before it exists: one text names its services, its users, and what each service is allowed to reach. A program called <code>harb</code> reads that text, builds the machine from it, and is the first process the machine starts. The machine holds what the text names and nothing more.</p>
 <p>The language of that text is itself declared in Haro, so a court judges a machine's declaration before the machine is built. And a Haro program runs on the machine as one of its services. The machine below has three: the first prints the machine's own plan, the second says who it runs as, and the third is a Haro program.</p>
 <figure class="listing"><figcaption class="cap"><b>The machine</b> haro_hello.machine</figcaption>
-<pre>-- haro_hello.machine -- qemu_hello with Haro as its world: a hosted x86_64 machine whose services are Haro programs.
--- Written by the Haro desk (v0.100) from harobanda machines/qemu_hello.machine; its last service runs a Haro program where qemu_hello runs a Luau one.
-
-DEFINE MACHINE haro_hello AS (
-  PROFILE hosted,
-  ARCH x86_64,
-  KERNEL linux,
-  CONSOLE "/dev/ttyS0"
-) RATIONALE "A machine whose world is written in Haro: kernel, PID 1, the haro program, one Haro file"
-
-DEFINE CAPABILITY process AS (
-  GRANT yes
-) RATIONALE "The services are processes"
-
-DEFINE CAPABILITY filesystem AS (
-  GRANT yes
-) RATIONALE "The initramfs is the filesystem; /tmp is writable"
-
-DEFINE MOUNT tmp AS (
-  AT "/tmp",
-  FS tmpfs
-) RATIONALE "Somewhere writable that vanishes with the machine"
-
-DEFINE SERVICE self AS (
-  RUN ["/harb", "plan", "/etc/machine"],
-  RESTART never,
-  NEEDS [process, filesystem]
-) RATIONALE "The machine narrates its own plan from inside itself: the declaration rode in the image"
-
-DEFINE USER world AS (
-  UID 1000,
-  GID 1000
-) RATIONALE "The world runs as an identity, not as the machine: the smallest machine still says who is who"
-
-DEFINE SERVICE whoami AS (
-  RUN ["/harb", "id"],
-  RESTART never,
-  USER world,
-  AFTER [self],
-  NEEDS [process]
-) RATIONALE "The witness of the USER seat: the identity a service actually has, read from inside the machine"
-
-DEFINE SERVICE hello AS (
-  RUN ["/haro", "/app/hello.haro"],
-  RESTART never,
-  AFTER [whoami],
-  NEEDS [process, filesystem]
-) RATIONALE "A Haro program says hello and reads the declaration of the machine it runs on"</pre></figure>
+<pre><span class="ln" style="--i:0">-- haro_hello.machine -- qemu_hello with Haro as its world: a hosted x86_64 machine whose services are Haro programs.</span>
+<span class="ln" style="--i:0">-- Written by the Haro desk (v0.100) from harobanda machines/qemu_hello.machine; its last service runs a Haro program where qemu_hello runs a Luau one.</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE MACHINE haro_hello AS (</span>
+<span class="ln" style="--i:2">  PROFILE hosted,</span>
+<span class="ln" style="--i:2">  ARCH x86_64,</span>
+<span class="ln" style="--i:2">  KERNEL linux,</span>
+<span class="ln" style="--i:2">  CONSOLE "/dev/ttyS0"</span>
+<span class="ln" style="--i:0">) RATIONALE "A machine whose world is written in Haro: kernel, PID 1, the haro program, one Haro file"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE CAPABILITY process AS (</span>
+<span class="ln" style="--i:2">  GRANT yes</span>
+<span class="ln" style="--i:0">) RATIONALE "The services are processes"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE CAPABILITY filesystem AS (</span>
+<span class="ln" style="--i:2">  GRANT yes</span>
+<span class="ln" style="--i:0">) RATIONALE "The initramfs is the filesystem; /tmp is writable"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE MOUNT tmp AS (</span>
+<span class="ln" style="--i:2">  AT "/tmp",</span>
+<span class="ln" style="--i:2">  FS tmpfs</span>
+<span class="ln" style="--i:0">) RATIONALE "Somewhere writable that vanishes with the machine"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE SERVICE self AS (</span>
+<span class="ln" style="--i:2">  RUN ["/harb", "plan", "/etc/machine"],</span>
+<span class="ln" style="--i:2">  RESTART never,</span>
+<span class="ln" style="--i:2">  NEEDS [process, filesystem]</span>
+<span class="ln" style="--i:0">) RATIONALE "The machine narrates its own plan from inside itself: the declaration rode in the image"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE USER world AS (</span>
+<span class="ln" style="--i:2">  UID 1000,</span>
+<span class="ln" style="--i:2">  GID 1000</span>
+<span class="ln" style="--i:0">) RATIONALE "The world runs as an identity, not as the machine: the smallest machine still says who is who"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE SERVICE whoami AS (</span>
+<span class="ln" style="--i:2">  RUN ["/harb", "id"],</span>
+<span class="ln" style="--i:2">  RESTART never,</span>
+<span class="ln" style="--i:2">  USER world,</span>
+<span class="ln" style="--i:2">  AFTER [self],</span>
+<span class="ln" style="--i:2">  NEEDS [process]</span>
+<span class="ln" style="--i:0">) RATIONALE "The witness of the USER seat: the identity a service actually has, read from inside the machine"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE SERVICE hello AS (</span>
+<span class="ln" style="--i:2">  RUN ["/haro", "/app/hello.haro"],</span>
+<span class="ln" style="--i:2">  RESTART never,</span>
+<span class="ln" style="--i:2">  AFTER [whoami],</span>
+<span class="ln" style="--i:2">  NEEDS [process, filesystem]</span>
+<span class="ln" style="--i:0">) RATIONALE "A Haro program says hello and reads the declaration of the machine it runs on"</span></pre></figure>
 <figure class="listing"><figcaption class="cap"><b>Its Haro program</b> /app/hello.haro</figcaption>
-<pre>print "Haro runs on this machine."
-print "7 / 2 is " + String(7 / 2)
-print "0.1 + 0.2 is " + String(0.1 + 0.2)
-
-func Declared(ptWord)
-    iCount = 0
-    for tLine in Str2List(Read("/etc/machine"))
-        if Left(tLine, Len("DEFINE " + ptWord)) = "DEFINE " + ptWord
-            iCount += 1
-        end
-    end
-    return iCount
-end
-
-print "This machine declares " + String(Declared("SERVICE")) + " services and " + String(Declared("CAPABILITY")) + " capabilities."</pre></figure>
+<pre><span class="ln" style="--i:0">print "Haro runs on this machine."</span>
+<span class="ln" style="--i:0">print "7 / 2 is " + String(7 / 2)</span>
+<span class="ln" style="--i:0">print "0.1 + 0.2 is " + String(0.1 + 0.2)</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Declared(ptWord)</span>
+<span class="ln" style="--i:4">    iCount = 0</span>
+<span class="ln" style="--i:4">    for tLine in Str2List(Read("/etc/machine"))</span>
+<span class="ln" style="--i:8">        if Left(tLine, Len("DEFINE " + ptWord)) = "DEFINE " + ptWord</span>
+<span class="ln" style="--i:12">            iCount += 1</span>
+<span class="ln" style="--i:8">        end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return iCount</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print "This machine declares " + String(Declared("SERVICE")) +</span>
+<span class="ln" style="--i:4">    " services and " + String(Declared("CAPABILITY")) +</span>
+<span class="ln" style="--i:4">    " capabilities."</span></pre></figure>
 <p>This machine was built and started on 27 December 2026, in QEMU, a program that plays the part of an x86-64 computer. Its kernel is Linux 6.12, and its Haro is one file that needs no other. Here is what the machine wrote from its first line to its last. The Haro program reads the declaration of the machine it runs on and counts what it declares.</p>
 <figure class="listing"><div class="answer"><div class="cap"><b>The machine's boot</b> as its console recorded it</div>
-<pre>boot: harb init -- machine haro_hello (hosted / x86_64 / qemu_pc) -- pid 1
-boot: console /dev/ttyS0
-boot: mount proc at /proc -- done
-boot: mount sysfs at /sys -- done
-boot: mount devtmpfs at /dev -- done
-boot: mount tmpfs at /tmp -- done
-boot: grant process (effectful)
-boot: grant filesystem (effectful)
-boot: confine -- whoami has no sight of /tmp; what a world did not declare, the kernel does not give it
-boot: floor -- the machine is not a world's to change: none may mount or unmount, set the clock, load a module, rename the host, make or enter a namespace, trace another process, take a priority over the other worlds, or reboot the box
-boot: crypto -- the kernel answers a request for its crypto socket (AF_ALG) with EAFNOSUPPORT: it has none for a world to open, and the floor refuses one to every world besides
-boot: start self -- pid 17 -- /harb plan /etc/machine
-machine haro_hello -- hosted / x86_64 / board qemu_pc / kernel linux / libc musl
-  rationale: A machine whose world is written in Haro: kernel, PID 1, the haro program, one Haro file
-console /dev/ttyS0
-mount proc at /proc (implicit, hosted)
-mount sysfs at /sys (implicit, hosted)
-mount devtmpfs at /dev (implicit, hosted)
-mount tmpfs at /tmp
-grant process (effectful)
-grant filesystem (effectful)
-start self -- /harb plan /etc/machine -- restart never -- needs [process, filesystem]
-start whoami -- /harb id -- restart never -- after [self] -- needs [process] -- as world (1000:1000)
-start hello -- /haro /app/hello.haro -- restart never -- after [whoami] -- needs [process, filesystem]
-boot: self (pid 17) exited 0
-boot: start whoami -- pid 18 -- /harb id -- as world (1000:1000)
-id: uid=1000 gid=1000
-boot: whoami (pid 18) exited 0
-boot: start hello -- pid 19 -- /haro /app/hello.haro
-Haro runs on this machine.
-7 / 2 is 3.5
-0.1 + 0.2 is 0.3
-This machine declares 3 services and 2 capabilities.
-boot: hello (pid 19) exited 0
-boot: judge -- the boot matches its expectation (/etc/expected, 17 lines)
-boot: every service has ended -- init has nothing left to keep alive
-boot: init halts the machine -- reboot(RESTART)
-reboot: Restarting system</pre></div></figure>
+<pre><span class="ln" style="--i:0">boot: harb init -- machine haro_hello (hosted / x86_64 / qemu_pc) -- pid 1</span>
+<span class="ln" style="--i:0">boot: console /dev/ttyS0</span>
+<span class="ln" style="--i:0">boot: mount proc at /proc -- done</span>
+<span class="ln" style="--i:0">boot: mount sysfs at /sys -- done</span>
+<span class="ln" style="--i:0">boot: mount devtmpfs at /dev -- done</span>
+<span class="ln" style="--i:0">boot: mount tmpfs at /tmp -- done</span>
+<span class="ln" style="--i:0">boot: grant process (effectful)</span>
+<span class="ln" style="--i:0">boot: grant filesystem (effectful)</span>
+<span class="ln" style="--i:0">boot: confine -- whoami has no sight of /tmp; what a world did not declare, the kernel does not give it</span>
+<span class="ln" style="--i:0">boot: floor -- the machine is not a world's to change: none may mount or unmount, set the clock, load a module, rename the host, make or enter a namespace, trace another process, take a priority over the other worlds, or reboot the box</span>
+<span class="ln" style="--i:0">boot: crypto -- the kernel answers a request for its crypto socket (AF_ALG) with EAFNOSUPPORT: it has none for a world to open, and the floor refuses one to every world besides</span>
+<span class="ln" style="--i:0">boot: start self -- pid 17 -- /harb plan /etc/machine</span>
+<span class="ln" style="--i:0">machine haro_hello -- hosted / x86_64 / board qemu_pc / kernel linux / libc musl</span>
+<span class="ln" style="--i:2">  rationale: A machine whose world is written in Haro: kernel, PID 1, the haro program, one Haro file</span>
+<span class="ln" style="--i:0">console /dev/ttyS0</span>
+<span class="ln" style="--i:0">mount proc at /proc (implicit, hosted)</span>
+<span class="ln" style="--i:0">mount sysfs at /sys (implicit, hosted)</span>
+<span class="ln" style="--i:0">mount devtmpfs at /dev (implicit, hosted)</span>
+<span class="ln" style="--i:0">mount tmpfs at /tmp</span>
+<span class="ln" style="--i:0">grant process (effectful)</span>
+<span class="ln" style="--i:0">grant filesystem (effectful)</span>
+<span class="ln" style="--i:0">start self -- /harb plan /etc/machine -- restart never -- needs [process, filesystem]</span>
+<span class="ln" style="--i:0">start whoami -- /harb id -- restart never -- after [self] -- needs [process] -- as world (1000:1000)</span>
+<span class="ln" style="--i:0">start hello -- /haro /app/hello.haro -- restart never -- after [whoami] -- needs [process, filesystem]</span>
+<span class="ln" style="--i:0">boot: self (pid 17) exited 0</span>
+<span class="ln" style="--i:0">boot: start whoami -- pid 18 -- /harb id -- as world (1000:1000)</span>
+<span class="ln" style="--i:0">id: uid=1000 gid=1000</span>
+<span class="ln" style="--i:0">boot: whoami (pid 18) exited 0</span>
+<span class="ln" style="--i:0">boot: start hello -- pid 19 -- /haro /app/hello.haro</span>
+<span class="ln" style="--i:0">Haro runs on this machine.</span>
+<span class="ln" style="--i:0">7 / 2 is 3.5</span>
+<span class="ln" style="--i:0">0.1 + 0.2 is 0.3</span>
+<span class="ln" style="--i:0">This machine declares 3 services and 2 capabilities.</span>
+<span class="ln" style="--i:0">boot: hello (pid 19) exited 0</span>
+<span class="ln" style="--i:0">boot: judge -- the boot matches its expectation (/etc/expected, 17 lines)</span>
+<span class="ln" style="--i:0">boot: every service has ended -- init has nothing left to keep alive</span>
+<span class="ln" style="--i:0">boot: init halts the machine -- reboot(RESTART)</span>
+<span class="ln" style="--i:0">reboot: Restarting system</span></pre></div></figure>
 <p>Near the end, <code>harb</code> compares the boot with what the declaration said it would be, and says they match.</p>
 <p class="more"><a href="https://mayouni.github.io/harobanda/">Harobanda's own site</a></p>
 </div></section>

@@ -27,40 +27,40 @@
 <section id="declare"><div class="wrap prose">
 <h2>A door is declared once</h2>
 <p>A program that reads files can read any file. When an AI agent wrote the program, or when a path arrives from a person, you want a smaller promise. In Haro the program states it, in one sentence, with the language <code>doors</code> that comes with Haro.</p>
-<figure class="listing"><figcaption class="cap"><b>A file</b> notes/ada.txt</figcaption><pre>Dear Ada, the bridge opens on Monday.</pre></figure>
-<figure class="listing"><pre>load "doors.haro"
-
-sDoors = doors.Judge('DEFINE ROOT notes AS (' +
-    'AT "notes", ALLOWS [read]' +
-    ') RATIONALE "The notes this program reads"')
-
-for tGiven in ["ada.txt", "../payroll.txt"]
-    try
-        hNote = sDoors.Place("notes", tGiven)
-        print Str2List(Read(hNote))[1]
-    catch eRefusal
-        print eRefusal.Code() + ": " + tGiven
-    end
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-doors/doors">Open it in the workbench</a></div><pre>Dear Ada, the bridge opens on Monday.
-PLACE_ESCAPES: ../payroll.txt</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> notes/ada.txt</figcaption><pre><span class="ln" style="--i:0">Dear Ada, the bridge opens on Monday.</span></pre></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">load "doors.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">sDoors = doors.Judge('DEFINE ROOT notes AS (' +</span>
+<span class="ln" style="--i:4">    'AT "notes", ALLOWS [read]' +</span>
+<span class="ln" style="--i:4">    ') RATIONALE "The notes this program reads"')</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">for tGiven in ["ada.txt", "../payroll.txt"]</span>
+<span class="ln" style="--i:4">    try</span>
+<span class="ln" style="--i:8">        hNote = sDoors.Place("notes", tGiven)</span>
+<span class="ln" style="--i:8">        print Str2List(Read(hNote))[1]</span>
+<span class="ln" style="--i:4">    catch eRefusal</span>
+<span class="ln" style="--i:8">        print eRefusal.Code() + ": " + tGiven</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-doors/doors">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Dear Ada, the bridge opens on Monday.</span>
+<span class="ln" style="--i:0">PLACE_ESCAPES: ../payroll.txt</span></pre></div></figure>
 <p><code>Place</code> judges the path against the sentence. The first path stands beneath <code>notes</code>, and becomes a place that <code>Read</code> takes. The second leaves the folder, and is refused by name before any file is touched.</p>
 <p>On your own machine, load the language by its path in a copy of Haro's repository, <code>load "haro/spike/doors.haro"</code>, with <code>HARO_HOME</code> set as <a href="start.html#declare">the start page</a> says.</p>
 </div></section>
 <section id="allows"><div class="wrap prose">
 <h2>The sentence says what may be done</h2>
 <p>The root allows <code>read</code>. Writing to the same place is refused too.</p>
-<figure class="listing"><pre>load "doors.haro"
-
-sDoors = doors.Judge('DEFINE ROOT notes AS (' +
-    'AT "notes", ALLOWS [read]' +
-    ') RATIONALE "The notes this program reads"')
-
-hNote = sDoors.Place("notes", "ada.txt")
-try
-    Write(hNote, "changed")
-catch eRefusal
-    print eRefusal.Message()
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-doors/allows">Open it in the workbench</a></div><pre>Error (PLACE_NOT_ALLOWED) : the root `notes` does not allow write</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">load "doors.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">sDoors = doors.Judge('DEFINE ROOT notes AS (' +</span>
+<span class="ln" style="--i:4">    'AT "notes", ALLOWS [read]' +</span>
+<span class="ln" style="--i:4">    ') RATIONALE "The notes this program reads"')</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">hNote = sDoors.Place("notes", "ada.txt")</span>
+<span class="ln" style="--i:0">try</span>
+<span class="ln" style="--i:4">    Write(hNote, "changed")</span>
+<span class="ln" style="--i:0">catch eRefusal</span>
+<span class="ln" style="--i:4">    print eRefusal.Message()</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-doors/allows">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Error (PLACE_NOT_ALLOWED) : the root `notes` does not allow write</span></pre></div></figure>
 </div></section>
 <section id="others"><div class="wrap prose">
 <h2>The same for the network and for commands</h2>

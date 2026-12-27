@@ -186,7 +186,10 @@ A project's own checks run Haro as they run any tool. This step of GitHub Action
 ```text
 - name: Check and test with Haro
   run: |
-    curl -L {{download}}/{{linux}} | tar xz
+    F={{linux}}
+    U={{repo}}/releases/download
+    curl -LO $U/{{tag}}/$F
+    tar xzf $F
     export PATH="$PWD/haro-{{tag}}-linux-x86_64:$PATH"
     haro check main.haro
     haro tests.haro

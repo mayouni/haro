@@ -27,43 +27,43 @@
 <section id="wait"><div class="wrap prose">
 <h2>Show a page, and wait</h2>
 <p><code>WebServe</code> opens the program's page. <code>WebWait</code> shows it, waits for the visitor, and answers what the visitor sent. The program reads as a conversation, from its first line to its last.</p>
-<figure class="listing"><pre>func Page(pvGuests)
-    tHtml = "&lt;h1&gt;Who comes on Monday?&lt;/h1&gt;&lt;ul&gt;"
-    for tGuest in pvGuests
-        tSafe = SubStr(tGuest, "&lt;", "&amp;lt;")
-        tHtml += "&lt;li&gt;" + tSafe + "&lt;/li&gt;"
-    end
-    tHtml += "&lt;/ul&gt;&lt;form method='post'&gt;"
-    tHtml += "&lt;input name='who'&gt;"
-    tHtml += "&lt;button name='do' value='send'&gt;Add&lt;/button&gt;"
-    tHtml += "&lt;button name='do' value='close'&gt;End&lt;/button&gt;"
-    return tHtml + "&lt;/form&gt;"
-end
-
-func Field(pvForm, ptName)
-    for vPair in pvForm
-        if vPair[1] = ptName return vPair[2] end
-    end
-    return ""
-end
-
-vGuests = []
-WebServe(8080)
-while true
-    vForm = WebWait(Page(vGuests))
-    if Len(vForm) = 0 or Field(vForm, "do") = "close"
-        exit
-    end
-    tWho = Field(vForm, "who")
-    if not IsEmpty(tWho)
-        Add(vGuests, tWho)
-        print "added " + tWho
-    end
-end
-WebBye("&lt;h1&gt;See you on Monday&lt;/h1&gt;")
-print String(Len(vGuests)) + " guests"</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-web-page/guests">Open it in the workbench</a></div><pre>added Ada
-added Lin
-2 guests</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Page(pvGuests)</span>
+<span class="ln" style="--i:4">    tHtml = "&lt;h1&gt;Who comes on Monday?&lt;/h1&gt;&lt;ul&gt;"</span>
+<span class="ln" style="--i:4">    for tGuest in pvGuests</span>
+<span class="ln" style="--i:8">        tSafe = SubStr(tGuest, "&lt;", "&amp;lt;")</span>
+<span class="ln" style="--i:8">        tHtml += "&lt;li&gt;" + tSafe + "&lt;/li&gt;"</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    tHtml += "&lt;/ul&gt;&lt;form method='post'&gt;"</span>
+<span class="ln" style="--i:4">    tHtml += "&lt;input name='who'&gt;"</span>
+<span class="ln" style="--i:4">    tHtml += "&lt;button name='do' value='send'&gt;Add&lt;/button&gt;"</span>
+<span class="ln" style="--i:4">    tHtml += "&lt;button name='do' value='close'&gt;End&lt;/button&gt;"</span>
+<span class="ln" style="--i:4">    return tHtml + "&lt;/form&gt;"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Field(pvForm, ptName)</span>
+<span class="ln" style="--i:4">    for vPair in pvForm</span>
+<span class="ln" style="--i:8">        if vPair[1] = ptName return vPair[2] end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return ""</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">vGuests = []</span>
+<span class="ln" style="--i:0">WebServe(8080)</span>
+<span class="ln" style="--i:0">while true</span>
+<span class="ln" style="--i:4">    vForm = WebWait(Page(vGuests))</span>
+<span class="ln" style="--i:4">    if Len(vForm) = 0 or Field(vForm, "do") = "close"</span>
+<span class="ln" style="--i:8">        exit</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    tWho = Field(vForm, "who")</span>
+<span class="ln" style="--i:4">    if not IsEmpty(tWho)</span>
+<span class="ln" style="--i:8">        Add(vGuests, tWho)</span>
+<span class="ln" style="--i:8">        print "added " + tWho</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">WebBye("&lt;h1&gt;See you on Monday&lt;/h1&gt;")</span>
+<span class="ln" style="--i:0">print String(Len(vGuests)) + " guests"</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-web-page/guests">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">added Ada</span>
+<span class="ln" style="--i:0">added Lin</span>
+<span class="ln" style="--i:0">2 guests</span></pre></div></figure>
 <p>Open it in the workbench: the page appears beside the program, and each name you send comes back in the list. On your own machine the same file serves the page at <code>http://127.0.0.1:8080</code>.</p>
 </div></section>
 <section id="try"><div class="wrap prose">

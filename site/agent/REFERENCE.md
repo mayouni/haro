@@ -969,7 +969,10 @@ A project's own checks run Haro as they run any tool. This step of GitHub Action
 ```text
 - name: Check and test with Haro
   run: |
-    curl -L https://github.com/mayouni/haro/releases/download/v0.102-fa877c1/haro-v0.102-fa877c1-linux-x86_64.tar.gz | tar xz
+    F=haro-v0.102-fa877c1-linux-x86_64.tar.gz
+    U={{repo}}/releases/download
+    curl -LO $U/v0.102-fa877c1/$F
+    tar xzf $F
     export PATH="$PWD/haro-v0.102-fa877c1-linux-x86_64:$PATH"
     haro check main.haro
     haro tests.haro

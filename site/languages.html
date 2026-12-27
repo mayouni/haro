@@ -63,22 +63,22 @@
 <h2>A language is a short text that says what may be said</h2>
 <p>A declaration is a plain text file. It names the language, lists its words, and gives each kind of sentence its form. This one declares a language for a single decision of a business: who may approve a refund.</p>
 <figure class="listing"><figcaption class="cap"><b>The declaration</b> refunds.haro</figcaption>
-<pre>DEFINE LANGUAGE refunds AS (
-  VERSION "1.0", GRAMMAR "1.0",
-  COURT "refunds_cases.json",
-  EXTENSION ".refund"
-) RATIONALE "Who may approve a refund, declared first"
-
-DEFINE MENU approvers AS (
-  WORDS [manager, director],
-  MESSAGE "A refund is approved by a manager or a director",
-  CODE "UNKNOWN_APPROVER"
-) RATIONALE "The two roles that may approve a refund"
-
-DEFINE DECLARATION refund AS (
-  VERB "REFUND",
-  SEATS [approver: approvers, note: text?]
-) RATIONALE "A refund and the role that approves it"</pre></figure>
+<pre><span class="ln" style="--i:0">DEFINE LANGUAGE refunds AS (</span>
+<span class="ln" style="--i:2">  VERSION "1.0", GRAMMAR "1.0",</span>
+<span class="ln" style="--i:2">  COURT "refunds_cases.json",</span>
+<span class="ln" style="--i:2">  EXTENSION ".refund"</span>
+<span class="ln" style="--i:0">) RATIONALE "Who may approve a refund, declared first"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE MENU approvers AS (</span>
+<span class="ln" style="--i:2">  WORDS [manager, director],</span>
+<span class="ln" style="--i:2">  MESSAGE "A refund is approved by a manager or a director",</span>
+<span class="ln" style="--i:2">  CODE "UNKNOWN_APPROVER"</span>
+<span class="ln" style="--i:0">) RATIONALE "The two roles that may approve a refund"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">DEFINE DECLARATION refund AS (</span>
+<span class="ln" style="--i:2">  VERB "REFUND",</span>
+<span class="ln" style="--i:2">  SEATS [approver: approvers, note: text?]</span>
+<span class="ln" style="--i:0">) RATIONALE "A refund and the role that approves it"</span></pre></figure>
 <ul>
 <li><code>DEFINE LANGUAGE</code> names the language and gives its version.</li>
 <li><code>DEFINE MENU</code> lists the words allowed in one place, with the message and the code of the refusal for any other word.</li>
@@ -101,40 +101,40 @@ DEFINE DECLARATION refund AS (
 <p>A Haro program loads a declaration with <code>load</code> and asks its court to judge a text. An accepted text becomes a sentence, a value the program keeps and passes on. A refused text raises the court's refusal, which the program can catch and read.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>The program</b> judge.haro</figcaption>
-<pre>load "refunds.haro"
-
-tSmall = 'DEFINE REFUND small AS (APPROVER manager)' +
-    ' RATIONALE "under 100"'
-sRule = refunds.Judge(tSmall)
-print sRule
-
-tLarge = 'DEFINE REFUND large AS (APPROVER intern)' +
-    ' RATIONALE "over 100"'
-try
-    sRule = refunds.Judge(tLarge)
-catch e
-    print e.Code()
-    print e.Message()
-end</pre></figure>
+<pre><span class="ln" style="--i:0">load "refunds.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">tSmall = 'DEFINE REFUND small AS (APPROVER manager)' +</span>
+<span class="ln" style="--i:4">    ' RATIONALE "under 100"'</span>
+<span class="ln" style="--i:0">sRule = refunds.Judge(tSmall)</span>
+<span class="ln" style="--i:0">print sRule</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">tLarge = 'DEFINE REFUND large AS (APPROVER intern)' +</span>
+<span class="ln" style="--i:4">    ' RATIONALE "over 100"'</span>
+<span class="ln" style="--i:0">try</span>
+<span class="ln" style="--i:4">    sRule = refunds.Judge(tLarge)</span>
+<span class="ln" style="--i:0">catch e</span>
+<span class="ln" style="--i:4">    print e.Code()</span>
+<span class="ln" style="--i:4">    print e.Message()</span>
+<span class="ln" style="--i:0">end</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"
-UNKNOWN_APPROVER
-Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</pre></div></figure>
+<pre><span class="ln" style="--i:0">DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"</span>
+<span class="ln" style="--i:0">UNKNOWN_APPROVER</span>
+<span class="ln" style="--i:0">Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</span></pre></div></figure>
 </div>
 <p>A sentence written in the program's own text is judged earlier still, when the program is compiled. Haro refuses to compile the statement, in the court's own words, and nothing of it runs.</p>
 <div class="pair">
 <figure class="listing"><figcaption class="cap"><b>The program</b> literal.haro</figcaption>
-<pre>load "refunds.haro"
-
-sRule = refunds'DEFINE REFUND large AS (APPROVER intern) RATIONALE "over 100"'
-print sRule</pre></figure>
+<pre><span class="ln" style="--i:0">load "refunds.haro"</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">sRule = refunds'DEFINE REFUND big AS (APPROVER intern) RATIONALE "big"'</span>
+<span class="ln" style="--i:0">print sRule</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>note: a statement in the top level did not compile. It runs to
-      that statement and stops there. Nothing past it is certified
-      correct.
-
-Line 3 Haro refused this statement (the court of refunds refuses this literal -- UNKNOWN_APPROVER: A refund is approved by a manager or a director, not 'intern'; written `'DEFINE REFUND large AS (APPROVER intern) RATIONALE "over 100"'`, line 3 of literal.haro) and did not compile it -- running past it would give a wrong answer
-in file literal.haro</pre></div></figure>
+<pre><span class="ln" style="--i:0">note: a statement in the top level did not compile. It runs to</span>
+<span class="ln" style="--i:6">      that statement and stops there. Nothing past it is certified</span>
+<span class="ln" style="--i:6">      correct.</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">Line 3 Haro refused this statement (the court of refunds refuses this literal -- UNKNOWN_APPROVER: A refund is approved by a manager or a director, not 'intern'; written `'DEFINE REFUND big AS (APPROVER intern) RATIONALE "big"'`, line 3 of literal.haro) and did not compile it -- running past it would give a wrong answer</span>
+<span class="ln" style="--i:0">in file literal.haro</span></pre></div></figure>
 </div>
 </div></section>
 

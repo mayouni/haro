@@ -79,7 +79,7 @@
  },
  "literal": {
   "exit": 1,
-  "out": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n\nLine 3 Haro refused this statement (the court of refunds refuses this literal -- UNKNOWN_APPROVER: A refund is approved by a manager or a director, not 'intern'; written `'DEFINE REFUND large AS (APPROVER intern) RATIONALE \"over 100\"'`, line 3 of literal.haro) and did not compile it -- running past it would give a wrong answer\nin file literal.haro"
+  "out": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n\nLine 3 Haro refused this statement (the court of refunds refuses this literal -- UNKNOWN_APPROVER: A refund is approved by a manager or a director, not 'intern'; written `'DEFINE REFUND big AS (APPROVER intern) RATIONALE \"big\"'`, line 3 of literal.haro) and did not compile it -- running past it would give a wrong answer\nin file literal.haro"
  },
  "guide": {
   "exit": 0,

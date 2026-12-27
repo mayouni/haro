@@ -107,15 +107,16 @@
 <h2>Put a Haro program in a page of yours</h2>
 <p>A web page needs one element and a few lines of script to run a Haro program. The script names the program's files and the file to run.</p>
 <figure class="listing"><figcaption class="cap"><b>A page</b> index.html</figcaption>
-<pre>&lt;div id="app"&gt;&lt;/div&gt;
-&lt;script type="module"&gt;
-  import { HaroApp } from "https://mayouni.github.io/haro/assets/web/haro-app.js";
-
-  const files = {
-    "main.haro": 'print "Hello from a page"\n',
-  };
-  new HaroApp(document.getElementById("app")).run(files, ["main.haro"]);
-&lt;/script&gt;</pre></figure>
+<pre><span class="ln" style="--i:0">&lt;div id="app"&gt;&lt;/div&gt;</span>
+<span class="ln" style="--i:0">&lt;script type="module"&gt;</span>
+<span class="ln" style="--i:2">  import { HaroApp } from</span>
+<span class="ln" style="--i:4">    "https://mayouni.github.io/haro/assets/web/haro-app.js";</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:2">  const files = {</span>
+<span class="ln" style="--i:4">    "main.haro": 'print "Hello from a page"\n',</span>
+<span class="ln" style="--i:2">  };</span>
+<span class="ln" style="--i:2">  new HaroApp(document.getElementById("app")).run(files, ["main.haro"]);</span>
+<span class="ln" style="--i:0">&lt;/script&gt;</span></pre></figure>
 <p>The page loads Haro from this site. To serve Haro from your own server, copy the folders <code>assets/web</code> and <code>assets/vendor</code> of this site beside your page and name that place in the import line.</p>
 </div></section>
 </main>

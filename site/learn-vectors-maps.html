@@ -26,50 +26,50 @@
 <div class="page-head"><div class="wrap"><div><span class="kicker">Tutorial 10 of 22, the forms</span><h1>Vectors and maps</h1><p class="lede">You hold rows of values and values under names, and combine the two to count and group.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
 <section id="vectors"><div class="wrap prose">
 <h2>A vector is a row</h2>
-<figure class="listing"><pre>vNames = ["lin", "ada"]
-Add(vNames, "eve")
-print Len(vNames)
-print vNames[1]
-print Sort(vNames)
-print Find(vNames, "eve")</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-vectors-maps/vectors">Open it in the workbench</a></div><pre>3
-lin
-ada
-eve
-lin
-
-3</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">vNames = ["lin", "ada"]</span>
+<span class="ln" style="--i:0">Add(vNames, "eve")</span>
+<span class="ln" style="--i:0">print Len(vNames)</span>
+<span class="ln" style="--i:0">print vNames[1]</span>
+<span class="ln" style="--i:0">print Sort(vNames)</span>
+<span class="ln" style="--i:0">print Find(vNames, "eve")</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-vectors-maps/vectors">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">3</span>
+<span class="ln" style="--i:0">lin</span>
+<span class="ln" style="--i:0">ada</span>
+<span class="ln" style="--i:0">eve</span>
+<span class="ln" style="--i:0">lin</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">3</span></pre></div></figure>
 <p>Its first place is 1. <code>Sort</code> answers a sorted copy and leaves the vector as it was.</p>
 </div></section>
 <section id="maps"><div class="wrap prose">
 <h2>A map holds values under names</h2>
-<figure class="listing"><pre>mAges = ["ada": 36, "lin": 41]
-mAges["eve"] = 29
-for tName in Keys(mAges)
-    print tName + " " + String(mAges[tName] else 0)
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-vectors-maps/maps">Open it in the workbench</a></div><pre>ada 36
-lin 41
-eve 29</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">mAges = ["ada": 36, "lin": 41]</span>
+<span class="ln" style="--i:0">mAges["eve"] = 29</span>
+<span class="ln" style="--i:0">for tName in Keys(mAges)</span>
+<span class="ln" style="--i:4">    print tName + " " + String(mAges[tName] else 0)</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-vectors-maps/maps">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">ada 36</span>
+<span class="ln" style="--i:0">lin 41</span>
+<span class="ln" style="--i:0">eve 29</span></pre></div></figure>
 </div></section>
 <section id="count"><div class="wrap prose">
 <h2>Count with a map</h2>
 <p>One pass over the words, and one entry for each: this is the shape of most reports.</p>
-<figure class="listing"><pre>tText = "the river the bridge the city"
-mCounts = [:]
-tWord = ""
-for tLetter in tText + " "
-    if tLetter = " "
-        mCounts[tWord] = (mCounts[tWord] else 0) + 1
-        tWord = ""
-    else
-        tWord += tLetter
-    end
-end
-for tFound in Keys(mCounts)
-    print tFound + ": " + String(mCounts[tFound] else 0)
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-vectors-maps/count">Open it in the workbench</a></div><pre>the: 3
-river: 1
-bridge: 1
-city: 1</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">tText = "the river the bridge the city"</span>
+<span class="ln" style="--i:0">mCounts = [:]</span>
+<span class="ln" style="--i:0">tWord = ""</span>
+<span class="ln" style="--i:0">for tLetter in tText + " "</span>
+<span class="ln" style="--i:4">    if tLetter = " "</span>
+<span class="ln" style="--i:8">        mCounts[tWord] = (mCounts[tWord] else 0) + 1</span>
+<span class="ln" style="--i:8">        tWord = ""</span>
+<span class="ln" style="--i:4">    else</span>
+<span class="ln" style="--i:8">        tWord += tLetter</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">for tFound in Keys(mCounts)</span>
+<span class="ln" style="--i:4">    print tFound + ": " + String(mCounts[tFound] else 0)</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-vectors-maps/count">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">the: 3</span>
+<span class="ln" style="--i:0">river: 1</span>
+<span class="ln" style="--i:0">bridge: 1</span>
+<span class="ln" style="--i:0">city: 1</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

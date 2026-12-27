@@ -9,7 +9,7 @@ Haro runs in a web page too, as WebAssembly: the workbench page holds Haro 0.102
 
 - [Haro: the language of languages, made for governed AI](index.html): Haro is Softanza's programming language for governed AI. AI agents write it, people declare the rules, and a court keeps them, in the small language of each domain.
 - [Why Haro: a language designed for agentic programming](why.html): AI agents write programs in minutes. Haro is designed for the work that stays with people: deciding what a program may do, and trusting what was written.
-- [Haro and other languages: the same task, side by side](compare.html): Eight everyday situations, written in Haro and in Python or JavaScript, with what each one answers. Then the time eight tasks take, and where one Haro program runs.
+- [Haro and other languages: the same task in each](compare.html): Eight everyday situations, written in Haro and in Python or JavaScript, with what each one answers. Then the time eight tasks take, and where one Haro program runs.
 - [Where a Haro program runs: a desk, a web page, a Harobanda machine](runs.html): One Haro program runs on a Windows or Linux desk, in a web page as WebAssembly with Softanza's engine, and as a service of a Harobanda machine.
 - [Haro with your AI assistant: one page teaches it the language](agents.html): Haro is made for AI agents to write. Give your assistant one page of rules, in Claude Code, in VS Code or in any other tool, and it writes Haro, checks it and runs it.
 - [Learn Haro: 22 short tutorials, from the first line to governed AI](learn.html): A systematic way through Haro: its idea, its opinionated design, its forms, its features for governed AI and its uses, in short tutorials that run in your browser.

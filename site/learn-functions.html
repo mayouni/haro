@@ -27,43 +27,43 @@
 <section id="defaults"><div class="wrap prose">
 <h2>A default</h2>
 <p>A parameter that is often the same carries its usual value.</p>
-<figure class="listing"><pre>func Price(pdNet, pdRate = 0.18)
-    return Round(pdNet * (1 + pdRate), 2)
-end
-
-print Price(100.00)
-print Price(100.00, 0.05)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-functions/defaults">Open it in the workbench</a></div><pre>118.00
-105.00</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Price(pdNet, pdRate = 0.18)</span>
+<span class="ln" style="--i:4">    return Round(pdNet * (1 + pdRate), 2)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Price(100.00)</span>
+<span class="ln" style="--i:0">print Price(100.00, 0.05)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-functions/defaults">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">118.00</span>
+<span class="ln" style="--i:0">105.00</span></pre></div></figure>
 </div></section>
 <section id="named"><div class="wrap prose">
 <h2>Arguments by their names</h2>
 <p>A call with three bare values asks its reader to open the function. Names say it in place. The name is the parameter's, without <code>p</code> and its letter.</p>
-<figure class="listing"><pre>func Book(ptWho, piNights = 1, pbBreakfast = false)
-    tLine = ptWho + ": " + String(piNights) + " nights"
-    if pbBreakfast
-        tLine += ", breakfast"
-    end
-    return tLine
-end
-
-print Book("Ada", Breakfast: true)
-print Book(Nights: 3, Who: "Lin")</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-functions/named">Open it in the workbench</a></div><pre>Ada: 1 nights, breakfast
-Lin: 3 nights</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Book(ptWho, piNights = 1, pbBreakfast = false)</span>
+<span class="ln" style="--i:4">    tLine = ptWho + ": " + String(piNights) + " nights"</span>
+<span class="ln" style="--i:4">    if pbBreakfast</span>
+<span class="ln" style="--i:8">        tLine += ", breakfast"</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return tLine</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Book("Ada", Breakfast: true)</span>
+<span class="ln" style="--i:0">print Book(Nights: 3, Who: "Lin")</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-functions/named">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Ada: 1 nights, breakfast</span>
+<span class="ln" style="--i:0">Lin: 3 nights</span></pre></div></figure>
 <p>A name the function does not have is refused, with the list of the ones it has.</p>
 </div></section>
 <section id="given"><div class="wrap prose">
 <h2>A function given to a function</h2>
-<figure class="listing"><pre>func Each(pvValues, pxDo)
-    vOut = []
-    for xValue in pvValues
-        Add(vOut, call pxDo(xValue))
-    end
-    return vOut
-end
-
-print Each([1, 2, 3], func(piN) { return piN * piN })</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-functions/given">Open it in the workbench</a></div><pre>1
-4
-9</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Each(pvValues, pxDo)</span>
+<span class="ln" style="--i:4">    vOut = []</span>
+<span class="ln" style="--i:4">    for xValue in pvValues</span>
+<span class="ln" style="--i:8">        Add(vOut, call pxDo(xValue))</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return vOut</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Each([1, 2, 3], func(piN) { return piN * piN })</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-functions/given">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">1</span>
+<span class="ln" style="--i:0">4</span>
+<span class="ln" style="--i:0">9</span></pre></div></figure>
 </div></section>
 <section id="try"><div class="wrap prose">
 <h2>Try it yourself</h2>

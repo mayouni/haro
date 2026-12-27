@@ -33,12 +33,12 @@
 <section id="program"><div class="wrap prose">
 <h2>The shape of a program</h2>
 <p>A Haro program is a text file whose name ends with <code>.haro</code>. It holds statements, functions, classes, records and choices, in any order: a function may stand after the line that calls it.</p>
-<figure class="listing"><pre># A comment begins with # and ends with its line.
-print Greeting("Ada")
-
-func Greeting(ptName)
-    return "Hello, " + ptName
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/shape">Open it in the workbench</a></div><pre>Hello, Ada</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0"># A comment begins with # and ends with its line.</span>
+<span class="ln" style="--i:0">print Greeting("Ada")</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Greeting(ptName)</span>
+<span class="ln" style="--i:4">    return "Hello, " + ptName</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/shape">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Hello, Ada</span></pre></div></figure>
 <ul><li><b>One statement a line.</b> A statement goes on to the next line after an operator such as <code>+</code>, or inside open brackets. Two statements on one line are parted by <code>;</code>.</li><li>**A block ends with <code>end</code>.** That holds for <code>if</code>, <code>switch</code>, <code>for</code>, <code>while</code>, <code>try</code>, <code>func</code>, <code>def</code>, <code>class</code>, <code>record</code> and <code>choice</code>.</li><li><b>A header stands alone on its line</b>: <code>func Greeting(ptName)</code>, <code>class Account</code>, <code>record Order</code>.</li><li><b>Another file</b> of the program is loaded with <code>load "tools.haro"</code>. Its functions, classes, records and choices are then known everywhere in the program.</li></ul>
 <p>The words of the language are written in lowercase: <code>and</code>, <code>again</code>, <code>call</code>, <code>case</code>, <code>catch</code>, <code>choice</code>, <code>class</code>, <code>def</code>, <code>do</code>, <code>else</code>, <code>elseif</code>, <code>end</code>, <code>exit</code>, <code>false</code>, <code>finally</code>, <code>for</code>, <code>from</code>, <code>func</code>, <code>give</code>, <code>if</code>, <code>in</code>, <code>load</code>, <code>loop</code>, <code>maybe</code>, <code>new</code>, <code>none</code>, <code>not</code>, <code>of</code>, <code>or</code>, <code>print</code>, <code>private</code>, <code>record</code>, <code>return</code>, <code>step</code>, <code>super</code>, <code>switch</code>, <code>this</code>, <code>to</code>, <code>true</code>, <code>try</code>, <code>using</code>, <code>while</code>, <code>within</code>.</p>
 </div></section>
@@ -52,17 +52,17 @@ end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open"
 <h2>Values</h2>
 <ul><li><b>Text</b> stands between <code>"</code>, between <code>'</code> or between backquotes, and may hold the other two marks and several lines. A text is a row of bytes, in UTF-8.</li><li><b>An integer</b> is written <code>42</code>, <code>1_000</code> or <code>0xFF</code>.</li><li><b>A decimal</b> is written with a point, <code>12.50</code>, or with an exponent, <code>1.5e-3</code>. It is exact.</li><li><b>A float</b> ends with <code>f</code>: <code>0.5f</code>.</li><li><b>A boolean</b> is <code>true</code> or <code>false</code>.</li><li><b>A vector</b> is <code>[5, 3, 9]</code>, and <code>[]</code> when it is empty. Its first place is 1. A range <code>1 to 5</code> is a vector too.</li><li><b>A map</b> is <code>["ada": 36, "lin": 41]</code>, and <code>[:]</code> when it is empty. A key is a text or an integer. A map keeps its keys in the order they came.</li><li>**<code>none</code>** is the answer of a function that found nothing. It stands only where a function says <code>maybe</code>.</li></ul>
 <p>A vector, a map, a record and an object are copied when they are given to another name. A function that receives one as a parameter works on the caller's own.</p>
-<figure class="listing"><pre>vFirst = [1, 2]
-vSecond = vFirst
-Add(vSecond, 3)
-print "copied:  " + String(Len(vFirst))
-
-func Grow(pvAny)
-    Add(pvAny, 9)
-end
-Grow(vFirst)
-print "given:   " + String(Len(vFirst))</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/copies">Open it in the workbench</a></div><pre>copied:  2
-given:   3</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">vFirst = [1, 2]</span>
+<span class="ln" style="--i:0">vSecond = vFirst</span>
+<span class="ln" style="--i:0">Add(vSecond, 3)</span>
+<span class="ln" style="--i:0">print "copied:  " + String(Len(vFirst))</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Grow(pvAny)</span>
+<span class="ln" style="--i:4">    Add(pvAny, 9)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">Grow(vFirst)</span>
+<span class="ln" style="--i:0">print "given:   " + String(Len(vFirst))</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/copies">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">copied:  2</span>
+<span class="ln" style="--i:0">given:   3</span></pre></div></figure>
 </div></section>
 <section id="operators"><div class="wrap prose">
 <h2>Operators</h2>
@@ -73,165 +73,165 @@ given:   3</pre></div></figure>
 <section id="statements"><div class="wrap prose">
 <h2>Statements</h2>
 <h3 id="decide">Decide</h3>
-<figure class="listing"><pre>iAge = 17
-if iAge &gt;= 18
-    print "adult"
-elseif iAge &gt;= 13
-    print "teenager"
-else
-    print "child"
-end
-
-switch iAge
-case 16, 17
-    print "nearly there"
-else
-    print "another age"
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/decide">Open it in the workbench</a></div><pre>teenager
-nearly there</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iAge = 17</span>
+<span class="ln" style="--i:0">if iAge &gt;= 18</span>
+<span class="ln" style="--i:4">    print "adult"</span>
+<span class="ln" style="--i:0">elseif iAge &gt;= 13</span>
+<span class="ln" style="--i:4">    print "teenager"</span>
+<span class="ln" style="--i:0">else</span>
+<span class="ln" style="--i:4">    print "child"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">switch iAge</span>
+<span class="ln" style="--i:0">case 16, 17</span>
+<span class="ln" style="--i:4">    print "nearly there"</span>
+<span class="ln" style="--i:0">else</span>
+<span class="ln" style="--i:4">    print "another age"</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/decide">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">teenager</span>
+<span class="ln" style="--i:0">nearly there</span></pre></div></figure>
 <p>A condition is a boolean, and nothing else. A <code>switch</code> compares its value with each <code>case</code>, takes the first that is equal, and leaves.</p>
 <h3 id="repeat">Repeat</h3>
-<figure class="listing"><pre>for iStep = 1 to 10 step 4
-    print "step " + String(iStep)
-end
-for tName in ["ada", "lin"]
-    print tName
-end
-iLeft = 3
-while iLeft &gt; 0
-    iLeft--
-    if iLeft = 1
-        loop
-    end
-    print "left " + String(iLeft)
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/repeat">Open it in the workbench</a></div><pre>step 1
-step 5
-step 9
-ada
-lin
-left 2
-left 0</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">for iStep = 1 to 10 step 4</span>
+<span class="ln" style="--i:4">    print "step " + String(iStep)</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">for tName in ["ada", "lin"]</span>
+<span class="ln" style="--i:4">    print tName</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">iLeft = 3</span>
+<span class="ln" style="--i:0">while iLeft &gt; 0</span>
+<span class="ln" style="--i:4">    iLeft--</span>
+<span class="ln" style="--i:4">    if iLeft = 1</span>
+<span class="ln" style="--i:8">        loop</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    print "left " + String(iLeft)</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/repeat">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">step 1</span>
+<span class="ln" style="--i:0">step 5</span>
+<span class="ln" style="--i:0">step 9</span>
+<span class="ln" style="--i:0">ada</span>
+<span class="ln" style="--i:0">lin</span>
+<span class="ln" style="--i:0">left 2</span>
+<span class="ln" style="--i:0">left 0</span></pre></div></figure>
 <ul><li><code>exit</code> leaves the loop, and <code>exit 2</code> leaves two loops. <code>loop</code> goes to the next turn.</li><li><code>do ... again iLeft &gt; 0</code> runs its block once before it asks.</li><li>The counter of a <code>for</code> belongs to its loop.</li></ul>
 <h3 id="print">Print, and read a line</h3>
 <p><code>print x</code> writes <code>x</code> and ends the line. A vector is written one element a line. <code>give tLine</code> reads one line that a person types, or one line of the standard input. <code>FWrite(stdout, tText)</code> writes a text and leaves the line open.</p>
 <h3 id="catch">Catch, and finish</h3>
-<figure class="listing"><pre>func Half(piNumber)
-    if piNumber % 2 != 0
-        Raise("an odd number: " + String(piNumber))
-    end
-    return piNumber / 2
-end
-
-try
-    print Half(8)
-    print Half(7)
-catch eRefusal
-    print eRefusal.Message()
-finally
-    print "done"
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/catch">Open it in the workbench</a></div><pre>4
-an odd number: 7
-done</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Half(piNumber)</span>
+<span class="ln" style="--i:4">    if piNumber % 2 != 0</span>
+<span class="ln" style="--i:8">        Raise("an odd number: " + String(piNumber))</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return piNumber / 2</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">try</span>
+<span class="ln" style="--i:4">    print Half(8)</span>
+<span class="ln" style="--i:4">    print Half(7)</span>
+<span class="ln" style="--i:0">catch eRefusal</span>
+<span class="ln" style="--i:4">    print eRefusal.Message()</span>
+<span class="ln" style="--i:0">finally</span>
+<span class="ln" style="--i:4">    print "done"</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/catch">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">4</span>
+<span class="ln" style="--i:0">an odd number: 7</span>
+<span class="ln" style="--i:0">done</span></pre></div></figure>
 <ul><li>An error answers <code>Message()</code>, its words; <code>Code()</code>, the code of a refusal of Haro's own or of a court; <code>Span()</code>, its file and line; and, when it was raised in a <code>finally</code>, <code>Cause()</code>, the error that the <code>finally</code> was holding.</li><li><code>finally</code> runs on every way out of the <code>try</code>: its end, a <code>return</code>, an <code>exit</code>, a <code>loop</code> or an error.</li></ul>
 <h3 id="hold">Hold for a while</h3>
 <p><code>within $tMode = "test" ... end</code> gives a global a value for the length of a block and gives its former value back after it. <code>using oFile = new Log ... end</code> calls the object's <code>Release</code>, <code>Destroy</code> or <code>Close</code> when the block ends, on every way out.</p>
-<figure class="listing"><pre>$tMode = "live"
-within $tMode = "test"
-    Tell()
-end
-Tell()
-
-func Tell
-    print "mode: " + $tMode
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/hold">Open it in the workbench</a></div><pre>mode: test
-mode: live</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">$tMode = "live"</span>
+<span class="ln" style="--i:0">within $tMode = "test"</span>
+<span class="ln" style="--i:4">    Tell()</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">Tell()</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Tell</span>
+<span class="ln" style="--i:4">    print "mode: " + $tMode</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/hold">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">mode: test</span>
+<span class="ln" style="--i:0">mode: live</span></pre></div></figure>
 </div></section>
 <section id="definitions"><div class="wrap prose">
 <h2>Definitions</h2>
 <h3 id="functions">Functions</h3>
-<figure class="listing"><pre>func Remind(ptWho, piDays = 7, pbPolite = true)
-    tLine = ptWho + ", in " + String(piDays) + " days"
-    if pbPolite
-        tLine = "Dear " + tLine
-    end
-    return tLine
-end
-
-print Remind("Ada")
-print Remind("Lin", Polite: false)
-print Remind(Days: 2, Who: "Eve")</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/functions">Open it in the workbench</a></div><pre>Dear Ada, in 7 days
-Lin, in 7 days
-Dear Eve, in 2 days</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Remind(ptWho, piDays = 7, pbPolite = true)</span>
+<span class="ln" style="--i:4">    tLine = ptWho + ", in " + String(piDays) + " days"</span>
+<span class="ln" style="--i:4">    if pbPolite</span>
+<span class="ln" style="--i:8">        tLine = "Dear " + tLine</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return tLine</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Remind("Ada")</span>
+<span class="ln" style="--i:0">print Remind("Lin", Polite: false)</span>
+<span class="ln" style="--i:0">print Remind(Days: 2, Who: "Eve")</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/functions">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Dear Ada, in 7 days</span>
+<span class="ln" style="--i:0">Lin, in 7 days</span>
+<span class="ln" style="--i:0">Dear Eve, in 2 days</span></pre></div></figure>
 <ul><li><b>A default</b> is a literal: <code>piDays = 7</code>.</li><li><b>A named argument</b> is the parameter's name without <code>p</code> and its letter: <code>ptWho</code> is <code>Who:</code>. Arguments given by their place stand first.</li><li>**<code>maybe</code>** after the header says that the function may find nothing. It then answers <code>return none</code>, and each caller says what stands in its place with <code>else</code>.</li><li>**<code>of</code>** after a parameter's name says which language or choice its value belongs to: <code>func Show(psRule of refunds)</code>, <code>func Move(pkState of State)</code>.</li><li><b>A function as a value</b> is written <code>func(piX) { return piX + 1 }</code>, and a parameter that holds one is called with <code>call</code>: <code>call pxDo(4)</code>.</li></ul>
-<figure class="listing"><pre>func Place(pvNames, ptWho) maybe
-    for iAt = 1 to Len(pvNames)
-        if pvNames[iAt] = ptWho
-            return iAt
-        end
-    end
-    return none
-end
-
-print Place(["ada", "lin"], "lin") else 0
-print Place(["ada", "lin"], "eve") else 0</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/maybe">Open it in the workbench</a></div><pre>2
-0</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">func Place(pvNames, ptWho) maybe</span>
+<span class="ln" style="--i:4">    for iAt = 1 to Len(pvNames)</span>
+<span class="ln" style="--i:8">        if pvNames[iAt] = ptWho</span>
+<span class="ln" style="--i:12">            return iAt</span>
+<span class="ln" style="--i:8">        end</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return none</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Place(["ada", "lin"], "lin") else 0</span>
+<span class="ln" style="--i:0">print Place(["ada", "lin"], "eve") else 0</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/maybe">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">2</span>
+<span class="ln" style="--i:0">0</span></pre></div></figure>
 <h3 id="records">Records</h3>
-<figure class="listing"><pre>record Order
-    tClient
-    iQuantity
-    dPrice
-end
-
-rOrder = Order("ada", 3, 12.50)
-rOrder.iQuantity = 4
-print rOrder.tClient + " " +
-    String(rOrder.iQuantity * rOrder.dPrice)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/records">Open it in the workbench</a></div><pre>ada 50.00</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">record Order</span>
+<span class="ln" style="--i:4">    tClient</span>
+<span class="ln" style="--i:4">    iQuantity</span>
+<span class="ln" style="--i:4">    dPrice</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">rOrder = Order("ada", 3, 12.50)</span>
+<span class="ln" style="--i:0">rOrder.iQuantity = 4</span>
+<span class="ln" style="--i:0">print rOrder.tClient + " " +</span>
+<span class="ln" style="--i:4">    String(rOrder.iQuantity * rOrder.dPrice)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/records">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">ada 50.00</span></pre></div></figure>
 <p>A record is built by its name, with its fields in their order. Each field carries its letter, and Haro checks what it is given. A field the record does not have is refused by name.</p>
 <h3 id="choices">Choices</h3>
-<figure class="listing"><pre>choice State
-    Paid
-    Waiting
-end
-
-func Say(pkState of State)
-    if pkState = State.Paid
-        return "thank you"
-    end
-    return "a reminder leaves today"
-end
-
-print Say(State.Waiting)
-print Text(State.Paid)
-print Text(State.Named("Waiting") else State.Paid)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/choices">Open it in the workbench</a></div><pre>a reminder leaves today
-Paid
-Waiting</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">choice State</span>
+<span class="ln" style="--i:4">    Paid</span>
+<span class="ln" style="--i:4">    Waiting</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">func Say(pkState of State)</span>
+<span class="ln" style="--i:4">    if pkState = State.Paid</span>
+<span class="ln" style="--i:8">        return "thank you"</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:4">    return "a reminder leaves today"</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">print Say(State.Waiting)</span>
+<span class="ln" style="--i:0">print Text(State.Paid)</span>
+<span class="ln" style="--i:0">print Text(State.Named("Waiting") else State.Paid)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/choices">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">a reminder leaves today</span>
+<span class="ln" style="--i:0">Paid</span>
+<span class="ln" style="--i:0">Waiting</span></pre></div></figure>
 <p><code>State.Values()</code> is the vector of its values, <code>Text(kState)</code> is a value's name, and <code>State.Named(tText)</code> reads a value from a text and may find nothing.</p>
 <h3 id="classes">Classes</h3>
-<figure class="listing"><pre>class Account
-    tOwner = ""
-    dBalance = 0.00
-
-    def Init(ptOwner)
-        tOwner = ptOwner
-    end
-
-    def Deposit(pdAmount)
-        dBalance += pdAmount
-        return this
-    end
-end
-
-class Savings from Account
-    def Yearly(pdRate)
-        return Round(dBalance * pdRate, 2)
-    end
-end
-
-oSavings = new Savings("ada")
-oSavings.Deposit(100.00).Deposit(20.00)
-print oSavings.tOwner + " " + String(oSavings.dBalance)
-print oSavings.Yearly(0.03)</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/classes">Open it in the workbench</a></div><pre>ada 120.00
-3.60</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">class Account</span>
+<span class="ln" style="--i:4">    tOwner = ""</span>
+<span class="ln" style="--i:4">    dBalance = 0.00</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Init(ptOwner)</span>
+<span class="ln" style="--i:8">        tOwner = ptOwner</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:4">    def Deposit(pdAmount)</span>
+<span class="ln" style="--i:8">        dBalance += pdAmount</span>
+<span class="ln" style="--i:8">        return this</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">class Savings from Account</span>
+<span class="ln" style="--i:4">    def Yearly(pdRate)</span>
+<span class="ln" style="--i:8">        return Round(dBalance * pdRate, 2)</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">oSavings = new Savings("ada")</span>
+<span class="ln" style="--i:0">oSavings.Deposit(100.00).Deposit(20.00)</span>
+<span class="ln" style="--i:0">print oSavings.tOwner + " " + String(oSavings.dBalance)</span>
+<span class="ln" style="--i:0">print oSavings.Yearly(0.03)</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#reference/classes">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">ada 120.00</span>
+<span class="ln" style="--i:0">3.60</span></pre></div></figure>
 <ul><li>A class holds its attributes with their first values, then its methods, each written with <code>def</code>.</li><li><code>Init</code> receives the values given to <code>new</code>. <code>this</code> is the object inside a method.</li><li><code>from</code> names the parent, and <code>super.Yearly(0.03)</code> calls the parent's method.</li><li>An attribute the class does not have is refused by name.</li></ul>
 </div></section>
 <section id="numbers"><div class="wrap prose">

@@ -27,30 +27,30 @@
 <section id="shape"><div class="wrap prose">
 <h2>The same shape everywhere</h2>
 <p>Every block of Haro ends with <code>end</code>. A function is <code>func</code>, a method is <code>def</code>, equality is <code>=</code>. There is one word for each thing, so ten programmers and three AI assistants write programs that look alike.</p>
-<figure class="listing"><pre>vMarks = [12, 17, 9]
-iPassed = 0
-for iMark in vMarks
-    if iMark &gt;= 10
-        iPassed += 1
-    end
-end
-print String(iPassed) + " of " + String(Len(vMarks))</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-one-form/shape">Open it in the workbench</a></div><pre>2 of 3</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">vMarks = [12, 17, 9]</span>
+<span class="ln" style="--i:0">iPassed = 0</span>
+<span class="ln" style="--i:0">for iMark in vMarks</span>
+<span class="ln" style="--i:4">    if iMark &gt;= 10</span>
+<span class="ln" style="--i:8">        iPassed += 1</span>
+<span class="ln" style="--i:4">    end</span>
+<span class="ln" style="--i:0">end</span>
+<span class="ln" style="--i:0">print String(iPassed) + " of " + String(Len(vMarks))</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-one-form/shape">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">2 of 3</span></pre></div></figure>
 </div></section>
 <section id="other"><div class="wrap prose">
 <h2>What happens with another form</h2>
 <p>An assistant that learned other languages may write <code>==</code>. Haro names the form it expects.</p>
-<figure class="listing"><pre>iMark = 12
-if iMark == 12
-    print "twelve"
-end</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-one-form/other">Open it in the workbench</a></div><pre>Line 2 Haro refused this statement (`==` is no operator: equality is `=`; written `iMark == 12`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">iMark = 12</span>
+<span class="ln" style="--i:0">if iMark == 12</span>
+<span class="ln" style="--i:4">    print "twelve"</span>
+<span class="ln" style="--i:0">end</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-one-form/other">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Line 2 Haro refused this statement (`==` is no operator: equality is `=`; written `iMark == 12`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 <p>One such answer is enough: the assistant corrects the line, and the next ones.</p>
 </div></section>
 <section id="spelling"><div class="wrap prose">
 <h2>A name has one spelling</h2>
-<figure class="listing"><pre>tFirstName = "Ada"
-print tFirstname</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-one-form/spelling">Open it in the workbench</a></div><pre>Line 2 Haro refused this statement (one spelling per name -- declared `tFirstName` at line 1; written `tFirstname`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer
-in file main.haro</pre></div></figure>
+<figure class="listing"><pre><span class="ln" style="--i:0">tFirstName = "Ada"</span>
+<span class="ln" style="--i:0">print tFirstname</span></pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-one-form/spelling">Open it in the workbench</a></div><pre><span class="ln" style="--i:0">Line 2 Haro refused this statement (one spelling per name -- declared `tFirstName` at line 1; written `tFirstname`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer</span>
+<span class="ln" style="--i:0">in file main.haro</span></pre></div></figure>
 <p>In a language that accepts this silently, the program prints nothing and somebody looks for an hour. Here the refusal names both spellings.</p>
 </div></section>
 <section id="layout"><div class="wrap prose">

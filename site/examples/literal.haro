@@ -1,4 +1,4 @@
 load "refunds.haro"
 
-sRule = refunds'DEFINE REFUND large AS (APPROVER intern) RATIONALE "over 100"'
+sRule = refunds'DEFINE REFUND big AS (APPROVER intern) RATIONALE "big"'
 print sRule

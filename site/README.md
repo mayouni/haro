@@ -198,6 +198,23 @@ dark panel on the picture: "Should move to the bottom like in other simular Soft
   the command line, declaring a language and refinement. Five entries, as before.
 - **These pages are true of Haro 0.102**, and are published with it.
 
+## Programs stand one above the other (the Principal, 2026-12-28)
+
+The Principal, on the page of where Haro runs, whose program and output stood in two columns: **"we don't privilidge two zone like this in
+Softanza and it's Zayn UI governace consitituon. Put them vertically to let each part of code confortably dispalyed on all the available
+width"**. The rule is Zayn's One Flow (its check K26, zayn 49ad112): what can be read one part after another is set in the page's vertical
+flow. It holds on every page here:
+
+- **A program takes the whole width**, and what it prints, or the next program, stands under it. `.pair` keeps two programs that are read
+  together 18 pixels apart, and draws no column.
+- **A line of a program holds 72 columns at most**, so a desk's screen shows it whole. The lines that keep their length are in `KEPT_LINES`
+  of `tools/build.py`, each with its reason: a file Claude Code wrote, a machine's file and that machine's console.
+- **On a narrow screen a line that is too long hangs under its own indentation, two columns further** (Zayn's K27). The build puts each line
+  in an element of its own, `.ln`, and leaves the line break between two of them, so a program copied from a page is the program.
+- **The build's `flow` check** refuses a column in `.pair` and a line over 72.
+- **The workbench keeps its two panes**: Zayn's law draws a testbench with the code on the left and the report on the right, and a border
+  the reader moves (its K35 to K37).
+
 ## The identity
 
 - **The picture** is a pirogue on the Niger River at Niamey, at low sun. Haro takes its name from Harobanda,
@@ -213,11 +230,13 @@ dark panel on the picture: "Should move to the bottom like in other simular Soft
 - `examples/hello.machine` is a machine file of Harobanda (`machines/qemu_hello.machine`, harobanda 262a336,
   MIT), copied as it stands: the refinement page changes one of its values through the gate.
 - `examples/proposal_model.rfn` and `proposal_person.rfn` are two of this repository's own refinement cases
-  (`spike/fixtures/hello_llm.rfn` and `hello_trusted.rfn`) without their first comment line.
+  (`spike/fixtures/hello_llm.rfn` and `hello_trusted.rfn`) without their first comment line,
+  their reasons shortened to a line each.
 - The fonts were copied from the Softanza site's repository, where they are self-hosted under the same licence.
 - `examples/machine/haro_hello.machine` is Harobanda's `machines/qemu_hello.machine` (harobanda 6cb0d18, MIT) with
   a Haro program as its last service; `boot.txt` is what that machine's console wrote on 2026-12-27
-  (`spike/v100/machine/boot.sh` builds and boots it again).
+  (`spike/v100/machine/boot.sh` builds and boots it again). `examples/machine/hello.haro` has the words of the program that machine ran,
+  its long line laid over three; it prints the same four lines.
 - `assets/web/softanza.json` is the core of Softanza's library (stzlib, MIT), as `engine/build_web.py` takes it.
 
 ## Publishing

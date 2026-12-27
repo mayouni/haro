@@ -66,12 +66,12 @@
 <h2>A refinement is a sentence</h2>
 <p>A refinement is written as a sentence of a declared language, so a court judges it like any other sentence. This one proposes that a service of a machine restart when it stops. The author of the proposal is Aicha, Softanza's AI agent, and its posture says so: <code>llm</code> is the posture of a proposal composed by an AI model.</p>
 <figure class="listing"><figcaption class="cap"><b>A proposal by an AI agent</b> proposal_model.rfn</figcaption>
-<pre>DEFINE REFINE keep_hello_alive AS (
-  TARGET "hello.RESTART", KIND knob,
-  FROM "never", TO "always",
-  AUTHOR "aicha", POSTURE llm,
-  REASON "the hello world should come back when it exits, so the box always answers"
-) RATIONALE "A restart policy is a knob; a model may propose it and a trusted actor may commit it"</pre></figure>
+<pre><span class="ln" style="--i:0">DEFINE REFINE keep_hello_alive AS (</span>
+<span class="ln" style="--i:2">  TARGET "hello.RESTART", KIND knob,</span>
+<span class="ln" style="--i:2">  FROM "never", TO "always",</span>
+<span class="ln" style="--i:2">  AUTHOR "aicha", POSTURE llm,</span>
+<span class="ln" style="--i:2">  REASON "hello should come back when it exits"</span>
+<span class="ln" style="--i:0">) RATIONALE "A model proposes it, and a trusted actor commits it"</span></pre></figure>
 <p>The sentence names its target, the value it expects to find, the value it asks for, its author and its reason. It computes nothing: a refinement states a change, and the gate does the rest.</p>
 </div></section>
 
@@ -88,32 +88,32 @@
 </ol>
 <p>The machine language declares <code>external</code> as the floor of a service's restart. The agent's proposal is below that floor, and the gate refuses it at the fifth stage. The refusal is one line for a person and one record for a program, with the reason and the next step.</p>
 <figure class="listing"><div class="answer"><div class="cap"><b>The gate answers the agent's proposal</b></div>
-<pre>machine (line 1): trust: posture :llm below the required floor :external for 'hello.RESTART'
-
-code   TRUST_FLOOR
-why    the point's floor is declared by the language (REFINE's FLOOR; trusted when none is declared): a proposal below it is refused by construction, not by convention
-todo   an actor of posture :external or above may propose the same change; or lower the point's floor in the language's REFINE</pre></div></figure>
+<pre><span class="ln" style="--i:0">machine (line 1): trust: posture :llm below the required floor :external for 'hello.RESTART'</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">code   TRUST_FLOOR</span>
+<span class="ln" style="--i:0">why    the point's floor is declared by the language (REFINE's FLOOR; trusted when none is declared): a proposal below it is refused by construction, not by convention</span>
+<span class="ln" style="--i:0">todo   an actor of posture :external or above may propose the same change; or lower the point's floor in the language's REFINE</span></pre></div></figure>
 <p>A person takes the same proposal and signs it. Only the author and the posture change.</p>
 <figure class="listing"><figcaption class="cap"><b>The same proposal, signed by a person</b> proposal_person.rfn</figcaption>
-<pre>DEFINE REFINE keep_hello_alive AS (
-  TARGET "hello.RESTART", KIND knob,
-  FROM "never", TO "always",
-  AUTHOR "mansour", POSTURE trusted,
-  REASON "the hello world should come back when it exits, so the box always answers"
-) RATIONALE "A restart policy is a knob; a trusted actor commits what the model proposed"</pre></figure>
+<pre><span class="ln" style="--i:0">DEFINE REFINE keep_hello_alive AS (</span>
+<span class="ln" style="--i:2">  TARGET "hello.RESTART", KIND knob,</span>
+<span class="ln" style="--i:2">  FROM "never", TO "always",</span>
+<span class="ln" style="--i:2">  AUTHOR "mansour", POSTURE trusted,</span>
+<span class="ln" style="--i:2">  REASON "hello should come back when it exits"</span>
+<span class="ln" style="--i:0">) RATIONALE "A trusted actor commits what the model proposed"</span></pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>The gate answers</b></div>
-<pre>admitted: hello.RESTART never -&gt; always [trusted] (structural + constraint + derivation + governance + trust passed); inverse in hello.machine.revert.rfn
-
-line 49, before:  RESTART never,
-line 49, after:   RESTART always,</pre></div></figure>
+<pre><span class="ln" style="--i:0">admitted: hello.RESTART never -&gt; always [trusted] (structural + constraint + derivation + governance + trust passed); inverse in hello.machine.revert.rfn</span>
+<span class="ln" style="--i:0"></span>
+<span class="ln" style="--i:0">line 49, before:  RESTART never,</span>
+<span class="ln" style="--i:0">line 49, after:   RESTART always,</span></pre></div></figure>
 <p>One value of the machine's file changed, and nothing else. Before the change landed, the gate wrote its inverse, as a refinement of its own:</p>
 <figure class="listing"><div class="answer"><div class="cap"><b>The inverse, computed first</b> hello.machine.revert.rfn</div>
-<pre>DEFINE REFINE revert_of_keep_hello_alive AS (
-  TARGET "hello.RESTART", KIND knob,
-  FROM "always", TO "never",
-  AUTHOR "mansour", POSTURE trusted,
-  REASON "the inverse of keep_hello_alive, computed before it landed"
-) RATIONALE "A revert is its own event; nothing is erased"</pre></div></figure>
+<pre><span class="ln" style="--i:0">DEFINE REFINE revert_of_keep_hello_alive AS (</span>
+<span class="ln" style="--i:2">  TARGET "hello.RESTART", KIND knob,</span>
+<span class="ln" style="--i:2">  FROM "always", TO "never",</span>
+<span class="ln" style="--i:2">  AUTHOR "mansour", POSTURE trusted,</span>
+<span class="ln" style="--i:2">  REASON "the inverse of keep_hello_alive, computed before it landed"</span>
+<span class="ln" style="--i:0">) RATIONALE "A revert is its own event; nothing is erased"</span></pre></div></figure>
 <p class="note">Both answers are from Haro 0.102: the court of the machine language, made by Haro's forge, judging a copy of a machine file of Harobanda.</p>
 </div></section>
 
