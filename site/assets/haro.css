@@ -247,8 +247,24 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 /* what goes together stands together: the example and its description, then what is done with the program */
 .bench-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .bench-group+.bench-group{padding-left:14px;border-left:1px solid rgba(246,236,214,.35)}
-/* on a narrower bar the word Example leaves the screen and stays for a screen reader: the list speaks for itself */
-@media (max-width:1240px){.bench-pick{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* The bar is laid out by the workbench's own width, which is not the window's: the large panel is wider than the page's column.
+   Under 1180px the word Example leaves the screen and stays for a screen reader: the list speaks for itself.
+   Under 1040px the bar no longer holds one row, so the examples and their description take a row of their own, from one
+   edge of the bar to the other, and the list takes the width the button leaves. */
+.bench{container-type:inline-size}
+@container (max-width:1179px){.bench-pick{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@container (max-width:1039px){
+.bench-bar{padding-right:14px}
+.bench-group+.bench-group{flex:1 1 100%;flex-wrap:nowrap;min-width:0;padding-left:0;border-left:0}
+.bench-bar .bench-group+.bench-group select{flex:1 1 0}
+}
+/* under 560px, a phone held upright: the name keeps the first row with the three icons, and Run and Check take a row
+   of their own, which they share in two halves */
+@container (max-width:559px){
+.bench-brand{flex:1 1 100%;border-right:0}
+.bench-acts{flex:1 1 100%;flex-wrap:nowrap;min-width:0}
+.bench-acts .bench-btn{flex:1 1 0}
+}
 .bench-brand{display:inline-flex;align-items:center;gap:8px;padding-right:12px;margin-right:2px;border-right:1px solid rgba(246,236,214,.35);font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:650;letter-spacing:.14em;color:#f6ecd6}
 .bench-brand img{width:24px;height:24px}
 .bench-pick{font-family:"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}

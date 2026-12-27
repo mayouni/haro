@@ -96,6 +96,10 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   while a program runs or waits; Check; the list of examples and its Description button, which opens the example's few
   lines under the bar; and at the right the three icons. Every button is one height. The field a program is typed in shows
   no frame when it is entered.
+  The bar is laid out by the workbench's own width, which is not the window's (the large panel is wider than the page's
+  column): one row from 1040px; under it the examples and their description take a second row, from edge to edge; under
+  560px, a phone held upright, Run and Check share a row of their own in two halves. Found by this desk on the published
+  site after the push of 753e3e8, where the list of examples ran past the edge at a phone's width.
 - **The header's words**: "Change "Haro A SOFTANZA LANGUAGE" with "Haro THE SOFTANZA LANGUAGE"".
 - **The mark**: "Make a better more representative yet identical logo as the one we have"; then, of a second drawing
   (a ripple for the bar and a half sun on it), "the logo is not nice, think differently". The mark is now the letter H
