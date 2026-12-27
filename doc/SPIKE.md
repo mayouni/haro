@@ -1919,7 +1919,7 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 ## The hundred-and-second rung -- Haro v0.102, a subtraction that forgot its value, maps by an index, a bare name -- 2026-12-27, built, not installed
 
-HARO-MINUSASSIGN-01, HARO-MAPSPEED-01, HARO-CHECK-BARENAME-01 (D130, HF-211), found while the site's comparisons were measured (D131).
+HARO-MINUSASSIGN-01, HARO-MAPSPEED-01, HARO-CHECK-BARENAME-01 (D130, HF-211). The first is the stzlib-haroport desk's report of 2026-12-23, unread here until the site's comparisons (D131) met the same fault.
 
     v102/fixtures.json    37 cases: 31 before the code (a562d57), six added with it (M16 to M18, K09, K10, L08)
     v102/court.py         on haro and its checked build, the same bytes; three cases must end within a second and a half
