@@ -99,7 +99,10 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   The bar is laid out by the workbench's own width, which is not the window's (the large panel is wider than the page's
   column): one row from 1040px; under it the examples and their description take a second row, from edge to edge; under
   560px, a phone held upright, Run and Check share a row of their own in two halves. Found by this desk on the published
-  site after the push of 753e3e8, where the list of examples ran past the edge at a phone's width.
+  site after the push of 753e3e8: at a phone's width Run and Check stood on two rows, and the list and its Description
+  button on two more, beside a line that marked nothing; every part stayed inside the bar. (The commit that mended it,
+  27f021c, says the list ran past the bar's edge. That was this desk's own first attempt at the mend, measured on a
+  local copy, and was never published.)
 - **The header's words**: "Change "Haro A SOFTANZA LANGUAGE" with "Haro THE SOFTANZA LANGUAGE"".
 - **The mark**: "Make a better more representative yet identical logo as the one we have"; then, of a second drawing
   (a ripple for the bar and a half sun on it), "the logo is not nice, think differently". The mark is now the letter H
