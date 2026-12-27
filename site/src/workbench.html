@@ -49,11 +49,11 @@ lede: This page holds Haro itself. Choose an example or write your own program, 
 <span class="kicker">What runs here</span>
 <h2>The same Haro, compiled for the browser</h2>
 <p>WebAssembly is the format in which a browser runs a compiled program. The Haro of this page is the Haro you download, compiled to that format: version {{web_version}}, built from commit <code>{{web_commit}}</code>, in one file of {{web_mb}} MB that your browser receives as {{web_gzip_mb}} MB.</p>
-<p>So a program gives the same answer here as on a desk. The court of this version runs each of its cases three times, on Haro as it ships, on its checked build and in a page, and requires the same bytes from all three.</p>
+<p>So a program gives the same answer here as on a desk. Haro's own tests for this version run each case three times: on Haro as it ships, on a second build that checks every operation as it runs, and in a page. They require the same bytes from all three.</p>
 <dl class="facts">
 <div><dt>A program that asks</dt><dd><code>give</code> waits for a line. The page shows a field, and the program goes on when you send the line.</dd></div>
 <div><dt>A program that shows a page</dt><dd><code>WebWait</code> shows a page and waits for its form. On a desk the program serves that page to a browser. Here the page appears above the output, and the form comes back to the program.</dd></div>
-<div><dt>A language you declare</dt><dd>A program that loads a declaration gets its court here too: the forge, which writes a court from a declaration, runs in this page.</dd></div>
+<div><dt>A language you declare</dt><dd>In Haro a team declares its own language, and a court is the program that judges every sentence written in it. The forge is the part of Haro that writes a court from a declaration. It runs in this page, so a program that loads a declaration judges with it here.</dd></div>
 <div><dt>Softanza's engine</dt><dd>{{modules_count}} modules of Softanza's engine are part of this Haro: {{modules_words}}. A program loads one by its name.</dd></div>
 <div><dt>Softanza's core library</dt><dd>The core of Softanza's library is written in Haro, and a program loads it from its own files, as the last example does.</dd></div>
 </dl>

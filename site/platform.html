@@ -27,7 +27,7 @@
 <section id="three"><div class="wrap prose">
 <span class="kicker">The three places</span>
 <h2>The same language wherever your solution runs</h2>
-<p>A solution is rarely in one place. Part of it runs on a server, part in the browser of the person who uses it, and part on a machine that does one job for years. Haro is one language for the three, with one set of rules and one court.</p>
+<p>A solution is rarely in one place. Part of it runs on a server, part in the browser of the person who uses it, and part on a machine that does one job for years. Haro is one language for the three, with one set of rules. A language a team declares in Haro is judged by the same court in each place: a court is the program that judges every sentence written in that language.</p>
 <div class="patches">
 <article class="patch c-plum"><div>
 <p class="tag">A desk or a server</p>
@@ -97,7 +97,7 @@ WebBye("&lt;h1&gt;Refund desk&lt;/h1&gt;&lt;p&gt;The desk is closed.&lt;/p&gt;")
 <pre>Approved: 40 by a manager.
 Refused: over 100, a director approves.</pre></div></figure>
 </div>
-<p>A program that loads a language's declaration works in a page as well. The forge, which writes a court from a declaration, runs there, so a visitor's sentence is judged in the browser, in the words the declaration gave.</p>
+<p>A program that loads a language's declaration works in a page as well. The forge is the part of Haro that writes a court from a declaration. It runs in the page, so a visitor's sentence is judged in the browser, in the words the declaration gave.</p>
 <p class="more"><a href="workbench.html#yours">Put a Haro program in a page of yours</a></p>
 </div></section>
 
@@ -169,7 +169,7 @@ a price: 12.5</pre></div></figure>
 <span class="kicker">On a Harobanda machine</span>
 <h2>A Haro program as a service of a declared machine</h2>
 <p>Harobanda is Softanza's operating system. In Harobanda a machine is declared before it exists: one text names its services, its users, and what each service is allowed to reach. A program called <code>harb</code> reads that text, builds the machine from it, and is the first process the machine starts. The machine holds what the text names and nothing more.</p>
-<p>The language of that text is itself declared in Haro, so Haro's court judges a machine before it is built. And a Haro program runs on the machine as one of its services. The machine below has three: the first prints the machine's own plan, the second says who it runs as, and the third is a Haro program.</p>
+<p>The language of that text is itself declared in Haro, so a court judges a machine's declaration before the machine is built. And a Haro program runs on the machine as one of its services. The machine below has three: the first prints the machine's own plan, the second says who it runs as, and the third is a Haro program.</p>
 <figure class="listing"><figcaption class="cap"><b>The machine</b> haro_hello.machine</figcaption>
 <pre>-- haro_hello.machine -- qemu_hello with Haro as its world: a hosted x86_64 machine whose services are Haro programs.
 -- Written by the Haro desk (v0.100) from harobanda machines/qemu_hello.machine; its last service runs a Haro program where qemu_hello runs a Luau one.
