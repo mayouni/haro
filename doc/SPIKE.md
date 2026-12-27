@@ -1917,6 +1917,21 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The hundred-and-second rung -- Haro v0.102, a subtraction that forgot its value, maps by an index, a bare name -- 2026-12-27, built, not installed
+
+HARO-MINUSASSIGN-01, HARO-MAPSPEED-01, HARO-CHECK-BARENAME-01 (D130, HF-211), found while the site's comparisons were measured (D131).
+
+    v102/fixtures.json    37 cases: 31 before the code (a562d57), six added with it (M16 to M18, K09, K10, L08)
+    v102/court.py         on haro and its checked build, the same bytes; three cases must end within a second and a half
+    v102/plants.py        9 protections switched off in turn, in one build
+    vm/src/compile.zig    inPlace: the mark of an append, for a sum alone
+    vm/src/main.zig       mapHash, mapIndexInsert, mapFind
+    vm/src/types.zig      haro/bare-name
+
+- **Results.** 37 of 37 on both Windows builds with the same bytes, and on a Linux build under WSL; the plants all caught. The guard on the builds made from fa877c1: 108 stages owned, 108 run, 0 failed, in 1,649 s on four lanes beside other desks' runs; stage 24 takes 1,173 s of it, stage 23 574 s, and each owes a diet or a split (PX).
+- **The release.** v0.94 is published and holds the fault; the notes of v0.102 say so first (`release/notes/v0.102.md`).
+- **Not installed**: the builds stand in `runtime/v102/`.
+
 ## The hundred-and-first rung -- Haro v0.101, the check an AI assistant's hook runs -- 2026-12-27, built, not installed
 
 HARO-HOOK-01, the Principal's "Build it" (D129, HF-210). `haro check --hook` is one line in an assistant's settings: after each edit of a `.haro` file the assistant's model is given Haro's refusal, with its line and what to write instead, and nothing when the file stands. HARO-CHECK-CALLTYPE-01, found by its first real session: a call of a built-in whose answer has one type shows that type to `haro check`.

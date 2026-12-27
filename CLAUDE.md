@@ -561,7 +561,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
                      (one heavy job each: the grammar's parser is 21 MB of C). vm/NOTES.md: what the fork kept and why
     spike/           the meta-court (haro.haro, haro_lib.haro), the forge (forge.haro), the libraries, the forged courts and grammars,
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
-                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 107 stages, --stage=N runs one,
+                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 108 stages, --stage=N runs one,
                      --plant must fail it. spike/f/ringflex_record.json: RingFlex's own court's answers, recorded (D41)
     vm/wasm/         Haro in a web page (D128): haro-web.js holds haro.wasm in a page, a worker or Node; haro-worker.js and haro-app.js
                      are what a page uses; page.mjs plays a visitor's answers from Node; run.mjs is the host that answers nothing
@@ -576,7 +576,8 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
                      names no number or answer by hand. Published at https://mayouni.github.io/haro/ (D120): a push to main that changes site/ publishes it.
                      src/guide.md is the guide an AI assistant reads before it writes Haro; the build writes it into agent/ (HARO.md,
                      SKILL.md for Claude Code, haro.instructions.md for VS Code). A rung that changes a form, a built-in or a
-                     refusal the guide names changes the guide in the same commit
+                     refusal the guide names changes the guide in the same commit. src/reference.txt, src/cli.txt and src/learn/*.txt are the
+                     reference, the command line and the tutorials (tools/lite.py): every example they hold is run by --run
     runtime/         gitignored: what runs write (the second judge's forge folder, scratch)
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
@@ -855,7 +856,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97** until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
-  `runtime/v101/`**: on the shared runtime stages 100 and 102 to 107 fail by design.
+  `runtime/v102/`**: on the shared runtime stages 100 and 102 to 108 fail by design.
   **v0.100 is built and NOT installed** (D128, HF-209, stage 106; the Principal's request of 2026-12-27): a web page holds a whole
   Haro program. Under a host that says `HARO_PAGE`, `WebWait`, `give`, `FGets`, `FRead` and `FGetc` end the program's turn and
   `haro_resume` goes on at the instruction that waited (`vm/src/page.zig`); a wait in an `Eval`'s text is `Error (WAIT_IN_EVAL)`;
@@ -865,6 +866,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
+  **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
+  v0.101**, but on a plain name at a program's top -- the shared v0.97 and the published v0.94 have it; write `x = x - y` in a program
+  that runs on them. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
+  alone on its line (`haro/bare-name`: `let vX = ...`). Its builds stand in `runtime/v102/`, and its release notes in `release/notes/`.
   **v0.101 is built and NOT installed** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI
   assistant's hook runs after an edit -- it reads the hook's JSON from the standard input, and answers in JSON on the standard output
   only when the edited `.haro` file holds an error. **Never tell an assistant by an ending of 2**: PowerShell runs a hook here and folds
