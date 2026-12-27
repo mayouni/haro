@@ -125,6 +125,8 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   and the boatman cut out of it, so the ground shows through. `tools/draw_river.py` writes `mark-black.svg`,
   `mark-white.svg` and their small forms, `mark-small-black.svg` and `mark-small-white.svg`. On this site the white
   small mark stands in the workbench's bar, which is dark teal, as the river in the coloured mark is.
+  At the foot of every page the mark is in one colour too ("the bottom logo should be non colored"): black on a light
+  page, white where the reader's device asks for a dark one. The coloured mark stands once on a page, in its header.
 
 ## The identity
 
