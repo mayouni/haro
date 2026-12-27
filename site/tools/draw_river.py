@@ -312,17 +312,28 @@ def river_svg():
 
 
 def mark_svg():
-    # the mark: the letter H. Its two posts stand as the piers of the bridge Harobanda is named for; its bar is a ripple of the
-    # river, level, so the letter stays an H when it is small (one long wave read as the slant of an N); and the low sun of
-    # the picture sets on the river between the posts (the Principal, 2026-12-27: "a better more representative yet identical
-    # logo as the one we have"). The tile, its colours and its outline are those of the first mark.
+    # The mark: the letter H stands in the river at low sun. The tile holds the picture's two halves, its sky above and its
+    # water below; the line where they meet is a wave of the river, and it is the bar of the letter. The letter is a book
+    # letter, with slabs at its feet, as the name beside it is set in a book face. The Principal, 2026-12-27: "Make a better
+    # more representative yet identical logo as the one we have", then, of a second drawing, "the logo is not nice, think
+    # differently". The first mark's tile, its outline, its cream letter and its gold wave are kept.
+    # The wave is six half waves from one edge of the tile to the other, so it is level at both edges and at the middle.
+    # No part is clipped: the water's shape follows the tile's own corners.
+    half = 58 / 6
+    wave = "M3 32q%.4f-7.6 %.4f 0" % (half / 2, half) + ("t%.4f 0" % half) * 5
+    letter = (
+        "M10 13.5H27.5V16.9H25.9Q23.5 16.9 23.5 19.4V44.6Q23.5 47.1 25.9 47.1H27.5V50.5H10V47.1H11.6Q14 47.1 14 44.6V19.4"
+        "Q14 16.9 11.6 16.9H10Z"
+        "M36.5 13.5H54V16.9H52.4Q50 16.9 50 19.4V44.6Q50 47.1 52.4 47.1H54V50.5H36.5V47.1H38.1Q40.5 47.1 40.5 44.6V19.4"
+        "Q40.5 16.9 38.1 16.9H36.5Z"
+    )
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">\n'
-        '<rect x="3" y="3" width="58" height="58" rx="13" fill="#0e5a6b" stroke="#17140f" stroke-width="4"/>\n'
-        '<path d="M24 35a8 8 0 0 1 16 0z" fill="#f29a3a"/>\n'
-        '<path d="M19 36q3.25-5 6.5 0t6.5 0 6.5 0 6.5 0" stroke="#f0c766" stroke-width="5.4" stroke-linecap="round" '
-        'stroke-linejoin="round" fill="none"/>\n'
-        '<path d="M19 15v34M45 15v34" stroke="#f6ecd6" stroke-width="7.5" stroke-linecap="round" fill="none"/>\n'
+        '<rect x="3" y="3" width="58" height="58" rx="14" fill="#b4491a"/>\n'
+        '<path d="' + wave + 'V47a14 14 0 0 1-14 14H17a14 14 0 0 1-14-14z" fill="#0e5a6b"/>\n'
+        '<path d="' + wave + '" stroke="#f0c766" stroke-width="4" fill="none"/>\n'
+        '<path d="' + letter + '" fill="#f6ecd6"/>\n'
+        '<rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="#17140f" stroke-width="3"/>\n'
         '</svg>\n'
     )
 

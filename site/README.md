@@ -97,10 +97,11 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   lines under the bar; and at the right the three icons. Every button is one height. The field a program is typed in shows
   no frame when it is entered.
 - **The header's words**: "Change "Haro A SOFTANZA LANGUAGE" with "Haro THE SOFTANZA LANGUAGE"".
-- **The mark**: "Make a better more representative yet identical logo as the one we have". The tile, its colours and the
-  letter H are the first mark's. Its bar is now a level ripple, so the letter stays an H when it is small (one long wave
-  read as the slant of an N), and the low sun of the picture sets on the river between the two posts, which stand as the
-  piers of the bridge Harobanda is named for. `tools/draw_river.py` draws it.
+- **The mark**: "Make a better more representative yet identical logo as the one we have"; then, of a second drawing
+  (a ripple for the bar and a half sun on it), "the logo is not nice, think differently". The mark is now the letter H
+  standing in the river at low sun: the tile holds the picture's sky above and its water below, the wave where they meet
+  is the bar of the letter, and the letter is a book letter, as the name beside it is set in a book face. The tile, its
+  outline, the cream letter and the gold wave are the first mark's. `tools/draw_river.py` draws it.
 
 ## The identity
 
