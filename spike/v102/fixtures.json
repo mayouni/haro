@@ -1,0 +1,291 @@
+{
+ "rung": "v0.102",
+ "rows": [
+  "HARO-MINUSASSIGN-01",
+  "HARO-MAPSPEED-01",
+  "HARO-CHECK-BARENAME-01"
+ ],
+ "about": "Three faults found on 2026-12-27 while the Principal's page of comparisons was being measured (\"I also want to prove the language is as efficient as one expects from a modern powerful language\"). HARO-MINUSASSIGN-01: since v0.52, `x -= y` on a decimal or a float, anywhere but on a plain name at a program's top, left -y: the compound assignment gives its instruction the mark that means `append in place` for a sum, and on a difference the same mark means `negate`. A wrong answer with no refusal. HARO-MAPSPEED-01: a map found a key by reading its pairs one after another; counting a million words over 5,003 keys took 15.8 s. HARO-CHECK-BARENAME-01: `let vNames = [...]` passed haro check and was refused by the run, `let` being a name alone on its line. Each case is written as main.haro in a folder of its own and run by `haro main.haro`, or with `args`; `prints` is the whole output, `has` texts it must hold, `under` the seconds it may take. On haro and on its checked build, the same bytes (D41).",
+ "cases": [
+  {
+   "id": "M01",
+   "what": "a float in a function: 1 less a quarter",
+   "program": "func F\n    fB = 1.0f\n    fB -= 0.25f\n    return fB\nend\nprint F()\n",
+   "prints": "0.75\n",
+   "exit": 0
+  },
+  {
+   "id": "M02",
+   "what": "a decimal in a function: a balance less a withdrawal",
+   "program": "func F\n    dBalance = 50.00\n    dBalance -= 20.00\n    return dBalance\nend\nprint F()\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M03",
+   "what": "an amount given by another name",
+   "program": "func F\n    dBalance = 50.00\n    dOut = 20.00\n    dBalance -= dOut\n    return dBalance\nend\nprint F()\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M04",
+   "what": "a parameter",
+   "program": "func F(pdBalance)\n    pdBalance -= 20.00\n    return pdBalance\nend\nprint F(50.00)\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M05",
+   "what": "in a loop, three times",
+   "program": "func F\n    fB = 1.0f\n    for iAt = 1 to 3\n        fB -= 0.25f\n    end\n    return fB\nend\nprint F()\n",
+   "prints": "0.25\n",
+   "exit": 0
+  },
+  {
+   "id": "M06",
+   "what": "an amount that is a product, and one that a function answers",
+   "program": "func G\n    return 2.0\nend\nfunc F\n    dA = 9.0\n    dA -= 2.0 * 2.0\n    dA -= G()\n    return dA\nend\nprint F()\n",
+   "prints": "3.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M07",
+   "what": "an attribute, inside a method and from outside",
+   "program": "class K\n    dB = 50.00\n    def Out(pdBy)\n        dB -= pdBy\n        return dB\n    end\nend\noKept = new K\nprint oKept.Out(20.00)\noKept.dB -= 5.00\nprint oKept.dB\n",
+   "prints": "30.00\n25.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M08",
+   "what": "a record's field, in a function and at the top",
+   "program": "record R\n    dB\nend\nfunc F\n    rOne = R(50.00)\n    rOne.dB -= 20.00\n    return rOne.dB\nend\nprint F()\nrTwo = R(9.0)\nrTwo.dB -= 2.0\nprint rTwo.dB\n",
+   "prints": "30.00\n7.0\n",
+   "exit": 0
+  },
+  {
+   "id": "M09",
+   "what": "a place in a vector, in a function and at the top",
+   "program": "func F\n    vN = [50.00]\n    vN[1] -= 20.00\n    return vN[1]\nend\nprint F()\nvM = [9.0]\nvM[1] -= 2.0\nprint vM[1]\n",
+   "prints": "30.00\n7.0\n",
+   "exit": 0
+  },
+  {
+   "id": "M10",
+   "what": "a name lettered x and one lettered n, holding a float",
+   "program": "func F\n    xA = 8.0f\n    xA -= 2.0f\n    nB = 8.0f\n    nB -= 2.0f\n    return xA + nB\nend\nprint F()\n",
+   "prints": "12\n",
+   "exit": 0
+  },
+  {
+   "id": "M11",
+   "what": "a global, written from a function",
+   "program": "$dLeft = 50.00\nfunc F\n    $dLeft -= 20.00\nend\nF()\nprint $dLeft\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M12",
+   "what": "a negation is still a negation: a float, a decimal, an integer",
+   "program": "func F\n    fA = 2.0f\n    dA = 3.5\n    iA = 4\n    return String(-fA) + \" \" + String(-dA) + \" \" + String(-iA)\nend\nprint F()\n",
+   "prints": "-2 -3.5 -4\n",
+   "exit": 0
+  },
+  {
+   "id": "M13",
+   "what": "the other operators as they were: + * / on a decimal in a function",
+   "program": "func F\n    dA = 8.0\n    dA += 2.0\n    dA *= 3.0\n    dA /= 4.0\n    return dA\nend\nprint F()\n",
+   "prints": "7.5\n",
+   "exit": 0
+  },
+  {
+   "id": "M14",
+   "what": "an integer less an integer, as it was, and past 64 bits refused",
+   "program": "func F\n    iA = 8\n    iA -= 2\n    return iA\nend\nprint F()\nfunc G\n    iA = -9000000000000000000\n    iA -= 9000000000000000000\n    return iA\nend\nprint G()\n",
+   "has": [
+    "6\n",
+    "INTEGER_OVERFLOW"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "M15",
+   "what": "a decimal less a float is refused by name, as a - b is",
+   "program": "func F\n    dA = 8.0\n    dA -= 2.0f\n    return dA\nend\nprint F()\n",
+   "has": [
+    "NUMBER_MIX"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "K01",
+   "what": "20,000 keys, each read once and written once more: the time of a map that finds a key by its index (a scan took minutes)",
+   "program": "mAll = [:]\nfor iAt = 1 to 20000\n    mAll[\"key\" + String(iAt)] = iAt\nend\niSum = 0\nfor iAt = 1 to 20000\n    iSum += mAll[\"key\" + String(iAt)] else 0\n    mAll[\"key\" + String(iAt)] = 1\nend\nprint iSum\nprint Len(mAll)\n",
+   "prints": "200010000\n20000\n",
+   "under": 1.5,
+   "exit": 0
+  },
+  {
+   "id": "K02",
+   "what": "a key is a text in its exact case: Key and key are two",
+   "program": "mAll = [:]\nfor iAt = 1 to 40\n    mAll[\"key\" + String(iAt)] = iAt\nend\nmAll[\"KEY7\"] = 99\nprint mAll[\"key7\"] else 0\nprint mAll[\"KEY7\"] else 0\nprint mAll[\"Key7\"] else 0\nprint Len(mAll)\n",
+   "prints": "7\n99\n0\n41\n",
+   "exit": 0
+  },
+  {
+   "id": "K03",
+   "what": "an integer key and the text of the same digits are two keys",
+   "program": "mAll = [:]\nfor iAt = 1 to 40\n    mAll[iAt] = iAt\nend\nmAll[\"7\"] = 99\nprint mAll[7] else 0\nprint mAll[\"7\"] else 0\nprint Len(mAll)\n",
+   "prints": "7\n99\n41\n",
+   "exit": 0
+  },
+  {
+   "id": "K04",
+   "what": "keys taken out, then read and written: what stands is found, what went is absent",
+   "program": "mAll = [:]\nfor iAt = 1 to 40\n    mAll[\"key\" + String(iAt)] = iAt\nend\nfor iAt = 1 to 40 step 2\n    Del(mAll, \"key\" + String(iAt))\nend\nprint Len(mAll)\nprint mAll[\"key7\"] else 0\nprint mAll[\"key8\"] else 0\nmAll[\"key7\"] = 70\nprint mAll[\"key7\"] else 0\nprint HasKey(mAll, \"key9\")\nprint Keys(mAll)[1]\nprint Keys(mAll)[21]\n",
+   "prints": "20\n0\n8\n70\nfalse\nkey2\nkey7\n",
+   "exit": 0
+  },
+  {
+   "id": "K05",
+   "what": "a copy is its own: a key added to one is absent from the other",
+   "program": "mAll = [:]\nfor iAt = 1 to 40\n    mAll[\"key\" + String(iAt)] = iAt\nend\nprint mAll[\"key3\"] else 0\nmTwo = mAll\nmTwo[\"new\"] = 1\nDel(mTwo, \"key3\")\nprint mAll[\"new\"] else 0\nprint mAll[\"key3\"] else 0\nprint mTwo[\"key3\"] else 0\nprint mTwo[\"new\"] else 0\nprint mTwo[\"key40\"] else 0\n",
+   "prints": "3\n0\n3\n0\n1\n40\n",
+   "exit": 0
+  },
+  {
+   "id": "K06",
+   "what": "the keys stay in the order they came",
+   "program": "mAll = [:]\nfor iAt = 30 to 1 step -1\n    mAll[\"k\" + String(iAt)] = iAt\nend\nprint Keys(mAll)[1]\nprint Values(mAll)[30]\n",
+   "prints": "k30\n1\n",
+   "exit": 0
+  },
+  {
+   "id": "K07",
+   "what": "a literal of twelve keys, and a key written twice in it is refused",
+   "program": "mAll = [\"a\": 1, \"b\": 2, \"c\": 3, \"d\": 4, \"e\": 5, \"f\": 6, \"g\": 7, \"h\": 8, \"i\": 9, \"j\": 10, \"k\": 11, \"l\": 12]\nprint mAll[\"l\"] else 0\nmTwo = [\"a\": 1, \"b\": 2, \"c\": 3, \"d\": 4, \"e\": 5, \"f\": 6, \"g\": 7, \"h\": 8, \"i\": 9, \"j\": 10, \"k\": 11, \"a\": 12]\n",
+   "has": [
+    "12\n",
+    "DUPLICATE_KEY"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "K08",
+   "what": "a map given to a function that writes it, then read by its caller",
+   "program": "func Fill(pmAny)\n    for iAt = 1 to 30\n        pmAny[\"k\" + String(iAt)] = iAt\n    end\nend\nmAll = [\"first\": 0]\nFill(mAll)\nprint Len(mAll)\nprint mAll[\"k30\"] else 0\nprint mAll[\"first\"] else 9\n",
+   "prints": "31\n30\n0\n",
+   "exit": 0
+  },
+  {
+   "id": "L01",
+   "what": "`let vNames = [...]`, a habit of other languages: the check names the word and what to write",
+   "program": "let vNames = [\"ada\"]\nprint Len(vNames)\n",
+   "has": [
+    "haro/bare-name",
+    "`let`",
+    "  1 error, 0 warn, "
+   ],
+   "args": [
+    "check",
+    "main.haro"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "L02",
+   "what": "`var vNames = [...]`, a habit of other languages: the check names the word and what to write",
+   "program": "var vNames = [\"ada\"]\nprint Len(vNames)\n",
+   "has": [
+    "haro/bare-name",
+    "`var`",
+    "  1 error, 0 warn, "
+   ],
+   "args": [
+    "check",
+    "main.haro"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "L03",
+   "what": "`const vNames = [...]`, a habit of other languages: the check names the word and what to write",
+   "program": "const vNames = [\"ada\"]\nprint Len(vNames)\n",
+   "has": [
+    "haro/bare-name",
+    "`const`",
+    "  1 error, 0 warn, "
+   ],
+   "args": [
+    "check",
+    "main.haro"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "L04",
+   "what": "a name alone on its line, a call that lacks its parentheses: the check names it",
+   "program": "func Tell\n    print \"told\"\nend\nTell\n",
+   "has": [
+    "haro/bare-name",
+    "`Tell`",
+    "Tell()",
+    "  1 error, 0 warn, "
+   ],
+   "args": [
+    "check",
+    "main.haro"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "L05",
+   "what": "a name that holds a value, alone on its line, does nothing: a warning, and the check ends with 0",
+   "program": "tName = \"ada\"\ntName\nprint tName\n",
+   "has": [
+    "haro/bare-name",
+    "  0 error, 1 warn, "
+   ],
+   "args": [
+    "check",
+    "main.haro"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L06",
+   "what": "what the check says the run says: `let` stops it at its line",
+   "program": "let vNames = [\"ada\"]\nprint Len(vNames)\n",
+   "has": [
+    "Line 1 Error (R24)",
+    "let"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "L07",
+   "what": "a call, an assignment, `x++` and `exit` are statements: nothing is said",
+   "program": "func Tell\n    print \"told\"\nend\niN = 1\nwhile true\n    iN++\n    if iN > 3 exit end\nend\nTell()\n",
+   "has": [
+    "  0 error, 0 warn, "
+   ],
+   "args": [
+    "check",
+    "main.haro"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "V01",
+   "what": "haro version names this rung",
+   "program": "print 1\n",
+   "has": [
+    "haro 0.102, built from "
+   ],
+   "args": [
+    "version"
+   ],
+   "exit": 0
+  }
+ ]
+}
