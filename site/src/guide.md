@@ -97,6 +97,7 @@ It prints:
 
 ## Read further
 
+- The whole reference, every built-in and every refusal with its answer: {{site}}/agent/REFERENCE.md
 - Every form above, in one program that runs: {{repo}}/blob/main/site/examples/forms.haro
 - The language, with programs to run in a browser: {{site}}/
 - A team's own language, declared in Haro and judged by its court: {{site}}/languages.html

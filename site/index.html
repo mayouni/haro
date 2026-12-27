@@ -19,7 +19,7 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="46" height="46"><b>Haro</b><span>The Softanza language</span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why Haro</a><a href="agents.html">With your AI</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="languages.html">Declare a language</a><a href="refinement.html">Refinement</a><a href="runs.html">Where it runs</a></div></div><a href="workbench.html">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
+<nav class="nav" id="nav" aria-label="The pages of this site"><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-whys">Why Haro</button><div class="nav-sub" id="sub-whys"><a href="why.html">The rationale</a><a href="compare.html">Haro and other languages</a><a href="runs.html">Where it runs</a></div></div><a href="agents.html">With your AI</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="learn.html">Tutorials</a><a href="reference.html">The reference</a><a href="cli.html">The command line</a><a href="languages.html">Declare a language</a><a href="refinement.html">Refinement</a></div></div><a href="workbench.html">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
 </div></header>
 <div class="strip" aria-hidden="true"></div>
 <main id="main">
@@ -29,7 +29,7 @@
 <span class="kicker">The language of languages</span>
 <h1><span>Agents write.</span> <span>A court judges.</span> <span>People govern.</span></h1>
 <p class="second">Haro is Softanza's programming language for governed AI: made for AI agents to write and for people to govern.</p>
-<div class="row"><a class="btn light" href="start.html">Download Haro 0.94</a><a class="btn clear" href="workbench.html">Try it in this browser</a><a class="btn clear" href="agents.html">Use it with your AI assistant</a></div>
+<div class="row"><a class="btn light" href="start.html">Download Haro 0.102</a><a class="btn clear" href="workbench.html">Try it in this browser</a><a class="btn clear" href="agents.html">Use it with your AI assistant</a></div>
 </div>
 </div>
 
@@ -123,13 +123,13 @@ end</pre></figure>
 UNKNOWN_APPROVER
 Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'</pre></div></figure>
 </div>
-<p class="note">Run on Haro 0.94. Every program on this site is run by the site's build, and its answer is copied from that run.</p>
+<p class="note">Run on Haro 0.102. Every program on this site is run by the site's build, and its answer is copied from that run.</p>
 </div></section>
 
 <section id="assistant"><div class="wrap prose">
 <span class="kicker">With your AI assistant</span>
 <h2>Your assistant learns Haro from one page</h2>
-<p>Haro comes with a guide written for an AI assistant: the loop to follow, one finished program, and the rules of the language, in 174 lines. Three steps bring Haro into the tool you already use.</p>
+<p>Haro comes with a guide written for an AI assistant: the loop to follow, one finished program, and the rules of the language, in 175 lines. Three steps bring Haro into the tool you already use.</p>
 <dl class="facts">
 <div><dt>1. Install Haro</dt><dd>One program, in an archive of under two megabytes, for Windows and Linux.</dd></div>
 <div><dt>2. Give your assistant the guide</dt><dd>One file in your project: a skill for Claude Code, a file of instructions for VS Code, or a page named in <code>AGENTS.md</code> for Codex, Cursor and other assistants.</dd></div>
@@ -137,6 +137,38 @@ Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 
 </dl>
 <p>Claude Code, given the guide alone in an empty folder, wrote a program of five invoices whose first check counted 0 errors. The page shows the file as it was written.</p>
 <div class="row"><a class="btn" href="agents.html">Haro with your AI assistant</a><a class="btn ghost" href="agent/HARO.md">Read the guide</a></div>
+</div></section>
+
+<section id="learn"><div class="wrap prose">
+<span class="kicker">Learn it</span>
+<h2>From the first line to the whole language</h2>
+<div class="patches">
+<article class="patch c-gold"><div>
+<p class="tag">Step by step</p>
+<h3>22 short tutorials</h3>
+<p>The idea of Haro, its opinionated design, its forms, what it gives to governed AI, and five programs put to work. Each program opens in your browser.</p>
+<p class="more"><a href="learn.html">The tutorials</a></p>
+</div></article>
+<article class="patch c-indigo"><div>
+<p class="tag">The exact answer</p>
+<h3>The reference</h3>
+<p>Every form, every built-in function and every refusal, with an example and its measured answer. Your AI assistant reads the same text as one file.</p>
+<p class="more"><a href="reference.html">The reference</a></p>
+</div></article>
+<article class="patch c-teal"><div>
+<p class="tag">In a terminal</p>
+<h3>The command line</h3>
+<p>One program, <code>haro</code>, runs yours, checks it before it runs, sets its layout, and describes it as data for your tools.</p>
+<p class="more"><a href="cli.html">The command line</a></p>
+</div></article>
+</div>
+</div></section>
+
+<section id="beside"><div class="wrap prose">
+<span class="kicker">Side by side</span>
+<h2>The same task, in Haro and in the languages you know</h2>
+<p>Money that adds up, a form that says what it holds, a slip that is named before the program runs, a path that stays in its folder. Eight everyday situations are written in Haro and in Python or JavaScript, with what each one answers, and eight tasks are timed in the three.</p>
+<div class="row"><a class="btn" href="compare.html">Haro and other languages</a><a class="btn ghost" href="compare.html#speed">The measured times</a></div>
 </div></section>
 
 <div class="band"><div class="wrap">
@@ -186,7 +218,7 @@ Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 
 
 <div class="band"><div class="wrap">
 <span class="kicker">Start</span>
-<h2>Haro 0.94 for Windows and Linux</h2>
+<h2>Haro 0.102 for Windows and Linux</h2>
 <p>One program, <code>haro</code>, in one archive of under two megabytes, with its SHA-256 sum. Haro is free software under the MIT licence.</p>
 <div class="row"><a class="btn light" href="start.html">Download and first program</a><a class="btn clear" href="https://github.com/mayouni/haro">The source on GitHub</a></div>
 </div></div>
@@ -198,7 +230,7 @@ Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 
 <p>The language of languages of the Softanza project, made for governed AI. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
 <p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
 </div>
-<div><h2>This site</h2><ul><li><a href="why.html">Why Haro</a></li><li><a href="agents.html">With your AI</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>This site</h2><ul><li><a href="why.html">The rationale</a></li><li><a href="compare.html">Haro and other languages</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="agents.html">With your AI</a></li><li><a href="learn.html">Tutorials</a></li><li><a href="reference.html">The reference</a></li><li><a href="cli.html">The command line</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
 <div><h2>Elsewhere</h2><ul>
 <li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
 <li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>

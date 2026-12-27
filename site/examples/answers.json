@@ -101,6 +101,70 @@
   "exit": 1,
   "out": "refused.haro\n  2:7  error  haro/no-coercion\n          text + integer — Error (NO_COERCION) the moment this line runs\n          In a .haro file a value changes type only when asked: String(x) makes text\n          of a number, Number(t) a number of a text. Both sides of this expression\n          show their type -- a literal, a type letter, or a call that answers one\n          type -- so the run's refusal is certain here."
  },
+ "cmp_money_py": {
+  "exit": 0,
+  "out": "0.9999999999999999\nFalse"
+ },
+ "cmp_money": {
+  "exit": 0,
+  "out": "1.0\ntrue"
+ },
+ "cmp_types_js": {
+  "exit": 0,
+  "out": "chairs: 122\nplates: 24"
+ },
+ "cmp_types": {
+  "exit": 1,
+  "out": "Line 3 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)\nin file types.haro"
+ },
+ "cmp_absent_js": {
+  "exit": 0,
+  "out": "paper left: NaN\nall is well"
+ },
+ "cmp_absent": {
+  "exit": 1,
+  "out": "Line 2 Haro refused this statement (a map's read may find nothing -- resolve it where it lands: x = E else D; written `mStock[\"paper\"]`, line 2 of absent.haro) and did not compile it -- running past it would give a wrong answer\nin file absent.haro"
+ },
+ "cmp_slip_py": {
+  "exit": 0,
+  "out": "ada gets 3"
+ },
+ "cmp_slip": {
+  "exit": 1,
+  "out": "Line 7 Error (NO_FIELD) : `Order` has no field `iQuantty` -- did you mean iQuantity\nin file slip.haro"
+ },
+ "cmp_later_py": {
+  "exit": 0,
+  "out": "good day ada"
+ },
+ "cmp_later": {
+  "exit": 1,
+  "out": "later.haro\n  5:30  error  haro/refused-form\n          one spelling per name -- declared `ptName` at line 1; written `ptname`\n          The compiler refuses this form and does not compile the statement: a run\n          stops at this line, or raises when the function that holds it is called.\n          The run gives the same line and the same words."
+ },
+ "cmp_path_py": {
+  "exit": 0,
+  "out": "the salaries of the house"
+ },
+ "cmp_path": {
+  "exit": 0,
+  "out": "Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `notes`"
+ },
+ "cmp_command_py": {
+  "exit": 0,
+  "out": "hello ada\nand this ran too"
+ },
+ "cmp_command": {
+  "exit": 1,
+  "out": "Line 3 Haro refused this statement (a command line is written at the call, or is an invocation of a declared COMMAND; written `\"echo hello \" + tName`, line 3 of command.haro) and did not compile it -- running past it would give a wrong answer\nin file command.haro"
+ },
+ "cmp_rule_py": {
+  "exit": 0,
+  "out": "manager: accepted\nintern: a refund is approved by a manager or a director"
+ },
+ "cmp_rule": {
+  "exit": 0,
+  "out": "manager: accepted\nintern: Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'"
+ },
  "refine_model": {
   "exit": 0,
   "out": "machine (line 1): trust: posture :llm below the required floor :external for 'hello.RESTART'",
@@ -132,5 +196,275 @@
    ]
   ],
   "lines": true
+ },
+ "text_reference": {
+  "code:shape": "Hello, Ada",
+  "code:copies": "copied:  2\ngiven:   3",
+  "code:decide": "teenager\nnearly there",
+  "code:repeat": "step 1\nstep 5\nstep 9\nada\nlin\nleft 2\nleft 0",
+  "code:catch": "4\nan odd number: 7\ndone",
+  "code:hold": "mode: test\nmode: live",
+  "code:functions": "Dear Ada, in 7 days\nLin, in 7 days\nDear Eve, in 2 days",
+  "code:maybe": "2\n0",
+  "code:records": "ada 50.00",
+  "code:choices": "a reminder leaves today\nPaid\nWaiting",
+  "code:classes": "ada 120.00\n3.60",
+  "Abs(-3.5)": "3.5",
+  "Sign(-3)": "-1",
+  "Min(3, 9)": "3",
+  "Max(3, 9)": "9",
+  "Clamp(12, 0, 10)": "10",
+  "Floor(-3.5)": "-4",
+  "Ceil(3.2)": "4",
+  "Round(3.14159, 2)": "3.14",
+  "Divide(10, 3, 2)": "3.33",
+  "IntegerPart(3.9)": "3",
+  "DecimalPart(3.25)": "0.25",
+  "Digits(3.25)": "[3, 2, 5]",
+  "Decimals(3.25)": "[2, 5]",
+  "Near(0.1f + 0.2f, 0.3f, 0.0001f)": "true",
+  "SRandom(5) ;; iOne = Random(100) ;; SRandom(5) ;; iOne = Random(100)": "true",
+  "Sqrt(2)": "1.4142135623730951",
+  "Pow(2, 10)": "1024",
+  "Exp(1)": "2.7182818284590455",
+  "Log(100)": "4.605170185988092",
+  "Log10(1000)": "3",
+  "Sin(1)": "0.8414709848078965",
+  "Cos(0)": "1",
+  "Tan(1)": "1.5574077246549023",
+  "ASin(1)": "1.5707963267948966",
+  "ACos(1)": "0",
+  "ATan(1)": "0.7853981633974483",
+  "ATan2(1, 1)": "0.7853981633974483",
+  "SinH(1)": "1.1752011936438014",
+  "CosH(0)": "1",
+  "TanH(1)": "0.7615941559557649",
+  "String(12.50)": "\"12.50\"",
+  "Text(3.5, 2)": "\"3.50\"",
+  "Integer(\"42\") + 1": "43",
+  "Decimal(\"3.5\") + 1": "4.5",
+  "Float(3) + 0.5f": "3.5",
+  "Number(\"3\") + 1": "4",
+  "Char(65)": "\"A\"",
+  "Ascii(\"A\")": "65",
+  "Hex(255)": "\"ff\"",
+  "FromHex(\"ff\")": "255",
+  "Hex2Str(\"4142\")": "\"AB\"",
+  "! print List2Str([1, 2])": "1\n2",
+  "Str2List(\"one\" + nl + \"two\")": "[\"one\", \"two\"]",
+  "Len(\"haro\")": "4",
+  "Upper(\"ada\")": "\"ADA\"",
+  "Lower(\"ADA\")": "\"ada\"",
+  "Trim(\"  a  \")": "\"a\"",
+  "Left(\"haro\", 2)": "\"ha\"",
+  "Right(\"haro\", 2)": "\"ro\"",
+  "SubStr(\"haro lang\", 6)": "\"lang\"",
+  "SubStr(\"haro lang\", 6, 2)": "\"la\"",
+  "SubStr(\"haro lang\", \"lang\")": "6",
+  "SubStr(\"a-b-c\", \"-\", \"+\")": "\"a+b+c\"",
+  "Copy(\"ab\", 3)": "\"ababab\"",
+  "Reverse(\"abc\")": "\"cba\"",
+  "StrCmp(\"a\", \"b\")": "-1",
+  "IsAlpha(\"abc\")": "true",
+  "IsDigit(\"12a\")": "false",
+  "IsAlnum(\"a1\")": "true",
+  "IsUpper(\"AB\")": "true",
+  "IsLower(\"aB\")": "false",
+  "IsSpace(\"  \")": "true",
+  "IsPunct(\"!?\")": "true",
+  "IsXDigit(\"fa9\")": "true",
+  "Len([5, 3, 9])": "3",
+  "vN = [1, 2] ;; Add(vN, 3) ;; vN": "[1, 2, 3]",
+  "vN = [1, 2] ;; Insert(vN, 0, 9) ;; vN": "[9, 1, 2]",
+  "vN = [5, 3, 9] ;; Del(vN, 1) ;; vN": "[3, 9]",
+  "Sort([5, 3, 9])": "[3, 5, 9]",
+  "Sort([[\"lin\", 41], [\"ada\", 36]], 2)": "[[\"ada\", 36], [\"lin\", 41]]",
+  "Find([\"ada\", \"lin\"], \"lin\")": "2",
+  "Find([[\"ada\", 36], [\"lin\", 41]], 41, 2)": "2",
+  "Reverse([1, 2, 3])": "[3, 2, 1]",
+  "NewList(2, 3)": "[[0, 0, 0], [0, 0, 0]]",
+  "Keys([\"ada\": 36, \"lin\": 41])": "[\"ada\", \"lin\"]",
+  "Values([\"ada\": 36, \"lin\": 41])": "[36, 41]",
+  "HasKey([\"ada\": 36], \"eve\")": "false",
+  "mAges = [\"ada\": 36] ;; Del(mAges, \"ada\") ;; Len(mAges)": "0",
+  "Type(12.50)": "\"DECIMAL\"",
+  "IsEmpty(\"\")": "true",
+  "IsNumber(3)": "true",
+  "IsString(\"a\")": "true",
+  "IsList([1])": "true",
+  "IsObject(3)": "false",
+  "Write(\"a.txt\", \"kept\") ;; Read(\"a.txt\")": "\"kept\"",
+  "Write(\"a.txt\", \"one\") ;; Write(\"a.txt\", \"two\") ;; Read(\"a.txt\")": "\"two\"",
+  "FExists(\"absent.txt\")": "false",
+  "DirExists(\".\")": "true",
+  "MakeDir(\"notes\") ;; Write(\"notes/a.txt\", \"x\") ;; Dir(\"notes\")": "[[\"a.txt\", 0]]",
+  "MakeDir(\"a/b\") ;; DirExists(\"a/b\")": "true",
+  "Write(\"a.txt\", \"x\") ;; Rename(\"a.txt\", \"b.txt\") ;; FExists(\"b.txt\")": "true",
+  "Write(\"a.txt\", \"x\") ;; Remove(\"a.txt\") ;; FExists(\"a.txt\")": "false",
+  "IsEmpty(CurrentDir())": "false",
+  "MakeDir(\"b\") ;; ChDir(\"b\") ;; Right(CurrentDir(), 1)": "\"b\"",
+  "FExists(TempName())": "false",
+  "Write(\"a.txt\", \"one\" + nl + \"two\") ;; hFile = FOpen(\"a.txt\", \"r\") ;; tLine = FGets(hFile, 100) ;; FClose(hFile) ;; Trim(Str2List(tLine)[1])": "\"one\"",
+  "Write(\"a.txt\", \"abcdef\") ;; hFile = FOpen(\"a.txt\", \"r\") ;; tPart = FRead(hFile, 3) ;; FClose(hFile) ;; tPart": "\"abc\"",
+  "Write(\"a.txt\", \"xy\") ;; hFile = FOpen(\"a.txt\", \"r\") ;; tOne = FGetC(hFile) ;; FClose(hFile) ;; tOne": "\"x\"",
+  "hFile = FOpen(\"a.txt\", \"w\") ;; FWrite(hFile, \"abc\") ;; FClose(hFile) ;; Read(\"a.txt\")": "\"abc\"",
+  "Write(\"a.txt\", \"abcdef\") ;; hFile = FOpen(\"a.txt\", \"r\") ;; FSeek(hFile, 4, 0) ;; tPart = FRead(hFile, 2) ;; FClose(hFile) ;; tPart": "\"ef\"",
+  "Write(\"a.txt\", \"abcdef\") ;; hFile = FOpen(\"a.txt\", \"r\") ;; tPart = FRead(hFile, 3) ;; iAt = FTell(hFile) ;; FClose(hFile) ;; iAt": "3",
+  "Len(Date())": "10",
+  "Len(Time())": "8",
+  "AddDays(\"28/02/2028\", 2)": "\"01/03/2028\"",
+  "DiffDays(\"31/12/2026\", \"01/01/2026\")": "364",
+  "Clock() >= 0": "true",
+  "ClocksPerSecond() > 0": "true",
+  "Len(SysArgv)": "2",
+  "SysSet(\"HARO_DEMO\", \"yes\") ;; SysGet(\"HARO_DEMO\")": "\"yes\"",
+  "SysSet(\"HARO_DEMO\", \"yes\") ;; SysUnset(\"HARO_DEMO\") ;; IsEmpty(SysGet(\"HARO_DEMO\"))": "true",
+  "IsWindows() or IsLinux() or IsMacOSX()": "true",
+  "! try ;; Raise(\"no such client\") ;; catch e ;; print e.Message() ;; end": "no such client",
+  "! Eval(\"iThree = 1 + 2\") ;; print iThree": "3",
+  "! class Account ;; tOwner = \"ada\" ;; end ;; print ClassName(new Account)": "account",
+  "! class Account ;; tOwner = \"\" ;; end ;; class Savings from Account ;; end ;; print ParentClassName(new Savings)": "account",
+  "! class Account ;; tOwner = \"ada\" ;; end ;; print Attributes(new Account)": "towner",
+  "! class Account ;; tOwner = \"\" ;; def Close ;; end ;; end ;; print Methods(new Account)": "close",
+  "! class Account ;; tOwner = \"ada\" ;; end ;; print GetAttribute(new Account, \"tOwner\")": "ada",
+  "! class Account ;; tOwner = \"\" ;; end ;; oOne = new Account ;; SetAttribute(oOne, \"tOwner\", \"lin\") ;; print oOne.tOwner": "lin",
+  "! print IsFunction(\"absent\")": "false",
+  "! print Functions() ;; func Tax ;; return 1 ;; end": "tax",
+  "! print Classes() ;; class Account ;; tOwner = \"\" ;; end": "account",
+  "NO_COERCION: print \"count: \" + 3": "Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)",
+  "NUMBER_MIX: print 0.5f + 1": "Error (NUMBER_MIX) : float + integer -- an integer and a float do not mix; convert one: Float(i)",
+  "TYPE_LETTER: func Half(piCount) ;; return piCount / 2 ;; end ;; print Half(\"3\")": "Error (TYPE_LETTER) : `piCount` is lettered i, an integer, and is given a text",
+  "TYPE_MISMATCH: print 1 = \"1\"": "Error (TYPE_MISMATCH) : integer = text -- = compares two values of one type",
+  "BOOLEAN_EXPECTED: iCount = 3 ;; if iCount ;; print \"some\" ;; end": "Error (BOOLEAN_EXPECTED) : a condition takes a boolean, and this is an integer -- say what is meant: x != 0",
+  "FLOAT_EQUALITY: print 0.1f + 0.2f = 0.3f": "Error (FLOAT_EQUALITY) : float = float claims a sameness binary floating point does not keep -- say how near: Near(fA, fB, fTolerance)",
+  "NO_FIELD: record Order ;; tClient ;; end ;; rOrder = Order(\"ada\") ;; rOrder.tClint = \"lin\"": "Error (NO_FIELD) : `Order` has no field `tClint` -- did you mean tClient",
+  "CHOICE_OF_ANOTHER: choice State ;; Paid ;; end ;; choice Door ;; Open ;; end ;; print State.Paid = Door.Open": "Error (CHOICE_OF_ANOTHER) : a value of State = a value of Door -- two choices share no value",
+  "CHOICE_EXPECTED: choice State ;; Paid ;; end ;; func Say(pkState of State) ;; end ;; Say(\"Paid\")": "Error (CHOICE_EXPECTED) : `pkState` is of State, and is given a text",
+  "INTEGER_OVERFLOW: print 9000000000000000000 + 9000000000000000000": "Error (INTEGER_OVERFLOW) : integer + integer leaves 64 bits",
+  "DECIMAL_INEXACT: print 10 / 3": "Error (DECIMAL_INEXACT) : this quotient has no exact decimal -- round it, Divide(a, b, iPlaces), or divide floats, Float(a) / Float(b)",
+  "NOT_WHOLE: print Integer(3.5)": "Error (NOT_WHOLE) : this number is not whole -- round it first: Decimal(d, 0)",
+  "INDEX_NOT_INTEGER: vNames = [\"ada\", \"lin\"] ;; dPlace = 1.5 ;; print vNames[dPlace]": "Error (INDEX_NOT_INTEGER) : a list is indexed by an integer, and this index is the decimal 1.5 -- Integer(x) when it is whole",
+  "INTEGER_EXPECTED: print Left(\"Haro\", 2.5)": "Error (INTEGER_EXPECTED) : Left's count takes an integer, and this is the decimal 2.5 -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole",
+  "R1: iPeople = 0 ;; print 10 / iPeople": "Error (R1) : Can't divide by zero",
+  "R41: print Integer(\"three\")": "Error (R41) : Invalid numeric string",
+  "R2: vNames = [\"ada\"] ;; print vNames[2]": "Error (R2) : Array Access (Index out of range)",
+  "DUPLICATE_KEY: mAges = [\"ada\": 36, \"ada\": 37]": "Error (DUPLICATE_KEY) : the map holds the key \"ada\" once",
+  "KEY_TYPE: mAges = [1.5: \"x\"]": "Error (KEY_TYPE) : a map's key is a text or an integer, and this is a decimal",
+  "TEXT_IN_PLACE: tName = \"ada\" ;; tName[1] = \"A\"": "Error (TEXT_IN_PLACE) : a text is not written in place -- build a new one: left(t, i - 1) + c + substr(t, i + 1)",
+  "UNKNOWN_NAMED_ARGUMENT: func Say(ptWho) ;; end ;; Say(Whom: \"ada\")": "Haro refused this statement (UNKNOWN_NAMED_ARGUMENT -- `Say` has no parameter Whom -- its parameters are Who; written `Say(Whom: \"ada\")`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer",
+  "ARGUMENT_TWICE: func Say(ptWho, piDays) ;; end ;; Say(\"ada\", Who: \"lin\")": "Haro refused this statement (ARGUMENT_TWICE -- `Say` is given Who twice; written `Say(\"ada\", Who: \"lin\")`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer",
+  "POSITIONAL_AFTER_NAMED: func Say(ptWho, piDays) ;; end ;; Say(Who: \"ada\", 3)": "Haro refused this statement (POSITIONAL_AFTER_NAMED -- an argument given by its position stands before the named ones; written `3`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer",
+  "R19: func Say(ptWho) ;; end ;; Say()": "Error (R19) : Calling function with less number of parameters",
+  "R20: func Say(ptWho) ;; end ;; Say(\"ada\", \"lin\")": "Error (R20) : Calling function with extra number of parameters",
+  "R3: Tell(\"ada\")": "Error (R3) : Calling Function without definition: tell",
+  "R12: class Account ;; tOwner = \"\" ;; end ;; oOne = new Account ;; oOne.tOwnr = \"ada\"": "Error (R12) : Error in property name, property not found: townr",
+  "R24: print tNobody": "Error (R24) : Using uninitialized variable: tnobody"
+ },
+ "text_cli": {
+  "session:run": "$ haro greet.haro Ada\nHello, Ada\n$ haro greet.haro\ngive me a name\n$ echo $?\n2",
+  "session:refused": "$ haro share.haro\nsharing\n\nLine 3 Error (R1) : Can't divide by zero\nin file share.haro\n$ echo $?\n1",
+  "session:pipe": "$ haro longest.haro < names.txt\nlovelace",
+  "session:check": "$ haro check total.haro\ntotal.haro\n  7:17  error  haro/refused-form\n          one spelling per name -- declared `dPrice` at line 6; written `dprice`\n          The compiler refuses this form and does not compile the statement: a run\n          stops at this line, or raises when the function that holds it is called.\n          The run gives the same line and the same words.\n\n  1 error, 0 warn, 0 perf, 0 note   in 1 file(s)\n  1 place(s) where a measured idiom is faster -- add --advise to see them\n$ echo $?\n1",
+  "session:facts": "$ haro check total.haro --facts\n{\n\"format\": \"haro-check-facts/1\",\n\"checker\": {\"name\": \"haro\", \"commit\": \"...\"},\n\"files\": [\n  {\"path\": \"total.haro\", \"sha256\": \"36690fd4da9088c9e35c12884dcb3b4a3b3d4647769b07ea5b7b552c567845de\", \"surface\": \"haro\", \"top_findings\": []}\n],\n\"not_checked\": [\n  {\"rules\": [\"haro/listener-binds-all\"], \"why\": \"no listening native named (--listeners=), so no call was looked at\"}\n],\n\"impurity\": \"direct only: a function that writes a $global, prints with see, or calls random, clock, date, time, epochtime, read, write, fopen, fwrite, fread, remove, system, eval, loadlib, loadlibfile or input, in its own lines; calls are not followed\",\n\"functions\": [\n  {\"file\": 0, \"name\": \"Total\", \"class\": null, \"line\": 4, \"end_line\": 10, \"findings\": [{\"rule\": \"haro/advise-forin\", \"severity\": \"adv\", \"line\": 6, \"col\": 5, \"message\": \"for-in loop — an indexed for is ~2x faster\"}, {\"rule\": \"haro/refused-form\", \"severity\": \"error\", \"line\": 7, \"col\": 17, \"message\": \"one spelling per name -- declared `dPrice` at line 6; written `dprice`\"}], \"calls_static\": [], \"calls_dynamic\": [], \"calls_late\": [], \"compiled\": false, \"refused\": {\"why\": \"one spelling per name -- declared `dPrice` at line 6; written\", \"line\": 7}, \"reaches_uncompiled\": false}\n]\n}",
+  "session:fmt": "$ haro fmt --check loose.haro\nharo fmt: loose.haro is not canonical\n$ haro fmt --write loose.haro\n$ haro fmt --check loose.haro\n$ echo $?\n0",
+  "session:graph": "$ haro graph tax.haro\nFILE|tax.haro\nFUNC|Tax|1\nFUNC|Keep|5\nCALL|Keep|Tax|static\ngraph: 1 file(s), 0 class(es), 0 method(s), 2 function(s); 1 static and 0 dynamic call edge(s); 0 function(s) the compiler could not finish",
+  "session:call": "$ haro call twice.haro Twice 21\nCHECK Twice 42",
+  "session:prefix": "$ haro prefix tax.haro\nprefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB\n   ...\\cache\\lib18e117c9b90a9381.harop\n$ HARO_PATH=1 haro bill.haro\npath: kept library\n45.00\n$ HARO_PATH=1 haro bill.haro\npath: kept image\n45.00"
+ },
+ "text_learn-first-program": {
+  "code:first": "Hello, Ada"
+ },
+ "text_learn-refusals": {
+  "code:joined": "Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)\nin file main.haro",
+  "code:asked": "guests: 12",
+  "code:caught": "2.4\ncode:  R1\nwords: Error (R1) : Can't divide by zero"
+ },
+ "text_learn-names": {
+  "code:letters": "Niamey: 1400000\na year more: 54600",
+  "code:promise": "Line 2 Haro refused this statement (i is the letter of an integer, and this literal is a text; written `iPeople`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer\nin file main.haro",
+  "code:parameters": "5857.7"
+ },
+ "text_learn-types": {
+  "code:condition": "order some more",
+  "code:guess": "Line 2 Error (BOOLEAN_EXPECTED) : a condition takes a boolean, and this is an integer -- say what is meant: x != 0\nin file main.haro",
+  "code:askings": "43\n25.00\nhalf: 0.5",
+  "code:reading": "12\n0"
+ },
+ "text_learn-numbers": {
+  "code:exact": "0.3\n59.97\n3.5",
+  "code:rounding": "each pays  33.33\nleft over  0.01\nwritten    1234.50",
+  "code:large": "9000000000000000001\n\nLine 3 Error (INTEGER_OVERFLOW) : integer + integer leaves 64 bits\nin file main.haro",
+  "code:floats": "0.479425538604203\ntrue"
+ },
+ "text_learn-absence": {
+  "code:maps": "40\n0",
+  "code:unsaid": "Line 2 Haro refused this statement (a map's read may find nothing -- resolve it where it lands: x = E else D; written `mStock[\"paper\"]`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer\nin file main.haro",
+  "code:maybe": "lin\nnobody"
+ },
+ "text_learn-one-form": {
+  "code:shape": "2 of 3",
+  "code:other": "Line 2 Haro refused this statement (`==` is no operator: equality is `=`; written `iMark == 12`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer\nin file main.haro",
+  "code:spelling": "Line 2 Haro refused this statement (one spelling per name -- declared `tFirstName` at line 1; written `tFirstname`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer\nin file main.haro"
+ },
+ "text_learn-decide-repeat": {
+  "code:choose": "good morning\ngood afternoon\ngood evening",
+  "code:switch": "cool and dry\nrains\nharvest",
+  "code:for": "mon\ntue\n10\n6\n2",
+  "code:while": "11 years: 210.50"
+ },
+ "text_learn-functions": {
+  "code:defaults": "118.00\n105.00",
+  "code:named": "Ada: 1 nights, breakfast\nLin: 3 nights",
+  "code:given": "1\n4\n9"
+ },
+ "text_learn-vectors-maps": {
+  "code:vectors": "3\nlin\nada\neve\nlin\n\n3",
+  "code:maps": "ada 36\nlin 41\neve 29",
+  "code:count": "the: 3\nriver: 1\nbridge: 1\ncity: 1"
+ },
+ "text_learn-records-choices": {
+  "code:records": "Zinder 3.75",
+  "code:field": "Line 7 Error (NO_FIELD) : `Parcel` has no field `dWieght` -- did you mean dWeight\nin file main.haro",
+  "code:choices": "Sent\nDelivered",
+  "code:reading": "Sent -> Sent\nLost -> Received"
+ },
+ "text_learn-classes": {
+  "code:class": "visits: 6",
+  "code:from": "area 6.25",
+  "code:using": "noted: work begins\njournal closed"
+ },
+ "text_learn-text": {
+  "code:parts": "user:   ada.lovelace\ndomain: example.com\nada.lovelace@softanza.com",
+  "code:lines": "The river\nThe bridge\nThe city",
+  "code:columns": "pen       12.50\npaper     7.25"
+ },
+ "text_learn-errors": {
+  "code:raise": "30.00\nrefused: the account holds 50.00",
+  "code:finally": "2\nfalse",
+  "code:codes": "12 -> DECIMAL_INEXACT\ntwelve -> R41"
+ },
+ "text_learn-doors": {
+  "code:doors": "Dear Ada, the bridge opens on Monday.\nPLACE_ESCAPES: ../payroll.txt",
+  "code:allows": "Error (PLACE_NOT_ALLOWED) : the root `notes` does not allow write"
+ },
+ "text_learn-declare-a-language": {
+  "code:judge": "accepted\nError (TOO_LONG) : A leave lasts 1 to 30 days, not 45\nError (UNKNOWN_LEAVE) : A leave is annual or sick, not 'study'"
+ },
+ "text_learn-agent": {
+  "code:agent": "accepted at try 2\nto a person: Error (TOO_LONG) : A leave lasts 1 to 30 days, not 60"
+ },
+ "text_learn-refinement": {},
+ "text_learn-csv-report": {
+  "code:report": "Niamey    42.60  50.1%\nZinder    37.35  44.0%\nMaradi    5.00  5.9%\ntotal     84.95"
+ },
+ "text_learn-web-page": {
+  "code:guests": "added Ada\nadded Lin\n2 guests"
+ },
+ "text_learn-engine": {
+  "code:stats": "mean    14\nmedian  14\nsquare  15241578753238836750437433565526596567801",
+  "code:graph": "home\nshop\nport"
+ },
+ "text_learn-command-line-tool": {
+  "session:use": "$ haro words.haro poem.txt\n6\n$ haro words.haro absent.txt\nno file named absent.txt\n$ echo $?\n1\n$ haro words.haro\nusage: haro words.haro <file>\n$ echo $?\n2"
  }
 }

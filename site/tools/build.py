@@ -59,17 +59,24 @@ HOST_SCRIPTS = ("haro-web.js", "haro-worker.js", "haro-app.js")
 # the columns the workbench's editor shows on a desk's screen before it folds a line (assets/haro.css, .bench-hl)
 BENCH_COLUMNS = 60
 sys.path.insert(0, os.path.join(REPO, "engine"))
+sys.path.insert(0, HERE)
 import build_web
+import lite
+
+# The reference, the command line and the tutorials are written as plain text (tools/lite.py): src/<name>.txt and src/learn/NN-<slug>.txt.
+# Every example they hold is run by --run, and the reference is written a second time for an AI assistant, agent/REFERENCE.md.
+LEARN = os.path.join(SRC, "learn")
+TEXTS = ("reference", "cli")
 
 # The release the site offers. A new release changes these lines and nothing else.
 RELEASE = {
-    "version": "0.94",
-    "tag": "v0.94-2034f5f",
-    "date": "24 December 2026",
-    "windows": "haro-v0.94-2034f5f-windows-x86_64.zip",
-    "linux": "haro-v0.94-2034f5f-linux-x86_64.tar.gz",
-    "windows_sha": "6cb05b66369aa354cc49a1dba951970d7f178b7afce2aa02741bb75a99547315",
-    "linux_sha": "dae3bbf3076278bd078c62cffdc4c2082fc430ae667d34110042e46a12cad3d8",
+    "version": "0.102",
+    "tag": "v0.102-fa877c1",
+    "date": "28 December 2026",
+    "windows": "haro-v0.102-fa877c1-windows-x86_64.zip",
+    "linux": "haro-v0.102-fa877c1-linux-x86_64.tar.gz",
+    "windows_sha": "de45bf07123166832e0ab1355cdea1047c98b11d3b1d9d103193e77f04f7f34d",
+    "linux_sha": "715545ee1b527db3703dd698f5ad95035ca3a85e98ce1a5be5c478cc8a47a29b",
 }
 REPO_URL = "https://github.com/mayouni/haro"
 SITE_URL = "https://mayouni.github.io/haro"
@@ -86,11 +93,15 @@ GUIDE_ABOUT = ("How to write, check and run a program in the Haro language (file
 
 # The menu at the top of every page: five entries and the download button. An entry is a page, or a group of pages that opens
 # under its word (the Principal, 2026-12-27: "the main menu of the site contains a lot of options! reorganize").
-MENU = [("why", "Why Haro", "why.html"),
+MENU = [("whys", "Why Haro", [("why", "The rationale", "why.html"),
+                               ("compare", "Haro and other languages", "compare.html"),
+                               ("runs", "Where it runs", "runs.html")]),
         ("agents", "With your AI", "agents.html"),
-        ("language", "The language", [("languages", "Declare a language", "languages.html"),
-                                      ("refinement", "Refinement", "refinement.html"),
-                                      ("runs", "Where it runs", "runs.html")]),
+        ("language", "The language", [("learn", "Tutorials", "learn.html"),
+                                      ("reference", "The reference", "reference.html"),
+                                      ("cli", "The command line", "cli.html"),
+                                      ("languages", "Declare a language", "languages.html"),
+                                      ("refinement", "Refinement", "refinement.html")]),
         ("workbench", "Workbench", "workbench.html"),
         ("about", "About", [("mission", "Mission", "mission.html"), ("story", "Story", "story.html"),
                             ("book", "The book", "book.html")])]
@@ -117,6 +128,15 @@ EXAMPLES = [
     ("facts", "facts", "facts.haro"),
     ("invoices", "haro", "invoices.haro"),
     ("check", "check", "refused.haro"),
+    # the comparison page: each program where it stands, in examples/compare/
+    ("cmp_money_py", "python", "compare/money.py"), ("cmp_money", "haro", "compare/money.haro"),
+    ("cmp_types_js", "node", "compare/types.js"), ("cmp_types", "haro", "compare/types.haro"),
+    ("cmp_absent_js", "node", "compare/absent.js"), ("cmp_absent", "haro", "compare/absent.haro"),
+    ("cmp_slip_py", "python", "compare/slip.py"), ("cmp_slip", "haro", "compare/slip.haro"),
+    ("cmp_later_py", "python", "compare/later.py"), ("cmp_later", "check", "compare/later.haro"),
+    ("cmp_path_py", "python", "compare/path.py"), ("cmp_path", "page", "compare/path.haro"),
+    ("cmp_command_py", "python", "compare/command.py"), ("cmp_command", "haro", "compare/command.haro"),
+    ("cmp_rule_py", "python", "compare/rule.py"), ("cmp_rule", "page", "compare/rule.haro"),
     ("refine_model", "refine", "proposal_model.rfn"),
     ("refine_person", "refine", "proposal_person.rfn"),
 ]
@@ -235,6 +255,43 @@ def put_web(wasm, engine):
     print("Haro %s for the browser is in assets/web: %d bytes, %d modules of the engine" % (m.group(1), len(data), len(build_web.MODULES)))
 
 
+def texts():
+    """The plain texts, in the site's order: (the page's name, its head, its blocks). A tutorial's page is learn-<slug>."""
+    out = []
+    for name, path in [(n, os.path.join(SRC, n + ".txt")) for n in TEXTS] + [
+            ("learn-" + f[3:-4], os.path.join(LEARN, f)) for f in sorted(os.listdir(LEARN)) if f.endswith(".txt")]:
+        head, _, body = read(path).partition("\n---\n")
+        meta = dict((k.strip(), v.strip()) for k, v in (line.split(":", 1) for line in head.split("\n") if ":" in line))
+        out.append((name, meta, lite.parse(body)))
+    return out
+
+
+def learn_json():
+    """The programs of the tutorials and of the reference, each with its files, as the workbench opens them: #<page>/<program>"""
+    out = {}
+    for name, meta, blocks in texts():
+        held = lite.files(blocks)
+        for program, text in lite.shown_programs(blocks).items():
+            out[name + "/" + program] = {"title": meta["title"], "main": "main.haro", "files": dict({"main.haro": text}, **held)}
+    return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
+
+
+def in_page(source, files, answers):
+    """A tutorial's program, run in a page as the workbench runs it: (its code, what it printed, the pages it showed, a fault)"""
+    folder = os.path.join(REPO, "runtime", "site", "lesson")
+    shutil.rmtree(folder, ignore_errors=True)
+    lite.put(folder, dict(files, **{"main.haro": source}))
+    job = os.path.join(REPO, "runtime", "site", "lesson.json")
+    write(job, json.dumps({"args": ["main.haro"], "answers": answers, "forge": os.path.join(REPO, "runtime", "site", "forge")}))
+    p = subprocess.run(["node", "--no-warnings", os.path.join(VM_WASM, "page.mjs"), os.path.join(WEB, "haro.wasm"), folder, job],
+                       stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+    try:
+        got = json.loads(p.stdout.decode("utf-8"))["runs"][0]
+    except ValueError:
+        return None, p.stdout.decode("utf-8", "replace"), [], "the page's host gave no answer"
+    return got["code"], got["out"], got["pages"], got.get("error")
+
+
 def run_examples():
     env = dict(os.environ)
     env.setdefault("HARO_HOME", os.path.join(REPO, "spike"))
@@ -273,12 +330,24 @@ def run_examples():
             sys.exit("the workbench's example %s: exit %r, %s\n%s" % (e["name"], got["code"], got.get("error"), text))
         answers["bench_" + e["name"]] = entry
     for name, kind, target in EXAMPLES:
+        where, _, target = os.path.join(EX, *target.split("/")[:-1]), None, target.split("/")[-1]
         if kind == "haro":
-            p = subprocess.run([exe, target], cwd=EX, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+            p = subprocess.run([exe, target], cwd=where, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        elif kind in ("python", "node"):
+            p = subprocess.run([sys.executable, "-I", target] if kind == "python" else ["node", target], cwd=where, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        elif kind == "page":
+            # a program that loads a declaration, run in a page as the workbench runs it, with the files that stand beside it
+            held = {"notes/ada.txt": read(os.path.join(where, "notes", "ada.txt")), "payroll.txt": read(os.path.join(where, "payroll.txt")),
+                    "refunds.haro": read(os.path.join(EX, "refunds.haro")), "refunds_cases.json": read(os.path.join(EX, "refunds_cases.json"))}
+            code, out, _, fault = in_page(read(os.path.join(where, target)), held, [])
+            if fault:
+                sys.exit("%s: %s" % (name, fault))
+            p = subprocess.CompletedProcess([], code, out.encode("utf-8"))
         elif kind == "check":
-            p = subprocess.run([exe, "check", target], cwd=EX, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+            p = subprocess.run([exe, "check", target], cwd=where, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
         elif kind == "facts":
-            p = subprocess.run([exe, "check", "--facts", target], cwd=EX, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=120)
+            p = subprocess.run([exe, "check", "--facts", target], cwd=where, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=120)
         else:
             shutil.rmtree(work, ignore_errors=True)
             os.makedirs(work)
@@ -289,6 +358,9 @@ def run_examples():
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
         text = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
         text = "\n".join(line.rstrip() for line in text.split("\n")).strip("\n")
+        if name.startswith("cmp_") and kind in ("haro", "page"):
+            # the refusal, without haro's note about what was compiled before it
+            text = "\n".join(line for line in text.split("\n") if not line.startswith(("note:", "      "))).strip("\n")
         entry = {"exit": p.returncode, "out": text}
         if kind == "check":
             # the report's first part: the finding. The lines after it count rules this page does not show.
@@ -315,6 +387,11 @@ def run_examples():
                 entry["changed"] = [[i + 1, a, b] for i, (a, b) in enumerate(zip(before, after)) if a != b]
                 entry["lines"] = len(before) == len(after)
         answers[name] = entry
+    faults = []
+    for name, _, blocks in texts():
+        answers["text_" + name] = lite.run(blocks, exe, dict(env, HARO_NOIMAGE="1"), os.path.join(REPO, "runtime", "site", "text"), faults, name, in_page)
+    if faults:
+        sys.exit("\n".join(faults))
     return answers
 
 
@@ -422,6 +499,88 @@ def guide_files(answers, problems):
     return count
 
 
+def text_pages(answers, problems, pages, year):
+    """Writes the pages of the plain texts into `pages`, and gives what the tutorials' own page lists."""
+    lib = read(os.path.join(REPO, "spike", "haro_lib.haro"))
+    every = texts()
+    lessons = [t for t in every if t[0].startswith("learn-")]
+    examples = 0
+    for name, meta, blocks in every:
+        got = answers.get("text_" + name, {})
+        examples += len(got)
+        page = name + ".html"
+        body = lite.to_html(blocks, got, problems, page, lib, tried=lambda program, name=name: "workbench.html#%s/%s" % (name, program))
+        if name == "reference":
+            body = FINDER.replace("{sections}", "".join('<a href="#%s">%s</a>' % (b[3], lite.inline(b[2].replace("Built-in functions: ", ""))) for b in blocks
+                                                       if b[0] == "h" and b[1] == 2)) + body
+        if name.startswith("learn-"):
+            at = [t[0] for t in lessons].index(name)
+            meta = {"title": meta["title"] + ": a Haro tutorial", "description": meta["goal"] + " A short tutorial of the Haro language, with programs that run in your browser.",
+                    "nav": "learn", "kicker": "Tutorial %d of %d, %s" % (at + 1, len(lessons), meta["part"][0].lower() + meta["part"][1:]), "h1": meta["title"], "lede": meta["goal"]}
+            steps = []
+            if at > 0:
+                steps.append('<a class="btn ghost" href="%s.html">Before: %s</a>' % (lessons[at - 1][0], lessons[at - 1][1]["title"]))
+            if at + 1 < len(lessons):
+                steps.append('<a class="btn" href="%s.html">Next: %s</a>' % (lessons[at + 1][0], lessons[at + 1][1]["title"]))
+            steps.append('<a class="btn ghost" href="learn.html">All the tutorials</a>')
+            body += '\n<section class="steps"><div class="wrap"><div class="row">%s</div></div></section>' % "".join(steps)
+        pages[page] = layout(meta, fill(body, answers, problems, page), year)
+    # for an AI assistant: the reference and the command line in one file, with every measured answer
+    parts = []
+    for name, meta, blocks in every:
+        if name in TEXTS:
+            parts.append("# %s\n\n%s\n\n%s" % (meta["h1"], meta["lede"], lite.to_md(blocks, answers.get("text_" + name, {}), problems, name, lib)))
+    text = "\n".join(parts)
+    for key, value in RELEASE.items():
+        text = text.replace("{{%s}}" % key, value)
+    text = text.replace("{{download}}", "%s/releases/download/%s" % (REPO_URL, RELEASE["tag"]))
+    write(os.path.join(AGENT, "REFERENCE.md"), re.sub(r"\]\((\w+\.html)", r"](%s/\1" % SITE_URL, text))
+    listed, groups = "", []
+    for name, meta, _ in lessons:
+        if not groups or groups[-1][0] != meta["part"]:
+            groups.append((meta["part"], []))
+        groups[-1][1].append((name, meta))
+    n = 0
+    for part, held in groups:
+        listed += '<h3>%s</h3>\n<ol class="lessons" start="%d">' % (part, n + 1)
+        for name, meta in held:
+            n += 1
+            listed += '<li><a href="%s.html"><b>%s</b></a><span>%s</span></li>' % (name, esc(meta["title"]), esc(meta["goal"]))
+        listed += "</ol>\n"
+    return {"tutorials": listed, "tutorials_count": str(n), "examples_count": str(examples)}
+
+
+def speed():
+    """The measured times as the comparison page shows them: for each task three bars from one baseline, Haro's in the site's colour and
+    the others in grey, each with its language and its time in words, so nothing is said by a colour alone."""
+    path = os.path.join(EX, "speed", "times.json")
+    if not os.path.exists(path):
+        return {"speed": "", "machine": "", "speed_runs": ""}
+    got = json.loads(read(path))
+    said = lambda s: "%.0f ms" % (s * 1000) if s < 0.1 else "%.2f s" % s
+    out = '<div class="races">'
+    for t in got["tasks"]:
+        most = max(t["seconds"].values())
+        rows = "".join('<div class="run%s" title="%s %s: %.0f ms"><dt>%s</dt><dd><span class="bar" style="width:%.1f%%"></span><span class="time">%s</span></dd></div>'
+                       % (" ours" if w == "Haro" else "", w, got["versions"][w], s * 1000, w, max(1.0, 78 * s / most), said(s))
+                       for w, s in t["seconds"].items())
+        out += '<div class="race"><h3>%s</h3><p>%s</p><dl>%s</dl></div>' % (esc(t["title"]), esc(t["about"]), rows)
+    day = datetime.date.fromisoformat(got["date"])
+    v = got["versions"]
+    return {"speed": out + "</div>", "speed_runs": str(got["runs"]),
+            "machine": "Measured on %d %s on one %s, on %s, with Haro %s, Python %s and Node.js %s." % (
+                day.day, day.strftime("%B %Y"), re.sub(r"\((?:R|TM)\)", "", got["machine"]), got["system"], v["Haro"], v["Python"], v["JavaScript"])}
+
+
+FINDER = """<section class="finder"><div class="wrap prose">
+<p><label for="find">Find a function, a refusal or a word</label> <input id="find" type="search" autocomplete="off" spellcheck="false" placeholder="Round, NO_COERCION, sort"></p>
+<p class="note" id="found" aria-live="polite"></p>
+<nav class="parts" aria-label="The parts of the reference">{sections}</nav>
+</div></section>
+<script src="assets/reference.js" defer></script>
+"""
+
+
 def layout(meta, body, year):
     here = meta.get("nav")
     nav = ""
@@ -512,6 +671,7 @@ def contrast(a, b):
 
 
 def check(pages, problems):
+    lessons = json.loads(read(os.path.join(WEB, "learn.json")))
     used = [0] * len(ALLOW)
     ids = {name: set(re.findall(r'\bid="([^"]+)"', text)) for name, text in pages.items()}
     for name, text in sorted(pages.items()):
@@ -534,6 +694,9 @@ def check(pages, problems):
             target = path or name
             if not os.path.exists(os.path.join(SITE, target)):
                 problems.append("links %s: %s leads to no file" % (name, href))
+            elif target == "workbench.html" and "/" in anchor:
+                if anchor not in lessons:
+                    problems.append("links %s: %s names no program of learn.json" % (name, href))
             elif anchor and target in ids and anchor not in ids[target]:
                 problems.append("links %s: %s names no id" % (name, href))
         if len(re.findall(r"<h1\b", text)) != 1:
@@ -559,6 +722,10 @@ def check(pages, problems):
     for name in sorted(os.listdir(VM_SHIM)):
         if not os.path.exists(os.path.join(SHIM, name)) or read(os.path.join(SHIM, name)) != read(os.path.join(VM_SHIM, name)):
             problems.append("web: assets/vendor/browser_wasi_shim/%s is not vm/vendor's (--web)" % name)
+    for key, held in json.loads(learn_json()).items():
+        for n, line in enumerate(held["files"]["main.haro"].split("\n"), 1):
+            if len(line.expandtabs(4)) > BENCH_COLUMNS:
+                problems.append("web: the program %s, line %d, is %d columns, over %d" % (key, n, len(line.expandtabs(4)), BENCH_COLUMNS))
     # a program of the workbench is read without moving sideways: no line of it is longer than the editor shows
     # (the Principal, 2026-12-27: "write all the code so horizontal scroll is never necessary")
     for e in bench():
@@ -622,6 +789,8 @@ def main():
     year = datetime.date.today().year
     guide_lines = guide_files(answers, problems)
     pages = {}
+    lists = dict(text_pages(answers, problems, pages, year), **speed())
+    write(os.path.join(WEB, "learn.json"), learn_json())
     for source in sorted(os.listdir(SRC)):
         if not source.endswith(".html"):
             continue
@@ -633,12 +802,16 @@ def main():
                 meta[key] = ""
         for key in ("h1", "lede", "kicker", "title", "description"):
             if key in meta:
+                for word, value in lists.items():
+                    meta[key] = meta[key].replace("{{%s}}" % word, value)
                 meta[key] = fill(meta[key], answers, problems, source)
+        for key, value in lists.items():
+            body = body.replace("{{%s}}" % key, value)
         pages[source] = layout(meta, fill(body, answers, problems, source), year)
     for name, text in pages.items():
         write(os.path.join(SITE, name), text)
     # llms.txt: the site in plain text, for an AI agent that reads before it writes
-    order = ["index.html"] + [href for _, _, href in NAV] + ["start.html"]
+    order = ["index.html"] + [href for _, _, href in NAV] + ["start.html"] + [name + ".html" for name, _, _ in texts() if name.startswith("learn-")]
     web = web_build()
     lines = ["# Haro", "",
              "> Haro is the language of languages of the Softanza project, made for agentic programming: a team "
@@ -655,6 +828,7 @@ def main():
             lines.append("- [%s](%s): %s" % (title, name, about))
     lines += ["", "## For an AI assistant that writes Haro", "",
               "- [Writing Haro](agent/HARO.md): the loop to follow, one finished program and the rules of the language, in %d lines" % guide_lines,
+              "- [The whole reference](agent/REFERENCE.md): every form, built-in, declaration part and refusal, each example with its measured answer, and the command line",
               "- [Every form of the guide in one program](%s/blob/main/site/examples/forms.haro)" % REPO_URL,
               "", "## Source and documents", "",
               "- [The repository](%s): the virtual machine, the compiler, the forge and every court" % REPO_URL,

@@ -1,0 +1,48 @@
+title: Work with text
+part: The forms
+goal: You take texts apart, put them together, and lay out columns.
+---
+## Apart and together {parts}
+
+```haro parts
+tMail = "  Ada.Lovelace@example.com "
+tClean = Lower(Trim(tMail))
+iAt = SubStr(tClean, "@")
+print "user:   " + Left(tClean, iAt - 1)
+print "domain: " + SubStr(tClean, iAt + 1)
+print SubStr(tClean, "example", "softanza")
+```
+
+`SubStr` with a part answers its place, and with two texts it changes one for the other.
+
+## Lines {lines}
+
+A text may hold several lines, and `Str2List` gives them one by one.
+
+```haro lines
+tPoem = "the river
+the bridge
+the city"
+for tLine in Str2List(tPoem)
+    print Upper(Left(tLine, 1)) + SubStr(tLine, 2)
+end
+```
+
+## Columns {columns}
+
+```haro columns
+func Column(ptText, piWidth)
+    iGap = Max(piWidth - Len(ptText), 0)
+    return ptText + Copy(" ", iGap)
+end
+
+vRows = [["pen", 12.50], ["paper", 7.25]]
+for vRow in vRows
+    print Column(vRow[1], 10) + Text(vRow[2], 2)
+end
+```
+
+## Try it yourself {try}
+
+- Write `Initials("Ada Lovelace")`.
+- Align the prices to the right.

@@ -1,0 +1,17 @@
+func Table(piSide, piSeed)
+    vRows = []
+    for iRow = 1 to piSide
+        vRow = []
+        for iCol = 1 to piSide
+            Add(vRow, (iRow * piSeed + iCol) % 10)
+        end
+        Add(vRows, vRow)
+    end
+    return vRows
+end
+
+xEngine = LoadLib(SysGet("STZ_MATRIX"))
+xA = StzEngineMatrixNewFromList(400, 400, Table(400, 3))
+xB = StzEngineMatrixNewFromList(400, 400, Table(400, 7))
+xC = StzEngineMatrixMultiply(xA, xB)
+print Integer(StzEngineMatrixSum(xC))

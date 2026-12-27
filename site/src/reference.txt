@@ -1,0 +1,634 @@
+title: The reference of Haro: every form, every built-in and every refusal of the language
+description: The whole of Haro on one page: its forms, types and operators, each built-in with a measured example, the parts of a declaration, the doors and the refusals.
+nav: reference
+kicker: The reference
+h1: The whole language, on one page
+lede: Every form of Haro, every built-in function with an example and its answer, the parts of a declaration, and each refusal with what to write instead.
+---
+## The shape of a program {program}
+
+A Haro program is a text file whose name ends with `.haro`. It holds statements, functions, classes, records and choices, in any order: a function may stand after the line that calls it.
+
+```haro shape
+# A comment begins with # and ends with its line.
+print Greeting("Ada")
+
+func Greeting(ptName)
+    return "Hello, " + ptName
+end
+```
+
+- **One statement a line.** A statement goes on to the next line after an operator such as `+`, or inside open brackets. Two statements on one line are parted by `;`.
+- **A block ends with `end`.** That holds for `if`, `switch`, `for`, `while`, `try`, `func`, `def`, `class`, `record` and `choice`.
+- **A header stands alone on its line**: `func Greeting(ptName)`, `class Account`, `record Order`.
+- **Another file** of the program is loaded with `load "tools.haro"`. Its functions, classes, records and choices are then known everywhere in the program.
+
+The words of the language are written in lowercase: `and`, `again`, `call`, `case`, `catch`, `choice`, `class`, `def`, `do`, `else`, `elseif`, `end`, `exit`, `false`, `finally`, `for`, `from`, `func`, `give`, `if`, `in`, `load`, `loop`, `maybe`, `new`, `none`, `not`, `of`, `or`, `print`, `private`, `record`, `return`, `step`, `super`, `switch`, `this`, `to`, `true`, `try`, `using`, `while`, `within`.
+
+## Names and types {names}
+
+A name begins with the letter of what it holds, then a capital. Haro checks the letter: when the program is compiled where the file shows the value, and when the value is given everywhere else.
+
+| Letter | Holds | Written |
+| `t` | a text | `tName = "Ada"` |
+| `i` | an integer, exact to 64 bits | `iCount = 3` |
+| `d` | an exact decimal | `dPrice = 12.50` |
+| `f` | a float | `fRatio = 0.5f` |
+| `n` | any number | `nValue = 3` |
+| `b` | a boolean | `bOpen = true` |
+| `v` | a vector | `vNames = ["ada", "lin"]` |
+| `m` | a map | `mAges = ["ada": 36]` |
+| `r` | a record | `rOrder = Order("ada", 3)` |
+| `o` | an object of a class | `oAccount = new Account` |
+| `k` | a value of a choice | `kState = State.Paid` |
+| `s` | a sentence that a court accepted | `sRule = refunds.Judge(tText)` |
+| `h` | a handle: an open file, a place, an endpoint, an invocation | `hFile = FOpen("a.txt", "r")` |
+| `e` | an error, in a `catch` | `catch eRefusal` |
+| `x` | any value | `xAnswer` |
+
+- **A parameter begins with `p`**, then its letter: `ptName`, `piCount`, `pvOrders`.
+- **A vector may name its elements' letter**: `viPlaces` holds integers, and Haro checks the elements of a vector that is given to it.
+- **A function, a class, a record and a choice** begin with a capital: `Total`, `Account`, `Order`, `State`.
+- **A name has one spelling.** Once `tName` is declared, `tname` is refused.
+- **A single letter** names the counter of a `for` or the error of a `catch`: `for i = 1 to 3`, `catch e`.
+- **A global name** begins with `$`, then its letter: `$tMode`. A function reads a global by that name, and every other name of a function is its own.
+
+## Values {values}
+
+- **Text** stands between `"`, between `'` or between backquotes, and may hold the other two marks and several lines. A text is a row of bytes, in UTF-8.
+- **An integer** is written `42`, `1_000` or `0xFF`.
+- **A decimal** is written with a point, `12.50`, or with an exponent, `1.5e-3`. It is exact.
+- **A float** ends with `f`: `0.5f`.
+- **A boolean** is `true` or `false`.
+- **A vector** is `[5, 3, 9]`, and `[]` when it is empty. Its first place is 1. A range `1 to 5` is a vector too.
+- **A map** is `["ada": 36, "lin": 41]`, and `[:]` when it is empty. A key is a text or an integer. A map keeps its keys in the order they came.
+- **`none`** is the answer of a function that found nothing. It stands only where a function says `maybe`.
+
+A vector, a map, a record and an object are copied when they are given to another name. A function that receives one as a parameter works on the caller's own.
+
+```haro copies
+vFirst = [1, 2]
+vSecond = vFirst
+Add(vSecond, 3)
+print "copied:  " + String(Len(vFirst))
+
+func Grow(pvAny)
+    Add(pvAny, 9)
+end
+Grow(vFirst)
+print "given:   " + String(Len(vFirst))
+```
+
+## Operators {operators}
+
+From the one that binds first to the one that binds last. Operators on one line of the table bind from left to right.
+
+| Operators | On | Note |
+| `*` `/` `%` | numbers | `7 / 2` is `3.5`; `%` is the remainder |
+| `+` `-` | numbers | `+` also joins two texts |
+| `<<` `>>` | integers | the bits moved left or right |
+| `&` | integers | the bits both hold |
+| `^` and `|` | integers | the bits one of them holds, and the bits either holds |
+| `<` `<=` `>` `>=` | numbers, or two texts | texts are compared byte by byte |
+| `=` `!=` | two values of one type | two floats are compared with `Near` |
+| `not` | a boolean | `not iCount = 0` reads as `not (iCount = 0)` |
+| `and` | booleans | the right side is read only when the left is true |
+| `or` | booleans | the right side is read only when the left is false |
+| `else` | a value that may be absent | `mAges["eve"] else 0` |
+
+An assignment is `=`, and `+=`, `-=`, `*=` and `/=` change a name by a value. `iCount++` and `iCount--` add and take 1.
+
+## Statements {statements}
+
+### Decide {decide}
+
+```haro decide
+iAge = 17
+if iAge >= 18
+    print "adult"
+elseif iAge >= 13
+    print "teenager"
+else
+    print "child"
+end
+
+switch iAge
+case 16, 17
+    print "nearly there"
+else
+    print "another age"
+end
+```
+
+A condition is a boolean, and nothing else. A `switch` compares its value with each `case`, takes the first that is equal, and leaves.
+
+### Repeat {repeat}
+
+```haro repeat
+for iStep = 1 to 10 step 4
+    print "step " + String(iStep)
+end
+for tName in ["ada", "lin"]
+    print tName
+end
+iLeft = 3
+while iLeft > 0
+    iLeft--
+    if iLeft = 1
+        loop
+    end
+    print "left " + String(iLeft)
+end
+```
+
+- `exit` leaves the loop, and `exit 2` leaves two loops. `loop` goes to the next turn.
+- `do ... again iLeft > 0` runs its block once before it asks.
+- The counter of a `for` belongs to its loop.
+
+### Print, and read a line {print}
+
+`print x` writes `x` and ends the line. A vector is written one element a line. `give tLine` reads one line that a person types, or one line of the standard input. `FWrite(stdout, tText)` writes a text and leaves the line open.
+
+### Catch, and finish {catch}
+
+```haro catch
+func Half(piNumber)
+    if piNumber % 2 != 0
+        Raise("an odd number: " + String(piNumber))
+    end
+    return piNumber / 2
+end
+
+try
+    print Half(8)
+    print Half(7)
+catch eRefusal
+    print eRefusal.Message()
+finally
+    print "done"
+end
+```
+
+- An error answers `Message()`, its words; `Code()`, the code of a refusal of Haro's own or of a court; `Span()`, its file and line; and, when it was raised in a `finally`, `Cause()`, the error that the `finally` was holding.
+- `finally` runs on every way out of the `try`: its end, a `return`, an `exit`, a `loop` or an error.
+
+### Hold for a while {hold}
+
+`within $tMode = "test" ... end` gives a global a value for the length of a block and gives its former value back after it. `using oFile = new Log ... end` calls the object's `Release`, `Destroy` or `Close` when the block ends, on every way out.
+
+```haro hold
+$tMode = "live"
+within $tMode = "test"
+    Tell()
+end
+Tell()
+
+func Tell
+    print "mode: " + $tMode
+end
+```
+
+## Definitions {definitions}
+
+### Functions {functions}
+
+```haro functions
+func Remind(ptWho, piDays = 7, pbPolite = true)
+    tLine = ptWho + ", in " + String(piDays) + " days"
+    if pbPolite
+        tLine = "Dear " + tLine
+    end
+    return tLine
+end
+
+print Remind("Ada")
+print Remind("Lin", Polite: false)
+print Remind(Days: 2, Who: "Eve")
+```
+
+- **A default** is a literal: `piDays = 7`.
+- **A named argument** is the parameter's name without `p` and its letter: `ptWho` is `Who:`. Arguments given by their place stand first.
+- **`maybe`** after the header says that the function may find nothing. It then answers `return none`, and each caller says what stands in its place with `else`.
+- **`of`** after a parameter's name says which language or choice its value belongs to: `func Show(psRule of refunds)`, `func Move(pkState of State)`.
+- **A function as a value** is written `func(piX) { return piX + 1 }`, and a parameter that holds one is called with `call`: `call pxDo(4)`.
+
+```haro maybe
+func Place(pvNames, ptWho) maybe
+    for iAt = 1 to Len(pvNames)
+        if pvNames[iAt] = ptWho
+            return iAt
+        end
+    end
+    return none
+end
+
+print Place(["ada", "lin"], "lin") else 0
+print Place(["ada", "lin"], "eve") else 0
+```
+
+### Records {records}
+
+```haro records
+record Order
+    tClient
+    iQuantity
+    dPrice
+end
+
+rOrder = Order("ada", 3, 12.50)
+rOrder.iQuantity = 4
+print rOrder.tClient + " " +
+    String(rOrder.iQuantity * rOrder.dPrice)
+```
+
+A record is built by its name, with its fields in their order. Each field carries its letter, and Haro checks what it is given. A field the record does not have is refused by name.
+
+### Choices {choices}
+
+```haro choices
+choice State
+    Paid
+    Waiting
+end
+
+func Say(pkState of State)
+    if pkState = State.Paid
+        return "thank you"
+    end
+    return "a reminder leaves today"
+end
+
+print Say(State.Waiting)
+print Text(State.Paid)
+print Text(State.Named("Waiting") else State.Paid)
+```
+
+`State.Values()` is the vector of its values, `Text(kState)` is a value's name, and `State.Named(tText)` reads a value from a text and may find nothing.
+
+### Classes {classes}
+
+```haro classes
+class Account
+    tOwner = ""
+    dBalance = 0.00
+
+    def Init(ptOwner)
+        tOwner = ptOwner
+    end
+
+    def Deposit(pdAmount)
+        dBalance += pdAmount
+        return this
+    end
+end
+
+class Savings from Account
+    def Yearly(pdRate)
+        return Round(dBalance * pdRate, 2)
+    end
+end
+
+oSavings = new Savings("ada")
+oSavings.Deposit(100.00).Deposit(20.00)
+print oSavings.tOwner + " " + String(oSavings.dBalance)
+print oSavings.Yearly(0.03)
+```
+
+- A class holds its attributes with their first values, then its methods, each written with `def`.
+- `Init` receives the values given to `new`. `this` is the object inside a method.
+- `from` names the parent, and `super.Yearly(0.03)` calls the parent's method.
+- An attribute the class does not have is refused by name.
+
+## Built-in functions: numbers {numbers}
+
+@ Abs(n) | the number's own type | The number without its sign | Abs(-3.5)
+@ Sign(n) | an integer | -1, 0 or 1 | Sign(-3)
+@ Min(n, n) | a number | The smaller of two | Min(3, 9)
+@ Max(n, n) | a number | The greater of two | Max(3, 9)
+@ Clamp(n, nLow, nHigh) | a number | The number, held between two bounds | Clamp(12, 0, 10)
+@ Floor(n) | an integer | The whole number at or below | Floor(-3.5)
+@ Ceil(n) | an integer | The whole number at or above | Ceil(3.2)
+@ Round(n, iPlaces) | the number's own type | Rounded to that many places; a half goes to the even neighbour | Round(3.14159, 2)
+@ Divide(n, n, iPlaces) | a decimal | A quotient to that many places, for a division with no exact answer | Divide(10, 3, 2)
+@ IntegerPart(n) | an integer | What stands before the point | IntegerPart(3.9)
+@ DecimalPart(d) | a decimal | What stands after the point | DecimalPart(3.25)
+@ Digits(n) | a vector | The digits of a number, in order | Digits(3.25)
+@ Decimals(d) | a vector | The digits after the point | Decimals(3.25)
+@ Near(f, f, fTolerance) | a boolean | Whether two floats are within a tolerance | Near(0.1f + 0.2f, 0.3f, 0.0001f)
+@ Random(iTop) | an integer | A number from 0 to iTop | SRandom(5) ;; iOne = Random(100) ;; SRandom(5) ;; iOne = Random(100)
+@ SRandom(iSeed) | nothing | Sets where the row of random numbers begins, so a run can be repeated |
+
+### Mathematics {maths}
+
+These answer a float, whatever number they are given. `Pow` of two integers answers the exact integer.
+
+@ Sqrt(n) | a float | The square root | Sqrt(2)
+@ Pow(n, n) | an integer or a float | A number raised to a power | Pow(2, 10)
+@ Exp(n) | a float | e raised to a power | Exp(1)
+@ Log(n) | a float | The natural logarithm | Log(100)
+@ Log10(n) | a float | The logarithm in base 10 | Log10(1000)
+@ Sin(n) | a float | The sine of an angle in radians | Sin(1)
+@ Cos(n) | a float | The cosine | Cos(0)
+@ Tan(n) | a float | The tangent | Tan(1)
+@ ASin(n) | a float | The angle whose sine is n | ASin(1)
+@ ACos(n) | a float | The angle whose cosine is n | ACos(1)
+@ ATan(n) | a float | The angle whose tangent is n | ATan(1)
+@ ATan2(nY, nX) | a float | The angle of a point | ATan2(1, 1)
+@ SinH(n) | a float | The hyperbolic sine | SinH(1)
+@ CosH(n) | a float | The hyperbolic cosine | CosH(0)
+@ TanH(n) | a float | The hyperbolic tangent | TanH(1)
+
+## Built-in functions: from one type to another {convert}
+
+A value changes type only through one of these.
+
+@ String(x) | a text | A number or a boolean, written as Haro writes it | String(12.50)
+@ Text(n, iPlaces) | a text | A number with exactly that many places | Text(3.5, 2)
+@ Text(kValue) | a text | The name of a choice's value | (Text(State.Paid))
+@ Integer(x) | an integer | Reads an integer from a text, or from a number that is whole | Integer("42") + 1
+@ Decimal(x) | a decimal | Reads a decimal from a text, or from a number | Decimal("3.5") + 1
+@ Float(n) | a float | A number as a float | Float(3) + 0.5f
+@ Number(tText) | a number | Reads a number from a text: an integer when it is whole, else a float | Number("3") + 1
+@ Char(iCode) | a text | The character of a code | Char(65)
+@ Ascii(tCharacter) | an integer | The code of a character | Ascii("A")
+@ Hex(iNumber) | a text | An integer in base 16 | Hex(255)
+@ FromHex(tDigits) | an integer | Reads an integer written in base 16 | FromHex("ff")
+@ Hex2Str(tDigits) | a text | The bytes a row of hexadecimal digits names | Hex2Str("4142")
+@ List2Str(v) | a text | A vector's elements, one a line | ! print List2Str([1, 2])
+@ Str2List(tText) | a vector | The lines of a text | Str2List("one" + nl + "two")
+
+## Built-in functions: text {text}
+
+@ Len(tText) | an integer | How many bytes the text holds | Len("haro")
+@ Upper(tText) | a text | The letters a to z as capitals | Upper("ada")
+@ Lower(tText) | a text | The letters A to Z in lowercase | Lower("ADA")
+@ Trim(tText) | a text | Without the spaces at its two ends | Trim("  a  ")
+@ Left(tText, iCount) | a text | Its first bytes | Left("haro", 2)
+@ Right(tText, iCount) | a text | Its last bytes | Right("haro", 2)
+@ SubStr(tText, iStart) | a text | From a place to the end | SubStr("haro lang", 6)
+@ SubStr(tText, iStart, iCount) | a text | A part, from a place | SubStr("haro lang", 6, 2)
+@ SubStr(tText, tPart) | an integer | The place of a part, and 0 when the text does not hold it | SubStr("haro lang", "lang")
+@ SubStr(tText, tOld, tNew) | a text | One part changed for another, everywhere | SubStr("a-b-c", "-", "+")
+@ Copy(tText, iTimes) | a text | The text, repeated | Copy("ab", 3)
+@ Reverse(tText) | a text | The text from its end to its start | Reverse("abc")
+@ StrCmp(tText, tText) | an integer | -1, 0 or 1: how two texts are ordered | StrCmp("a", "b")
+@ IsAlpha(tText) | a boolean | Letters only | IsAlpha("abc")
+@ IsDigit(tText) | a boolean | Digits only | IsDigit("12a")
+@ IsAlnum(tText) | a boolean | Letters and digits only | IsAlnum("a1")
+@ IsUpper(tText) | a boolean | Capitals only | IsUpper("AB")
+@ IsLower(tText) | a boolean | Lowercase letters only | IsLower("aB")
+@ IsSpace(tText) | a boolean | Blanks only | IsSpace("  ")
+@ IsPunct(tText) | a boolean | Punctuation only | IsPunct("!?")
+@ IsXDigit(tText) | a boolean | Hexadecimal digits only | IsXDigit("fa9")
+
+`nl` is the end of a line and `tab` is a tabulation. For text in any script, Softanza's engine counts characters, folds case and finds words in Unicode.
+
+## Built-in functions: vectors and maps {vectors}
+
+@ Len(v) | an integer | How many elements a vector or a map holds | Len([5, 3, 9])
+@ Add(v, x) | nothing | Puts a value at the end | vN = [1, 2] ;; Add(vN, 3) ;; vN
+@ Insert(v, iAfter, x) | nothing | Puts a value after a place; 0 is before the first | vN = [1, 2] ;; Insert(vN, 0, 9) ;; vN
+@ Del(v, iPlace) | nothing | Takes out the element at a place | vN = [5, 3, 9] ;; Del(vN, 1) ;; vN
+@ Sort(v) | a vector | A sorted copy | Sort([5, 3, 9])
+@ Sort(v, iColumn) | a vector | Rows, sorted by one column | Sort([["lin", 41], ["ada", 36]], 2)
+@ Find(v, x) | an integer | The place of a value, and 0 when the vector does not hold it | Find(["ada", "lin"], "lin")
+@ Find(v, x, iColumn) | an integer | The row whose column holds a value | Find([["ada", 36], ["lin", 41]], 41, 2)
+@ Reverse(v) | a vector | From its end to its start | Reverse([1, 2, 3])
+@ NewList(iRows, iColumns) | a vector | Rows of zeros | NewList(2, 3)
+@ Keys(m) | a vector | A map's keys, in the order they came | Keys(["ada": 36, "lin": 41])
+@ Values(m) | a vector | A map's values, in the same order | Values(["ada": 36, "lin": 41])
+@ HasKey(m, xKey) | a boolean | Whether a map holds a key | HasKey(["ada": 36], "eve")
+@ Del(m, xKey) | nothing | Takes a key out of a map | mAges = ["ada": 36] ;; Del(mAges, "ada") ;; Len(mAges)
+
+A place is read and written as `vNames[2]`. A key is written as `mAges["eve"] = 29` and read as `mAges["eve"] else 0`.
+
+## Built-in functions: questions about a value {questions}
+
+@ Type(x) | a text | The kind of a value: STRING, NUMBER, DECIMAL, BOOLEAN, LIST or OBJECT | Type(12.50)
+@ IsEmpty(tText) | a boolean | Whether a text is empty | IsEmpty("")
+@ IsNumber(x) | a boolean | A number of any kind | IsNumber(3)
+@ IsString(x) | a boolean | A text | IsString("a")
+@ IsList(x) | a boolean | A vector or a map | IsList([1])
+@ IsObject(x) | a boolean | An object or a record | IsObject(3)
+
+## Built-in functions: files and folders {files}
+
+`Read`, `Write`, `FExists`, `DirExists`, `Dir`, `MakeDir` and `Remove` take a text, or a place that a declaration of [doors](#doors) judged. The others take a text.
+
+@ Read(tPath) | a text | The whole of a file | Write("a.txt", "kept") ;; Read("a.txt")
+@ Write(tPath, tText) | nothing | Writes a file, whole | Write("a.txt", "one") ;; Write("a.txt", "two") ;; Read("a.txt")
+@ FExists(tPath) | a boolean | Whether a file stands there | FExists("absent.txt")
+@ DirExists(tPath) | a boolean | Whether a folder stands there | DirExists(".")
+@ Dir(tPath) | a vector | What a folder holds: each name, with 1 for a folder and 0 for a file | MakeDir("notes") ;; Write("notes/a.txt", "x") ;; Dir("notes")
+@ MakeDir(tPath) | nothing | Makes a folder and the folders above it | MakeDir("a/b") ;; DirExists("a/b")
+@ Rename(tOld, tNew) | nothing | Gives a file another name | Write("a.txt", "x") ;; Rename("a.txt", "b.txt") ;; FExists("b.txt")
+@ Remove(tPath) | nothing | Removes a file | Write("a.txt", "x") ;; Remove("a.txt") ;; FExists("a.txt")
+@ CurrentDir() | a text | The folder the program works in | IsEmpty(CurrentDir())
+@ ChDir(tPath) | nothing | Goes to another folder | MakeDir("b") ;; ChDir("b") ;; Right(CurrentDir(), 1)
+@ TempName() | a text | A name for a new file in the system's temporary folder | FExists(TempName())
+
+### A file, piece by piece {pieces}
+
+@ FOpen(tPath, tMode) | a handle | Opens a file: `r` to read, `w` to write, `a` to add at the end | (hFile = FOpen("a.txt", "r"))
+@ FGets(hFile, iMost) | a text | The next line, with its end | Write("a.txt", "one" + nl + "two") ;; hFile = FOpen("a.txt", "r") ;; tLine = FGets(hFile, 100) ;; FClose(hFile) ;; Trim(Str2List(tLine)[1])
+@ FRead(hFile, iCount) | a text | The next bytes | Write("a.txt", "abcdef") ;; hFile = FOpen("a.txt", "r") ;; tPart = FRead(hFile, 3) ;; FClose(hFile) ;; tPart
+@ FGetC(hFile) | a text | The next byte | Write("a.txt", "xy") ;; hFile = FOpen("a.txt", "r") ;; tOne = FGetC(hFile) ;; FClose(hFile) ;; tOne
+@ FWrite(hFile, tText) | an integer | Writes a text where the file stands | hFile = FOpen("a.txt", "w") ;; FWrite(hFile, "abc") ;; FClose(hFile) ;; Read("a.txt")
+@ FSeek(hFile, iOffset, iFrom) | an integer | Goes to a place: from the start (0), from here (1) or from the end (2) | Write("a.txt", "abcdef") ;; hFile = FOpen("a.txt", "r") ;; FSeek(hFile, 4, 0) ;; tPart = FRead(hFile, 2) ;; FClose(hFile) ;; tPart
+@ FTell(hFile) | an integer | Where the file stands | Write("a.txt", "abcdef") ;; hFile = FOpen("a.txt", "r") ;; tPart = FRead(hFile, 3) ;; iAt = FTell(hFile) ;; FClose(hFile) ;; iAt
+@ Rewind(hFile) | nothing | Goes back to the start |
+@ FEOF(hFile) | a boolean | Whether the file has been read to its end | (while not FEOF(stdin))
+@ FFlush(hFile) | an integer | Sends what was written on its way | (FFlush(stdout))
+@ FClose(hFile) | an integer | Closes the file | (FClose(hFile))
+
+`stdin`, `stdout` and `stderr` are open from the start.
+
+## Built-in functions: dates and time {time}
+
+@ Date() | a text | Today, as day/month/year | Len(Date())
+@ Time() | a text | The hour, as hours:minutes:seconds | Len(Time())
+@ AddDays(tDate, iDays) | a text | A date, some days later | AddDays("28/02/2028", 2)
+@ DiffDays(tDate, tDate) | an integer | The days between two dates | DiffDays("31/12/2026", "01/01/2026")
+@ Clock() | an integer | The time this program has run, in the clock's own unit | Clock() >= 0
+@ ClocksPerSecond() | an integer | How many of that unit make a second | ClocksPerSecond() > 0
+@ SysSleep(iMilliseconds) | nothing | Waits | (SysSleep(200))
+
+## Built-in functions: the system and the program {system}
+
+@ SysArgv | a vector | The program's arguments: haro, the file, then what was typed after it | Len(SysArgv)
+@ Shutdown(iCode) | nothing | Ends the program with a code, which a script or a pipeline reads | (Shutdown(1))
+@ SysGet(tName) | a text | A variable of the environment, and the empty text when it has none | SysSet("HARO_DEMO", "yes") ;; SysGet("HARO_DEMO")
+@ SysSet(tName, tValue) | nothing | Sets a variable for this program and the ones it starts |
+@ SysUnset(tName) | nothing | Takes a variable out | SysSet("HARO_DEMO", "yes") ;; SysUnset("HARO_DEMO") ;; IsEmpty(SysGet("HARO_DEMO"))
+@ System(x) | an integer | Runs a command written at the call, or a judged invocation, with its output shown | (System("git status"))
+@ SystemCmd(x) | a text | The same, and answers what the command printed | (SystemCmd("git status"))
+@ IsWindows() | a boolean | Whether the program runs on Windows | IsWindows() or IsLinux() or IsMacOSX()
+@ IsLinux() | a boolean | Whether it runs on Linux | (IsLinux())
+@ IsMacOSX() | a boolean | Whether it runs on macOS | (IsMacOSX())
+@ Raise(tWords) | nothing | Raises an error with these words | ! try ;; Raise("no such client") ;; catch e ;; print e.Message() ;; end
+@ Eval(tProgram) | a value | Runs a text as Haro, by the rules of a `.haro` file | ! Eval("iThree = 1 + 2") ;; print iThree
+@ LoadLib(tLibrary) | a handle | Opens a library of native functions, such as a module of Softanza's engine | (LoadLib("stz_stats"))
+
+### The program, seen by itself {itself}
+
+@ ClassName(o) | a text | The name of an object's class, in lowercase | ! class Account ;; tOwner = "ada" ;; end ;; print ClassName(new Account)
+@ ParentClassName(o) | a text | The name of its parent | ! class Account ;; tOwner = "" ;; end ;; class Savings from Account ;; end ;; print ParentClassName(new Savings)
+@ Attributes(o) | a vector | The names of an object's attributes | ! class Account ;; tOwner = "ada" ;; end ;; print Attributes(new Account)
+@ Methods(o) | a vector | The names of its methods | ! class Account ;; tOwner = "" ;; def Close ;; end ;; end ;; print Methods(new Account)
+@ GetAttribute(o, tName) | a value | An attribute, by its name in a text | ! class Account ;; tOwner = "ada" ;; end ;; print GetAttribute(new Account, "tOwner")
+@ SetAttribute(o, tName, x) | nothing | Gives an attribute a value, by its name in a text | ! class Account ;; tOwner = "" ;; end ;; oOne = new Account ;; SetAttribute(oOne, "tOwner", "lin") ;; print oOne.tOwner
+@ IsFunction(tName) | a boolean | Whether the program has a function of that name | ! print IsFunction("absent")
+@ Functions() | a vector | The names of the program's functions | ! print Functions() ;; func Tax ;; return 1 ;; end
+@ Classes() | a vector | The names of its classes | ! print Classes() ;; class Account ;; tOwner = "" ;; end
+
+## Built-in functions: a web page of the program {web}
+
+A program may serve a page and wait for what its visitor sends. In a browser the page is shown in the page that holds Haro.
+
+@ WebServe(iPort) | an integer | Opens the program's page at a port of this machine; in a browser, in the page that holds Haro | (WebServe(8080))
+@ WebWait(tPage) | a vector | Shows a page, waits for its form, and answers it as rows of a name and a value. The vector is empty when the visitor has left | (vForm = WebWait(tPage))
+@ WebBye(tPage) | nothing | Shows a last page and closes | (WebBye("<h1>Goodbye</h1>"))
+
+The [workbench](workbench.html) holds two applications written this way.
+
+## A language of your own {declare}
+
+A declaration is a `.haro` file whose first word is `DEFINE`. A program loads it with `load "refunds.haro"`, and Haro makes the court of that language. [Declare a language](languages.html) walks through one.
+
+- `refunds.Judge(tText)` answers a sentence, held by an `s` name, or raises the refusal that the declaration wrote.
+- `refunds'DEFINE REFUND small AS (APPROVER manager) RATIONALE "under 100"'` is a sentence written in the program. It is judged when the program is compiled.
+- Each part is written `DEFINE KIND name AS ( SEAT value, SEAT value ) RATIONALE "why"`. The reason is part of every declaration.
+
+These are the kinds of part, with their seats as Haro's own court reads them.
+
+% LANGUAGE | Names the language, its version, the extension of its files and the file of its cases
+% MENU | The words allowed in one place, and the refusal of any other word
+% RANGE | A number between two bounds
+% FORMAT | A text of a known shape: `absolute_path`, `domain`, `cidr`, `duration`, `ipv4`, `mac`, `hex`
+% UNION | A value of one of several types
+% FORM | A group of seats that several sentences share
+% DECLARATION | One kind of sentence: its verb, and its seats with their types. A `?` after a type makes the seat optional
+% REFUSAL | The words of a refusal the court gives by itself, such as a verb the language does not have
+% CONSTRAINT | A rule across the seats of a sentence: when this holds, that must hold
+% PATTERN | A rule that is matched over a part of a sentence, and may keep what it matched
+% WORLD | What a whole text of the language holds: which declaration comes first, which comes once, what is published
+% REFINE | The points of the language that a refinement may change, and the trust each one asks for
+% EXPRESSION | The formulas of the language: its operators and what they may read
+% SENTENCE | A seat that holds a whole text of another language, judged by that language's own court
+% VIEW | A name for one declaration found from another
+% WALK | How a record goes through the steps of a flow, and what is computed on its way
+% ASK | The questions that may be asked of the records
+% RUN | An algorithm of the language that Haro makes runnable
+% SYMBOL | A name that stands for something declared elsewhere, which the world says exists
+% FORMS | How the names of a family are built from a base and its parameters
+% NARRATE | How a declared world is told back in plain words
+% UNDERSTAND | Which declarations play the parts of a human language over that world
+% CONSTITUTION | The articles, the safeguards and the zone the language stands under
+
+## The doors of a program {doors}
+
+The language `doors` comes with Haro, in the file `doors.haro`. In a web page a program loads it by that name; on a desk, by its path in a copy of the repository, `load "haro/spike/doors.haro"`. A program declares in it the folders, the network peers and the commands it uses. A text that arrives from outside is judged against that sentence, and becomes a place, an endpoint or an invocation.
+
+| Written | Answers | What it does |
+| `DEFINE ROOT letters AS (AT "letters", ALLOWS [read, list]) RATIONALE "..."` | | A folder, and what may be done beneath it: `read`, `write`, `list`, `remove` |
+| `DEFINE PEER github AS (HOST "api.github.com", SCHEMES [https]) RATIONALE "..."` | | A host and how it is reached, or a network with `NET "10.9.0.0/16"` |
+| `DEFINE COMMAND check AS (RUNS "haro", TAKES [word, place]) RATIONALE "..."` | | A program, and the shape of each argument: `word`, `option`, `number`, `place`, `text`, `words` |
+| `sDoors.Place("letters", tGiven)` | a place, `h` | Judges a path. `Read`, `Write`, `Dir`, `FExists`, `DirExists`, `Remove` and `MakeDir` take it |
+| `sDoors.Endpoint("github", tGiven)` | an endpoint, `h` | Judges an address. It answers `Url()`, `Host()` and `Port()` |
+| `sDoors.Invocation("check", vArguments)` | an invocation, `h` | Judges a list of arguments. `System` and `SystemCmd` take it |
+| `hCall.Run()` | a record | Starts the program with no shell in between, and answers `iCode`, `tOutput` and `tErrors` |
+| `hCall.RunReading(hPlace)` | a record | The same, with a file as the program's standard input |
+
+## A refinement {refinement}
+
+A refinement is one proposed change to a declared text, written as a sentence. The court of the text's language judges it in five stages before it lands. [Refinement in Haro](refinement.html) shows one refused and one accepted.
+
+| Seat | What it says |
+| `TARGET` | the declared point that changes |
+| `FROM` | the value the proposal expects to find |
+| `TO` | the value it asks for |
+| `BY` | the author of the proposal |
+| `POSTURE` | the author's trust: `llm`, `sandboxed`, `external` or `trusted` |
+| `RATIONALE` | why |
+
+## The refusals {refusals}
+
+A refusal has a code in capitals, or a letter and a number for an error the machine finds. `eRefusal.Code()` answers it. `haro check` names the ones a file shows, before the program runs.
+
+### Types and names {refused-types}
+
+! NO_COERCION | Two types meet in one operation | print "count: " + 3 | Ask for the change: `"count: " + String(3)`
+! NUMBER_MIX | A float meets another kind of number | print 0.5f + 1 | Convert one: `0.5f + Float(1)`
+! TYPE_LETTER | A name is given a value of another type | func Half(piCount) ;; return piCount / 2 ;; end ;; print Half("3") | Give the type the letter says, or change the letter
+! TYPE_MISMATCH | Two values of different types are compared | print 1 = "1" | Compare values of one type
+! BOOLEAN_EXPECTED | A condition is not a boolean | iCount = 3 ;; if iCount ;; print "some" ;; end | Say what is meant: `if iCount != 0`
+! FLOAT_EQUALITY | Two floats are compared with `=` | print 0.1f + 0.2f = 0.3f | `Near(fOne, fOther, 0.0001f)`
+! NO_FIELD | A record has no such field | record Order ;; tClient ;; end ;; rOrder = Order("ada") ;; rOrder.tClint = "lin" | The field's own name; the refusal proposes the nearest
+! CHOICE_OF_ANOTHER | Values of two choices are compared | choice State ;; Paid ;; end ;; choice Door ;; Open ;; end ;; print State.Paid = Door.Open | Compare values of one choice
+! CHOICE_EXPECTED | A parameter of a choice is given something else | choice State ;; Paid ;; end ;; func Say(pkState of State) ;; end ;; Say("Paid") | `State.Paid`, or `State.Named(tText) else State.Paid`
+
+### Numbers {refused-numbers}
+
+! INTEGER_OVERFLOW | An integer passes 64 bits | print 9000000000000000000 + 9000000000000000000 | A decimal or a float, or Softanza's long numbers
+! DECIMAL_INEXACT | A quotient has no exact decimal | print 10 / 3 | `Divide(10, 3, 2)`, with the places you want
+! NOT_WHOLE | `Integer` is given a number with a fraction | print Integer(3.5) | `Floor`, `Ceil` or `Round` first
+! INDEX_NOT_INTEGER | A place in a vector is a decimal | vNames = ["ada", "lin"] ;; dPlace = 1.5 ;; print vNames[dPlace] | `vNames[Floor(dPlace)]`
+! INTEGER_EXPECTED | A count or a place is given a decimal or a float | print Left("Haro", 2.5) | An integer: `Left("Haro", Floor(2.5))`
+! R1 | A division by zero | iPeople = 0 ;; print 10 / iPeople | Test the divisor first
+! R41 | A text holds no number | print Integer("three") | Test the text, or catch the refusal
+
+### Vectors and maps {refused-vectors}
+
+! R2 | A place outside the vector | vNames = ["ada"] ;; print vNames[2] | Read from 1 to `Len(vNames)`
+! DUPLICATE_KEY | A map is written with a key twice | mAges = ["ada": 36, "ada": 37] | Write each key once
+! KEY_TYPE | A key is neither a text nor an integer | mAges = [1.5: "x"] | `String(dKey)`
+! TEXT_IN_PLACE | A text is written into | tName = "ada" ;; tName[1] = "A" | Build a new one: `"A" + SubStr(tName, 2)`
+
+### Calls {refused-calls}
+
+! UNKNOWN_NAMED_ARGUMENT | A named argument the function does not have | func Say(ptWho) ;; end ;; Say(Whom: "ada") | The parameter's name without `p` and its letter
+! ARGUMENT_TWICE | An argument is given twice | func Say(ptWho, piDays) ;; end ;; Say("ada", Who: "lin") | Give it once
+! POSITIONAL_AFTER_NAMED | An argument by its place follows a named one | func Say(ptWho, piDays) ;; end ;; Say(Who: "ada", 3) | Place first, names after
+! R19 | Fewer arguments than the function takes | func Say(ptWho) ;; end ;; Say() | Give each one, or give the parameter a default
+! R20 | More arguments than the function takes | func Say(ptWho) ;; end ;; Say("ada", "lin") | Give what the header names
+! R3 | A function the program does not have | Tell("ada") | Define it, load its file, or correct its name
+! R12 | A class has no such attribute | class Account ;; tOwner = "" ;; end ;; oOne = new Account ;; oOne.tOwnr = "ada" | The attribute's own name
+! R24 | A name that holds nothing yet | print tNobody | Give it a value first
+
+### Doors {refused-doors}
+
+! PLACE_ESCAPES | A path leaves its folder | (sDoors.Place("letters", "../payroll.txt")) | A path beneath the root
+! PLACE_NOT_ALLOWED | The root does not allow this | (Write(hLetter, "changed")) | Add `write` to `ALLOWS`, if the program needs it
+! ROOT_UNKNOWN | The declaration has no such root | (sDoors.Place("payroll", "a.txt")) | A root the declaration names
+! ENDPOINT_HOST | An address leads to another host | (sDoors.Endpoint("github", "https://example.com/")) | An address of the declared peer
+! INVOCATION_SHAPE | An argument is not of its declared shape | (sDoors.Invocation("check", ["; rm"])) | An argument of the shape `TAKES` names
+! COMMAND_LINE_BUILT | A command line was joined from pieces | (System(tLine)) | Declare a `COMMAND` and pass the arguments as a vector
+! FOLDER_NOT_MADE | A folder could not be made | (MakeDir("a.txt/b")) | A path whose folders can stand
+
+### Sentences {refused-sentences}
+
+! SENTENCE_EXPECTED | A sentence is wanted and a text is given | (Show("DEFINE REFUND ...")) | `refunds.Judge(tText)`
+! SENTENCE_OF_ANOTHER | A sentence of another language | (Show(sOfPayments)) | A sentence of the language the header names
+
+A court gives the codes its declaration wrote, such as `UNKNOWN_APPROVER`, with the words the declaration chose.
+
+## What haro check names {rules}
+
+`haro check` names what the run would refuse as an error, and what is worth a second look as a warning. Each finding carries the name of its rule.
+
+| Rule | It names |
+| `haro/refused-form` | a statement that Haro refuses to compile, in the run's own words: a misspelled name, `==`, a block with no `end` |
+| `haro/no-coercion` | a text joined to a number or to a boolean |
+| `haro/number-mix` | a float beside another kind of number |
+| `haro/type-letter` | a quotient given to a name lettered `i` |
+| `haro/decimal-inexact` | a quotient of two integers that has no exact decimal |
+| `haro/integer-expected` | a decimal or a float where a count or a place is wanted |
+| `haro/index-not-integer` | a place in a vector that is no integer |
+| `haro/bare-name` | a name alone on its line: a word such as `let`, or a function without its parentheses |
+| `haro/undefined-function` | a call of a function that no file of the program defines |
+| `haro/unknown-class` | a class that no file of the program defines |
+| `haro/uninitialized-variable` | a name that is read in a function and holds nothing there |
+| `haro/exit-outside-loop` | an `exit` with no loop to leave |
+| `haro/builtin-replaced` | a function of the program that takes the name of a built-in, for every file of the program |
+| `haro/empty-catch` | a `catch` that names no error and does nothing |
+| `haro/old-range` | a range written `1:4`, where the form is `1 to 4` |

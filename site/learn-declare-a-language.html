@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Declare a language of your own: a Haro tutorial</title>
+<meta name="description" content="You write the small language of one decision, and Haro makes the court that judges its sentences. A short tutorial of the Haro language, with programs that run in your browser.">
+<meta property="og:title" content="Declare a language of your own: a Haro tutorial">
+<meta property="og:description" content="You write the small language of one decision, and Haro makes the court that judges its sentences. A short tutorial of the Haro language, with programs that run in your browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/mark-small.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/haro.css">
+<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" integrity="sha384-uM1noNYE/CZ850/UN582KeW4+niy2vfEk0BMgifpx7dqtIjC1Gzo+99zJRpR/vSZ" crossorigin="anonymous" data-audience="developer" data-projects="haro" defer></script>
+<script src="assets/haro.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="46" height="46"><b>Haro</b><span>The Softanza language</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav class="nav" id="nav" aria-label="The pages of this site"><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-whys">Why Haro</button><div class="nav-sub" id="sub-whys"><a href="why.html">The rationale</a><a href="compare.html">Haro and other languages</a><a href="runs.html">Where it runs</a></div></div><a href="agents.html">With your AI</a><div class="nav-group"><button class="nav-top here" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="learn.html" aria-current="page">Tutorials</a><a href="reference.html">The reference</a><a href="cli.html">The command line</a><a href="languages.html">Declare a language</a><a href="refinement.html">Refinement</a></div></div><a href="workbench.html">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
+</div></header>
+<div class="strip" aria-hidden="true"></div>
+<main id="main">
+<div class="page-head"><div class="wrap"><div><span class="kicker">Tutorial 16 of 22, made for governed AI</span><h1>Declare a language of your own</h1><p class="lede">You write the small language of one decision, and Haro makes the court that judges its sentences.</p></div><div class="tile"><img src="assets/img/river.svg" alt="" width="1600" height="900"></div></div></div>
+<section id="words"><div class="wrap prose">
+<h2>The words of a team</h2>
+<p>A team decides who may be away, and for how long. The rule fits in a short text: two kinds of leave, one to thirty days, and an approver.</p>
+<figure class="listing"><figcaption class="cap"><b>A file</b> leave.haro</figcaption><pre>DEFINE LANGUAGE leave AS (
+  VERSION "1.0", GRAMMAR "1.0",
+  COURT "leave_cases.json",
+  EXTENSION ".leave"
+) RATIONALE "Who may be away, and for how long"
+
+DEFINE MENU kinds AS (
+  WORDS [annual, sick],
+  MESSAGE "A leave is annual or sick",
+  CODE "UNKNOWN_LEAVE"
+) RATIONALE "The two leaves the team knows"
+
+DEFINE RANGE days AS (
+  MIN 1, MAX 30,
+  MESSAGE "A leave lasts 1 to 30 days, not {value}",
+  CODE "TOO_LONG"
+) RATIONALE "A month is the most the team can cover"
+
+DEFINE DECLARATION leave_of AS (
+  VERB "LEAVE",
+  SEATS [kind: kinds, days: days, note: text?]
+) RATIONALE "One person's leave"</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>A file</b> leave_cases.json</figcaption><pre>{"cases": []}</pre></figure>
+<p><code>MENU</code> lists the words of one place. <code>RANGE</code> bounds a number. <code>DECLARATION</code> gives the sentence its verb and its seats. Every part ends with its reason. The file of cases holds the sentences the team wants judged each time the language changes; it begins empty.</p>
+</div></section>
+<section id="judge"><div class="wrap prose">
+<h2>A program that asks the court</h2>
+<figure class="listing"><pre>load "leave.haro"
+
+func Judged(ptSeats)
+    tLeave = "DEFINE LEAVE ada AS (" + ptSeats +
+        ') RATIONALE "asked on Monday"'
+    try
+        sLeave = leave.Judge(tLeave)
+        return "accepted"
+    catch eRefusal
+        return eRefusal.Message()
+    end
+end
+
+print Judged("KIND annual, DAYS 12")
+print Judged("KIND annual, DAYS 45")
+print Judged("KIND study, DAYS 5")</pre><div class="answer"><div class="cap"><b>Haro answers</b><a class="open" href="workbench.html#learn-declare-a-language/judge">Open it in the workbench</a></div><pre>accepted
+Error (TOO_LONG) : A leave lasts 1 to 30 days, not 45
+Error (UNKNOWN_LEAVE) : A leave is annual or sick, not 'study'</pre></div></figure>
+<p>You wrote no parser and no error message beyond your own words. Haro made the court from the declaration.</p>
+</div></section>
+<section id="why"><div class="wrap prose">
+<h2>Why it matters</h2>
+<p>An AI agent that writes in this language can say what the team allows, and nothing else. The people who know the rule read it, and change it, in their own words.</p>
+</div></section>
+<section id="try"><div class="wrap prose">
+<h2>Try it yourself</h2>
+<ul><li>Add a third kind of leave, and judge a sentence that uses it.</li><li>Add a seat <code>approver</code> with its own <code>MENU</code>.</li></ul>
+</div></section>
+<section class="steps"><div class="wrap"><div class="row"><a class="btn ghost" href="learn-doors.html">Before: Declare what a program may reach</a><a class="btn" href="learn-agent.html">Next: Let an agent write, and a court judge</a><a class="btn ghost" href="learn.html">All the tutorials</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-cols">
+<div>
+<a class="brand" href="index.html"><picture><source media="(prefers-color-scheme:dark)" srcset="assets/img/mark-white.svg"><img src="assets/img/mark-black.svg" alt="" width="46" height="46"></picture><b>Haro</b></a>
+<p>The language of languages of the Softanza project, made for governed AI. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
+<p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
+</div>
+<div><h2>This site</h2><ul><li><a href="why.html">The rationale</a></li><li><a href="compare.html">Haro and other languages</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="agents.html">With your AI</a></li><li><a href="learn.html">Tutorials</a></li><li><a href="reference.html">The reference</a></li><li><a href="cli.html">The command line</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>Elsewhere</h2><ul>
+<li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
+<li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>
+<li><a href="https://mayouni.github.io/stzsite/">Softanza</a></li>
+<li><a href="https://mayouni.github.io/harobanda/">Harobanda</a></li>
+<li><a href="https://mayouni.github.io/ayouni/">AYOUNI Press</a></li>
+<li><a href="https://mayouni.github.io/stzradar/">Softanza Radar</a></li>
+</ul></div>
+</div>
+<p class="legal">Haro is <a href="https://mayouni.github.io/stzsite/">a Softanza project</a>. &copy; 2020&ndash;<span class="year">2026</span> Mansour Ayouni. Released under the <a href="https://github.com/mayouni/haro/blob/main/LICENSE">MIT licence</a>.</p>
+</div></footer>
+</body>
+</html>

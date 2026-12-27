@@ -1,0 +1,12 @@
+load "refunds.haro"
+
+for tWho in ["manager", "intern"]
+    tText = "DEFINE REFUND small AS (APPROVER " + tWho +
+        ') RATIONALE "under 100"'
+    try
+        sRule = refunds.Judge(tText)
+        print tWho + ": accepted"
+    catch eRefusal
+        print tWho + ": " + eRefusal.Message()
+    end
+end

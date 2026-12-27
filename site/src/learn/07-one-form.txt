@@ -1,0 +1,49 @@
+title: One way to write each thing
+part: An opinionated design
+goal: You see how one form for each construct makes programs alike, whoever wrote them.
+---
+## The same shape everywhere {shape}
+
+Every block of Haro ends with `end`. A function is `func`, a method is `def`, equality is `=`. There is one word for each thing, so ten programmers and three AI assistants write programs that look alike.
+
+```haro shape
+vMarks = [12, 17, 9]
+iPassed = 0
+for iMark in vMarks
+    if iMark >= 10
+        iPassed += 1
+    end
+end
+print String(iPassed) + " of " + String(Len(vMarks))
+```
+
+## What happens with another form {other}
+
+An assistant that learned other languages may write `==`. Haro names the form it expects.
+
+```haro other
+iMark = 12
+if iMark == 12
+    print "twelve"
+end
+```
+
+One such answer is enough: the assistant corrects the line, and the next ones.
+
+## A name has one spelling {spelling}
+
+```haro spelling
+tFirstName = "Ada"
+print tFirstname
+```
+
+In a language that accepts this silently, the program prints nothing and somebody looks for an hour. Here the refusal names both spellings.
+
+## The layout too {layout}
+
+`haro fmt` sets the indentation of a file, always in the same way. A review then shows what changed in the program, and nothing else. [The command line](cli.html#fmt) shows it.
+
+## Try it yourself {try}
+
+- Write `print len(vMarks)` and read what Haro says of the capital.
+- Give the program a class mark of your own, and count who passed with it.

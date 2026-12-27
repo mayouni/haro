@@ -1,0 +1,60 @@
+title: Declare what a program may reach
+part: Made for governed AI
+goal: You hold a program to the one folder it declared, even when the path comes from outside.
+---
+## A door is declared once {declare}
+
+A program that reads files can read any file. When an AI agent wrote the program, or when a path arrives from a person, you want a smaller promise. In Haro the program states it, in one sentence, with the language `doors` that comes with Haro.
+
+```file notes/ada.txt
+Dear Ada, the bridge opens on Monday.
+```
+
+```page doors
+load "doors.haro"
+
+sDoors = doors.Judge('DEFINE ROOT notes AS (' +
+    'AT "notes", ALLOWS [read]' +
+    ') RATIONALE "The notes this program reads"')
+
+for tGiven in ["ada.txt", "../payroll.txt"]
+    try
+        hNote = sDoors.Place("notes", tGiven)
+        print Str2List(Read(hNote))[1]
+    catch eRefusal
+        print eRefusal.Code() + ": " + tGiven
+    end
+end
+```
+
+`Place` judges the path against the sentence. The first path stands beneath `notes`, and becomes a place that `Read` takes. The second leaves the folder, and is refused by name before any file is touched.
+
+On your own machine, load the language by its path in a copy of Haro's repository, `load "haro/spike/doors.haro"`, with `HARO_HOME` set as [the start page](start.html#declare) says.
+
+## The sentence says what may be done {allows}
+
+The root allows `read`. Writing to the same place is refused too.
+
+```page allows
+load "doors.haro"
+
+sDoors = doors.Judge('DEFINE ROOT notes AS (' +
+    'AT "notes", ALLOWS [read]' +
+    ') RATIONALE "The notes this program reads"')
+
+hNote = sDoors.Place("notes", "ada.txt")
+try
+    Write(hNote, "changed")
+catch eRefusal
+    print eRefusal.Message()
+end
+```
+
+## The same for the network and for commands {others}
+
+`DEFINE PEER` names the hosts a program calls, and `DEFINE COMMAND` the programs it starts, with the shape of each argument. A command is started with no shell in between, so a text such as `; rm -r` is an argument that the shape refuses. [The reference](reference.html#doors) lists them.
+
+## Try it yourself {try}
+
+- Add `write` to `ALLOWS`, and run the second program again.
+- Remove the reason after `RATIONALE`: Haro asks why the door exists.

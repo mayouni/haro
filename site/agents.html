@@ -19,7 +19,7 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="46" height="46"><b>Haro</b><span>The Softanza language</span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why Haro</a><a href="agents.html" aria-current="page">With your AI</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="languages.html">Declare a language</a><a href="refinement.html">Refinement</a><a href="runs.html">Where it runs</a></div></div><a href="workbench.html">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
+<nav class="nav" id="nav" aria-label="The pages of this site"><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-whys">Why Haro</button><div class="nav-sub" id="sub-whys"><a href="why.html">The rationale</a><a href="compare.html">Haro and other languages</a><a href="runs.html">Where it runs</a></div></div><a href="agents.html" aria-current="page">With your AI</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="learn.html">Tutorials</a><a href="reference.html">The reference</a><a href="cli.html">The command line</a><a href="languages.html">Declare a language</a><a href="refinement.html">Refinement</a></div></div><a href="workbench.html">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
 </div></header>
 <div class="strip" aria-hidden="true"></div>
 <main id="main">
@@ -118,7 +118,7 @@ print Net(1250.00)</pre></figure>
 <p>Haro is one program, in an archive of under two megabytes. <a href="start.html">Download it</a> for Windows or Linux and put <code>haro</code> where your shell finds programs.</p>
 
 <h3>2. Give your assistant the guide</h3>
-<p>The guide is one page of plain text, 174 lines long: the loop above, one finished program, and the rules of the language. This site's build runs its programs on Haro, so the guide says what Haro does. It comes in the form each tool reads.</p>
+<p>The guide is one page of plain text, 175 lines long: the loop above, one finished program, and the rules of the language. This site's build runs its programs on Haro, so the guide says what Haro does. It comes in the form each tool reads. For the finer points, <a href="agent/REFERENCE.md">the whole reference</a> is one file more, with every built-in and every refusal.</p>
 <dl class="facts">
 <div><dt>Claude Code</dt><dd>Save <a href="agent/SKILL.md">SKILL.md</a> in your project as <code>.claude/skills/haro/SKILL.md</code>. It is a skill: Claude Code reads it by itself when a task concerns Haro, in the terminal, in the desktop application and in its extension for VS Code.</dd></div>
 <div><dt>VS Code with GitHub Copilot</dt><dd>Save <a href="agent/haro.instructions.md">haro.instructions.md</a> in your project as <code>.github/instructions/haro.instructions.md</code>. Its first lines apply it to every file whose name ends with <code>.haro</code>.</dd></div>
@@ -137,6 +137,23 @@ Invoke-WebRequest https://mayouni.github.io/haro/agent/SKILL.md `
 
 <h3>3. Ask for a program</h3>
 <p>Ask in your own words, as you would in any language: <q>Write a Haro program that reads the orders of the day and prints their total.</q> The assistant writes the file, checks it with <code>haro check</code>, corrects what the check names, and runs it.</p>
+
+<h3>In Claude Code, every edit is checked by itself</h3>
+<p>A hook is a command that Claude Code runs after each of its edits. This one gives the edited file to Haro. When the file holds an error, the model receives Haro's refusal at once, with the line and what to write, and corrects it. When the file is right, the hook says nothing. Save these lines as <code>.claude/settings.json</code> in your project.</p>
+<figure class="listing"><figcaption class="cap"><b>The hook</b> .claude/settings.json</figcaption>
+<pre>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "haro check --hook" }
+        ]
+      }
+    ]
+  }
+}</pre></figure>
+<p>With the guide and the hook in place, a small model, Claude Haiku 4.5, was asked for a program on seven temperatures: their average, the warmest day and the days above the average. Its first file was right, and the hook stayed silent.</p>
 
 <h3>In VS Code, one key checks the file</h3>
 <p>A task of VS Code runs <code>haro check</code> on the file you have open. Save these lines as <code>.vscode/tasks.json</code> in your project. The key of the default build task, Ctrl+Shift+B, then checks the open file and shows the report in VS Code's terminal.</p>
@@ -283,7 +300,7 @@ joe  54.25  due  6.0%</pre></div></figure>
 <p>The language of languages of the Softanza project, made for governed AI. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
 <p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
 </div>
-<div><h2>This site</h2><ul><li><a href="why.html">Why Haro</a></li><li><a href="agents.html">With your AI</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>This site</h2><ul><li><a href="why.html">The rationale</a></li><li><a href="compare.html">Haro and other languages</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="agents.html">With your AI</a></li><li><a href="learn.html">Tutorials</a></li><li><a href="reference.html">The reference</a></li><li><a href="cli.html">The command line</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
 <div><h2>Elsewhere</h2><ul>
 <li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
 <li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>

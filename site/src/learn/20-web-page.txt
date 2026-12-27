@@ -1,0 +1,52 @@
+title: An application in a web page
+part: Put it to work
+goal: You write a small application that shows a page, waits for its visitor, and answers.
+---
+## Show a page, and wait {wait}
+
+`WebServe` opens the program's page. `WebWait` shows it, waits for the visitor, and answers what the visitor sent. The program reads as a conversation, from its first line to its last.
+
+```page guests form:who=Ada&do=send form:who=Lin&do=send form:do=close
+func Page(pvGuests)
+    tHtml = "<h1>Who comes on Monday?</h1><ul>"
+    for tGuest in pvGuests
+        tSafe = SubStr(tGuest, "<", "&lt;")
+        tHtml += "<li>" + tSafe + "</li>"
+    end
+    tHtml += "</ul><form method='post'>"
+    tHtml += "<input name='who'>"
+    tHtml += "<button name='do' value='send'>Add</button>"
+    tHtml += "<button name='do' value='close'>End</button>"
+    return tHtml + "</form>"
+end
+
+func Field(pvForm, ptName)
+    for vPair in pvForm
+        if vPair[1] = ptName return vPair[2] end
+    end
+    return ""
+end
+
+vGuests = []
+WebServe(8080)
+while true
+    vForm = WebWait(Page(vGuests))
+    if Len(vForm) = 0 or Field(vForm, "do") = "close"
+        exit
+    end
+    tWho = Field(vForm, "who")
+    if not IsEmpty(tWho)
+        Add(vGuests, tWho)
+        print "added " + tWho
+    end
+end
+WebBye("<h1>See you on Monday</h1>")
+print String(Len(vGuests)) + " guests"
+```
+
+Open it in the workbench: the page appears beside the program, and each name you send comes back in the list. On your own machine the same file serves the page at `http://127.0.0.1:8080`.
+
+## Try it yourself {try}
+
+- Refuse a name that is already in the list, and say so in the page.
+- Open the workbench's example "A page that judges what you write", where a bank's court judges the form.

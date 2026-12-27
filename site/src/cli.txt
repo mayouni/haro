@@ -1,0 +1,206 @@
+title: The command line of Haro: run, check, lay out and read a program
+description: One program, haro, runs your programs, checks them before they run, sets their layout and describes them as data. Each command is shown in a real session.
+nav: cli
+kicker: The command line
+h1: Haro in a terminal
+lede: One program runs yours, checks it before it runs, sets its layout, and describes it as data for your tools and your AI assistant.
+---
+## One program, a few words {words}
+
+Haro is one program, `haro`. You give it a file, or a command and a file. This page shows each command at work: every session below was run by this site's build.
+
+| Command | What it does |
+| `haro prog.haro` | runs a program |
+| `haro check prog.haro` | reads a program without running it, and names what the run would refuse |
+| `haro check prog.haro --facts` | gives a record of each function, as JSON |
+| `haro check --hook` | the check after each edit of an AI assistant |
+| `haro fmt prog.haro` | sets the indentation of each line by its place in the program |
+| `haro graph prog.haro` | lists the functions, the classes and who calls whom |
+| `haro call prog.haro Name 21` | runs one function, with integers as its arguments |
+| `haro prefix library.haro` | compiles a library once and keeps it, for the programs that load it first |
+| `haro dis prog.haro` | prints the instructions the compiler wrote |
+| `haro version` | says which Haro this is, and the commit it was built from |
+
+## Run a program {run}
+
+```file greet.haro
+if Len(SysArgv) < 3
+    print "give me a name"
+    Shutdown(2)
+end
+print "Hello, " + SysArgv[3]
+```
+
+What you type after the file reaches the program in `SysArgv`, after `haro` and the file. A program ends with the code it gives to `Shutdown`, and with 0 when it reaches its end.
+
+```session run
+haro greet.haro Ada
+haro greet.haro
+echo $?
+```
+
+A refusal that nothing catches stops the program at its line, and the program ends with 1.
+
+```file share.haro
+print "sharing"
+iPeople = 0
+print 100 / iPeople
+print "shared"
+```
+
+```session refused
+haro share.haro
+echo $?
+```
+
+### A program in a pipeline {pipe}
+
+A program reads its standard input as a file that is open from the start, `stdin`. It takes its place between other tools.
+
+```file longest.haro
+tLongest = ""
+for tName in Str2List(FRead(stdin, 100000))
+    if Len(tName) > Len(tLongest)
+        tLongest = tName
+    end
+end
+print tLongest
+```
+
+```file names.txt
+ada
+lovelace
+lin
+```
+
+```session pipe
+haro longest.haro < names.txt
+```
+
+## Check before you run {check}
+
+`haro check` reads the file you name, the files it loads, and says what the run would refuse. Each finding gives its line and column, the name of its rule and what to write.
+
+```file total.haro
+vPrices = [12.50, 7.25]
+print "total: " + String(Total(vPrices))
+
+func Total(pvPrices)
+    dSum = 0.00
+    for dPrice in pvPrices
+        dSum += dprice
+    end
+    return dSum
+end
+```
+
+```session check
+haro check total.haro
+echo $?
+```
+
+- **It ends with 1 when it counts an error**, and with 0 when it counts none. A warning leaves the 0. So a script, a pipeline or an assistant reads the verdict without reading the words.
+- **It reports the files of the folder** of the file you name. Add `--all` after the file for every file the program loads.
+- **`--advise`** after the file adds places where another form is faster.
+
+### The facts, as JSON {facts}
+
+`--facts` prints one record of each function: its lines, the functions it calls, its first effect outside the program, and what the check found in it. A tool or an assistant reads it in place of a long source.
+
+```session facts
+haro check total.haro --facts
+```
+
+### After each edit of an assistant {hook}
+
+`haro check --hook` is the form an AI assistant's hook runs. It reads the hook's input from the standard input, checks the `.haro` file that was edited, and answers only when the file holds an error, in the JSON the assistant gives to its model. [With your AI assistant](agents.html#adopt) shows where to write it.
+
+## One layout {fmt}
+
+`haro fmt` prints the program with one tab for each block a line stands in. It changes nothing else, so two programmers and an assistant write the same file. `--write` puts the result in the file, and `--check` ends with 1 when the file is laid out otherwise.
+
+```file loose.haro
+if true
+print "in"
+  end
+```
+
+```session fmt
+haro fmt --check loose.haro
+haro fmt --write loose.haro
+haro fmt --check loose.haro
+echo $?
+```
+
+## Read a program as data {graph}
+
+`haro graph` prints one line for each function, class and call, with fields parted by `|`. A diagram, a review tool or an assistant reads it as it stands.
+
+```file tax.haro
+func Tax(pdSum)
+    return Round(pdSum * 0.18, 2)
+end
+
+func Keep(pdSum)
+    Write("tax.txt", String(Tax(pdSum)))
+end
+```
+
+```session graph
+haro graph tax.haro
+```
+
+`haro call` runs one function alone, with integers as its arguments: a quick question to a program.
+
+```file twice.haro
+func Twice(piNumber)
+    return piNumber * 2
+end
+```
+
+```session call
+haro call twice.haro Twice 21
+```
+
+## Keep what is compiled {prefix}
+
+Haro keeps the compiled form of a program, so its second run starts at once. For a large library, `haro prefix` compiles it once and keeps it, and each program whose first statement loads it is compiled on top. With `HARO_PATH=1` a run says which way it took.
+
+```file bill.haro
+load "tax.haro"
+print Tax(250.00)
+```
+
+```session prefix
+haro prefix tax.haro
+HARO_PATH=1 haro bill.haro
+HARO_PATH=1 haro bill.haro
+```
+
+A kept form is used while its files are the same, byte for byte, and is made again when one changes.
+
+## In a pipeline of checks {ci}
+
+A project's own checks run Haro as they run any tool. This step of GitHub Actions downloads Haro, checks the program and runs its tests.
+
+```text
+- name: Check and test with Haro
+  run: |
+    curl -L {{download}}/{{linux}} | tar xz
+    export PATH="$PWD/haro-{{tag}}-linux-x86_64:$PATH"
+    haro check main.haro
+    haro tests.haro
+```
+
+| Ending | It says |
+| `0` | the program reached its end, or the check counted no error |
+| `1` | a refusal stopped the program, or the check counted an error |
+| the code of `Shutdown` | what the program itself decided |
+
+## The variables haro reads {variables}
+
+| Variable | What it does |
+| `HARO_HOME` | the folder of Haro's forge, for a program that loads a declaration |
+| `HARO_CACHE` | the folder where compiled programs are kept |
+| `HARO_NOIMAGE` | set to `1`, no compiled program is kept or used |
+| `HARO_PATH` | set to `1`, a run says whether it used a kept program, a kept library, or compiled the whole |

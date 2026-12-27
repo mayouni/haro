@@ -1,0 +1,54 @@
+title: Functions that read well where they are called
+part: The forms
+goal: You give parameters a default, name the arguments of a call, and pass a function to another.
+---
+## A default {defaults}
+
+A parameter that is often the same carries its usual value.
+
+```haro defaults
+func Price(pdNet, pdRate = 0.18)
+    return Round(pdNet * (1 + pdRate), 2)
+end
+
+print Price(100.00)
+print Price(100.00, 0.05)
+```
+
+## Arguments by their names {named}
+
+A call with three bare values asks its reader to open the function. Names say it in place. The name is the parameter's, without `p` and its letter.
+
+```haro named
+func Book(ptWho, piNights = 1, pbBreakfast = false)
+    tLine = ptWho + ": " + String(piNights) + " nights"
+    if pbBreakfast
+        tLine += ", breakfast"
+    end
+    return tLine
+end
+
+print Book("Ada", Breakfast: true)
+print Book(Nights: 3, Who: "Lin")
+```
+
+A name the function does not have is refused, with the list of the ones it has.
+
+## A function given to a function {given}
+
+```haro given
+func Each(pvValues, pxDo)
+    vOut = []
+    for xValue in pvValues
+        Add(vOut, call pxDo(xValue))
+    end
+    return vOut
+end
+
+print Each([1, 2, 3], func(piN) { return piN * piN })
+```
+
+## Try it yourself {try}
+
+- Call `Book` with `Night: 3` and read the refusal.
+- Write `Only(pvValues, pxTest)`, which keeps the values for which the test answers `true`.

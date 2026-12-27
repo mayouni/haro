@@ -1,0 +1,102 @@
+{
+ "date": "2026-12-28",
+ "machine": "Intel(R) Core(TM) 5 210H",
+ "system": "Windows 11",
+ "runs": 5,
+ "versions": {
+  "Haro": "0.102",
+  "Python": "3.13.15",
+  "JavaScript": "22.20.0"
+ },
+ "commit": "fa877c179758ef7a941c14b804fc0028a858590f",
+ "tasks": [
+  {
+   "name": "start",
+   "title": "Start, print one line, end",
+   "about": "The time before a program does its first useful thing.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.0085,
+    "Python": 0.0297,
+    "JavaScript": 0.0429
+   }
+  },
+  {
+   "name": "matrix",
+   "title": "A product of two tables, 400 by 400",
+   "about": "In Haro, by Softanza's engine.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.0252,
+    "Python": 2.0662,
+    "JavaScript": 0.1759
+   }
+  },
+  {
+   "name": "stats",
+   "title": "Mean, median and spread of a million numbers",
+   "about": "In Haro, by Softanza's engine.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.0677,
+    "Python": 0.3986,
+    "JavaScript": 0.3407
+   }
+  },
+  {
+   "name": "count",
+   "title": "A million words counted",
+   "about": "A map of 5,003 keys, read and written a million times.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.1482,
+    "Python": 0.2028,
+    "JavaScript": 0.1026
+   }
+  },
+  {
+   "name": "loop",
+   "title": "20 million turns of a loop",
+   "about": "Adding the multiples of 3 and of 5.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.6862,
+    "Python": 1.0273,
+    "JavaScript": 0.0942
+   }
+  },
+  {
+   "name": "sieve",
+   "title": "The primes up to 3 million",
+   "about": "A row of 3 million booleans, written and read by place.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.3314,
+    "Python": 0.48,
+    "JavaScript": 0.1474
+   }
+  },
+  {
+   "name": "calls",
+   "title": "7 million function calls",
+   "about": "Fibonacci of 32, written with a function that calls itself.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.2663,
+    "Python": 0.2278,
+    "JavaScript": 0.0569
+   }
+  },
+  {
+   "name": "orbit",
+   "title": "3 million steps of an orbit",
+   "about": "Arithmetic on floats, with a square root at each step.",
+   "rounds": 5,
+   "seconds": {
+    "Haro": 0.5291,
+    "Python": 0.3367,
+    "JavaScript": 0.0823
+   }
+  }
+ ]
+}

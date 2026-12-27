@@ -1,0 +1,41 @@
+title: Write, check and run a first program
+part: The idea
+goal: In five minutes you write a Haro program, ask Haro what it thinks of it, and run it.
+---
+## Write {write}
+
+A Haro program is a text file. This one holds a function and a line that calls it.
+
+```haro first
+func Greeting(ptName)
+    return "Hello, " + ptName
+end
+
+print Greeting("Ada")
+```
+
+Read it aloud. `func` begins a function and `end` closes it. `ptName` is its parameter: the `p` says parameter, the `t` says that it holds a text. `print` writes a value and ends the line.
+
+## Check {check}
+
+On your own machine, save the program as `first.haro` and ask Haro to read it without running it:
+
+```text
+haro check first.haro
+```
+
+The report ends with `0 error`. The check is the habit to take from the first day: it costs a fraction of a second, and it names what the run would refuse.
+
+## Run {run}
+
+```text
+haro first.haro
+```
+
+In this browser, the button under the program opens it in the workbench, where Run does the same.
+
+## Try it yourself {try}
+
+- Greet someone else.
+- Remove the word `end` and press Check. Haro names the function that has no end.
+- Write a second function, `Farewell`, and call it on the last line.

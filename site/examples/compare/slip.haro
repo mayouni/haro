@@ -1,0 +1,7 @@
+record Order
+    tClient
+    iQuantity
+end
+
+rOrder = Order("ada", 3)
+rOrder.iQuantty = 30

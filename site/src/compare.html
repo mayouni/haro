@@ -1,0 +1,127 @@
+title: Haro and other languages: the same task, side by side
+description: Eight everyday situations, written in Haro and in Python or JavaScript, with what each one answers. Then the time eight tasks take, and where one Haro program runs.
+nav: compare
+kicker: Haro and other languages
+h1: The same task, side by side
+lede: Every program on this page is run as it stands, and its answer is copied from that run. The situations are ordinary: money, a form, a missing value, a slip of the keyboard, a path from outside.
+---
+<section id="how"><div class="wrap prose">
+<span class="kicker">How to read this page</span>
+<h2>Small differences, large consequences</h2>
+<p class="lede">Python and JavaScript are the two languages AI assistants write most, and they carry much of the world's software. Haro was designed later, for the time when an AI writes the program and a person answers for it. That shows in the places where a program could be wrong without a word.</p>
+<p>In each pair, the first program is ordinary code that runs. The second is Haro.</p>
+</div></section>
+
+<section id="money"><div class="wrap prose">
+<span class="kicker">Money</span>
+<h2>Ten times ten cents</h2>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>{{code:compare/money.py}}</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>{{out:cmp_money_py}}</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>{{code:compare/money.haro}}</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>{{out:cmp_money}}</pre></div></figure>
+</div>
+<p>In Haro a number written with a point is an exact decimal. The total of an invoice, of a payroll or of a year is the total, with no library to remember. Floats are there too, for science and graphics, written with an <code>f</code>.</p>
+</div></section>
+
+<section id="form"><div class="wrap prose">
+<span class="kicker">A form</span>
+<h2>Twelve guests, and one hundred and twenty-two chairs</h2>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>JavaScript</b></figcaption><pre>{{code:compare/types.js}}</pre><div class="answer"><div class="cap"><b>JavaScript answers</b></div><pre>{{out:cmp_types_js}}</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>{{code:compare/types.haro}}</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>{{out:cmp_types}}</pre></div></figure>
+</div>
+<p>What a form sends is a text. In Haro a value changes type only when the program asks, and the refusal says how to ask: <code>Integer(tGuests) + 2</code>. An AI agent reads that line and corrects its program at once.</p>
+</div></section>
+
+<section id="missing"><div class="wrap prose">
+<span class="kicker">A missing value</span>
+<h2>The shelf that nobody counted</h2>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>JavaScript</b></figcaption><pre>{{code:compare/absent.js}}</pre><div class="answer"><div class="cap"><b>JavaScript answers</b></div><pre>{{out:cmp_absent_js}}</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>{{code:compare/absent.haro}}</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>{{out:cmp_absent}}</pre></div></figure>
+</div>
+<p>The shop has no paper, and the first program says that all is well. Haro stops while the program is read: a map may lack the key, so the line must say what stands then, as in <code>mStock["paper"] else 0</code>.</p>
+</div></section>
+
+<section id="slip"><div class="wrap prose">
+<span class="kicker">A slip of the keyboard</span>
+<h2>Thirty boxes ordered, three delivered</h2>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>{{code:compare/slip.py}}</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>{{out:cmp_slip_py}}</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>{{code:compare/slip.haro}}</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>{{out:cmp_slip}}</pre></div></figure>
+</div>
+<p>One letter is missing in <code>quantity</code>. A record of Haro has the fields it declared, so the slip is refused, and the refusal proposes the right name.</p>
+</div></section>
+
+<section id="tonight"><div class="wrap prose">
+<span class="kicker">The branch that runs tonight</span>
+<h2>A fault that waits for six o'clock</h2>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>{{code:compare/later.py}}</pre><div class="answer"><div class="cap"><b>Python answers, in the morning</b></div><pre>{{out:cmp_later_py}}</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>{{code:compare/later.haro}}</pre><div class="answer"><div class="cap"><b>haro check answers, before any run</b></div><pre>{{out:cmp_later}}</pre></div></figure>
+</div>
+<p>Both programs hold the same slip, in the line for the evening. <code>haro check</code> is part of Haro, reads the whole file, and names it before the program runs once.</p>
+</div></section>
+
+<section id="outside"><div class="wrap prose">
+<span class="kicker">A path from outside</span>
+<h2>A visitor asks for the payroll</h2>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>{{code:compare/path.py}}</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>{{out:cmp_path_py}}</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>{{code:compare/path.haro}}</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>{{out:cmp_path}}</pre></div></figure>
+</div>
+<p>The Haro program declares the folder it reads, with its reason. The path is judged against that sentence, and the payroll stays closed. When an AI wrote the program, this is the difference between trusting and knowing.</p>
+</div></section>
+
+<section id="command"><div class="wrap prose">
+<span class="kicker">A command</span>
+<h2>A name that brings its own command</h2>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>Python</b></figcaption><pre>{{code:compare/command.py}}</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>{{out:cmp_command_py}}</pre></div></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b></figcaption><pre>{{code:compare/command.haro}}</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>{{out:cmp_command}}</pre></div></figure>
+</div>
+<p>The visitor's name held a second command, and the first program ran it. Haro reads a command line as something a programmer writes in full. What comes from outside travels as an argument of a declared command, with no shell in between.</p>
+</div></section>
+
+<section id="rule"><div class="wrap prose">
+<span class="kicker">A rule of the house</span>
+<h2>Who may approve a refund</h2>
+<p>A team wants a small language for one decision, so that people and AI agents write it in the same words and a program judges it. Here is what a team writes in each case to get the same verdicts.</p>
+<div class="pair">
+<figure class="listing"><figcaption class="cap"><b>Python</b> {{lines:compare/rule.py}} lines</figcaption><pre>{{code:compare/rule.py}}</pre><div class="answer"><div class="cap"><b>Python answers</b></div><pre>{{out:cmp_rule_py}}</pre></div></figure>
+<div>
+<figure class="listing"><figcaption class="cap"><b>The declaration</b> {{lines:refunds.haro}} lines</figcaption><pre>{{code:refunds.haro}}</pre></figure>
+<figure class="listing"><figcaption class="cap"><b>Haro</b> {{lines:compare/rule.haro}} lines</figcaption><pre>{{code:compare/rule.haro}}</pre><div class="answer"><div class="cap"><b>Haro answers</b></div><pre>{{out:cmp_rule}}</pre></div></figure>
+</div>
+</div>
+<p>The declaration is read by the person who knows the rule. From it Haro makes the court, the refusals, a grammar for an AI model and a printer. Changing the rule is changing one word of that text. <a href="languages.html">Declare a language</a> goes further.</p>
+</div></section>
+
+<section id="speed"><div class="wrap prose">
+<span class="kicker">Speed</span>
+<h2>Quick to start, quick to run, and native where it counts</h2>
+<p class="lede">Haro compiles a program as it starts it, and runs it on a virtual machine of its own. For heavy work it calls Softanza's engine, native code built from Rust and Zig. These are whole programs, timed from the command to the last line printed.</p>
+{{speed}}
+<p>A program in Haro is at work before the two others have started, which is what counts for a tool, a hook or an agent that runs a hundred small programs. On the language's own work it runs at the pace of Python: Haro is ahead in loops, in rows and in maps, and Python in calls and in arithmetic on floats. JavaScript turns a hot loop into machine code while it runs, and is the quickest of the three there.</p>
+<p>The heavy work of a real program is elsewhere: in statistics, tables, graphs, text and images. There Haro calls Softanza's engine, and leads both.</p>
+<p class="note">{{machine}} The three languages take turns, and each time is the best of {{speed_runs}} rounds. Each language is used as it comes, with its own standard library, and every program gives the same answer in the three. The programs are in <a href="{{repo}}/tree/main/site/examples/speed">the repository</a>, with the script that times them.</p>
+</div></section>
+
+<section id="everywhere"><div class="wrap prose">
+<span class="kicker">Everywhere</span>
+<h2>One file, on every machine you have</h2>
+<p>A Haro program is a text file, and Haro is one program that runs it. There is no installer, no environment to prepare and no package to fetch: copy <code>haro</code>, copy your file, and it runs.</p>
+<dl class="facts">
+<div><dt>Windows and Linux</dt><dd>One program, in an archive of under two megabytes. It needs nothing else on the machine.</dd></div>
+<div><dt>A web page</dt><dd>The same Haro as WebAssembly, with forty modules of Softanza's engine inside, {{web_gzip_mb}} MB as a browser receives it. The program needs no server.</dd></div>
+<div><dt>A Harobanda machine</dt><dd>A service named in the machine's own declaration, held to its bounds by the kernel.</dd></div>
+<div><dt>From any of them to the others</dt><dd>The program you wrote on a laptop is the file you put on a server or in a page. Haro itself is built for Windows, for Linux and for the browser from a single machine.</dd></div>
+</dl>
+<div class="row"><a class="btn" href="runs.html">Where Haro runs</a><a class="btn ghost" href="workbench.html">Try it in this browser</a></div>
+</div></section>
+
+<section id="together"><div class="wrap prose">
+<span class="kicker">Together</span>
+<h2>Haro works beside the languages you have</h2>
+<p>A program in Haro declares the commands it uses, and starts them with judged arguments: a script in Python, a tool in Node, a program of your own. It reads their answer and goes on. So a team can begin where governance matters most, with one rule, one tool or one agent, and keep everything else.</p>
+<div class="row"><a class="btn" href="learn.html">Begin with the tutorials</a><a class="btn ghost" href="agents.html">With your AI assistant</a></div>
+</div></section>

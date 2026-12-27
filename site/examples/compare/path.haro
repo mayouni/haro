@@ -1,0 +1,13 @@
+load "doors.haro"
+
+sDoors = doors.Judge('DEFINE ROOT notes AS (' +
+    'AT "notes", ALLOWS [read]' +
+    ') RATIONALE "What a visitor may read"')
+
+# the name of a note, as a visitor sends it
+tGiven = "../payroll.txt"
+try
+    print Read(sDoors.Place("notes", tGiven))
+catch eRefusal
+    print eRefusal.Message()
+end

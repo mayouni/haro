@@ -1,0 +1,77 @@
+title: Records and choices
+part: The forms
+goal: You give your data a shape with records, and its states a closed list with choices.
+---
+## A record {records}
+
+A record is a thing with named fields. Each field carries its letter, so Haro checks what it is given.
+
+```haro records
+record Parcel
+    tCity
+    dWeight
+end
+
+rParcel = Parcel("Zinder", 2.50)
+rParcel.dWeight = 3.75
+print rParcel.tCity + " " + String(rParcel.dWeight)
+```
+
+A field written wrongly is refused, and the refusal proposes the nearest one.
+
+```haro field
+record Parcel
+    tCity
+    dWeight
+end
+
+rParcel = Parcel("Zinder", 2.50)
+rParcel.dWieght = 3.75
+```
+
+## A choice {choices}
+
+A state such as "sent" is one of a few. Written as a text, a slip passes unseen. Written as a choice, the list is closed.
+
+```haro choices
+choice Stage
+    Received
+    Sent
+    Delivered
+end
+
+func After(pkStage of Stage)
+    switch pkStage
+    case Stage.Received
+        return Stage.Sent
+    case Stage.Sent
+        return Stage.Delivered
+    end
+    return pkStage
+end
+
+kStage = After(Stage.Received)
+print Text(kStage)
+print Text(After(kStage))
+```
+
+## From a text to a choice {named}
+
+What arrives from a file or a person is a text. `Named` reads it, and may find nothing.
+
+```haro reading
+choice Stage
+    Received
+    Sent
+end
+
+for tGiven in ["Sent", "Lost"]
+    kStage = Stage.Named(tGiven) else Stage.Received
+    print tGiven + " -> " + Text(kStage)
+end
+```
+
+## Try it yourself {try}
+
+- Give `Parcel` a field `kStage`, and print the parcels that are not delivered.
+- Compare a step with the text `"Sent"` and read the refusal.

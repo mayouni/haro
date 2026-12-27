@@ -1,0 +1,6 @@
+dTotal = 0.0
+for iCoin = 1 to 10
+    dTotal += 0.1
+end
+print dTotal
+print dTotal = 1

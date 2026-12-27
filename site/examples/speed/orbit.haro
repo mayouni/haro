@@ -1,0 +1,18 @@
+func Orbit(piSteps)
+    fX = 1.0f
+    fY = 0.0f
+    fVx = 0.0f
+    fVy = 1.0f
+    fDt = 0.0001f
+    for iStep = 1 to piSteps
+        fR2 = fX * fX + fY * fY
+        fPull = fDt / (fR2 * Sqrt(fR2))
+        fVx -= fX * fPull
+        fVy -= fY * fPull
+        fX += fVx * fDt
+        fY += fVy * fDt
+    end
+    return fX * fX + fY * fY
+end
+
+print Near(Orbit(3000000), 1.0f, 0.001f)

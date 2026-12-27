@@ -320,7 +320,26 @@ for (const example of examples) {
 }
 let kept = null;
 try { kept = JSON.parse(localStorage.getItem(KEEP)); } catch { kept = null; }
-if (kept && kept.files && kept.files[kept.current] !== undefined && examples.some((e) => e.name === kept.name)) {
+
+/// workbench.html#learn-numbers/exact opens a program of a tutorial or of the reference
+async function named() {
+  const key = decodeURIComponent(location.hash.slice(1));
+  if (!key.includes('/')) return false;
+  const lesson = (await (await fetch(new URL('learn.json', BASE))).json())[key];
+  if (!lesson) return false;
+  let option = select.querySelector('option[value="lesson"]');
+  if (!option) {
+    option = document.createElement('option');
+    option.value = 'lesson';
+    select.prepend(option);
+  }
+  option.textContent = lesson.title;
+  open({ name: 'lesson', main: lesson.main, files: lesson.files });
+  return true;
+}
+addEventListener('hashchange', named);
+if (await named()) state.textContent = 'Press Run';
+else if (kept && kept.files && kept.files[kept.current] !== undefined && examples.some((e) => e.name === kept.name)) {
   work = kept;
   select.value = work.name;
   show(work.current);

@@ -1,0 +1,3 @@
+# the number of guests, as a form sends it
+tGuests = "12"
+print "chairs: " + String(tGuests + 2)

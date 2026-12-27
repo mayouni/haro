@@ -1,0 +1,8 @@
+func Greeting(piHour, ptName)
+    if piHour < 18
+        return "good day " + ptName
+    end
+    return "good evening " + ptname
+end
+
+print Greeting(9, "ada")

@@ -1,0 +1,56 @@
+title: No value changes type on its own
+part: An opinionated design
+goal: You see where other habits lead to silent errors, and how Haro makes each change of type visible.
+---
+## A condition asks a question {condition}
+
+A condition in Haro is a boolean: a question whose answer is `true` or `false`.
+
+```haro condition
+iStock = 0
+if iStock = 0
+    print "order some more"
+end
+```
+
+Writing `if iStock` would leave the reader to guess: is it "there is a stock", or "the stock is known"? Haro asks you to write the question.
+
+```haro guess
+iStock = 3
+if iStock
+    print "some"
+end
+```
+
+## The four askings {askings}
+
+`String`, `Integer`, `Decimal` and `Float` each ask for a type by its name.
+
+```haro askings
+tTyped = "42"
+print Integer(tTyped) + 1
+print Decimal("12.50") * 2
+print "half: " + String(Float(1) * 0.5f)
+```
+
+## A text that holds no number {reading}
+
+What a person types may be anything. Reading it as a number is a question that can fail, so the program says what happens then.
+
+```haro reading
+func Quantity(ptTyped)
+    try
+        return Integer(ptTyped)
+    catch eRefusal
+        return 0
+    end
+end
+
+print Quantity("12")
+print Quantity("a dozen")
+```
+
+## Try it yourself {try}
+
+- Compare `1 = "1"` and read the refusal.
+- Make `Quantity` answer 1 when the text holds no number, and test it.

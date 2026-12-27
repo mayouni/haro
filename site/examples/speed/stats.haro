@@ -1,0 +1,9 @@
+vValues = []
+for iAt = 1 to 1000000
+    Add(vValues, iAt * 7919 % 100003)
+end
+xEngine = LoadLib(SysGet("STZ_STATS"))
+xAll = StzEngineStatsCreate(vValues)
+print Floor(StzEngineStatsMean(xAll))
+print Floor(StzEngineStatsMedian(xAll))
+print Floor(StzEngineStatsStdDevPopulation(xAll))

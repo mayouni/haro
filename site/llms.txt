@@ -2,31 +2,58 @@
 
 > Haro is the language of languages of the Softanza project, made for agentic programming: a team declares the language of its domain, AI agents write in it, and a court judges every sentence. Its purpose is governed AI: AI agents do the work inside rules that people declared, and a program keeps those rules. Haro is the first programming language built on refinement-oriented programming.
 
-Haro 0.94 for Windows and Linux: https://github.com/mayouni/haro/releases/tag/v0.94-2034f5f (MIT licence).
-Haro runs in a web page too, as WebAssembly: the workbench page holds Haro 0.100.
+Haro 0.102 for Windows and Linux: https://github.com/mayouni/haro/releases/tag/v0.102-fa877c1 (MIT licence).
+Haro runs in a web page too, as WebAssembly: the workbench page holds Haro 0.102.
 
 ## Pages
 
 - [Haro: the language of languages, made for governed AI](index.html): Haro is Softanza's programming language for governed AI. AI agents write it, people declare the rules, and a court keeps them, in the small language of each domain.
 - [Why Haro: a language designed for agentic programming](why.html): AI agents write programs in minutes. Haro is designed for the work that stays with people: deciding what a program may do, and trusting what was written.
+- [Haro and other languages: the same task, side by side](compare.html): Eight everyday situations, written in Haro and in Python or JavaScript, with what each one answers. Then the time eight tasks take, and where one Haro program runs.
+- [Where a Haro program runs: a desk, a web page, a Harobanda machine](runs.html): One Haro program runs on a Windows or Linux desk, in a web page as WebAssembly with Softanza's engine, and as a service of a Harobanda machine.
 - [Haro with your AI assistant: one page teaches it the language](agents.html): Haro is made for AI agents to write. Give your assistant one page of rules, in Claude Code, in VS Code or in any other tool, and it writes Haro, checks it and runs it.
+- [Learn Haro: 22 short tutorials, from the first line to governed AI](learn.html): A systematic way through Haro: its idea, its opinionated design, its forms, its features for governed AI and its uses, in short tutorials that run in your browser.
+- [The reference of Haro: every form, every built-in and every refusal of the language](reference.html): The whole of Haro on one page: its forms, types and operators, each built-in with a measured example, the parts of a declaration, the doors and the refusals.
+- [The command line of Haro: run, check, lay out and read a program](cli.html): One program, haro, runs your programs, checks them before they run, sets their layout and describes them as data. Each command is shown in a real session.
 - [A language of languages: Haro makes the domain-specific language of your field](languages.html): Haro makes domain-specific languages. A team declares the small language of its field in a short text, Haro makes its court, and AI agents write inside it.
 - [Refinement-oriented programming in Haro: every change is a refinement](refinement.html): Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. It is the paradigm of agentic programming, and Haro is built on it.
-- [Where a Haro program runs: a desk, a web page, a Harobanda machine](runs.html): One Haro program runs on a Windows or Linux desk, in a web page as WebAssembly with Softanza's engine, and as a service of a Harobanda machine.
-- [The Haro workbench: write Haro and run it in this page](workbench.html): Write a Haro program in your browser and run it here. The workbench runs Haro 0.100 itself, compiled to WebAssembly, with Softanza's engine. Nothing is installed.
+- [The Haro workbench: write Haro and run it in this page](workbench.html): Write a Haro program in your browser and run it here. The workbench runs Haro 0.102 itself, compiled to WebAssembly, with Softanza's engine. Nothing is installed.
 - [The mission of Haro: software that AI agents write and people govern](mission.html): Haro's mission is to make software written by AI agents governable by the people it serves, from the machine to the application, on foundations the project owns.
 - [The story of Haro: from a library written by hand to a language of its own](story.html): Softanza was written by hand, on Ring, to make programming read like natural language. Rebuilt to be native to AI, it needed its own language. This is how Haro came.
 - [The book of Haro, in writing for AYOUNI Press](book.html): The book of Haro is in writing. It is the long form of this site: the language from its first program, the declaring of a language, refinement, and the story in full.
-- [Start with Haro: download Haro 0.94 and run a first program](start.html): Download Haro 0.94 for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.
+- [Start with Haro: download Haro 0.102 and run a first program](start.html): Download Haro 0.102 for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.
+- [Write, check and run a first program: a Haro tutorial](learn-first-program.html): In five minutes you write a Haro program, ask Haro what it thinks of it, and run it. A short tutorial of the Haro language, with programs that run in your browser.
+- [A refusal is a guide: a Haro tutorial](learn-refusals.html): You meet Haro's refusals, and learn to read one as advice: what is wrong, where, and what to write. A short tutorial of the Haro language, with programs that run in your browser.
+- [A name says what it holds: a Haro tutorial](learn-names.html): You learn the letters that begin a name, and why they serve the reader, the writer and the machine. A short tutorial of the Haro language, with programs that run in your browser.
+- [No value changes type on its own: a Haro tutorial](learn-types.html): You see where other habits lead to silent errors, and how Haro makes each change of type visible. A short tutorial of the Haro language, with programs that run in your browser.
+- [Numbers that add up: a Haro tutorial](learn-numbers.html): You use exact decimals for money, round when you choose to, and know when a float is the right tool. A short tutorial of the Haro language, with programs that run in your browser.
+- [A value that may be absent: a Haro tutorial](learn-absence.html): You write programs that say what happens when something is not found, before it happens. A short tutorial of the Haro language, with programs that run in your browser.
+- [One way to write each thing: a Haro tutorial](learn-one-form.html): You see how one form for each construct makes programs alike, whoever wrote them. A short tutorial of the Haro language, with programs that run in your browser.
+- [Decide and repeat: a Haro tutorial](learn-decide-repeat.html): You write programs that choose with if and switch, and repeat with for and while. A short tutorial of the Haro language, with programs that run in your browser.
+- [Functions that read well where they are called: a Haro tutorial](learn-functions.html): You give parameters a default, name the arguments of a call, and pass a function to another. A short tutorial of the Haro language, with programs that run in your browser.
+- [Vectors and maps: a Haro tutorial](learn-vectors-maps.html): You hold rows of values and values under names, and combine the two to count and group. A short tutorial of the Haro language, with programs that run in your browser.
+- [Records and choices: a Haro tutorial](learn-records-choices.html): You give your data a shape with records, and its states a closed list with choices. A short tutorial of the Haro language, with programs that run in your browser.
+- [Classes and objects: a Haro tutorial](learn-classes.html): You write a class with its attributes and methods, and a second class from the first. A short tutorial of the Haro language, with programs that run in your browser.
+- [Work with text: a Haro tutorial](learn-text.html): You take texts apart, put them together, and lay out columns. A short tutorial of the Haro language, with programs that run in your browser.
+- [Raise, catch and finish: a Haro tutorial](learn-errors.html): You raise your own errors, catch them where you can answer, and always close what you opened. A short tutorial of the Haro language, with programs that run in your browser.
+- [Declare what a program may reach: a Haro tutorial](learn-doors.html): You hold a program to the one folder it declared, even when the path comes from outside. A short tutorial of the Haro language, with programs that run in your browser.
+- [Declare a language of your own: a Haro tutorial](learn-declare-a-language.html): You write the small language of one decision, and Haro makes the court that judges its sentences. A short tutorial of the Haro language, with programs that run in your browser.
+- [Let an agent write, and a court judge: a Haro tutorial](learn-agent.html): You build the loop at the heart of governed AI: an agent proposes, the court answers, the agent corrects. A short tutorial of the Haro language, with programs that run in your browser.
+- [Change a system by refinement: a Haro tutorial](learn-refinement.html): You follow one proposed change through the gate: refused from an AI model, accepted from a person, and reversible. A short tutorial of the Haro language, with programs that run in your browser.
+- [A sales report from a file: a Haro tutorial](learn-csv-report.html): You read a file of sales, group it by city, and print a report whose cents add up. A short tutorial of the Haro language, with programs that run in your browser.
+- [An application in a web page: a Haro tutorial](learn-web-page.html): You write a small application that shows a page, waits for its visitor, and answers. A short tutorial of the Haro language, with programs that run in your browser.
+- [The power of Softanza's engine: a Haro tutorial](learn-engine.html): You call the native modules of Softanza's engine from a few lines of Haro. A short tutorial of the Haro language, with programs that run in your browser.
+- [A command-line tool of your own: a Haro tutorial](learn-command-line-tool.html): You write a tool with arguments, a clear message and an ending that scripts can read. A short tutorial of the Haro language, with programs that run in your browser.
 
 ## For an AI assistant that writes Haro
 
-- [Writing Haro](agent/HARO.md): the loop to follow, one finished program and the rules of the language, in 174 lines
+- [Writing Haro](agent/HARO.md): the loop to follow, one finished program and the rules of the language, in 175 lines
+- [The whole reference](agent/REFERENCE.md): every form, built-in, declaration part and refusal, each example with its measured answer, and the command line
 - [Every form of the guide in one program](https://github.com/mayouni/haro/blob/main/site/examples/forms.haro)
 
 ## Source and documents
 
 - [The repository](https://github.com/mayouni/haro): the virtual machine, the compiler, the forge and every court
-- [The charter](https://github.com/mayouni/haro/blob/main/doc/CHARTER.md): the design and its decisions, D1 to D129
+- [The charter](https://github.com/mayouni/haro/blob/main/doc/CHARTER.md): the design and its decisions, D1 to D131
 - [The principles](https://github.com/mayouni/haro/blob/main/doc/PRINCIPLES.md): each founding rule and its reason
 - [The examples of this site](https://github.com/mayouni/haro/tree/main/site/examples): each one run by the site's build

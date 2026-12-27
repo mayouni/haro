@@ -171,6 +171,33 @@ an empty folder each time; the records are `runtime/v100/adopt1.jsonl`, `adopt2.
 What this desk did not run: VS Code is not on this machine. The file of instructions for GitHub Copilot, the line in
 `AGENTS.md` and `examples/tasks.json` are written from VS Code's documentation and from agents.md, read on 2026-12-27.
 
+## The tutorials, the reference, the command line and the comparison (the Principal, 2026-12-27; D131)
+
+The Principal, in this desk's chat, with a picture of the first page: "what about Haro CLI, I think it's important to present it in the
+site, along with a bench of tutorials serving as a systematic exploration of the langugage philosply, opiniated design, syntax, features
+and use cases. Finally, a full languge reference is necessary, both for humans and AIs." Then: "I'm wandering to ask if we can make an
+engaging page in the site to promote the comparative advantages of Haro with other languges by carefully selecting use cases that shows
+that by example. I also want to prove the language is as efficient as one expects from a modern powerful language (especially when
+cpuled with the Rust-based Softanza engine). Beeing deployable everywhere from anymachine is also a message ot relay, etc." And of the
+dark panel on the picture: "Should move to the bottom like in other simular Softanza sites".
+
+- **Plain sources**: `src/reference.txt`, `src/cli.txt` and `src/learn/NN-<slug>.txt`, in the small notation `tools/lite.py` describes.
+  A tutorial's page is `learn-<slug>.html`; its order is its number, its part is in its head.
+- **Every example is run by `--run`**: the reference's rows one by one, each in a folder of its own; the command line's sessions, command
+  after command; a tutorial's programs on haro, or in the browser build where they load a declaration, show a page or call the engine.
+- **For an AI assistant**: the reference and the command line are written a second time by the build, `agent/REFERENCE.md`, with every
+  measured answer; the guide, the skill and `llms.txt` lead to it.
+- **"Open it in the workbench"** opens a program by its name, `workbench.html#learn-numbers/exact`, from `assets/web/learn.json`, which
+  the build writes.
+- **The comparison** is `src/compare.html`, over `examples/compare/`. It names Python and JavaScript, on the Principal's words above; no
+  other page names another language, but `story.html`. Each program is run as it stands, in its own language.
+- **The times** are in `examples/speed/times.json`, written by `tools/measure.py`, which a person runs on a quiet machine with the
+  engine's two libraries named (`STZ_MATRIX`, `STZ_STATS`). The three languages take turns, and a round counts only when
+  the machine kept one pace from its start to its end. It writes nothing when the answers differ. The build only reads that file.
+- **The menu**: "Why Haro" opens on the rationale, the comparison and where Haro runs; "The language" on the tutorials, the reference,
+  the command line, declaring a language and refinement. Five entries, as before.
+- **These pages are true of Haro 0.102**, and are published with it.
+
 ## The identity
 
 - **The picture** is a pirogue on the Niger River at Niamey, at low sun. Haro takes its name from Harobanda,

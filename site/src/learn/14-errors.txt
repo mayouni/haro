@@ -1,0 +1,62 @@
+title: Raise, catch and finish
+part: The forms
+goal: You raise your own errors, catch them where you can answer, and always close what you opened.
+---
+## Say no early {raise}
+
+A function that is given something it cannot use says so at once, in words its caller understands.
+
+```haro raise
+func Withdraw(pdBalance, pdAmount)
+    if pdAmount > pdBalance
+        Raise("the account holds " + String(pdBalance))
+    end
+    return pdBalance - pdAmount
+end
+
+try
+    print Withdraw(50.00, 20.00)
+    print Withdraw(50.00, 80.00)
+catch eRefusal
+    print "refused: " + eRefusal.Message()
+end
+```
+
+## Finish, whatever happens {finally}
+
+`finally` runs on every way out: the end, a `return`, or an error on its way to a caller.
+
+```haro finally
+func Count(ptPath)
+    Write(ptPath, "one" + nl + "two")
+    try
+        return Len(Str2List(Read(ptPath)))
+    finally
+        Remove(ptPath)
+    end
+end
+
+print Count("notes.txt")
+print FExists("notes.txt")
+```
+
+## Haro's codes, and yours {codes}
+
+`Code()` answers the code of a refusal of Haro's own, so a program tells a wrong number from a wrong type.
+
+```haro codes
+for tGiven in ["12", "twelve"]
+    try
+        print 100 / Integer(tGiven)
+    catch eRefusal
+        print tGiven + " -> " + eRefusal.Code()
+    end
+end
+```
+
+`100 / 12` has no exact decimal, and `twelve` holds no number: two causes, two codes.
+
+## Try it yourself {try}
+
+- Catch the withdrawal inside a loop that tries smaller amounts.
+- Print `eRefusal.Span()`: the file and the line where the error was raised.

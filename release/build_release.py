@@ -59,9 +59,9 @@ def notices(platform):
 
 
 def rung():
-    """the latest rung built: the highest spike/vNN that holds its fixtures"""
-    nums = [int(os.path.basename(os.path.dirname(p))[1:]) for p in glob.glob(os.path.join(ROOT, 'spike', 'v[0-9][0-9]', 'fixtures.json'))]
-    return f'v0.{max(nums)}'
+    """The version `haro version` prints, read where it is written (v0.94: the latest rung raises it). It was the last folder spike/vNN by
+    its name, which put v0.99 after v0.102."""
+    return 'v' + re.search(r'pub const number = "([\d.]+)";', read(os.path.join(VM, 'src', 'version.zig'))).group(1)
 
 
 def version():

@@ -1,0 +1,71 @@
+title: Decide and repeat
+part: The forms
+goal: You write programs that choose with if and switch, and repeat with for and while.
+---
+## Choose {choose}
+
+```haro choose
+func Greeting(piHour)
+    if piHour < 12
+        return "good morning"
+    elseif piHour < 18
+        return "good afternoon"
+    end
+    return "good evening"
+end
+
+print Greeting(9)
+print Greeting(15)
+print Greeting(21)
+```
+
+`switch` compares one value with several.
+
+```haro switch
+func Season(piMonth)
+    switch piMonth
+    case 12, 1, 2
+        return "cool and dry"
+    case 3, 4, 5
+        return "hot"
+    case 6, 7, 8, 9
+        return "rains"
+    else
+        return "harvest"
+    end
+end
+
+print Season(1)
+print Season(8)
+print Season(10)
+```
+
+## Repeat {repeat}
+
+`for` takes the elements of a vector, or counts.
+
+```haro for
+for tDay in ["mon", "tue"]
+    print tDay
+end
+for iCount = 10 to 1 step -4
+    print iCount
+end
+```
+
+`while` repeats as long as a question answers `true`. `exit` leaves the loop, and `loop` goes to its next turn.
+
+```haro while
+dSaved = 100.00
+iYears = 0
+while dSaved < 200.00
+    dSaved = Round(dSaved * 1.07, 2)
+    iYears++
+end
+print String(iYears) + " years: " + String(dSaved)
+```
+
+## Try it yourself {try}
+
+- Print the multiplication table of 7.
+- Find the first number whose square passes 500, with `while` and then with `for` and `exit`.

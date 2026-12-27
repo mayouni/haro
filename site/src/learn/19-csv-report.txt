@@ -1,0 +1,63 @@
+title: A sales report from a file
+part: Put it to work
+goal: You read a file of sales, group it by city, and print a report whose cents add up.
+---
+## The file {file}
+
+```file sales.csv
+city,product,amount
+Niamey,pen,12.50
+Zinder,paper,7.25
+Niamey,ink,30.10
+Maradi,pen,5.00
+Zinder,ink,30.10
+```
+
+## Read, group, sort, print {report}
+
+```haro report
+func Fields(ptLine)
+    vOut = []
+    tNow = ""
+    for tLetter in ptLine + ","
+        if tLetter = ","
+            Add(vOut, tNow)
+            tNow = ""
+        else
+            tNow += tLetter
+        end
+    end
+    return vOut
+end
+
+mByCity = [:]
+dAll = 0.00
+vLines = Str2List(Read("sales.csv"))
+for iLine = 2 to Len(vLines)
+    vField = Fields(vLines[iLine])
+    if Len(vField) = 3
+        dAmount = Decimal(vField[3])
+        dSoFar = mByCity[vField[1]] else 0.00
+        mByCity[vField[1]] = dSoFar + dAmount
+        dAll += dAmount
+    end
+end
+
+vRows = []
+for tCity in Keys(mByCity)
+    Add(vRows, [tCity, mByCity[tCity] else 0.00])
+end
+for vRow in Reverse(Sort(vRows, 2))
+    nShare = Divide(vRow[2] * 100, dAll, 1)
+    print Left(vRow[1] + Copy(" ", 10), 10) +
+        Text(vRow[2], 2) + "  " + String(nShare) + "%"
+end
+print Left("total" + Copy(" ", 10), 10) + Text(dAll, 2)
+```
+
+The amounts are exact decimals from the file to the total, so the report agrees with the ledger to the cent.
+
+## Try it yourself {try}
+
+- Group by product.
+- Write the report into `report.txt` with `Write`.

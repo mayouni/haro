@@ -1,0 +1,49 @@
+title: A value that may be absent
+part: An opinionated design
+goal: You write programs that say what happens when something is not found, before it happens.
+---
+## A read that may find nothing {maps}
+
+A map holds values under names. Asking for a name it does not hold is an ordinary event, and Haro has you write what stands then.
+
+```haro maps
+mStock = ["pen": 40, "ink": 0]
+print mStock["pen"] else 0
+print mStock["paper"] else 0
+```
+
+`else` gives the answer for the absent name. Without it, Haro refuses the line when it reads the program: the question is asked while you write, and not by a customer at night.
+
+```haro unsaid
+mStock = ["pen": 40]
+iLeft = mStock["paper"]
+```
+
+## A function that may find nothing {maybe}
+
+`maybe` after the header says so, and `none` is the answer. Each caller then decides.
+
+```haro maybe
+func OwnerOf(pmRooms, ptRoom) maybe
+    for tName in Keys(pmRooms)
+        tHas = pmRooms[tName] else ""
+        if tHas = ptRoom
+            return tName
+        end
+    end
+    return none
+end
+
+mRooms = ["ada": "blue", "lin": "red"]
+print OwnerOf(mRooms, "red") else "nobody"
+print OwnerOf(mRooms, "green") else "nobody"
+```
+
+## Empty is not absent {empty}
+
+The empty text `""` is a text of no letters, and `IsEmpty` asks for it. A value that is absent is another thing, and Haro has no word that means both.
+
+## Try it yourself {try}
+
+- Remove `maybe` from the header and check the program.
+- Write `Cheapest(pvPrices) maybe`, which finds nothing in an empty vector.

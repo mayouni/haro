@@ -34,6 +34,16 @@
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') closeAll(null);
   });
+  // the first page's picture ends with the window, whatever stands above it: the menu, and the Softanza Radar line while it shows
+  var hero = document.querySelector('.hero');
+  if (hero) {
+    var fit = function () {
+      hero.style.setProperty('--above', Math.round(hero.getBoundingClientRect().top + window.scrollY) + 'px');
+    };
+    fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+    window.addEventListener('resize', fit);
+  }
   var years = document.querySelectorAll('.year');
   for (var i = 0; i < years.length; i++) {
     years[i].textContent = String(new Date().getFullYear());

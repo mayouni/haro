@@ -1,0 +1,70 @@
+title: Declare a language of your own
+part: Made for governed AI
+goal: You write the small language of one decision, and Haro makes the court that judges its sentences.
+---
+## The words of a team {words}
+
+A team decides who may be away, and for how long. The rule fits in a short text: two kinds of leave, one to thirty days, and an approver.
+
+```file leave.haro
+DEFINE LANGUAGE leave AS (
+  VERSION "1.0", GRAMMAR "1.0",
+  COURT "leave_cases.json",
+  EXTENSION ".leave"
+) RATIONALE "Who may be away, and for how long"
+
+DEFINE MENU kinds AS (
+  WORDS [annual, sick],
+  MESSAGE "A leave is annual or sick",
+  CODE "UNKNOWN_LEAVE"
+) RATIONALE "The two leaves the team knows"
+
+DEFINE RANGE days AS (
+  MIN 1, MAX 30,
+  MESSAGE "A leave lasts 1 to 30 days, not {value}",
+  CODE "TOO_LONG"
+) RATIONALE "A month is the most the team can cover"
+
+DEFINE DECLARATION leave_of AS (
+  VERB "LEAVE",
+  SEATS [kind: kinds, days: days, note: text?]
+) RATIONALE "One person's leave"
+```
+
+```file leave_cases.json
+{"cases": []}
+```
+
+`MENU` lists the words of one place. `RANGE` bounds a number. `DECLARATION` gives the sentence its verb and its seats. Every part ends with its reason. The file of cases holds the sentences the team wants judged each time the language changes; it begins empty.
+
+## A program that asks the court {judge}
+
+```page judge
+load "leave.haro"
+
+func Judged(ptSeats)
+    tLeave = "DEFINE LEAVE ada AS (" + ptSeats +
+        ') RATIONALE "asked on Monday"'
+    try
+        sLeave = leave.Judge(tLeave)
+        return "accepted"
+    catch eRefusal
+        return eRefusal.Message()
+    end
+end
+
+print Judged("KIND annual, DAYS 12")
+print Judged("KIND annual, DAYS 45")
+print Judged("KIND study, DAYS 5")
+```
+
+You wrote no parser and no error message beyond your own words. Haro made the court from the declaration.
+
+## Why it matters {why}
+
+An AI agent that writes in this language can say what the team allows, and nothing else. The people who know the rule read it, and change it, in their own words.
+
+## Try it yourself {try}
+
+- Add a third kind of leave, and judge a sentence that uses it.
+- Add a seat `approver` with its own `MENU`.

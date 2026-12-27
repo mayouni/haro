@@ -1,0 +1,12 @@
+func Counted(piTimes)
+    mCounts = [:]
+    for iAt = 1 to piTimes
+        tKey = "key" + String(iAt * 7919 % 5003)
+        mCounts[tKey] = (mCounts[tKey] else 0) + 1
+    end
+    return mCounts
+end
+
+mCounts = Counted(1000000)
+print Len(mCounts)
+print mCounts["key42"] else 0

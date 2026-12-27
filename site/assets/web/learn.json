@@ -1,0 +1,450 @@
+{
+ "reference/shape": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "# A comment begins with # and ends with its line.\nprint Greeting(\"Ada\")\n\nfunc Greeting(ptName)\n    return \"Hello, \" + ptName\nend\n"
+  }
+ },
+ "reference/copies": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "vFirst = [1, 2]\nvSecond = vFirst\nAdd(vSecond, 3)\nprint \"copied:  \" + String(Len(vFirst))\n\nfunc Grow(pvAny)\n    Add(pvAny, 9)\nend\nGrow(vFirst)\nprint \"given:   \" + String(Len(vFirst))\n"
+  }
+ },
+ "reference/decide": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iAge = 17\nif iAge >= 18\n    print \"adult\"\nelseif iAge >= 13\n    print \"teenager\"\nelse\n    print \"child\"\nend\n\nswitch iAge\ncase 16, 17\n    print \"nearly there\"\nelse\n    print \"another age\"\nend\n"
+  }
+ },
+ "reference/repeat": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "for iStep = 1 to 10 step 4\n    print \"step \" + String(iStep)\nend\nfor tName in [\"ada\", \"lin\"]\n    print tName\nend\niLeft = 3\nwhile iLeft > 0\n    iLeft--\n    if iLeft = 1\n        loop\n    end\n    print \"left \" + String(iLeft)\nend\n"
+  }
+ },
+ "reference/catch": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Half(piNumber)\n    if piNumber % 2 != 0\n        Raise(\"an odd number: \" + String(piNumber))\n    end\n    return piNumber / 2\nend\n\ntry\n    print Half(8)\n    print Half(7)\ncatch eRefusal\n    print eRefusal.Message()\nfinally\n    print \"done\"\nend\n"
+  }
+ },
+ "reference/hold": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "$tMode = \"live\"\nwithin $tMode = \"test\"\n    Tell()\nend\nTell()\n\nfunc Tell\n    print \"mode: \" + $tMode\nend\n"
+  }
+ },
+ "reference/functions": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Remind(ptWho, piDays = 7, pbPolite = true)\n    tLine = ptWho + \", in \" + String(piDays) + \" days\"\n    if pbPolite\n        tLine = \"Dear \" + tLine\n    end\n    return tLine\nend\n\nprint Remind(\"Ada\")\nprint Remind(\"Lin\", Polite: false)\nprint Remind(Days: 2, Who: \"Eve\")\n"
+  }
+ },
+ "reference/maybe": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Place(pvNames, ptWho) maybe\n    for iAt = 1 to Len(pvNames)\n        if pvNames[iAt] = ptWho\n            return iAt\n        end\n    end\n    return none\nend\n\nprint Place([\"ada\", \"lin\"], \"lin\") else 0\nprint Place([\"ada\", \"lin\"], \"eve\") else 0\n"
+  }
+ },
+ "reference/records": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "record Order\n    tClient\n    iQuantity\n    dPrice\nend\n\nrOrder = Order(\"ada\", 3, 12.50)\nrOrder.iQuantity = 4\nprint rOrder.tClient + \" \" +\n    String(rOrder.iQuantity * rOrder.dPrice)\n"
+  }
+ },
+ "reference/choices": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "choice State\n    Paid\n    Waiting\nend\n\nfunc Say(pkState of State)\n    if pkState = State.Paid\n        return \"thank you\"\n    end\n    return \"a reminder leaves today\"\nend\n\nprint Say(State.Waiting)\nprint Text(State.Paid)\nprint Text(State.Named(\"Waiting\") else State.Paid)\n"
+  }
+ },
+ "reference/classes": {
+  "title": "The reference of Haro: every form, every built-in and every refusal of the language",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "class Account\n    tOwner = \"\"\n    dBalance = 0.00\n\n    def Init(ptOwner)\n        tOwner = ptOwner\n    end\n\n    def Deposit(pdAmount)\n        dBalance += pdAmount\n        return this\n    end\nend\n\nclass Savings from Account\n    def Yearly(pdRate)\n        return Round(dBalance * pdRate, 2)\n    end\nend\n\noSavings = new Savings(\"ada\")\noSavings.Deposit(100.00).Deposit(20.00)\nprint oSavings.tOwner + \" \" + String(oSavings.dBalance)\nprint oSavings.Yearly(0.03)\n"
+  }
+ },
+ "learn-first-program/first": {
+  "title": "Write, check and run a first program",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Greeting(ptName)\n    return \"Hello, \" + ptName\nend\n\nprint Greeting(\"Ada\")\n"
+  }
+ },
+ "learn-refusals/joined": {
+  "title": "A refusal is a guide",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iGuests = 12\nprint \"guests: \" + iGuests\n"
+  }
+ },
+ "learn-refusals/asked": {
+  "title": "A refusal is a guide",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iGuests = 12\nprint \"guests: \" + String(iGuests)\n"
+  }
+ },
+ "learn-refusals/caught": {
+  "title": "A refusal is a guide",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Total(piGuests, piTables)\n    return piGuests / piTables\nend\n\ntry\n    print Total(12, 5)\n    print Total(12, 0)\ncatch eRefusal\n    print \"code:  \" + eRefusal.Code()\n    print \"words: \" + eRefusal.Message()\nend\n"
+  }
+ },
+ "learn-names/letters": {
+  "title": "A name says what it holds",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "tCity = \"Niamey\"\niPeople = 1400000\ndRate = 3.9\nbCapital = true\nvRivers = [\"Niger\"]\nprint tCity + \": \" + String(iPeople)\nprint \"a year more: \" + String(iPeople * dRate / 100)\n"
+  }
+ },
+ "learn-names/promise": {
+  "title": "A name says what it holds",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iPeople = 1400000\niPeople = \"many\"\n"
+  }
+ },
+ "learn-names/parameters": {
+  "title": "A name says what it holds",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Density(piPeople, pdArea)\n    dPeople = Divide(piPeople, pdArea, 1)\n    return dPeople\nend\n\nprint Density(1400000, 239.0)\n"
+  }
+ },
+ "learn-types/condition": {
+  "title": "No value changes type on its own",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iStock = 0\nif iStock = 0\n    print \"order some more\"\nend\n"
+  }
+ },
+ "learn-types/guess": {
+  "title": "No value changes type on its own",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iStock = 3\nif iStock\n    print \"some\"\nend\n"
+  }
+ },
+ "learn-types/askings": {
+  "title": "No value changes type on its own",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "tTyped = \"42\"\nprint Integer(tTyped) + 1\nprint Decimal(\"12.50\") * 2\nprint \"half: \" + String(Float(1) * 0.5f)\n"
+  }
+ },
+ "learn-types/reading": {
+  "title": "No value changes type on its own",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Quantity(ptTyped)\n    try\n        return Integer(ptTyped)\n    catch eRefusal\n        return 0\n    end\nend\n\nprint Quantity(\"12\")\nprint Quantity(\"a dozen\")\n"
+  }
+ },
+ "learn-numbers/exact": {
+  "title": "Numbers that add up",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "print 0.1 + 0.2\nprint 19.99 * 3\nprint 7 / 2\n"
+  }
+ },
+ "learn-numbers/rounding": {
+  "title": "Numbers that add up",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "dBill = 100.00\ndEach = Divide(dBill, 3, 2)\nprint \"each pays  \" + String(dEach)\nprint \"left over  \" + String(dBill - dEach * 3)\nprint \"written    \" + Text(1234.5, 2)\n"
+  }
+ },
+ "learn-numbers/large": {
+  "title": "Numbers that add up",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iMany = 9000000000000000000\nprint iMany + 1\nprint iMany + iMany\n"
+  }
+ },
+ "learn-numbers/floats": {
+  "title": "Numbers that add up",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "fAngle = 0.5f\nprint Sin(fAngle)\nprint Near(0.1f + 0.2f, 0.3f, 0.0001f)\n"
+  }
+ },
+ "learn-absence/maps": {
+  "title": "A value that may be absent",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "mStock = [\"pen\": 40, \"ink\": 0]\nprint mStock[\"pen\"] else 0\nprint mStock[\"paper\"] else 0\n"
+  }
+ },
+ "learn-absence/unsaid": {
+  "title": "A value that may be absent",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "mStock = [\"pen\": 40]\niLeft = mStock[\"paper\"]\n"
+  }
+ },
+ "learn-absence/maybe": {
+  "title": "A value that may be absent",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func OwnerOf(pmRooms, ptRoom) maybe\n    for tName in Keys(pmRooms)\n        tHas = pmRooms[tName] else \"\"\n        if tHas = ptRoom\n            return tName\n        end\n    end\n    return none\nend\n\nmRooms = [\"ada\": \"blue\", \"lin\": \"red\"]\nprint OwnerOf(mRooms, \"red\") else \"nobody\"\nprint OwnerOf(mRooms, \"green\") else \"nobody\"\n"
+  }
+ },
+ "learn-one-form/shape": {
+  "title": "One way to write each thing",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "vMarks = [12, 17, 9]\niPassed = 0\nfor iMark in vMarks\n    if iMark >= 10\n        iPassed += 1\n    end\nend\nprint String(iPassed) + \" of \" + String(Len(vMarks))\n"
+  }
+ },
+ "learn-one-form/other": {
+  "title": "One way to write each thing",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "iMark = 12\nif iMark == 12\n    print \"twelve\"\nend\n"
+  }
+ },
+ "learn-one-form/spelling": {
+  "title": "One way to write each thing",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "tFirstName = \"Ada\"\nprint tFirstname\n"
+  }
+ },
+ "learn-decide-repeat/choose": {
+  "title": "Decide and repeat",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Greeting(piHour)\n    if piHour < 12\n        return \"good morning\"\n    elseif piHour < 18\n        return \"good afternoon\"\n    end\n    return \"good evening\"\nend\n\nprint Greeting(9)\nprint Greeting(15)\nprint Greeting(21)\n"
+  }
+ },
+ "learn-decide-repeat/switch": {
+  "title": "Decide and repeat",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Season(piMonth)\n    switch piMonth\n    case 12, 1, 2\n        return \"cool and dry\"\n    case 3, 4, 5\n        return \"hot\"\n    case 6, 7, 8, 9\n        return \"rains\"\n    else\n        return \"harvest\"\n    end\nend\n\nprint Season(1)\nprint Season(8)\nprint Season(10)\n"
+  }
+ },
+ "learn-decide-repeat/for": {
+  "title": "Decide and repeat",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "for tDay in [\"mon\", \"tue\"]\n    print tDay\nend\nfor iCount = 10 to 1 step -4\n    print iCount\nend\n"
+  }
+ },
+ "learn-decide-repeat/while": {
+  "title": "Decide and repeat",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "dSaved = 100.00\niYears = 0\nwhile dSaved < 200.00\n    dSaved = Round(dSaved * 1.07, 2)\n    iYears++\nend\nprint String(iYears) + \" years: \" + String(dSaved)\n"
+  }
+ },
+ "learn-functions/defaults": {
+  "title": "Functions that read well where they are called",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Price(pdNet, pdRate = 0.18)\n    return Round(pdNet * (1 + pdRate), 2)\nend\n\nprint Price(100.00)\nprint Price(100.00, 0.05)\n"
+  }
+ },
+ "learn-functions/named": {
+  "title": "Functions that read well where they are called",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Book(ptWho, piNights = 1, pbBreakfast = false)\n    tLine = ptWho + \": \" + String(piNights) + \" nights\"\n    if pbBreakfast\n        tLine += \", breakfast\"\n    end\n    return tLine\nend\n\nprint Book(\"Ada\", Breakfast: true)\nprint Book(Nights: 3, Who: \"Lin\")\n"
+  }
+ },
+ "learn-functions/given": {
+  "title": "Functions that read well where they are called",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Each(pvValues, pxDo)\n    vOut = []\n    for xValue in pvValues\n        Add(vOut, call pxDo(xValue))\n    end\n    return vOut\nend\n\nprint Each([1, 2, 3], func(piN) { return piN * piN })\n"
+  }
+ },
+ "learn-vectors-maps/vectors": {
+  "title": "Vectors and maps",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "vNames = [\"lin\", \"ada\"]\nAdd(vNames, \"eve\")\nprint Len(vNames)\nprint vNames[1]\nprint Sort(vNames)\nprint Find(vNames, \"eve\")\n"
+  }
+ },
+ "learn-vectors-maps/maps": {
+  "title": "Vectors and maps",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "mAges = [\"ada\": 36, \"lin\": 41]\nmAges[\"eve\"] = 29\nfor tName in Keys(mAges)\n    print tName + \" \" + String(mAges[tName] else 0)\nend\n"
+  }
+ },
+ "learn-vectors-maps/count": {
+  "title": "Vectors and maps",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "tText = \"the river the bridge the city\"\nmCounts = [:]\ntWord = \"\"\nfor tLetter in tText + \" \"\n    if tLetter = \" \"\n        mCounts[tWord] = (mCounts[tWord] else 0) + 1\n        tWord = \"\"\n    else\n        tWord += tLetter\n    end\nend\nfor tFound in Keys(mCounts)\n    print tFound + \": \" + String(mCounts[tFound] else 0)\nend\n"
+  }
+ },
+ "learn-records-choices/records": {
+  "title": "Records and choices",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "record Parcel\n    tCity\n    dWeight\nend\n\nrParcel = Parcel(\"Zinder\", 2.50)\nrParcel.dWeight = 3.75\nprint rParcel.tCity + \" \" + String(rParcel.dWeight)\n"
+  }
+ },
+ "learn-records-choices/field": {
+  "title": "Records and choices",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "record Parcel\n    tCity\n    dWeight\nend\n\nrParcel = Parcel(\"Zinder\", 2.50)\nrParcel.dWieght = 3.75\n"
+  }
+ },
+ "learn-records-choices/choices": {
+  "title": "Records and choices",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "choice Stage\n    Received\n    Sent\n    Delivered\nend\n\nfunc After(pkStage of Stage)\n    switch pkStage\n    case Stage.Received\n        return Stage.Sent\n    case Stage.Sent\n        return Stage.Delivered\n    end\n    return pkStage\nend\n\nkStage = After(Stage.Received)\nprint Text(kStage)\nprint Text(After(kStage))\n"
+  }
+ },
+ "learn-records-choices/reading": {
+  "title": "Records and choices",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "choice Stage\n    Received\n    Sent\nend\n\nfor tGiven in [\"Sent\", \"Lost\"]\n    kStage = Stage.Named(tGiven) else Stage.Received\n    print tGiven + \" -> \" + Text(kStage)\nend\n"
+  }
+ },
+ "learn-classes/class": {
+  "title": "Classes and objects",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "class Counter\n    tName = \"\"\n    iCount = 0\n\n    def Init(ptName)\n        tName = ptName\n    end\n\n    def Up(piBy = 1)\n        iCount += piBy\n        return this\n    end\n\n    def Say\n        print tName + \": \" + String(iCount)\n    end\nend\n\noVisits = new Counter(\"visits\")\noVisits.Up().Up(5)\noVisits.Say()\n"
+  }
+ },
+ "learn-classes/from": {
+  "title": "Classes and objects",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "class Shape\n    dSide = 1.00\n\n    def Area\n        return 0.00\n    end\n\n    def Say\n        print \"area \" + Text(this.Area(), 2)\n    end\nend\n\nclass Square from Shape\n    def Area\n        return dSide * dSide\n    end\nend\n\noSquare = new Square\noSquare.dSide = 2.50\noSquare.Say()\n"
+  }
+ },
+ "learn-classes/using": {
+  "title": "Classes and objects",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "class Journal\n    def Note(ptLine)\n        print \"noted: \" + ptLine\n    end\n\n    def Close\n        print \"journal closed\"\n    end\nend\n\nusing oJournal = new Journal\n    oJournal.Note(\"work begins\")\nend\n"
+  }
+ },
+ "learn-text/parts": {
+  "title": "Work with text",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "tMail = \"  Ada.Lovelace@example.com \"\ntClean = Lower(Trim(tMail))\niAt = SubStr(tClean, \"@\")\nprint \"user:   \" + Left(tClean, iAt - 1)\nprint \"domain: \" + SubStr(tClean, iAt + 1)\nprint SubStr(tClean, \"example\", \"softanza\")\n"
+  }
+ },
+ "learn-text/lines": {
+  "title": "Work with text",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "tPoem = \"the river\nthe bridge\nthe city\"\nfor tLine in Str2List(tPoem)\n    print Upper(Left(tLine, 1)) + SubStr(tLine, 2)\nend\n"
+  }
+ },
+ "learn-text/columns": {
+  "title": "Work with text",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Column(ptText, piWidth)\n    iGap = Max(piWidth - Len(ptText), 0)\n    return ptText + Copy(\" \", iGap)\nend\n\nvRows = [[\"pen\", 12.50], [\"paper\", 7.25]]\nfor vRow in vRows\n    print Column(vRow[1], 10) + Text(vRow[2], 2)\nend\n"
+  }
+ },
+ "learn-errors/raise": {
+  "title": "Raise, catch and finish",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Withdraw(pdBalance, pdAmount)\n    if pdAmount > pdBalance\n        Raise(\"the account holds \" + String(pdBalance))\n    end\n    return pdBalance - pdAmount\nend\n\ntry\n    print Withdraw(50.00, 20.00)\n    print Withdraw(50.00, 80.00)\ncatch eRefusal\n    print \"refused: \" + eRefusal.Message()\nend\n"
+  }
+ },
+ "learn-errors/finally": {
+  "title": "Raise, catch and finish",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Count(ptPath)\n    Write(ptPath, \"one\" + nl + \"two\")\n    try\n        return Len(Str2List(Read(ptPath)))\n    finally\n        Remove(ptPath)\n    end\nend\n\nprint Count(\"notes.txt\")\nprint FExists(\"notes.txt\")\n"
+  }
+ },
+ "learn-errors/codes": {
+  "title": "Raise, catch and finish",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "for tGiven in [\"12\", \"twelve\"]\n    try\n        print 100 / Integer(tGiven)\n    catch eRefusal\n        print tGiven + \" -> \" + eRefusal.Code()\n    end\nend\n"
+  }
+ },
+ "learn-doors/doors": {
+  "title": "Declare what a program may reach",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "load \"doors.haro\"\n\nsDoors = doors.Judge('DEFINE ROOT notes AS (' +\n    'AT \"notes\", ALLOWS [read]' +\n    ') RATIONALE \"The notes this program reads\"')\n\nfor tGiven in [\"ada.txt\", \"../payroll.txt\"]\n    try\n        hNote = sDoors.Place(\"notes\", tGiven)\n        print Str2List(Read(hNote))[1]\n    catch eRefusal\n        print eRefusal.Code() + \": \" + tGiven\n    end\nend\n",
+   "notes/ada.txt": "Dear Ada, the bridge opens on Monday.\n"
+  }
+ },
+ "learn-doors/allows": {
+  "title": "Declare what a program may reach",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "load \"doors.haro\"\n\nsDoors = doors.Judge('DEFINE ROOT notes AS (' +\n    'AT \"notes\", ALLOWS [read]' +\n    ') RATIONALE \"The notes this program reads\"')\n\nhNote = sDoors.Place(\"notes\", \"ada.txt\")\ntry\n    Write(hNote, \"changed\")\ncatch eRefusal\n    print eRefusal.Message()\nend\n",
+   "notes/ada.txt": "Dear Ada, the bridge opens on Monday.\n"
+  }
+ },
+ "learn-declare-a-language/judge": {
+  "title": "Declare a language of your own",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "load \"leave.haro\"\n\nfunc Judged(ptSeats)\n    tLeave = \"DEFINE LEAVE ada AS (\" + ptSeats +\n        ') RATIONALE \"asked on Monday\"'\n    try\n        sLeave = leave.Judge(tLeave)\n        return \"accepted\"\n    catch eRefusal\n        return eRefusal.Message()\n    end\nend\n\nprint Judged(\"KIND annual, DAYS 12\")\nprint Judged(\"KIND annual, DAYS 45\")\nprint Judged(\"KIND study, DAYS 5\")\n",
+   "leave.haro": "DEFINE LANGUAGE leave AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\",\n  COURT \"leave_cases.json\",\n  EXTENSION \".leave\"\n) RATIONALE \"Who may be away, and for how long\"\n\nDEFINE MENU kinds AS (\n  WORDS [annual, sick],\n  MESSAGE \"A leave is annual or sick\",\n  CODE \"UNKNOWN_LEAVE\"\n) RATIONALE \"The two leaves the team knows\"\n\nDEFINE RANGE days AS (\n  MIN 1, MAX 30,\n  MESSAGE \"A leave lasts 1 to 30 days, not {value}\",\n  CODE \"TOO_LONG\"\n) RATIONALE \"A month is the most the team can cover\"\n\nDEFINE DECLARATION leave_of AS (\n  VERB \"LEAVE\",\n  SEATS [kind: kinds, days: days, note: text?]\n) RATIONALE \"One person's leave\"\n",
+   "leave_cases.json": "{\"cases\": []}\n"
+  }
+ },
+ "learn-agent/agent": {
+  "title": "Let an agent write, and a court judge",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "load \"leave.haro\"\n\nrecord Draft\n    tKind\n    iDays\nend\n\n# A small function plays the agent. A real one is an AI\n# model that reads the same code and the same words.\nfunc Mended(prDraft, ptCode)\n    if ptCode = \"UNKNOWN_LEAVE\"\n        return Draft(\"annual\", prDraft.iDays)\n    end\n    return prDraft\nend\n\nfunc Asked(prDraft)\n    rDraft = prDraft\n    for iTry = 1 to 2\n        tSeats = \"KIND \" + rDraft.tKind + \", DAYS \" +\n            String(rDraft.iDays)\n        tLeave = \"DEFINE LEAVE ada AS (\" + tSeats +\n            ') RATIONALE \"by the agent\"'\n        try\n            sLeave = leave.Judge(tLeave)\n            return \"accepted at try \" + String(iTry)\n        catch eRefusal\n            tWhy = eRefusal.Message()\n            rDraft = Mended(rDraft, eRefusal.Code())\n        end\n    end\n    return \"to a person: \" + tWhy\nend\n\nprint Asked(Draft(\"holiday\", 10))\nprint Asked(Draft(\"annual\", 60))\n",
+   "leave.haro": "DEFINE LANGUAGE leave AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\",\n  COURT \"leave_cases.json\",\n  EXTENSION \".leave\"\n) RATIONALE \"Who may be away, and for how long\"\n\nDEFINE MENU kinds AS (\n  WORDS [annual, sick],\n  MESSAGE \"A leave is annual or sick\",\n  CODE \"UNKNOWN_LEAVE\"\n) RATIONALE \"The two leaves the team knows\"\n\nDEFINE RANGE days AS (\n  MIN 1, MAX 30,\n  MESSAGE \"A leave lasts 1 to 30 days, not {value}\",\n  CODE \"TOO_LONG\"\n) RATIONALE \"A month is the most the team can cover\"\n\nDEFINE DECLARATION leave_of AS (\n  VERB \"LEAVE\",\n  SEATS [kind: kinds, days: days, note: text?]\n) RATIONALE \"One person's leave\"\n",
+   "leave_cases.json": "{\"cases\": []}\n"
+  }
+ },
+ "learn-csv-report/report": {
+  "title": "A sales report from a file",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Fields(ptLine)\n    vOut = []\n    tNow = \"\"\n    for tLetter in ptLine + \",\"\n        if tLetter = \",\"\n            Add(vOut, tNow)\n            tNow = \"\"\n        else\n            tNow += tLetter\n        end\n    end\n    return vOut\nend\n\nmByCity = [:]\ndAll = 0.00\nvLines = Str2List(Read(\"sales.csv\"))\nfor iLine = 2 to Len(vLines)\n    vField = Fields(vLines[iLine])\n    if Len(vField) = 3\n        dAmount = Decimal(vField[3])\n        dSoFar = mByCity[vField[1]] else 0.00\n        mByCity[vField[1]] = dSoFar + dAmount\n        dAll += dAmount\n    end\nend\n\nvRows = []\nfor tCity in Keys(mByCity)\n    Add(vRows, [tCity, mByCity[tCity] else 0.00])\nend\nfor vRow in Reverse(Sort(vRows, 2))\n    nShare = Divide(vRow[2] * 100, dAll, 1)\n    print Left(vRow[1] + Copy(\" \", 10), 10) +\n        Text(vRow[2], 2) + \"  \" + String(nShare) + \"%\"\nend\nprint Left(\"total\" + Copy(\" \", 10), 10) + Text(dAll, 2)\n",
+   "sales.csv": "city,product,amount\nNiamey,pen,12.50\nZinder,paper,7.25\nNiamey,ink,30.10\nMaradi,pen,5.00\nZinder,ink,30.10\n"
+  }
+ },
+ "learn-web-page/guests": {
+  "title": "An application in a web page",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Page(pvGuests)\n    tHtml = \"<h1>Who comes on Monday?</h1><ul>\"\n    for tGuest in pvGuests\n        tSafe = SubStr(tGuest, \"<\", \"&lt;\")\n        tHtml += \"<li>\" + tSafe + \"</li>\"\n    end\n    tHtml += \"</ul><form method='post'>\"\n    tHtml += \"<input name='who'>\"\n    tHtml += \"<button name='do' value='send'>Add</button>\"\n    tHtml += \"<button name='do' value='close'>End</button>\"\n    return tHtml + \"</form>\"\nend\n\nfunc Field(pvForm, ptName)\n    for vPair in pvForm\n        if vPair[1] = ptName return vPair[2] end\n    end\n    return \"\"\nend\n\nvGuests = []\nWebServe(8080)\nwhile true\n    vForm = WebWait(Page(vGuests))\n    if Len(vForm) = 0 or Field(vForm, \"do\") = \"close\"\n        exit\n    end\n    tWho = Field(vForm, \"who\")\n    if not IsEmpty(tWho)\n        Add(vGuests, tWho)\n        print \"added \" + tWho\n    end\nend\nWebBye(\"<h1>See you on Monday</h1>\")\nprint String(Len(vGuests)) + \" guests\"\n"
+  }
+ },
+ "learn-engine/stats": {
+  "title": "The power of Softanza's engine",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "xStatistics = LoadLib(\"stz_stats\")\nxSales = StzEngineStatsCreate([12, 15, 11, 18, 14])\nprint \"mean    \" + String(StzEngineStatsMean(xSales))\nprint \"median  \" + String(StzEngineStatsMedian(xSales))\n\nxNumbers = LoadLib(\"stz_number\")\nxBig = StzEngineBigIntFromString(\"123456789012345678901\")\nxSquare = StzEngineBigIntMul(xBig, xBig)\nprint \"square  \" + StzEngineBigIntToString(xSquare)\n"
+  }
+ },
+ "learn-engine/graph": {
+  "title": "The power of Softanza's engine",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "xGraphs = LoadLib(\"stz_graph\")\nxRoads = StzEngineGraphCreate(1)\nfor tPlace in [\"home\", \"shop\", \"port\", \"hill\"]\n    StzEngineGraphAddNode(xRoads, tPlace)\nend\nStzEngineGraphAddEdge(xRoads, \"home\", \"shop\", 1)\nStzEngineGraphAddEdge(xRoads, \"shop\", \"port\", 1)\nStzEngineGraphAddEdge(xRoads, \"home\", \"hill\", 1)\nprint StzEngineGraphShortestPath(xRoads, \"home\", \"port\")\nStzEngineGraphFree(xRoads)\n"
+  }
+ }
+}

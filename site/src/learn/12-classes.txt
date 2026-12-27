@@ -1,0 +1,84 @@
+title: Classes and objects
+part: The forms
+goal: You write a class with its attributes and methods, and a second class from the first.
+---
+## A class holds its data and its verbs {class}
+
+```haro class
+class Counter
+    tName = ""
+    iCount = 0
+
+    def Init(ptName)
+        tName = ptName
+    end
+
+    def Up(piBy = 1)
+        iCount += piBy
+        return this
+    end
+
+    def Say
+        print tName + ": " + String(iCount)
+    end
+end
+
+oVisits = new Counter("visits")
+oVisits.Up().Up(5)
+oVisits.Say()
+```
+
+`Init` receives what `new` is given. A method that answers `this` lets the next one follow on the same line.
+
+## A class from another {from}
+
+```haro from
+class Shape
+    dSide = 1.00
+
+    def Area
+        return 0.00
+    end
+
+    def Say
+        print "area " + Text(this.Area(), 2)
+    end
+end
+
+class Square from Shape
+    def Area
+        return dSide * dSide
+    end
+end
+
+oSquare = new Square
+oSquare.dSide = 2.50
+oSquare.Say()
+```
+
+`Say` was written once, in the parent, and it uses the area of the child.
+
+## An object that closes itself {using}
+
+`using` calls the object's `Close` when the block ends, on every way out, an error included.
+
+```haro using
+class Journal
+    def Note(ptLine)
+        print "noted: " + ptLine
+    end
+
+    def Close
+        print "journal closed"
+    end
+end
+
+using oJournal = new Journal
+    oJournal.Note("work begins")
+end
+```
+
+## Try it yourself {try}
+
+- Write `oVisits.iCuont = 3` and read the refusal.
+- Write a class `Circle from Shape`, with its own area.

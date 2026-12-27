@@ -1,0 +1,45 @@
+title: The power of Softanza's engine
+part: Put it to work
+goal: You call the native modules of Softanza's engine from a few lines of Haro.
+---
+## Statistics, and a number of forty digits {stats}
+
+Softanza's engine is native code, built from Rust and Zig: 96 libraries for text, numbers, data, graphs, geography, images and more. A program opens a module by its name and calls it.
+
+```page stats
+xStatistics = LoadLib("stz_stats")
+xSales = StzEngineStatsCreate([12, 15, 11, 18, 14])
+print "mean    " + String(StzEngineStatsMean(xSales))
+print "median  " + String(StzEngineStatsMedian(xSales))
+
+xNumbers = LoadLib("stz_number")
+xBig = StzEngineBigIntFromString("123456789012345678901")
+xSquare = StzEngineBigIntMul(xBig, xBig)
+print "square  " + StzEngineBigIntToString(xSquare)
+```
+
+## The shortest way through a town {graph}
+
+```page graph
+xGraphs = LoadLib("stz_graph")
+xRoads = StzEngineGraphCreate(1)
+for tPlace in ["home", "shop", "port", "hill"]
+    StzEngineGraphAddNode(xRoads, tPlace)
+end
+StzEngineGraphAddEdge(xRoads, "home", "shop", 1)
+StzEngineGraphAddEdge(xRoads, "shop", "port", 1)
+StzEngineGraphAddEdge(xRoads, "home", "hill", 1)
+print StzEngineGraphShortestPath(xRoads, "home", "port")
+StzEngineGraphFree(xRoads)
+```
+
+In a web page, forty of these modules are part of Haro itself. On a desk or a server the same call opens the module's library.
+
+## Haro asks, the engine computes {together}
+
+The program stays short and readable, and the heavy work runs as native code. [Haro and other languages](compare.html#speed) measures what that gives.
+
+## Try it yourself {try}
+
+- Add a road from `hill` to `port`, and ask again.
+- Raise 2 to a large power with the engine's long numbers.

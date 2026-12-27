@@ -1,0 +1,60 @@
+title: A command-line tool of your own
+part: Put it to work
+goal: You write a tool with arguments, a clear message and an ending that scripts can read.
+---
+## The tool {tool}
+
+This tool counts the words of a file, and refuses to guess.
+
+```file words.haro
+func Words(ptText)
+    iCount = 0
+    bInside = false
+    for tLetter in ptText
+        if IsSpace(tLetter)
+            bInside = false
+        elseif not bInside
+            bInside = true
+            iCount++
+        end
+    end
+    return iCount
+end
+
+if Len(SysArgv) != 3
+    print "usage: haro words.haro <file>"
+    Shutdown(2)
+end
+tPath = SysArgv[3]
+if not FExists(tPath)
+    print "no file named " + tPath
+    Shutdown(1)
+end
+print Words(Read(tPath))
+```
+
+```file poem.txt
+the river the bridge
+the city
+```
+
+## Use it {use}
+
+```session use
+haro words.haro poem.txt
+haro words.haro absent.txt
+echo $?
+haro words.haro
+echo $?
+```
+
+A script reads the ending: 0 when the tool did its work, 1 when the file is missing, 2 when it was called wrongly. [The command line](cli.html) shows how the same tool takes its place in a pipeline.
+
+## The same file everywhere {everywhere}
+
+`words.haro` is one text file. It runs on Windows and on Linux with the `haro` of that system, and in a web page. There is nothing to build for each.
+
+## Try it yourself {try}
+
+- Accept several files, and print one line for each.
+- Add an option `--lines`, which counts lines.

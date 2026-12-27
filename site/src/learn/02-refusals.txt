@@ -1,0 +1,46 @@
+title: A refusal is a guide
+part: The idea
+goal: You meet Haro's refusals, and learn to read one as advice: what is wrong, where, and what to write.
+---
+## A program that is wrong {wrong}
+
+This program joins a text and a number.
+
+```haro joined
+iGuests = 12
+print "guests: " + iGuests
+```
+
+Haro stops, and says three things: the line, the name of the refusal, and what to write instead. In many languages this line runs, and prints something that nobody asked for. Haro prefers a clear stop to a silent surprise.
+
+## The same program, corrected {corrected}
+
+```haro asked
+iGuests = 12
+print "guests: " + String(iGuests)
+```
+
+`String` makes a text of the number. You asked for the change, so the reader of the program sees it.
+
+## A refusal your program reads {caught}
+
+A refusal is a value. A program catches it, reads its code and its words, and goes on. An AI agent does the same with the refusals of its own programs.
+
+```haro caught
+func Total(piGuests, piTables)
+    return piGuests / piTables
+end
+
+try
+    print Total(12, 5)
+    print Total(12, 0)
+catch eRefusal
+    print "code:  " + eRefusal.Code()
+    print "words: " + eRefusal.Message()
+end
+```
+
+## Try it yourself {try}
+
+- Give `Total` a text, `Total("12", 5)`, and read the refusal: it names the parameter and its letter.
+- Divide 10 by 3. Haro refuses, because no decimal is exactly ten thirds, and it names the function to use.

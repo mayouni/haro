@@ -1,0 +1,8 @@
+func Fib(piN)
+    if piN < 2
+        return piN
+    end
+    return Fib(piN - 1) + Fib(piN - 2)
+end
+
+print Fib(32)

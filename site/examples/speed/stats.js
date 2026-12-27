@@ -1,0 +1,10 @@
+const values = [];
+for (let i = 1; i <= 1000000; i++) values.push((i * 7919) % 100003);
+const mean = values.reduce((a, b) => a + b, 0) / values.length;
+const sorted = [...values].sort((a, b) => a - b);
+const middle = sorted.length / 2;
+const median = (sorted[middle - 1] + sorted[middle]) / 2;
+const spread = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length;
+console.log(Math.trunc(mean));
+console.log(Math.trunc(median));
+console.log(Math.trunc(Math.sqrt(spread)));

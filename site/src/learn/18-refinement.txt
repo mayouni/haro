@@ -1,0 +1,36 @@
+title: Change a system by refinement
+part: Made for governed AI
+goal: You follow one proposed change through the gate: refused from an AI model, accepted from a person, and reversible.
+---
+## A change is a sentence {sentence}
+
+A refinement says which declared point changes, from what value to what value, who asks, and why. This one was composed by an AI agent, and its posture, `llm`, says so. It proposes that a service of a machine restart when it stops.
+
+<figure class="listing"><figcaption class="cap"><b>A proposal by an AI agent</b></figcaption><pre>{{code:proposal_model.rfn}}</pre></figure>
+
+## The gate answers {gate}
+
+The language of the machine says which trust each point asks for. Restarting a service asks for more than a model's.
+
+<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers</b></div><pre>{{out:refine_model}}</pre></div></figure>
+
+A person reads the proposal, agrees, and signs it. Only the author and the posture change.
+
+<figure class="listing"><div class="answer"><div class="cap"><b>The gate answers the person</b></div><pre>{{out:refine_person}}
+
+{{out:refine_person.changed}}</pre></div></figure>
+
+## The way back is written first {inverse}
+
+Before the change landed, the gate wrote its inverse, a refinement like the other. Going back is one step, with its own author and its own reason.
+
+<figure class="listing"><div class="answer"><div class="cap"><b>The inverse</b></div><pre>{{out:refine_person.inverse}}</pre></div></figure>
+
+## What it changes for a team {team}
+
+The agent proposes as often as it likes. Rules judge each proposal, and people keep two things: the rules, and the trust. [Refinement in Haro](refinement.html) explains the five stages of the gate.
+
+## Try it yourself {try}
+
+- Take a change you reviewed this week. Write it as a refinement: its target, both values, its author and its reason.
+- Decide which of your system's points an AI model may change by itself.

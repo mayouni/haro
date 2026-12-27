@@ -73,7 +73,7 @@ lede: Haro is designed first for the AI agent that writes the code, and for the 
 <p>Haro is one program, in an archive of under two megabytes. <a href="start.html">Download it</a> for Windows or Linux and put <code>haro</code> where your shell finds programs.</p>
 
 <h3>2. Give your assistant the guide</h3>
-<p>The guide is one page of plain text, {{lines:guide}} lines long: the loop above, one finished program, and the rules of the language. This site's build runs its programs on Haro, so the guide says what Haro does. It comes in the form each tool reads.</p>
+<p>The guide is one page of plain text, {{lines:guide}} lines long: the loop above, one finished program, and the rules of the language. This site's build runs its programs on Haro, so the guide says what Haro does. It comes in the form each tool reads. For the finer points, <a href="agent/REFERENCE.md">the whole reference</a> is one file more, with every built-in and every refusal.</p>
 <dl class="facts">
 <div><dt>Claude Code</dt><dd>Save <a href="agent/SKILL.md">SKILL.md</a> in your project as <code>.claude/skills/haro/SKILL.md</code>. It is a skill: Claude Code reads it by itself when a task concerns Haro, in the terminal, in the desktop application and in its extension for VS Code.</dd></div>
 <div><dt>VS Code with GitHub Copilot</dt><dd>Save <a href="agent/haro.instructions.md">haro.instructions.md</a> in your project as <code>.github/instructions/haro.instructions.md</code>. Its first lines apply it to every file whose name ends with <code>.haro</code>.</dd></div>
@@ -93,6 +93,12 @@ Invoke-WebRequest {{site}}/agent/SKILL.md `
 <h3>3. Ask for a program</h3>
 <p>Ask in your own words, as you would in any language: <q>Write a Haro program that reads the orders of the day and prints their total.</q> The assistant writes the file, checks it with <code>haro check</code>, corrects what the check names, and runs it.</p>
 
+<h3>In Claude Code, every edit is checked by itself</h3>
+<p>A hook is a command that Claude Code runs after each of its edits. This one gives the edited file to Haro. When the file holds an error, the model receives Haro's refusal at once, with the line and what to write, and corrects it. When the file is right, the hook says nothing. Save these lines as <code>.claude/settings.json</code> in your project.</p>
+<figure class="listing"><figcaption class="cap"><b>The hook</b> .claude/settings.json</figcaption>
+<pre>{{code:settings.json}}</pre></figure>
+<p>With the guide and the hook in place, a small model, Claude Haiku 4.5, was asked for a program on seven temperatures: their average, the warmest day and the days above the average. Its first file was right, and the hook stayed silent.</p>
+
 <h3>In VS Code, one key checks the file</h3>
 <p>A task of VS Code runs <code>haro check</code> on the file you have open. Save these lines as <code>.vscode/tasks.json</code> in your project. The key of the default build task, Ctrl+Shift+B, then checks the open file and shows the report in VS Code's terminal.</p>
 <figure class="listing"><figcaption class="cap"><b>The task</b> .vscode/tasks.json</figcaption>
@@ -102,7 +108,7 @@ Invoke-WebRequest {{site}}/agent/SKILL.md `
 <section id="measured"><div class="wrap prose">
 <span class="kicker">Measured</span>
 <h2>Claude Code, the guide, and an empty folder</h2>
-<p>On 27 December 2026 the guide went, as a skill, into an empty folder, with Haro {{version}} beside it. Claude Code received one request, in a programmer's words:</p>
+<p>On 27 December 2026 the guide went, as a skill, into an empty folder, with Haro 0.94 beside it. Claude Code received one request, in a programmer's words:</p>
 <blockquote class="quote"><p>Write a Haro program in invoices.haro. It holds five invoices: each has a client, an amount of money, and whether it is paid. It prints the total of the unpaid invoices, the client who owes the most, and for each invoice its share of the whole total as a percentage with one decimal place. Check it and run it, and show me what it prints.</p></blockquote>
 <p>Claude Code read the skill by itself and wrote the file. Its first <code>haro check</code> counted 0 errors, and the program ran. The session took seven turns and 51 seconds. This is the file as Claude Code wrote it, and what Haro answers.</p>
 <figure class="listing"><figcaption class="cap"><b>Written by Claude Code</b> invoices.haro</figcaption>

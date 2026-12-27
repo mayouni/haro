@@ -1,0 +1,52 @@
+title: Vectors and maps
+part: The forms
+goal: You hold rows of values and values under names, and combine the two to count and group.
+---
+## A vector is a row {vectors}
+
+```haro vectors
+vNames = ["lin", "ada"]
+Add(vNames, "eve")
+print Len(vNames)
+print vNames[1]
+print Sort(vNames)
+print Find(vNames, "eve")
+```
+
+Its first place is 1. `Sort` answers a sorted copy and leaves the vector as it was.
+
+## A map holds values under names {maps}
+
+```haro maps
+mAges = ["ada": 36, "lin": 41]
+mAges["eve"] = 29
+for tName in Keys(mAges)
+    print tName + " " + String(mAges[tName] else 0)
+end
+```
+
+## Count with a map {count}
+
+One pass over the words, and one entry for each: this is the shape of most reports.
+
+```haro count
+tText = "the river the bridge the city"
+mCounts = [:]
+tWord = ""
+for tLetter in tText + " "
+    if tLetter = " "
+        mCounts[tWord] = (mCounts[tWord] else 0) + 1
+        tWord = ""
+    else
+        tWord += tLetter
+    end
+end
+for tFound in Keys(mCounts)
+    print tFound + ": " + String(mCounts[tFound] else 0)
+end
+```
+
+## Try it yourself {try}
+
+- Print the counts from the most frequent word to the rarest: `Sort(vRows, 2)` sorts rows by their second column.
+- Keep the ages above 35 in a new map.

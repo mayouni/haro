@@ -1,0 +1,52 @@
+title: Numbers that add up
+part: An opinionated design
+goal: You use exact decimals for money, round when you choose to, and know when a float is the right tool.
+---
+## A price is exact {exact}
+
+```haro exact
+print 0.1 + 0.2
+print 19.99 * 3
+print 7 / 2
+```
+
+A number with a point is an exact decimal: what you write is what is held. The computer's usual numbers, called floats, hold `0.1` as a near value, and small differences add up in a long column.
+
+## You choose the rounding {rounding}
+
+Ten shared among three has no exact answer. Haro asks you for the number of places.
+
+```haro rounding
+dBill = 100.00
+dEach = Divide(dBill, 3, 2)
+print "each pays  " + String(dEach)
+print "left over  " + String(dBill - dEach * 3)
+print "written    " + Text(1234.5, 2)
+```
+
+The cent that is left over is visible, so a program can give it to someone.
+
+## Large integers {large}
+
+An integer is exact to 64 bits, which is more than nine billion billions. A sum past that is refused by name, and never wraps into a wrong number.
+
+```haro large
+iMany = 9000000000000000000
+print iMany + 1
+print iMany + iMany
+```
+
+## A float, for measures {floats}
+
+For physics, statistics and graphics, a float is the right tool. It ends with `f`, and it stays apart from the other numbers.
+
+```haro floats
+fAngle = 0.5f
+print Sin(fAngle)
+print Near(0.1f + 0.2f, 0.3f, 0.0001f)
+```
+
+## Try it yourself {try}
+
+- Share 100.00 among seven and add the parts up.
+- Add `1` to `fAngle` and read what Haro proposes.
