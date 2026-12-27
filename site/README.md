@@ -118,6 +118,13 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   jars, its boatman and his pole. Where it is small (a browser's tab, the workbench's bar) it is the sun, the river and
   two ripples, as the image draws its smallest size. `tools/draw_river.py` draws both, `mark.svg` and `mark-small.svg`.
   In the header the name stands beside the mark in a heavy weight, and under the name the words "The Softanza language".
+- **The mark in one colour**: "Use this version of the logo also, when required, in black and white versions, especially
+  when bachground does not fit with the coloured version" (with the one-colour drawing of his image). The coloured mark
+  is the rule. Where a ground takes its colours away, the mark is one colour: white on a dark or a coloured ground, black
+  on a light one. Each is a disc of one colour with the sun, the horizon, the pirogue's underside, the ripples, the pole
+  and the boatman cut out of it, so the ground shows through. `tools/draw_river.py` writes `mark-black.svg`,
+  `mark-white.svg` and their small forms, `mark-small-black.svg` and `mark-small-white.svg`. On this site the white
+  small mark stands in the workbench's bar, which is dark teal, as the river in the coloured mark is.
 
 ## The identity
 

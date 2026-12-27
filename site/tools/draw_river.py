@@ -5,7 +5,8 @@ across the Niger River at Niamey. The picture is drawn here, shape by shape, in 
 AYOUNI book covers: a thick dark outline around patches of flat colour. Nothing is traced or
 taken from another picture, so the file it writes is this project's own.
 
-    python -I site/tools/draw_river.py            writes site/assets/img/river.svg, mark.svg and mark-small.svg
+    python -I site/tools/draw_river.py            writes site/assets/img/river.svg and the mark: mark.svg, mark-small.svg,
+                                                  and each in one colour, -black and -white
 
 The same seed gives the same file, byte for byte.
 """
@@ -375,11 +376,51 @@ def mark_small_svg():
             + _mark_river(34.2, ((41.2, 2.9, -4), (49.6, 3.1, -11)), False, 24.0, 49.6) + "</svg>\n")
 
 
+def mark_mono_svg(colour, small=False):
+    # The mark in one colour, for a ground where its colours do not read (the Principal, 2026-12-27: "Use this version of
+    # the logo also, when required, in black and white versions, especially when bachground does not fit with the coloured
+    # version", with the one-colour drawing of his image). A disc of one colour, and cut out of it, so the ground shows
+    # through: the low sun, the line of the horizon, the pirogue's underside, the ripples, the pole, and a line around the
+    # boatman. Small, it keeps the sun, the horizon and two ripples.
+    def cut(d, w):
+        return '<path d="%s" stroke="#000" stroke-width="%s" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' % (d, w)
+
+    def ripple(y, start):
+        return "M%s %sq7-2.2 14 0" % (start, y) + "t14 0" * 5
+    robe = "M45.2 39.4L45.6 27.6Q45.6 23.1 48.3 22.9Q50.9 23.1 50.8 28.6L50.4 39.4Z"
+    mask = '<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/>\n'
+    if small:
+        mask += '<path d="M21.5 32a10.5 10.5 0 0 1 21 0z"/><path d="M0 32h64v2.5h-64z"/>'
+        mask += cut(ripple(41.4, -4), 3) + cut(ripple(49.8, -11), 3.2)
+    else:
+        # the sun, the horizon's line from rim to rim, and the thin air between that line and the pirogue's side, which
+        # in one colour stands higher than in the coloured mark: the pirogue is one dark shape under the line
+        mask += '<path d="M22.8 32a9.2 9.2 0 0 1 18.4 0z"/><path d="M0 32h64v2.4h-64z"/><path d="M8.5 32.5H59.6V33.4Q44 35.3 32 35.3Q20 35.3 8.5 33.4Z"/>\n'
+        # the boatman and the foot of his pole stay, so they stand dark in that air
+        mask += '<path d="%s" fill="#fff"/><path d="M43.3 31.4L42.5 35.6" stroke="#fff" stroke-width="1.75"/>\n' % robe
+        # the ripple under the pirogue, from one tip to the other, which draws its underside; and two more
+        mask += cut("M7.4 34.6C10 38.8 15 41.6 21 43C26 44 30 43.2 35 43.8C40 44.4 44 43.2 49 41.9C54.6 40.5 58.8 38.2 60.6 34.6", 2.3)
+        mask += cut(ripple(48.2, -9), 2.5) + cut(ripple(54.6, -2), 2.7) + "\n"
+        # above the horizon the boatman and the pole are drawn by a clear line, as the sky around them is the mark's one colour
+        mask += cut("M45.55 31.6L45.6 27.6Q45.6 23.1 48.3 22.9Q50.9 23.1 50.8 28.6L50.7 31.6", 1.05)
+        mask += '<circle cx="48.4" cy="19.2" r="2.2" stroke="#000" stroke-width="1.05" fill="none"/>'
+        mask += cut("M49 7.2L43.35 31.2", 1.35)
+    mask += "\n</mask>\n"
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">\n' + mask
+            + '<circle cx="32" cy="32" r="30" fill="%s" mask="url(#cut)"/>\n</svg>\n' % colour)
+
+
+MARK_BLACK, MARK_WHITE = MARK_NAVY, "#f6ecd6"    # "black" is the mark's own ink; "white" is the site's pale ground colour
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     img = os.path.join(here, "..", "assets", "img")
     os.makedirs(img, exist_ok=True)
-    for name, text in (("river.svg", river_svg()), ("mark.svg", mark_svg()), ("mark-small.svg", mark_small_svg())):
+    marks = (("mark.svg", mark_svg()), ("mark-small.svg", mark_small_svg()),
+             ("mark-black.svg", mark_mono_svg(MARK_BLACK)), ("mark-white.svg", mark_mono_svg(MARK_WHITE)),
+             ("mark-small-black.svg", mark_mono_svg(MARK_BLACK, True)), ("mark-small-white.svg", mark_mono_svg(MARK_WHITE, True)))
+    for name, text in (("river.svg", river_svg()),) + marks:
         with open(os.path.join(img, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         print("wrote", name, len(text), "bytes")

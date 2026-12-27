@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">
+<mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/>
+<path d="M21.5 32a10.5 10.5 0 0 1 21 0z"/><path d="M0 32h64v2.5h-64z"/><path d="M-4 41.4q7-2.2 14 0t14 0t14 0t14 0t14 0t14 0" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M-11 49.8q7-2.2 14 0t14 0t14 0t14 0t14 0t14 0" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</mask>
+<circle cx="32" cy="32" r="30" fill="#0c2028" mask="url(#cut)"/>
+</svg>
