@@ -85,3 +85,7 @@ reported a finished program. Of the 40 calls measured on the run, the checker kn
 older rules accepts; they hold `exit` outside a loop now, an error however the file is read, so the plant that checks any file fails
 H05, H06 and H07. H02, H03, H10 and H19 to H23 asked for the first form's ending with 2; they ask for the JSON answer. H26 and H27
 are new with it.
+
+**Two faults of the instruments, found by the plants** (14 of 20 caught at their first run). The court could not print a failure whose
+text holds a character outside its pipe's code page: it stopped at H26, and six plants read as missed. It writes UTF-8 now. H09's
+declaration was one part long, and `haro check` counts no error in that; it holds two parts now, as H08's does.

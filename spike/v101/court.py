@@ -25,6 +25,8 @@ PLANT = '--plant' in sys.argv
 VM = os.path.abspath(sys.argv[sys.argv.index('--vm') + 1]) if '--vm' in sys.argv else None
 TAG = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else 'vm'
 sys.argv = [sys.argv[0]]
+# a failure is printed with the text it is about, whatever the characters: a pipe's own code page stopped the court at H26
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 import paths
 
 WORK = os.path.join(ROOT, 'runtime', 'v101', 'court')
