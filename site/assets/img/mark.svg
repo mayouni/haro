@@ -1,7 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">
-<rect x="3" y="3" width="58" height="58" rx="14" fill="#b4491a"/>
-<path d="M3 32q4.8333-7.6 9.6667 0t9.6667 0t9.6667 0t9.6667 0t9.6667 0t9.6667 0V47a14 14 0 0 1-14 14H17a14 14 0 0 1-14-14z" fill="#0e5a6b"/>
-<path d="M3 32q4.8333-7.6 9.6667 0t9.6667 0t9.6667 0t9.6667 0t9.6667 0t9.6667 0" stroke="#f0c766" stroke-width="4" fill="none"/>
-<path d="M10 13.5H27.5V16.9H25.9Q23.5 16.9 23.5 19.4V44.6Q23.5 47.1 25.9 47.1H27.5V50.5H10V47.1H11.6Q14 47.1 14 44.6V19.4Q14 16.9 11.6 16.9H10ZM36.5 13.5H54V16.9H52.4Q50 16.9 50 19.4V44.6Q50 47.1 52.4 47.1H54V50.5H36.5V47.1H38.1Q40.5 47.1 40.5 44.6V19.4Q40.5 16.9 38.1 16.9H36.5Z" fill="#f6ecd6"/>
-<rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="#17140f" stroke-width="3"/>
+<path d="M2 32a30 30 0 0 1 60 0z" fill="#d45837"/>
+<path d="M9.399999999999999 32a22.6 22.6 0 0 1 45.2 0z" fill="#e68035"/>
+<path d="M16.5 32a15.5 15.5 0 0 1 31.0 0z" fill="#eca337"/>
+<circle cx="32" cy="32" r="8.6" fill="#f8e9c8"/>
+<mask id="river" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><path d="M-3 39.6q7-2.2 14 0t14 0t14 0t14 0t14 0t14 0" stroke="#000" stroke-width="1.7" fill="none"/><path d="M-9 47.6q7-2.2 14 0t14 0t14 0t14 0t14 0t14 0" stroke="#000" stroke-width="2.2" fill="none"/><path d="M-2 54.2q7-2.2 14 0t14 0t14 0t14 0t14 0t14 0" stroke="#000" stroke-width="2.4" fill="none"/><path d="M8.5 33.9Q14.5 37.6 22 38.6H46Q53.5 37.6 59.6 33.9Z" stroke="#000" stroke-width=".8"/></mask>
+<g mask="url(#river)"><path d="M2.06 33.9H61.94A30 30 0 0 1 2.06 33.9z" fill="#12414d"/><path d="M2.06 33.9H61.94A30 30 0 0 1 61.02 39.6H2.98A30 30 0 0 1 2.06 33.9z" fill="#2c7386"/><path d="M8.18 39.6H55.82A25.0 25.0 0 0 1 45.25 53.2H18.75A25.0 25.0 0 0 1 8.18 39.6z" fill="#2c7386"/></g>
+<g fill="#0c2028">
+<path d="M8.5 33.9Q14.5 37.6 22 38.6H46Q53.5 37.6 59.6 33.9C58.2 38.6 54.2 41.2 49 42.5C44 43.8 40 45 35 44.4C30 43.8 26 44.6 21 43.6C15 42.3 10.6 39.4 8.5 33.9Z"/>
+<circle cx="24.35" cy="35.2" r="3.25"/><rect x="21.70" y="29.75" width="5.3" height="1.15" rx=".45"/><rect x="23.05" y="30.65" width="2.6" height="2.20"/><circle cx="31.7" cy="35.85" r="2.75"/><rect x="29.50" y="31.5" width="4.4" height="1.15" rx=".45"/><rect x="30.60" y="32.4" width="2.2" height="1.60"/>
+<circle cx="48.4" cy="19.2" r="2.2"/><path d="M45.2 38.8L45.6 27.6Q45.6 23.1 48.3 22.9Q50.9 23.1 50.8 28.6L50.4 38.8Z"/>
+</g>
+<path d="M47.2 24.4L45 27.2" stroke="#0c2028" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M49 7.2L41.6 38.6" stroke="#0c2028" stroke-width="1.75" stroke-linecap="round"/>
 </svg>

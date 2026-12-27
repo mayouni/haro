@@ -5,7 +5,7 @@ across the Niger River at Niamey. The picture is drawn here, shape by shape, in 
 AYOUNI book covers: a thick dark outline around patches of flat colour. Nothing is traced or
 taken from another picture, so the file it writes is this project's own.
 
-    python -I site/tools/draw_river.py            writes site/assets/img/river.svg and mark.svg
+    python -I site/tools/draw_river.py            writes site/assets/img/river.svg, mark.svg and mark-small.svg
 
 The same seed gives the same file, byte for byte.
 """
@@ -311,38 +311,75 @@ def river_svg():
     return "\n".join(out) + "\n"
 
 
+# The mark. The Principal chose it on 2026-12-27 ("A better option from Gemini AI"): an image that joins two of the three this
+# desk had put to him, the pirogue and the sun with its image on the river. It is redrawn here as a drawing a browser keeps
+# sharp at every size: a disc; above, the low sun in three rings; below, the river, lighter in its middle where the sun's
+# image lies, and cut by three ripples; and on the river the pirogue, its two jars, its boatman and his pole. The ripples
+# and the air above the pirogue's side are clear, so the page shows through them. Its colours are the image's.
+MARK_WARM = ("#d45837", "#e68035", "#eca337")   # the sun's rings, from the rim inward
+MARK_SUN = "#f8e9c8"
+MARK_NAVY = "#0c2028"                            # the pirogue, the jars, the boatman, the pole
+MARK_DEEP, MARK_SEA = "#12414d", "#2c7386"       # the river: its rim and its middle
+MARK_TOP = "M8.5 33.9Q14.5 37.6 22 38.6H46Q53.5 37.6 59.6 33.9"   # the pirogue's side, from one tip to the other
+
+
+def _mark_chord(y):
+    return math.sqrt(900 - (y - 32) ** 2)
+
+
+def _mark_sun():
+    rings = "".join('<path d="M%s 32a%s %s 0 0 1 %s 0z" fill="%s"/>\n' % (32 - r, r, r, 2 * r, c)
+                    for r, c in zip((30, 22.6, 15.5), MARK_WARM))
+    return rings + '<circle cx="32" cy="32" r="8.6" fill="%s"/>\n' % MARK_SUN
+
+
+def _mark_river(top, cuts, boat, mid, low):
+    def ripple(y, start):
+        return "M%s %sq7-2.2 14 0" % (start, y) + "t14 0" * 5
+    x, y1 = _mark_chord(top), cuts[0][0]
+    x1 = _mark_chord(y1)
+    xm, xl = math.sqrt(mid * mid - (y1 - 32) ** 2), math.sqrt(max(mid * mid - (low - 32) ** 2, 0))
+    mask = '<mask id="river" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/>'
+    mask += "".join('<path d="%s" stroke="#000" stroke-width="%s" fill="none"/>' % (ripple(y, start), w) for y, w, start in cuts)
+    if boat:
+        mask += '<path d="%sZ" stroke="#000" stroke-width=".8"/>' % MARK_TOP
+    mask += "</mask>\n"
+    body = '<path d="M%.2f %sH%.2fA30 30 0 0 1 %.2f %sz" fill="%s"/>' % (32 - x, top, 32 + x, 32 - x, top, MARK_DEEP)
+    body += '<path d="M%.2f %sH%.2fA30 30 0 0 1 %.2f %sH%.2fA30 30 0 0 1 %.2f %sz" fill="%s"/>' % (
+        32 - x, top, 32 + x, 32 + x1, y1, 32 - x1, 32 - x, top, MARK_SEA)
+    body += '<path d="M%.2f %sH%.2fA%s %s 0 0 1 %.2f %sH%.2fA%s %s 0 0 1 %.2f %sz" fill="%s"/>' % (
+        32 - xm, y1, 32 + xm, mid, mid, 32 + xl, low, 32 - xl, mid, mid, 32 - xm, y1, MARK_SEA)
+    return mask + '<g mask="url(#river)">%s</g>\n' % body
+
+
+def _mark_jar(cx, cy, r, rim, rim_w, neck_w):
+    return ('<circle cx="%s" cy="%s" r="%s"/><rect x="%.2f" y="%s" width="%s" height="1.15" rx=".45"/>'
+            '<rect x="%.2f" y="%s" width="%s" height="%.2f"/>' % (cx, cy, r, cx - rim_w / 2, rim, rim_w, cx - neck_w / 2, rim + .9, neck_w, cy - r - rim))
+
+
 def mark_svg():
-    # The mark: the letter H stands in the river at low sun. The tile holds the picture's two halves, its sky above and its
-    # water below; the line where they meet is a wave of the river, and it is the bar of the letter. The letter is a book
-    # letter, with slabs at its feet, as the name beside it is set in a book face. The Principal, 2026-12-27: "Make a better
-    # more representative yet identical logo as the one we have", then, of a second drawing, "the logo is not nice, think
-    # differently". The first mark's tile, its outline, its cream letter and its gold wave are kept.
-    # The wave is six half waves from one edge of the tile to the other, so it is level at both edges and at the middle.
-    # No part is clipped: the water's shape follows the tile's own corners.
-    half = 58 / 6
-    wave = "M3 32q%.4f-7.6 %.4f 0" % (half / 2, half) + ("t%.4f 0" % half) * 5
-    letter = (
-        "M10 13.5H27.5V16.9H25.9Q23.5 16.9 23.5 19.4V44.6Q23.5 47.1 25.9 47.1H27.5V50.5H10V47.1H11.6Q14 47.1 14 44.6V19.4"
-        "Q14 16.9 11.6 16.9H10Z"
-        "M36.5 13.5H54V16.9H52.4Q50 16.9 50 19.4V44.6Q50 47.1 52.4 47.1H54V50.5H36.5V47.1H38.1Q40.5 47.1 40.5 44.6V19.4"
-        "Q40.5 16.9 38.1 16.9H36.5Z"
-    )
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">\n'
-        '<rect x="3" y="3" width="58" height="58" rx="14" fill="#b4491a"/>\n'
-        '<path d="' + wave + 'V47a14 14 0 0 1-14 14H17a14 14 0 0 1-14-14z" fill="#0e5a6b"/>\n'
-        '<path d="' + wave + '" stroke="#f0c766" stroke-width="4" fill="none"/>\n'
-        '<path d="' + letter + '" fill="#f6ecd6"/>\n'
-        '<rect x="3" y="3" width="58" height="58" rx="14" fill="none" stroke="#17140f" stroke-width="3"/>\n'
-        '</svg>\n'
-    )
+    hull = MARK_TOP + "C58.2 38.6 54.2 41.2 49 42.5C44 43.8 40 45 35 44.4C30 43.8 26 44.6 21 43.6C15 42.3 10.6 39.4 8.5 33.9Z"
+    boat = '<g fill="%s">\n<path d="%s"/>\n' % (MARK_NAVY, hull)
+    boat += _mark_jar(24.35, 35.2, 3.25, 29.75, 5.3, 2.6) + _mark_jar(31.7, 35.85, 2.75, 31.5, 4.4, 2.2) + "\n"
+    boat += '<circle cx="48.4" cy="19.2" r="2.2"/><path d="M45.2 38.8L45.6 27.6Q45.6 23.1 48.3 22.9Q50.9 23.1 50.8 28.6L50.4 38.8Z"/>\n</g>\n'
+    boat += '<path d="M47.2 24.4L45 27.2" stroke="%s" stroke-width="2.2" stroke-linecap="round"/>\n' % MARK_NAVY
+    boat += '<path d="M49 7.2L41.6 38.6" stroke="%s" stroke-width="1.75" stroke-linecap="round"/>\n' % MARK_NAVY
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">\n' + _mark_sun()
+            + _mark_river(33.9, ((39.6, 1.7, -3), (47.6, 2.2, -9), (54.2, 2.4, -2)), True, 25.0, 53.2) + boat + "</svg>\n")
+
+
+def mark_small_svg():
+    # the mark where it is small, a browser's tab and the workbench's bar: the sun, the river and two ripples, as the
+    # image itself draws its smallest size
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">\n' + _mark_sun()
+            + _mark_river(34.2, ((41.2, 2.9, -4), (49.6, 3.1, -11)), False, 24.0, 49.6) + "</svg>\n")
 
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     img = os.path.join(here, "..", "assets", "img")
     os.makedirs(img, exist_ok=True)
-    for name, text in (("river.svg", river_svg()), ("mark.svg", mark_svg())):
+    for name, text in (("river.svg", river_svg()), ("mark.svg", mark_svg()), ("mark-small.svg", mark_small_svg())):
         with open(os.path.join(img, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         print("wrote", name, len(text), "bytes")

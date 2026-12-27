@@ -377,7 +377,7 @@ def layout(meta, body, year):
 <meta property="og:title" content="%(title)s">
 <meta property="og:description" content="%(description)s">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/mark-small.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/Fraunces-normal-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/haro.css">
 %(radar)s
@@ -386,7 +386,7 @@ def layout(meta, body, year):
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>The Softanza language</span></a>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="46" height="46"><b>Haro</b><span>The Softanza language</span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav class="nav" id="nav" aria-label="The pages of this site">%(nav)s</nav>
 </div></header>
@@ -397,7 +397,7 @@ def layout(meta, body, year):
 <footer class="foot"><div class="wrap">
 <div class="foot-cols">
 <div>
-<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b></a>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="46" height="46"><b>Haro</b></a>
 <p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
 <p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
 </div>

@@ -110,11 +110,14 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   functions in its full library; a page holds Softanza's core, which has `Max` and `Min`, so the example carries the two as
   small functions of its own, in plain Haro, after the drawing. The example of Softanza's engine stays the place that
   shows the engine's names.
-- **The mark**: "Make a better more representative yet identical logo as the one we have"; then, of a second drawing
-  (a ripple for the bar and a half sun on it), "the logo is not nice, think differently". The mark is now the letter H
-  standing in the river at low sun: the tile holds the picture's sky above and its water below, the wave where they meet
-  is the bar of the letter, and the letter is a book letter, as the name beside it is set in a book face. The tile, its
-  outline, the cream letter and the gold wave are the first mark's. `tools/draw_river.py` draws it.
+- **The mark**: four words of the Principal, 2026-12-27. "Make a better more representative yet identical logo as the one
+  we have"; of a second drawing, "the logo is not nice, think differently"; of a third, "the logo is not convaincing! go in
+  complete other directions ang give me 3 to choose from"; and, with an image he had made with Gemini from two of those
+  three, "A better option from Gemini AI". The mark is that image, redrawn so a browser keeps it sharp at every size: a
+  disc; above, the low sun in three rings; below, the river, cut by three ripples; and on the river the pirogue, its two
+  jars, its boatman and his pole. Where it is small (a browser's tab, the workbench's bar) it is the sun, the river and
+  two ripples, as the image draws its smallest size. `tools/draw_river.py` draws both, `mark.svg` and `mark-small.svg`.
+  In the header the name stands beside the mark in a heavy weight, and under the name the words "The Softanza language".
 
 ## The identity
 
