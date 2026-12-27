@@ -1,6 +1,6 @@
 // Haro's workbench: a program written in the page, run by haro.wasm in the page (haro-app.js). The program and its answers
 // stay in the browser.
-import { HaroApp, haroOnce } from './haro-app.js';
+import { HaroApp } from './haro-app.js';
 
 const BASE = new URL('.', import.meta.url).href;
 const KEEP = 'haro-workbench-2';
@@ -17,6 +17,10 @@ const state = $('bench-state');
 const where = $('bench-where');
 const note = $('bench-note');
 const about = $('bench-about');
+const aboutToggle = $('bench-about-toggle');
+const runButton = $('bench-run');
+const runWord = $('bench-run-word');
+const checkButton = $('bench-check');
 const maxButton = $('bench-max');
 const codeToggle = $('bench-code-toggle');
 const outToggle = $('bench-out-toggle');
@@ -106,6 +110,16 @@ function seconds() {
   return (s < 10 ? s.toFixed(2) : s.toFixed(1)) + ' s';
 }
 
+/// One button runs the program and, while it runs or waits for its visitor, ends it.
+let busy = false;
+function setBusy(on) {
+  busy = on;
+  runButton.classList.toggle('busy', on);
+  runWord.textContent = on ? 'Stop' : 'Run';
+  runButton.title = on ? 'End the program where it stands' : 'Run the program (Ctrl + Enter)';
+  checkButton.disabled = on;
+}
+
 function clock(on) {
   if (on && since === null) since = performance.now();
   if (!on && since !== null) { worked += performance.now() - since; since = null; }
@@ -119,10 +133,11 @@ const app = new HaroApp($('bench-out'), {
     if (text === 'running') { clock(true); state.textContent = asked === 'check' ? 'Checking…' : 'Running…'; }
     else if (text === 'waits for a page') { clock(false); state.textContent = 'Waiting for you, in the page above the output'; }
     else if (text === 'waits for a line') { clock(false); state.textContent = 'Waiting for a line, in the field under the output'; }
-    else if (text === 'stopped') { clock(false); state.textContent = 'Stopped'; }
+    else if (text === 'stopped') { clock(false); setBusy(false); state.textContent = 'Stopped'; }
   },
   onExit: (exit, left) => {
     clock(false);
+    setBusy(false);
     if (exit === null) state.textContent = 'Haro could not be started: see the output';
     else if (asked === 'check') state.textContent = exit === 0 ? `Checked in ${seconds()}: nothing a run would refuse` : `Checked in ${seconds()}: the report names what a run would refuse`;
     else state.textContent = exit === 0 ? `Executed in ${seconds()}` : `Stopped by a refusal after ${seconds()}: see the output`;
@@ -198,6 +213,7 @@ async function run(kind) {
   marked = new Set();
   repaint();
   showPane('out', true);
+  setBusy(true);
   app.run(await allFiles(), kind === 'check' ? ['check', work.main] : [work.main]);
 }
 
@@ -252,9 +268,12 @@ split.addEventListener('keydown', (ev) => {
   ev.preventDefault();
 });
 
-$('bench-run').addEventListener('click', () => run('run'));
-$('bench-check').addEventListener('click', () => run('check'));
-$('bench-stop').addEventListener('click', () => app.stop());
+runButton.addEventListener('click', () => { if (busy) app.stop(); else run('run'); });
+checkButton.addEventListener('click', () => { if (!busy) run('check'); });
+aboutToggle.addEventListener('click', () => {
+  about.hidden = !about.hidden;
+  aboutToggle.setAttribute('aria-expanded', about.hidden ? 'false' : 'true');
+});
 codeToggle.addEventListener('click', () => showPane('code', bench.classList.contains('no-code')));
 outToggle.addEventListener('click', () => showPane('out', bench.classList.contains('no-out')));
 maxButton.addEventListener('click', () => maximise(!bench.classList.contains('max')));
@@ -263,45 +282,6 @@ $('bench-close').addEventListener('click', () => maximise(false));
 addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && bench.classList.contains('max')) maximise(false);
 });
-$('bench-format').addEventListener('click', async () => {
-  if (!work.current.endsWith('.haro')) return;
-  state.textContent = 'Formatting…';
-  const got = await haroOnce({ base: BASE, files: await allFiles(), args: ['fmt', work.current] });
-  if (got.code === 0 && got.out) { code.value = got.out; keep(); repaint(); state.textContent = 'Formatted'; } else {
-    app.clear();
-    app.print(got.out || 'haro fmt gave no text\n', 'haro-err');
-    state.textContent = 'Left as it is: see the output';
-  }
-});
-$('bench-save').addEventListener('click', async () => {
-  const files = await allFiles();
-  const title = work.main.replace(/\.haro$/, '');
-  const page = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
-<style>body{font:18px/1.5 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px}</style>
-</head>
-<body>
-<div id="app"></div>
-<script type="module">
-// A Haro program as a web page. Haro itself is loaded from ${BASE}
-import { HaroApp } from ${JSON.stringify(BASE + 'haro-app.js')};
-const files = ${JSON.stringify(files).replace(/<\/script/gi, '<\\/script')};
-new HaroApp(document.getElementById('app')).run(files, [${JSON.stringify(work.main)}]);
-<\/script>
-</body>
-</html>
-`;
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
-  link.download = title + '.html';
-  link.click();
-  URL.revokeObjectURL(link.href);
-});
-
 select.addEventListener('change', () => {
   const example = examples.find((e) => e.name === select.value);
   if (example) open(example);
@@ -317,7 +297,7 @@ code.addEventListener('keydown', (ev) => {
     repaint();
   } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
     ev.preventDefault();
-    run('run');
+    if (!busy) run('run');
   }
 });
 // the editor's box changes when a pane is hidden, the bar is dragged, the corner is pulled or the window changes

@@ -243,27 +243,42 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 @media (max-width:800px){.foot-cols{grid-template-columns:1fr}}
 /* the workbench: a bar, the program on the left, what Haro answers on the right, and a line that says what happened */
 .bench{margin-top:28px;border:2px solid var(--outline);border-radius:14px;overflow:hidden;background:var(--panel);font-family:"IBM Plex Sans",sans-serif}
-.bench-bar{position:relative;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 136px 10px 14px;background:var(--deep);color:var(--moon);font-size:var(--label)}
+.bench-bar{position:relative;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:10px 140px 10px 14px;background:var(--deep);color:var(--moon);font-size:var(--label)}
+/* what goes together stands together: the example and its description, then what is done with the program */
+.bench-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bench-group+.bench-group{padding-left:14px;border-left:1px solid rgba(246,236,214,.35)}
+/* on a narrower bar the word Example leaves the screen and stays for a screen reader: the list speaks for itself */
+@media (max-width:1240px){.bench-pick{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 .bench-brand{display:inline-flex;align-items:center;gap:8px;padding-right:12px;margin-right:2px;border-right:1px solid rgba(246,236,214,.35);font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:650;letter-spacing:.14em;color:#f6ecd6}
 .bench-brand img{width:24px;height:24px}
 .bench-pick{font-family:"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
-.bench-bar select{font:inherit;font-size:var(--label);padding:7px 10px;border:1px solid rgba(246,236,214,.5);border-radius:8px;background:#0f2b33;color:#f6ecd6;max-width:100%;min-width:0;flex:0 1 330px}
-.bench-acts{display:flex;flex-wrap:wrap;gap:6px}
-.bench-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:var(--label);font-weight:600;padding:7px 13px;border:1px solid rgba(246,236,214,.5);border-radius:8px;background:transparent;color:#f6ecd6;cursor:pointer}
+.bench-bar select{font:inherit;font-size:var(--label);height:38px;padding:0 10px;border:1px solid rgba(246,236,214,.5);border-radius:8px;background:#0f2b33;color:#f6ecd6;max-width:100%;min-width:0;flex:0 1 290px}
+/* every button of the bar is one height; the one that runs the program is the largest and the only one filled */
+.bench-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;font:inherit;font-size:var(--label);font-weight:600;padding:0 14px;border:1px solid rgba(246,236,214,.5);border-radius:8px;background:transparent;color:#f6ecd6;cursor:pointer;white-space:nowrap}
 .bench-btn:hover,.bench-icon:hover{background:rgba(246,236,214,.14)}
-.bench-btn.run{background:#e0a12e;border-color:#e0a12e;color:#17140f}
+.bench-btn[aria-expanded="true"]{background:#f6ecd6;border-color:#f6ecd6;color:#0a3f4c}
+.bench-btn:disabled{opacity:.45;cursor:default}
+.bench-btn.run{min-width:104px;padding:0 20px;background:#e0a12e;border-color:#e0a12e;color:#17140f;font-size:var(--small)}
 .bench-btn.run:hover{background:#f0b548}
+.bench-btn.run .i-stop{display:none}
+/* while a program runs or waits, the same button ends it */
+.bench-btn.run.busy{background:#c2512a;border-color:#c2512a;color:#fff}
+.bench-btn.run.busy:hover{background:#d2613a}
+.bench-btn.run.busy .i-run{display:none}
+.bench-btn.run.busy .i-stop{display:inline}
 /* the three icons stay at the top right, whatever the bar's width */
 .bench-view{position:absolute;top:10px;right:12px;display:flex;gap:4px}
-.bench-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#f6ecd6;cursor:pointer}
+.bench-icon{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#f6ecd6;cursor:pointer}
 .bench-icon[aria-pressed="true"]{border-color:rgba(246,236,214,.5)}
 /* in the page the last icon opens the large panel; in the panel a cross stands there and closes it */
 #bench-close{display:none}
 .bench.max #bench-close{display:inline-flex;border-color:rgba(246,236,214,.5)}
 .bench.max #bench-max{display:none}
-.bench-btn:focus-visible,.bench-icon:focus-visible,.bench-bar select:focus-visible,.bench-split:focus-visible,#bench-code:focus-visible,.haro-field:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.bench-btn:focus-visible,.bench-icon:focus-visible,.bench-bar select:focus-visible,.bench-split:focus-visible,.haro-field:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+/* the field a program is typed in shows no frame when it is entered: its caret says where the person is */
+#bench-code:focus,#bench-code:focus-visible{outline:none}
 .bench-about{margin:0;padding:11px 16px;font-size:var(--small);line-height:1.45;color:var(--ink);background:var(--panel);border-bottom:2px solid var(--outline)}
-.bench-about:empty{display:none}
+.bench-about:empty,.bench-about[hidden]{display:none}
 /* the two panes share the width by the bar between them; the lower right corner makes them taller */
 .bench-cols{--split:60%;display:grid;grid-template-columns:minmax(0,var(--split)) 9px minmax(0,1fr);height:660px;min-height:320px;resize:vertical;overflow:hidden}
 .bench.no-code .bench-cols,.bench.no-out .bench-cols{grid-template-columns:minmax(0,1fr)}

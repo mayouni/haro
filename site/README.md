@@ -88,6 +88,19 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   IDE (remove default browser theme)"; "add "X" in the top right for "Close""; "Add HARO at the top left of the titel bar".
   A scroll bar shows only where there is more to see, thin and in the workbench's colours, in the editor, the output and a
   program's page; in the panel a cross stands at the top right; the title bar opens with the mark and HARO.
+- **Fewer buttons**: "what "Save as web page" is for?? remove it"; "what "Format" is for?? remove it". The workbench runs,
+  checks and stops a program, and nothing else. How to put a Haro program in a page of one's own stays in the page's text.
+- **The bar, rethought**: "Remove the description of the example of the top bar and open it on clicck on an "Description"
+  button"; "Rethink the buttons, their syle and their positions for a better ergnomics"; "why this organge frame around the
+  code zone??? remove it". The bar reads, from the left: the mark and HARO; Run, the one filled button, which reads Stop
+  while a program runs or waits; Check; the list of examples and its Description button, which opens the example's few
+  lines under the bar; and at the right the three icons. Every button is one height. The field a program is typed in shows
+  no frame when it is entered.
+- **The header's words**: "Change "Haro A SOFTANZA LANGUAGE" with "Haro THE SOFTANZA LANGUAGE"".
+- **The mark**: "Make a better more representative yet identical logo as the one we have". The tile, its colours and the
+  letter H are the first mark's. Its bar is now a level ripple, so the letter stays an H when it is small (one long wave
+  read as the slant of an N), and the low sun of the picture sets on the river between the two posts, which stand as the
+  piers of the bridge Harobanda is named for. `tools/draw_river.py` draws it.
 
 ## The identity
 

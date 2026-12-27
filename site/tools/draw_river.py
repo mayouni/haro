@@ -312,12 +312,17 @@ def river_svg():
 
 
 def mark_svg():
-    # the mark: the letter H, its bar a wave of the river
+    # the mark: the letter H. Its two posts stand as the piers of the bridge Harobanda is named for; its bar is a ripple of the
+    # river, level, so the letter stays an H when it is small (one long wave read as the slant of an N); and the low sun of
+    # the picture sets on the river between the posts (the Principal, 2026-12-27: "a better more representative yet identical
+    # logo as the one we have"). The tile, its colours and its outline are those of the first mark.
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Haro">\n'
         '<rect x="3" y="3" width="58" height="58" rx="13" fill="#0e5a6b" stroke="#17140f" stroke-width="4"/>\n'
-        '<path d="M19 15v34M45 15v34" stroke="#f6ecd6" stroke-width="7" stroke-linecap="round" fill="none"/>\n'
-        '<path d="M19 33c5-7 8-7 13 0s8 7 13 0" stroke="#f0c766" stroke-width="6" stroke-linecap="round" fill="none"/>\n'
+        '<path d="M24 35a8 8 0 0 1 16 0z" fill="#f29a3a"/>\n'
+        '<path d="M19 36q3.25-5 6.5 0t6.5 0 6.5 0 6.5 0" stroke="#f0c766" stroke-width="5.4" stroke-linecap="round" '
+        'stroke-linejoin="round" fill="none"/>\n'
+        '<path d="M19 15v34M45 15v34" stroke="#f6ecd6" stroke-width="7.5" stroke-linecap="round" fill="none"/>\n'
         '</svg>\n'
     )
 

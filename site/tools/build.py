@@ -386,7 +386,7 @@ def layout(meta, body, year):
 <body>
 <a class="skip" href="#main">Skip to the text</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>A Softanza language</span></a>
+<a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>The Softanza language</span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 <nav class="nav" id="nav" aria-label="The pages of this site">%(nav)s</nav>
 </div></header>
