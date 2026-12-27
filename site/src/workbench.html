@@ -10,6 +10,7 @@ lede: This page holds Haro itself. Choose an example or write your own program, 
 <h2 id="bench-title">A program, and what Haro answers</h2>
 <div class="bench" id="haro-bench" aria-labelledby="bench-title">
 <div class="bench-bar">
+<span class="bench-brand"><img src="assets/img/mark.svg" alt="" width="24" height="24">HARO</span>
 <label class="bench-pick" for="bench-example">Example</label>
 <select id="bench-example"></select>
 <div class="bench-acts">
@@ -22,6 +23,7 @@ lede: This page holds Haro itself. Choose an example or write your own program, 
 <div class="bench-view">
 <button class="bench-icon" id="bench-code-toggle" type="button" aria-pressed="true" aria-label="Show or hide the program" title="Show or hide the program"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/><path d="M5.5 8h2M5.5 11h2"/></svg></button>
 <button class="bench-icon" id="bench-out-toggle" type="button" aria-pressed="true" aria-label="Show or hide the output" title="Show or hide the output"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/><path d="M16.5 8h2M16.5 11h2"/></svg></button>
+<button class="bench-icon" id="bench-close" type="button" aria-label="Close the large workbench" title="Close (Escape)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 <button class="bench-icon" id="bench-max" type="button" aria-pressed="false" aria-label="Maximise the workbench" title="Maximise"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
 </div>
 </div>
@@ -60,7 +62,7 @@ lede: This page holds Haro itself. Choose an example or write your own program, 
 <div><dt>Format</dt><dd>Haro sets the indentation of the file you are editing. It is the command <code>haro fmt</code>.</dd></div>
 <div><dt>Stop</dt><dd>The program ends where it stands. Use it for a program that waits or loops.</dd></div>
 <div><dt>Save as a web page</dt><dd>The browser downloads one HTML file that holds your program. Open it, or put it on a web server, and the program runs in that page. The file loads Haro from this site.</dd></div>
-<div><dt>The three icons</dt><dd>At the top right, the first hides or shows the program and the second hides or shows the output, so either can take the whole width. The third opens the workbench as a large panel over the page. The same icon, the Escape key or a press outside the panel closes it.</dd></div>
+<div><dt>The three icons</dt><dd>At the top right, the first hides or shows the program and the second hides or shows the output, so either can take the whole width. The third opens the workbench as a large panel over the page. There a cross takes its place: the cross, the Escape key or a press outside the panel closes it.</dd></div>
 <div><dt>The bar between the two</dt><dd>Drag it to share the width between the program and its output. Drag the lower right corner to make the workbench taller.</dd></div>
 </dl>
 <p>Every example is written to fit the editor's width, and a longer line you type is folded onto the next row, so the program is read without moving sideways. The editor colours a program as Haro reads it. In a name, the letter that says its type is gold: <code>t</code> for a text, <code>i</code> for an integer, <code>d</code> for an exact decimal. When Haro names a line, in a refusal or in a check, the editor marks that line's number.</p>

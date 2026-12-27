@@ -145,7 +145,8 @@ export class HaroApp {
     const frame = el('iframe', 'haro-page');
     frame.setAttribute('sandbox', 'allow-scripts allow-forms');
     frame.title = 'The page the program shows';
-    frame.srcdoc = FORM_SCRIPT + html;
+    // opts.pageHead: what the holding page puts before a program's page, such as the look of its scroll bar
+    frame.srcdoc = FORM_SCRIPT + (this.opts.pageHead || '') + html;
     if (this.frame) this.frame.replaceWith(frame); else this.mount.prepend(frame);
     this.frame = frame;
   }

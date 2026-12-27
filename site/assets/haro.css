@@ -244,6 +244,8 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 /* the workbench: a bar, the program on the left, what Haro answers on the right, and a line that says what happened */
 .bench{margin-top:28px;border:2px solid var(--outline);border-radius:14px;overflow:hidden;background:var(--panel);font-family:"IBM Plex Sans",sans-serif}
 .bench-bar{position:relative;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 136px 10px 14px;background:var(--deep);color:var(--moon);font-size:var(--label)}
+.bench-brand{display:inline-flex;align-items:center;gap:8px;padding-right:12px;margin-right:2px;border-right:1px solid rgba(246,236,214,.35);font-family:"Fraunces",Georgia,serif;font-size:19px;font-weight:650;letter-spacing:.14em;color:#f6ecd6}
+.bench-brand img{width:24px;height:24px}
 .bench-pick{font-family:"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
 .bench-bar select{font:inherit;font-size:var(--label);padding:7px 10px;border:1px solid rgba(246,236,214,.5);border-radius:8px;background:#0f2b33;color:#f6ecd6;max-width:100%;min-width:0;flex:0 1 330px}
 .bench-acts{display:flex;flex-wrap:wrap;gap:6px}
@@ -255,7 +257,10 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 .bench-view{position:absolute;top:10px;right:12px;display:flex;gap:4px}
 .bench-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#f6ecd6;cursor:pointer}
 .bench-icon[aria-pressed="true"]{border-color:rgba(246,236,214,.5)}
-.bench-icon#bench-max[aria-pressed="true"]{background:#f6ecd6;color:#0a3f4c}
+/* in the page the last icon opens the large panel; in the panel a cross stands there and closes it */
+#bench-close{display:none}
+.bench.max #bench-close{display:inline-flex;border-color:rgba(246,236,214,.5)}
+.bench.max #bench-max{display:none}
 .bench-btn:focus-visible,.bench-icon:focus-visible,.bench-bar select:focus-visible,.bench-split:focus-visible,#bench-code:focus-visible,.haro-field:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .bench-about{margin:0;padding:11px 16px;font-size:var(--small);line-height:1.45;color:var(--ink);background:var(--panel);border-bottom:2px solid var(--outline)}
 .bench-about:empty{display:none}
@@ -276,7 +281,14 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 .bench-hl .ln{position:relative;min-height:1.6em;counter-increment:line}
 .bench-hl .ln::before{content:counter(line);position:absolute;left:-4.2em;width:3.1em;text-align:right;color:var(--code-dim);font-style:normal;font-weight:400}
 .bench-hl .ln.bad::before{color:#17140f;background:#f0a06a;border-radius:4px}
-#bench-code{overflow-x:hidden;overflow-y:scroll;resize:none;background:transparent;color:transparent;caret-color:#f1ead9}
+#bench-code{overflow-x:hidden;overflow-y:auto;resize:none;background:transparent;color:transparent;caret-color:#f1ead9}
+/* a scroll bar shows only where there is more to see, and is drawn in the workbench's own colours */
+#bench-code{scrollbar-width:thin;scrollbar-color:#3d7482 transparent}
+.bench-body .haro-out{scrollbar-width:thin;scrollbar-color:#c4b287 transparent}
+#bench-code::-webkit-scrollbar,.bench-body .haro-out::-webkit-scrollbar{width:10px;height:10px}
+#bench-code::-webkit-scrollbar-track,.bench-body .haro-out::-webkit-scrollbar-track{background:transparent}
+#bench-code::-webkit-scrollbar-thumb{background:#3d7482;border-radius:6px}
+.bench-body .haro-out::-webkit-scrollbar-thumb{background:#c4b287;border-radius:6px}
 #bench-code::selection{background:rgba(123,202,210,.35)}
 .bench-hl .c{color:var(--code-dim);font-style:italic}
 .bench-hl .s{color:#f3d28a}

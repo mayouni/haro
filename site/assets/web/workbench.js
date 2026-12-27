@@ -113,6 +113,8 @@ function clock(on) {
 
 const app = new HaroApp($('bench-out'), {
   base: BASE,
+  // a program's page scrolls with a bar in the workbench's colours, shown only where there is more to see
+  pageHead: '<style>html{scrollbar-width:thin;scrollbar-color:#c4b287 transparent}</style>',
   onState: (text) => {
     if (text === 'running') { clock(true); state.textContent = asked === 'check' ? 'Checking…' : 'Running…'; }
     else if (text === 'waits for a page') { clock(false); state.textContent = 'Waiting for you, in the page above the output'; }
@@ -257,6 +259,7 @@ codeToggle.addEventListener('click', () => showPane('code', bench.classList.cont
 outToggle.addEventListener('click', () => showPane('out', bench.classList.contains('no-out')));
 maxButton.addEventListener('click', () => maximise(!bench.classList.contains('max')));
 shade.addEventListener('click', () => maximise(false));
+$('bench-close').addEventListener('click', () => maximise(false));
 addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && bench.classList.contains('max')) maximise(false);
 });

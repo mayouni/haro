@@ -84,6 +84,10 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   of reach behind it; a bar between the two panes shares the width; the line under the workbench says "Executed in 0.13 s",
   "Stopped by a refusal after ...", "Checked in ...", or what the program waits for; and the two examples that show a page
   carry their own layout, looked at in the page and in the panel.
+- **Three more, on seeing it** ("Excellent!"): "remove scroobar when it's not required. theme it in the same style as the
+  IDE (remove default browser theme)"; "add "X" in the top right for "Close""; "Add HARO at the top left of the titel bar".
+  A scroll bar shows only where there is more to see, thin and in the workbench's colours, in the editor, the output and a
+  program's page; in the panel a cross stands at the top right; the title bar opens with the mark and HARO.
 
 ## The identity
 
