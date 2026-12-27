@@ -3933,7 +3933,7 @@ pub const Compiler = struct {
                 _ = try self.emit(.dvget, cur2, 0, 0, k);
                 try self.expr(rhs, t);
                 const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-                _ = try self.emit(o, t, cur2, t, 1);
+                _ = try self.emit(o, t, cur2, t, inPlace(o, 1));
             }
             // the top level's names are GLOBALS: depth 0, which every function
             // reads (the top level itself runs a frame down)
@@ -3953,7 +3953,7 @@ pub const Compiler = struct {
                 _ = try self.emit(.gattrn, cur2, 0, if (through_this) vm.ACC_CHECK else vm.ACC_RAW, ni);
                 try self.expr(rhs, t);
                 const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-                _ = try self.emit(o, t, cur2, t, 1);
+                _ = try self.emit(o, t, cur2, t, inPlace(o, 1));
             }
             _ = try self.emit(.sattrn, 0, t, vm.ACC_RAW, ni);
             return true;
@@ -3967,7 +3967,7 @@ pub const Compiler = struct {
             _ = try self.emit(.gget, cur2, 0, 0, gs);
             try self.expr(rhs, t);
             const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-            _ = try self.emit(o, t, cur2, t, 1);
+            _ = try self.emit(o, t, cur2, t, inPlace(o, 1));
         }
         _ = try self.emit(.gset, t, 0, 0, gs);
         return true;
@@ -4222,6 +4222,13 @@ pub const Compiler = struct {
         if (std.mem.eql(u8, op, "/=")) return .div;
         if (std.mem.eql(u8, op, "%=")) return .mod; // F-144: refused before; Ring has it
         return null;
+    }
+
+    /// The mark a compound assignment gives its instruction: `add` reads it as "append where the text or the list stands" (1 a local, 2
+    /// a global). Only `add` has that reading. On `sub` the mark 1 means `0 - y`, a negation, so `dBalance -= 20.00` given it left
+    /// -20.00 and forgot the balance: v0.52 to v0.101, HARO-MINUSASSIGN-01.
+    fn inPlace(o: vm.Op, mark: i32) i32 {
+        return if (o == .add) mark else 0;
     }
 
     fn intLit(n: ts.Node) !i64 {
@@ -7017,7 +7024,7 @@ pub const Compiler = struct {
             }
             try self.expr(rhs, t);
             const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-            _ = try self.emit(o, t, cur2, t, 1);
+            _ = try self.emit(o, t, cur2, t, inPlace(o, 1));
         }
         if (slot) |sl| {
             _ = try self.emit(.sattr, b.reg, t, 0, @intCast(sl));
@@ -8133,7 +8140,7 @@ pub const Compiler = struct {
                 // difference between linear and quadratic when a program
                 // builds text a piece at a time. The store below is
                 // self-assignment safe -- gset retains before it releases.
-                _ = try self.emit(o, cur2, cur2, t, 2);
+                _ = try self.emit(o, cur2, cur2, t, inPlace(o, 2));
                 _ = try self.emit(.gset, cur2, 0, 0, slot);
                 return;
             }
@@ -8165,7 +8172,7 @@ pub const Compiler = struct {
                     _ = try self.emit(.gattrn, cur2, 0, vm.ACC_CHECK, try self.nameIndex(lhs.namedChild(1).text()));
                     try self.expr(rhs, t);
                     const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-                    _ = try self.emit(o, t, cur2, t, 1);
+                    _ = try self.emit(o, t, cur2, t, inPlace(o, 1));
                 }
                 _ = try self.emit(.sattr, 0, t, 0, @intCast(slot));
                 return;
@@ -8201,7 +8208,7 @@ pub const Compiler = struct {
                             _ = try self.emit(.gattr, cur2, o, 0, @intCast(slot));
                             try self.expr(rhs, t);
                             const opc: vm.Op = compoundOp(op) orelse return self.nope(n);
-                            _ = try self.emit(opc, t, cur2, t, 1);
+                            _ = try self.emit(opc, t, cur2, t, inPlace(opc, 1));
                         }
                         _ = try self.emit(.sattr, o, t, 0, @intCast(slot));
                         return;
@@ -8231,7 +8238,7 @@ pub const Compiler = struct {
                     _ = try self.emit(.gattrn, cur2, o, rmode, ni);
                     try self.expr(rhs, t);
                     const opc: vm.Op = compoundOp(op) orelse return self.nope(n);
-                    _ = try self.emit(opc, t, cur2, t, 1);
+                    _ = try self.emit(opc, t, cur2, t, inPlace(opc, 1));
                 }
                 _ = try self.emit(.sattrn, o, t, mode, ni);
                 return;
@@ -8271,7 +8278,7 @@ pub const Compiler = struct {
                     _ = try self.emit(.gattr, cur2, 0, 0, @intCast(slot));
                     try self.expr(rhs, t);
                     const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-                    _ = try self.emit(o, t, cur2, t, 1);
+                    _ = try self.emit(o, t, cur2, t, inPlace(o, 1));
                 }
                 _ = try self.emit(.sattr, 0, t, 0, @intCast(slot));
                 return;
@@ -8296,7 +8303,7 @@ pub const Compiler = struct {
                 _ = try self.emit(.gattr, cur2, 0, 0, @intCast(slot));
                 try self.expr(rhs, t);
                 const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-                _ = try self.emit(o, t, cur2, t, 1);
+                _ = try self.emit(o, t, cur2, t, inPlace(o, 1));
             }
             _ = try self.emit(.sattr, 0, t, 0, @intCast(slot));
             return;
@@ -8381,7 +8388,7 @@ pub const Compiler = struct {
                 break :blk tt;
             };
             const o: vm.Op = compoundOp(op) orelse return self.nope(n);
-            _ = try self.emit(o, target, target, t, 1);
+            _ = try self.emit(o, target, target, t, inPlace(o, 1));
             self.daWrite(target);
             return;
         }
@@ -8519,7 +8526,7 @@ pub const Compiler = struct {
                 // its bytes; once release actually freed them, `s[1] += "XY"`
                 // used freed memory (found 2026-09-12, cmpd:C6).
                 _ = try self.emit(.vget, cell, container, idx, 1);
-                _ = try self.emit(co, cell, cell, val, 1);
+                _ = try self.emit(co, cell, cell, val, inPlace(co, 1));
                 src = cell;
             }
             if (self.classOf(idxn[0]) == .str) {

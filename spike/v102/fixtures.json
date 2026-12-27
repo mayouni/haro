@@ -118,6 +118,33 @@
    "exit": 1
   },
   {
+   "id": "M16",
+   "what": "a map's value less an amount, and a place of a vector held in a map",
+   "program": "func F\n    mAll = [\"ada\": 50.00]\n    dHeld = mAll[\"ada\"] else 0.00\n    dHeld -= 20.00\n    mAll[\"ada\"] = dHeld\n    return mAll[\"ada\"] else 0.00\nend\nprint F()\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M17",
+   "what": "a .ring file's float in a function, an element and an attribute: as they were",
+   "files": {
+    "old.ring": "? F()\nfunc F()\n\tx = 1.5\n\tx -= 0.25\n\ta = [5]\n\ta[1] -= 0.5\n\to = new K\n\to.n -= 1.5\n\treturn \"\" + x + \" \" + a[1] + \" \" + o.n\nclass K\n\tn = 4\n"
+   },
+   "program": "print 1\n",
+   "args": [
+    "old.ring"
+   ],
+   "prints": "1.25 4.50 2.50\n",
+   "exit": 0
+  },
+  {
+   "id": "M18",
+   "what": "an element at two depths, and an attribute that is a vector's place",
+   "program": "class K\n    vN = [9.0, 8.0]\n    def Out\n        vN[2] -= 3.0\n        return vN[2]\n    end\nend\nfunc F\n    vR = [[5.0, 6.0]]\n    vR[1][2] -= 2.0\n    return vR[1][2]\nend\nprint F()\noKept = new K\nprint oKept.Out()\n",
+   "prints": "4.0\n5.0\n",
+   "exit": 0
+  },
+  {
    "id": "K01",
    "what": "20,000 keys, each read once and written once more: the time of a map that finds a key by its index (a scan took minutes)",
    "program": "mAll = [:]\nfor iAt = 1 to 20000\n    mAll[\"key\" + String(iAt)] = iAt\nend\niSum = 0\nfor iAt = 1 to 20000\n    iSum += mAll[\"key\" + String(iAt)] else 0\n    mAll[\"key\" + String(iAt)] = 1\nend\nprint iSum\nprint Len(mAll)\n",
@@ -273,6 +300,34 @@
     "check",
     "main.haro"
    ],
+   "exit": 0
+  },
+  {
+   "id": "L08",
+   "what": "a class's attribute, a record's field and a choice's value, each a name alone on its line, declare: nothing is said",
+   "program": "class Crew\n    tWho\n    iCount\n    def Say\n        print \"crew\"\n    end\nend\nrecord Parcel\n    tCity\n    dWeight\nend\nchoice State\n    Paid\n    Waiting\nend\noCrew = new Crew\noCrew.Say()\nprint Text(State.Paid)\n",
+   "args": [
+    "check",
+    "main.haro"
+   ],
+   "has": [
+    "  0 error, 0 warn, "
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K09",
+   "what": "a key looked for and absent, twenty thousand times in a map of twenty thousand: absent is as quick as present",
+   "program": "mAll = [:]\nfor iAt = 1 to 20000\n    mAll[iAt] = iAt\nend\niSum = 0\nfor iAt = 1 to 20000\n    iSum += mAll[-iAt] else 1\nend\nprint iSum\nprint HasKey(mAll, 0)\n",
+   "prints": "20000\nfalse\n",
+   "under": 1.5,
+   "exit": 0
+  },
+  {
+   "id": "K10",
+   "what": "a map kept in a map, in a vector and in a record, each read after it grew",
+   "program": "record Box\n    mHeld\nend\nmInner = [:]\nfor iAt = 1 to 20\n    mInner[\"k\" + String(iAt)] = iAt\nend\nmOuter = [\"in\": mInner]\nvAll = [mInner]\nrBox = Box(mInner)\nmInner[\"k21\"] = 21\nmTwo = mOuter[\"in\"] else [:]\nprint Len(mTwo)\nprint mTwo[\"k20\"] else 0\nprint mTwo[\"k21\"] else 0\nmThree = vAll[1]\nprint mThree[\"k5\"] else 0\nmFour = rBox.mHeld\nmFour[\"new\"] = 1\nprint mFour[\"new\"] else 0\nprint Len(mInner)\nprint mInner[\"k21\"] else 0\n",
+   "prints": "20\n20\n0\n5\n1\n21\n21\n",
    "exit": 0
   },
   {

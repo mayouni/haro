@@ -5154,7 +5154,7 @@ pub const VM = struct {
     /// against the pair it names, so a slot that has gone stale can only
     /// miss, never answer wrongly.
     fn hfindFast(self: *VM, v: *Vec, key: *Str) ?u32 {
-        if (v.len < HINDEX_MIN) return hfind(v, key);
+        if (v.len < HINDEX_MIN or v.map) return hfind(v, key);
         if (v.idx == null) self.hindexBuild(v);
         const ix = v.idx.?;
         const seek = key.ptr[0..key.len];
@@ -5177,6 +5177,8 @@ pub const VM = struct {
     /// is rebuilt from the vector, which already holds the new pair.
     fn hindexAdd(self: *VM, v: *Vec, key: *Str, pos: u32) void {
         const ix = v.idx orelse return;
+        // a map's index is of its own kind (mapFind): this path knows only the keyed list's, so the map's is dropped and made again
+        if (v.map) return self.hindexDrop(v);
         if ((@as(usize, ix.count) + 1) * 2 > ix.slots.len) {
             self.hindexDrop(v);
             self.hindexBuild(v);
@@ -5325,11 +5327,69 @@ pub const VM = struct {
         return false;
     }
 
-    fn mapFind(v: *Vec, k: Value) ?u32 {
-        var i: u32 = 0;
-        while (i < v.len) : (i += 1) {
-            const pr = v.ptr[i];
-            if (pr.tag == .vec and pr.p.v.len >= 1 and mapKeyEq(pr.p.v.ptr[0], k)) return i;
+    /// v0.102 (HARO-MAPSPEED-01): a map's key as a number -- a text by its bytes, in their exact case; an integer by its value, so 7
+    /// and "7" fall apart
+    fn mapHash(k: Value) u64 {
+        if (k.tag == .int) {
+            var x: u64 = @as(u64, @bitCast(k.p.i)) +% 0x9e3779b97f4a7c15;
+            x = (x ^ (x >> 30)) *% 0xbf58476d1ce4e5b9;
+            x = (x ^ (x >> 27)) *% 0x94d049bb133111eb;
+            return x ^ (x >> 31);
+        }
+        var h: u64 = 0xcbf29ce484222325;
+        for (k.p.s.ptr[0..k.p.s.len]) |c| {
+            h ^= c;
+            h *%= 0x100000001b3;
+        }
+        return h ^ (h >> 29);
+    }
+
+    fn mapIndexInsert(ix: *HIndex, k: Value, pos: u32) void {
+        const mask = ix.slots.len - 1;
+        var s: usize = @intCast(mapHash(k) & mask);
+        while (ix.slots[s] != 0) s = (s + 1) & mask;
+        ix.slots[s] = pos + 1;
+        ix.count += 1;
+    }
+
+    /// The place of a key among a map's pairs. A map of a few pairs is read one pair after another; past HINDEX_MIN it finds the key
+    /// by the index a keyed list has (HIndex), over a hash of its own. `count` is the pairs the index knows: where it is not the map's
+    /// length -- a pair was added or taken by a way that does not know the index -- the index is made again, so a key that stands in
+    /// the map is always found.
+    fn mapFind(self: *VM, v: *Vec, k: Value) ?u32 {
+        if (v.len < HINDEX_MIN) {
+            var i: u32 = 0;
+            while (i < v.len) : (i += 1) {
+                const pr = v.ptr[i];
+                if (pr.tag == .vec and pr.p.v.len >= 1 and mapKeyEq(pr.p.v.ptr[0], k)) return i;
+            }
+            return null;
+        }
+        if (v.idx) |old| {
+            if (old.count != v.len) self.hindexDrop(v);
+        }
+        if (v.idx == null) {
+            var n: usize = 16;
+            while (n < @as(usize, v.len) * 4) n *= 2;
+            const ix = self.alloc.create(HIndex) catch @panic("oom");
+            ix.* = .{ .slots = self.alloc.alloc(u32, n) catch @panic("oom"), .count = 0 };
+            @memset(ix.slots, 0);
+            var i: u32 = 0;
+            while (i < v.len) : (i += 1) {
+                const pr = v.ptr[i];
+                if (pr.tag == .vec and pr.p.v.len >= 1) mapIndexInsert(ix, pr.p.v.ptr[0], i) else ix.count += 1;
+            }
+            v.idx = ix;
+        }
+        const ix = v.idx.?;
+        const mask = ix.slots.len - 1;
+        var s: usize = @intCast(mapHash(k) & mask);
+        while (ix.slots[s] != 0) : (s = (s + 1) & mask) {
+            const pos = ix.slots[s] - 1;
+            if (pos < v.len) {
+                const pr = v.ptr[pos];
+                if (pr.tag == .vec and pr.p.v.len >= 1 and mapKeyEq(pr.p.v.ptr[0], k)) return pos;
+            }
         }
         return null;
     }
@@ -5340,7 +5400,7 @@ pub const VM = struct {
             self.pending = e;
             return null;
         }
-        const i = mapFind(v, k) orelse return Value.none();
+        const i = self.mapFind(v, k) orelse return Value.none();
         return v.ptr[i].p.v.ptr[1];
     }
 
@@ -5350,7 +5410,7 @@ pub const VM = struct {
             self.pending = e;
             return false;
         }
-        if (mapFind(v, k)) |i| {
+        if (self.mapFind(v, k)) |i| {
             const pair = v.ptr[i].p.v;
             retain(nv);
             self.release(pair.ptr[1]);
@@ -5361,6 +5421,10 @@ pub const VM = struct {
         self.vecPushB(pair, k, true);
         self.vecPushB(pair, nv, true);
         self.vecPushB(v, Value.vec(pair), true);
+        // the index learns the new pair, until it is half full: past that it is made again, larger, at the next read
+        if (v.idx) |ix| {
+            if (ix.count + 1 == v.len and @as(usize, v.len) * 2 <= ix.slots.len) mapIndexInsert(ix, k, v.len - 1) else self.hindexDrop(v);
+        }
         return true;
     }
 
@@ -5369,7 +5433,8 @@ pub const VM = struct {
             self.pending = e;
             return false;
         }
-        const i = mapFind(v, k) orelse return true;
+        const i = self.mapFind(v, k) orelse return true;
+        self.hindexDrop(v); // the pairs after it move
         self.release(v.ptr[i]);
         var j = i;
         while (j + 1 < v.len) : (j += 1) v.ptr[j] = v.ptr[j + 1];
@@ -5393,7 +5458,7 @@ pub const VM = struct {
                 self.pending = e;
                 return null;
             }
-            if (mapFind(m, k) != null) {
+            if (self.mapFind(m, k) != null) {
                 self.pending = self.dupKey(k);
                 return null;
             }
@@ -5459,7 +5524,7 @@ pub const VM = struct {
                     self.pending = e;
                     return null;
                 }
-                if (mapFind(m, k) != null) {
+                if (self.mapFind(m, k) != null) {
                     self.pending = self.dupKey(k);
                     return null;
                 }
@@ -5484,7 +5549,7 @@ pub const VM = struct {
                     self.pending = e;
                     return null;
                 }
-                return Value.int(@intFromBool(mapFind(m, a[1]) != null));
+                return Value.int(@intFromBool(self.mapFind(m, a[1]) != null));
             },
             else => {
                 self.pending = BADPARAM;

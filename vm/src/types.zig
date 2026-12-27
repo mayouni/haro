@@ -912,6 +912,14 @@ const Walker = struct {
         return y != 1;
     }
 
+    /// The names that hold a value from the start, and carry no letter
+    fn holdsFromStart(nm: []const u8) bool {
+        for ([_][]const u8{ "nl", "tab", "cr", "stdin", "stdout", "stderr", "sysargv", "this", "self", "super" }) |w| {
+            if (std.ascii.eqlIgnoreCase(nm, w)) return true;
+        }
+        return false;
+    }
+
     fn checkHaroTypes(self: *Walker, n: ts.Node, kind: []const u8) !void {
         if (std.mem.eql(u8, kind, "binary_expression") and n.namedChildCount() == 2) {
             const op = Comp.opText(n);
@@ -963,6 +971,27 @@ const Walker = struct {
             const low = lower(self.arena, nm.text()) catch return;
             if (!answeredByHaro(low)) return;
             try self.report.add(self.gpa, self.file, nm, .warn, "haro/builtin-replaced", "the function `{s}` takes the place of the built-in `{s}` in every file of the program, the libraries it loads included", .{ nm.text(), builtins.pascalOf(low) orelse nm.text() }, "A call of the built-in, in this program or in a library it loads, reaches this function. Give the function another name, unless that is what is meant.");
+            return;
+        }
+        // v0.102 (HARO-CHECK-BARENAME-01): a name alone on its line. `let vNames = [...]` is two statements, the name `let` and then an
+        // assignment, and the run stops at the first: nothing holds that name. A function's name alone is a call that lacks its
+        // parentheses. Both are errors, for the run refuses them. A name that holds a value, alone, does nothing: a warning. In the body
+        // of a class or a record a name alone declares an attribute or a field, and is left.
+        if (std.mem.eql(u8, kind, "expression_statement")) {
+            if (n.namedChildCount() != 1) return;
+            const id = n.namedChild(0);
+            if (!std.mem.eql(u8, id.kind(), "identifier") or std.mem.eql(u8, n.parent().kind(), "class_definition")) return;
+            const nm = id.text();
+            if (nm.len < 2 or nm[0] == '$' or Comp.letterOf(nm) != null or holdsFromStart(nm)) {
+                try self.report.add(self.gpa, self.file, id, .warn, "haro/bare-name", "`{s}` alone on its line does nothing", .{nm}, "A name is read and nothing is done with it. Print it, give it a value, or take the line out.");
+                return;
+            }
+            for ([_][]const u8{ "let", "var", "const", "local", "dim", "auto" }) |w| {
+                if (!std.mem.eql(u8, nm, w)) continue;
+                try self.report.add(self.gpa, self.file, id, .err, "haro/bare-name", "`{s}` is no word of Haro, and is read as a name that holds nothing — Error (R24) the moment this line runs", .{nm}, "A name needs no word before it: write vNames = [...] and the name is there. Its first letter says what it holds.");
+                return;
+            }
+            try self.report.add(self.gpa, self.file, id, .err, "haro/bare-name", "`{s}` alone on its line is a name that holds nothing — Error (R24) the moment this line runs", .{nm}, std.fmt.allocPrint(self.arena, "A call takes its parentheses, with nothing between them when the function takes nothing: {s}().", .{nm}) catch "A call takes its parentheses.");
             return;
         }
         // v0.98 (D125; LEDGER 559): a built-in that takes a whole number takes an integer, and the run refuses a decimal or a

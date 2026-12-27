@@ -39,6 +39,9 @@ def judge(exe, tag, cases, slack):
         os.makedirs(d)
         with open(os.path.join(d, 'main.haro'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(c['program'])
+        for name, text in c.get('files', {}).items():
+            with open(os.path.join(d, name), 'w', encoding='utf-8', newline='\n') as f:
+                f.write(text)
         t0 = time.perf_counter()
         try:
             r = subprocess.run([exe] + c.get('args', ['main.haro']), stdin=subprocess.DEVNULL, capture_output=True, env=env, timeout=120, cwd=d)
