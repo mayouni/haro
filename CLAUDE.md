@@ -668,7 +668,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   refused, stdout written streaming (a Git Bash pipe lost output past 64 KB). **v0.50** (D60, HF-156, stage 54): a program that
   serves another -- `give` sends the output before it waits and reads a line whole, `stdin`/`stdout`/`stderr` are Ring's file
   handles, `FFlush(stdout)`, `FEOF(stdin)` a boolean in .haro. The release builds are `release/` (HARO-RELEASE-ADOPT-01, D63:
-  MIT; PUBLISHED on this repository's releases page, v0.51-269f15a and v0.94-2034f5f, windows and linux, tagged at the commit that built them;
+  MIT; PUBLISHED on this repository's releases page, v0.51-269f15a, v0.94-2034f5f and v0.102-fa877c1, windows and linux, tagged at the commit that built them;
   macos joins when accepted on a Mac). **v0.51** (D61, HF-157, stage 55):
   `haro check --facts`, one JSON record per unit -- the checker's commit (baked in by build.zig), each file's sha256, every
   function's lines, findings, calls, first direct impurity, whether it compiled. **v0.52 is built** (D64, HF-158, stage 56):
@@ -829,7 +829,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   written in a `.ring` file by that file's, and a `.ring` program is as it was, the `.haro` libraries it loads included (its text is its
   own); `haro version` prints the version and the commit. A rung raises `vm/src/version.zig`. A change to what an `Eval` or a library
   does with a caller's text is counted on stzlib's `.ring` tests too (`spike/v94/ring_run.py`). The shared haro.exe is v0.94 since
-  2026-12-24 00:27:49 (haro 2034f5f), and v0.94-2034f5f is the PUBLIC release since 2026-12-24 (D118, "Publish, checksums only").
+  2026-12-24 00:27:49 (haro 2034f5f), and v0.94-2034f5f was the PUBLIC release from 2026-12-24 (D118, "Publish, checksums only") until v0.102-fa877c1
+  took its place on 2026-12-28 with the site's new pages (D132, "Publish both").
   **v0.95 is built** (D121, HF-204, stage 101): `FSeek` and `FTell` name every position of a file with one whole number, past 2 GB too, in a
   `.haro` and a `.ring` file, on every platform (`fileSeek`, `fileTell`; the largest offset 9,007,199,254,740,991); `spike/v95/court.py` makes
   and removes a sparse file of 5 GB. Left for a rung of its own: `clock()` is a 32-bit `long` on Windows; a fraction in an offset is cut.
@@ -867,7 +868,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
   **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
-  v0.101**, but on a plain name at a program's top -- the shared v0.97 and the published v0.94 have it; write `x = x - y` in a program
+  v0.101**, but on a plain name at a program's top -- the shared v0.97 and the release v0.94 have it, the release v0.102 repairs it; write `x = x - y` in a program
   that runs on them. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
   alone on its line (`haro/bare-name`: `let vX = ...`). Its builds stand in `runtime/v102/`, and its release notes in `release/notes/`.
   **v0.101 is built and NOT installed** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI

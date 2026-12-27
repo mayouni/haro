@@ -1929,7 +1929,7 @@ HARO-MINUSASSIGN-01, HARO-MAPSPEED-01, HARO-CHECK-BARENAME-01 (D130, HF-211). Th
     vm/src/types.zig      haro/bare-name
 
 - **Results.** 37 of 37 on both Windows builds with the same bytes, and on a Linux build under WSL; the plants all caught. The guard on the builds made from fa877c1: 108 stages owned, 108 run, 0 failed, in 1,649 s on four lanes beside other desks' runs; stage 24 takes 1,173 s of it, stage 23 574 s, and each owes a diet or a split (PX).
-- **The release.** v0.94 is published and holds the fault; the notes of v0.102 say so first (`release/notes/v0.102.md`).
+- **The release.** v0.94 holds the fault; the notes of v0.102 say so first (`release/notes/v0.102.md`). Published 2026-12-28 as v0.102-fa877c1 (D132).
 - **Not installed**: the builds stand in `runtime/v102/`.
 
 ## The hundred-and-first rung -- Haro v0.101, the check an AI assistant's hook runs -- 2026-12-27, built, not installed
