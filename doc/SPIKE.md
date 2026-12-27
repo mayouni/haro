@@ -1935,6 +1935,7 @@ HARO-WORKBENCH-01, the Principal's request (D128, HF-209): a workbench to try th
 - **The engine**: compiled into the module as a library of its own; `LoadLib` by name or by a desktop's path; `haro engine`.
 - **Measured**: 1.8 MB for the language, 4.4 MB with the engine (0.65 MB and 1.4 MB as a browser receives them); the workbench's nine examples run in a browser; a Harobanda machine boots with a Haro program as its service.
 - **Not installed**: the builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm`, `inst-wasm-engine`. The site's pages are built and not pushed.
+- **The guard**, on the builds made from 545df34, 2,350 s: every stage passed but stage 100, whose cases V01 and V02 pin the text of `haro version` to the latest rung and still said 0.99. They are raised to 0.100, as each rung raises them, and the stage passes alone, 22 of 22.
 
 ## The ninety-ninth rung -- Haro v0.99, the checker names a function that takes a built-in's place -- 2026-12-27, built, not installed
 
