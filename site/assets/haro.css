@@ -241,24 +241,37 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 .foot p{max-width:42ch}
 .foot .legal{margin-top:32px;padding-top:22px;border-top:1px solid var(--line);max-width:none;font-weight:400}
 @media (max-width:800px){.foot-cols{grid-template-columns:1fr}}
-/* the workbench: a program on the left, what Haro answers on the right */
-.bench{margin-top:28px;border:2px solid var(--outline);border-radius:14px;overflow:hidden;background:var(--panel)}
-.bench-bar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;padding:14px 18px;background:var(--sand);border-bottom:2px solid var(--outline);font-family:"IBM Plex Sans",sans-serif;font-size:var(--small)}
-.bench-bar label{font-weight:600}
-.bench-bar select{font:inherit;padding:8px 10px;border:2px solid var(--outline);border-radius:10px;background:var(--panel);color:var(--ink);max-width:100%}
-.bench-bar .btn{padding:7px 18px;cursor:pointer}
-.bench-state{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:var(--label);color:var(--ink-2)}
-.bench-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:stretch}
-.bench-edit{display:flex;flex-direction:column;min-width:0;border-right:2px solid var(--outline);background:var(--code)}
+/* the workbench: a bar, the program on the left, what Haro answers on the right, and a line that says what happened */
+.bench{margin-top:28px;border:2px solid var(--outline);border-radius:14px;overflow:hidden;background:var(--panel);font-family:"IBM Plex Sans",sans-serif}
+.bench-bar{position:relative;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 136px 10px 14px;background:var(--deep);color:var(--moon);font-size:var(--label)}
+.bench-pick{font-family:"IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.bench-bar select{font:inherit;font-size:var(--label);padding:7px 10px;border:1px solid rgba(246,236,214,.5);border-radius:8px;background:#0f2b33;color:#f6ecd6;max-width:100%;min-width:0;flex:0 1 330px}
+.bench-acts{display:flex;flex-wrap:wrap;gap:6px}
+.bench-btn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:var(--label);font-weight:600;padding:7px 13px;border:1px solid rgba(246,236,214,.5);border-radius:8px;background:transparent;color:#f6ecd6;cursor:pointer}
+.bench-btn:hover,.bench-icon:hover{background:rgba(246,236,214,.14)}
+.bench-btn.run{background:#e0a12e;border-color:#e0a12e;color:#17140f}
+.bench-btn.run:hover{background:#f0b548}
+/* the three icons stay at the top right, whatever the bar's width */
+.bench-view{position:absolute;top:10px;right:12px;display:flex;gap:4px}
+.bench-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#f6ecd6;cursor:pointer}
+.bench-icon[aria-pressed="true"]{border-color:rgba(246,236,214,.5)}
+.bench-icon#bench-max[aria-pressed="true"]{background:#f6ecd6;color:#0a3f4c}
+.bench-btn:focus-visible,.bench-icon:focus-visible,.bench-bar select:focus-visible,.bench-split:focus-visible,#bench-code:focus-visible,.haro-field:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.bench-about{margin:0;padding:11px 16px;font-size:var(--small);line-height:1.45;color:var(--ink);background:var(--panel);border-bottom:2px solid var(--outline)}
+.bench-about:empty{display:none}
+/* the two panes share the width by the bar between them; the lower right corner makes them taller */
+.bench-cols{--split:60%;display:grid;grid-template-columns:minmax(0,var(--split)) 9px minmax(0,1fr);height:660px;min-height:320px;resize:vertical;overflow:hidden}
+.bench.no-code .bench-cols,.bench.no-out .bench-cols{grid-template-columns:minmax(0,1fr)}
+.bench.no-code .bench-edit,.bench.no-code .bench-split,.bench.no-out .bench-out,.bench.no-out .bench-split{display:none}
+.bench-split{background:var(--outline);cursor:col-resize;touch-action:none;position:relative}
+.bench-split::after{content:"";position:absolute;left:3px;top:calc(50% - 16px);width:3px;height:32px;border-radius:2px;background:#f6ecd6;opacity:.75}
+.bench-edit{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--code)}
 .bench-files{display:flex;flex-wrap:wrap;gap:2px;padding:8px 10px 0;background:var(--code)}
 .bench-files button{font-family:"IBM Plex Mono",monospace;font-size:var(--label);padding:7px 12px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--code-dim);cursor:pointer}
 .bench-files button[aria-selected="true"]{background:#f6ecd6;color:#17140f}
-.bench-about{margin:0;padding:12px 18px;font-family:"IBM Plex Sans",sans-serif;font-size:var(--small);line-height:1.45;color:var(--ink);background:var(--panel);border-bottom:2px solid var(--outline)}
-.bench-about:empty{display:none}
-/* the editor: line numbers, the program coloured underneath, and the field a person types in on top, its own text unseen */
-.bench-editor{position:relative;flex:1;height:560px;min-height:0;border-top:2px solid var(--outline);background:var(--code);overflow:hidden}
+.bench-editor{position:relative;flex:1;min-height:0;border-top:2px solid var(--outline);background:var(--code);overflow:hidden}
 /* the two layers hold the same text in the same box, and fold a long line alike: nothing is read by moving sideways */
-.bench-hl,#bench-code{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;padding:16px 16px 16px 4.2em;border:0;font-family:"IBM Plex Mono",monospace;font-size:15px;line-height:1.6;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:0}
+.bench-hl,#bench-code{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;margin:0;padding:16px 16px 16px 4.2em;border:0;font-family:"IBM Plex Mono",monospace;font-size:clamp(13px,1.25vw,15px);line-height:1.6;tab-size:4;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:0}
 .bench-hl{overflow:hidden;pointer-events:none;color:var(--code-ink);counter-reset:line}
 .bench-hl .ln{position:relative;min-height:1.6em;counter-increment:line}
 .bench-hl .ln::before{content:counter(line);position:absolute;left:-4.2em;width:3.1em;text-align:right;color:var(--code-dim);font-style:normal;font-weight:400}
@@ -271,32 +284,34 @@ section h3{font-size:1.45rem;margin-top:36px;max-width:34ch}
 .bench-hl .k{color:#7bcad2;font-weight:600}
 .bench-hl .w{color:#f0a06a;font-weight:600}
 .bench-hl .l{color:#e0a12e;font-weight:600}
-#bench-code:focus-visible,.bench-bar select:focus-visible,.haro-field:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
-/* the workbench over the whole window */
-html.bench-max{overflow:hidden}
-.bench.max{position:fixed;inset:0;z-index:2000;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}
-.bench.max .bench-cols{flex:1;min-height:0}
-.bench.max .bench-edit,.bench.max .bench-out{min-height:0}
-.bench.max .bench-editor{height:auto}
-.bench.max .bench-out .haro-page{height:46%}
-.bench.max .bench-out .haro-out{max-height:none}
-.bench-note{margin:0;padding:8px 20px 10px;font-size:var(--label);color:var(--code-dim);background:var(--code);font-family:"IBM Plex Sans",sans-serif}
+.bench-note{margin:0;padding:8px 16px 10px;font-size:var(--label);color:var(--code-dim);background:var(--code)}
 .bench-note:empty{display:none}
-.bench-out{display:flex;flex-direction:column;min-width:0;background:#f6ecd6;color:#17140f}
-.bench-out .haro-page{display:block;width:100%;height:300px;border:0;border-bottom:2px solid var(--outline);border-radius:0;background:#fff}
-.bench-out .haro-out{flex:1;margin:0;padding:16px 20px;min-height:200px;max-height:640px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"IBM Plex Mono",monospace;font-size:17px;line-height:1.55;background:transparent;color:#17140f;border-radius:0}
-.bench-out .haro-err{color:#8a2a0c}
-.bench-out .haro-typed{color:#0e5a6b}
-.bench-out .haro-ask{display:flex;gap:8px;margin:0;padding:12px 18px;border-top:2px solid var(--outline);background:#fff}
-.bench-out .haro-field{flex:1;min-width:0;font-family:"IBM Plex Mono",monospace;font-size:17px;padding:7px 10px;border:2px solid #17140f;border-radius:10px;background:#fff;color:#17140f}
-.bench-out .haro-ask button{font-family:"IBM Plex Sans",sans-serif;font-size:var(--label);font-weight:600;padding:7px 14px;border:2px solid #17140f;border-radius:999px;background:#17140f;color:#fff;cursor:pointer}
-.bench-out .haro-ask .haro-over{background:#fff;color:#17140f}
-.bench-out .haro-ask[hidden]{display:none}
+.bench-out{display:flex;flex-direction:column;min-width:0;min-height:0;background:#f6ecd6;color:#17140f}
+.bench-head{padding:9px 16px 8px;font-family:"IBM Plex Mono",monospace;font-size:var(--label);letter-spacing:.12em;text-transform:uppercase;color:#5a4a2c;border-bottom:2px solid var(--outline);background:#efe2c4}
+.bench-body{flex:1;display:flex;flex-direction:column;min-height:0}
+/* the page a program shows takes the upper part of the output, and what it prints the lower */
+.bench-body .haro-page{flex:5 1 0;min-height:0;display:block;width:100%;border:0;border-bottom:2px solid var(--outline);border-radius:0;background:#fff}
+.bench-body .haro-out{flex:2 1 0;margin:0;padding:14px 16px;min-height:0;max-height:none;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:"IBM Plex Mono",monospace;font-size:15px;line-height:1.6;background:transparent;color:#17140f;border-radius:0}
+.bench-body .haro-err{color:#8a2a0c}
+.bench-body .haro-typed{color:#0e5a6b}
+.bench-body .haro-ask{display:flex;gap:8px;margin:0;padding:10px 14px;border-top:2px solid var(--outline);background:#fff}
+.bench-body .haro-ask[hidden]{display:none}
+.bench-body .haro-field{flex:1;min-width:0;font-family:"IBM Plex Mono",monospace;font-size:15px;padding:7px 10px;border:2px solid #17140f;border-radius:8px;background:#fff;color:#17140f}
+.bench-body .haro-ask button{font-family:"IBM Plex Sans",sans-serif;font-size:var(--label);font-weight:600;padding:7px 14px;border:2px solid #17140f;border-radius:8px;background:#17140f;color:#fff;cursor:pointer}
+.bench-body .haro-ask .haro-over{background:#fff;color:#17140f}
+.bench-foot{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:7px 16px;background:var(--deep);color:var(--moon);font-family:"IBM Plex Mono",monospace;font-size:var(--label)}
+.bench-where{margin-left:auto;opacity:.85}
+/* Maximise: the workbench as a large panel over the page, which is dimmed, blurred and out of reach behind it */
+html.bench-max{overflow:hidden}
+.bench-shade{position:fixed;inset:0;z-index:2000;background:rgba(8,20,24,.55);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.bench-shade[hidden]{display:none}
+.bench.max{position:fixed;inset:3vh 2.5vw;z-index:2001;margin:0;display:flex;flex-direction:column;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.bench.max .bench-cols{flex:1;height:auto;min-height:0;resize:none}
 @media (max-width:980px){
-  .bench-cols{grid-template-columns:1fr}
-  .bench-edit{border-right:0;border-bottom:2px solid var(--outline)}
-  .bench-editor{height:380px}
-  .bench.max .bench-cols{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
-  .bench-state{margin-left:0;width:100%}
+  .bench-cols{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:820px}
+  .bench-split{display:none}
+  .bench-edit{border-bottom:2px solid var(--outline)}
+  .bench.no-code .bench-cols,.bench.no-out .bench-cols{grid-template-rows:minmax(0,1fr)}
+  .bench.max{inset:1.5vh 2vw}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

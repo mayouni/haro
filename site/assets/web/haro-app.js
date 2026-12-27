@@ -108,8 +108,15 @@ export class HaroApp {
       this.post({ type: 'line', text: this.field.value });
       this.field.value = '';
       this.ask.hidden = true;
+      this.waits = null;
+      this.state('running');
     });
-    this.over.addEventListener('click', () => { this.post({ type: 'end' }); this.ask.hidden = true; });
+    this.over.addEventListener('click', () => {
+      this.post({ type: 'end' });
+      this.ask.hidden = true;
+      this.waits = null;
+      this.state('running');
+    });
     addEventListener('message', (ev) => {
       if (!this.frame || ev.source !== this.frame.contentWindow || !ev.data || typeof ev.data.haroForm !== 'string') return;
       if (this.waits !== 'page') return;

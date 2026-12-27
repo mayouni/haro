@@ -69,28 +69,43 @@ func Safe(ptText)
     return SubStr(tSafe, "&lt;", "&amp;lt;")
 end
 
+func Look
+    tCss = "body{font:16px system-ui,sans-serif;"
+    tCss += "margin:20px;color:#17140f}"
+    tCss += "h1{font-size:22px;margin:0 0 10px}"
+    tCss += ".said{margin:0 0 14px;padding:9px 12px;"
+    tCss += "background:#f2eada;border-left:4px solid"
+    tCss += " #0e5a6b}"
+    tCss += "label{display:inline-block;margin:0 12px"
+    tCss += " 10px 0;font-weight:600}"
+    tCss += "input{display:block;font:inherit;"
+    tCss += "width:8em;padding:5px 8px;margin-top:3px}"
+    tCss += "button{font:inherit;padding:7px 14px;"
+    tCss += "margin:6px 8px 0 0}"
+    return "&lt;style&gt;" + tCss + "&lt;/style&gt;"
+end
+
 func Box(ptLabel, ptName, ptValue)
-    tBox = "&lt;label&gt;" + ptLabel + " &lt;input name='"
+    tBox = "&lt;label&gt;" + ptLabel + "&lt;input name='"
     tBox += ptName + "' value='" + ptValue
-    return tBox + "' size='9'&gt;&lt;/label&gt; "
+    return tBox + "'&gt;&lt;/label&gt;"
 end
 
 func Press(ptValue, ptLabel)
     tOpen = "&lt;button name='do' value='" + ptValue
-    return tOpen + "'&gt;" + ptLabel + "&lt;/button&gt; "
+    return tOpen + "'&gt;" + ptLabel + "&lt;/button&gt;"
 end
 
 func Page(ptSaid)
-    tHtml = "&lt;body style='font-family:sans-serif'&gt;"
-    tHtml += "&lt;h1&gt;Payment desk&lt;/h1&gt;"
-    tHtml += "&lt;p&gt;" + Safe(ptSaid) + "&lt;/p&gt;"
+    tHtml = Look() + "&lt;h1&gt;Payment desk&lt;/h1&gt;"
+    tHtml += "&lt;p class='said'&gt;" + Safe(ptSaid) + "&lt;/p&gt;"
     tHtml += "&lt;form method='post'&gt;"
     tHtml += Box("Amount", "amount", "250000")
     tHtml += Box("Currency", "currency", "xof")
     tHtml += Box("Approver", "approver", "manager")
-    tHtml += "&lt;p&gt;" + Press("pay", "Send the order")
-    tHtml += Press("close", "Close the desk") + "&lt;/p&gt;"
-    return tHtml + "&lt;/form&gt;&lt;/body&gt;"
+    tHtml += "&lt;div&gt;" + Press("pay", "Send the order")
+    tHtml += Press("close", "Close the desk") + "&lt;/div&gt;"
+    return tHtml + "&lt;/form&gt;"
 end
 
 func Field(pvForm, ptName)
@@ -126,9 +141,8 @@ while true
     tSaid = Judged(vForm)
     print tSaid
 end
-tBye = "&lt;body style='font-family:sans-serif'&gt;"
-tBye += "&lt;h1&gt;Payment desk&lt;/h1&gt;&lt;p&gt;The desk is closed.&lt;/p&gt;"
-WebBye(tBye + "&lt;/body&gt;")</pre></figure>
+tBye = Look() + "&lt;h1&gt;Payment desk&lt;/h1&gt;"
+WebBye(tBye + "&lt;p class='said'&gt;The desk is closed.&lt;/p&gt;")</pre></figure>
 <figure class="listing"><div class="answer"><div class="cap"><b>What it printed</b> for three visits, in a page</div>
 <pre>Accepted: 250000 xof, approved by a manager.
 Refused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, not 900000

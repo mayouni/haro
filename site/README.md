@@ -73,7 +73,17 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   (`BENCH_COLUMNS`). A longer line a person types is folded onto the next row, in the editor and in a listing of any page.
 - **The page a program shows was blank**, in his screenshot of the published workbench. Its frame was made hidden and shown
   later, and then painted nothing though its page had loaded. A frame is made for each page as it is shown.
-- **"+ file"**, which he asked about, reads "New file": it adds a file to the program, since one Haro file loads another.
+- **The workbench as an editor a person expects** (his seven points of the same day): "remove the +file from the bench we
+  don't need it"; "let the IDE in the page a bit verticall longer"; "the maximize button should be an ico to the top right not
+  a labeld button"; "maximising the IDe does not open a new page it just open a mximised poup that blurs and blokcs the main
+  page"; "the apperance of the IDE should be more professional, the code and output zone should extensible/hidable";
+  ""returns 0" means nothing to a new comer, chnage with "executed in ... s" for example"; "ensure the we pages and graphic
+  samples all are rendered correctly". So: no button adds a file (an example's files have their tabs); the workbench is
+  660 px tall and its lower right corner makes it taller; three icons stand at the top right, to hide or show the program,
+  to hide or show the output, and to open the workbench as a large panel over the page, which is dimmed, blurred and out
+  of reach behind it; a bar between the two panes shares the width; the line under the workbench says "Executed in 0.13 s",
+  "Stopped by a refusal after ...", "Checked in ...", or what the program waits for; and the two examples that show a page
+  carry their own layout, looked at in the page and in the panel.
 
 ## The identity
 

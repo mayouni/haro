@@ -10,28 +10,43 @@ func Safe(ptText)
     return SubStr(tSafe, "<", "&lt;")
 end
 
+func Look
+    tCss = "body{font:16px system-ui,sans-serif;"
+    tCss += "margin:20px;color:#17140f}"
+    tCss += "h1{font-size:22px;margin:0 0 10px}"
+    tCss += ".said{margin:0 0 14px;padding:9px 12px;"
+    tCss += "background:#f2eada;border-left:4px solid"
+    tCss += " #0e5a6b}"
+    tCss += "label{display:inline-block;margin:0 12px"
+    tCss += " 10px 0;font-weight:600}"
+    tCss += "input{display:block;font:inherit;"
+    tCss += "width:8em;padding:5px 8px;margin-top:3px}"
+    tCss += "button{font:inherit;padding:7px 14px;"
+    tCss += "margin:6px 8px 0 0}"
+    return "<style>" + tCss + "</style>"
+end
+
 func Box(ptLabel, ptName, ptValue)
-    tBox = "<label>" + ptLabel + " <input name='"
+    tBox = "<label>" + ptLabel + "<input name='"
     tBox += ptName + "' value='" + ptValue
-    return tBox + "' size='9'></label> "
+    return tBox + "'></label>"
 end
 
 func Press(ptValue, ptLabel)
     tOpen = "<button name='do' value='" + ptValue
-    return tOpen + "'>" + ptLabel + "</button> "
+    return tOpen + "'>" + ptLabel + "</button>"
 end
 
 func Page(ptSaid)
-    tHtml = "<body style='font-family:sans-serif'>"
-    tHtml += "<h1>Payment desk</h1>"
-    tHtml += "<p>" + Safe(ptSaid) + "</p>"
+    tHtml = Look() + "<h1>Payment desk</h1>"
+    tHtml += "<p class='said'>" + Safe(ptSaid) + "</p>"
     tHtml += "<form method='post'>"
     tHtml += Box("Amount", "amount", "250000")
     tHtml += Box("Currency", "currency", "xof")
     tHtml += Box("Approver", "approver", "manager")
-    tHtml += "<p>" + Press("pay", "Send the order")
-    tHtml += Press("close", "Close the desk") + "</p>"
-    return tHtml + "</form></body>"
+    tHtml += "<div>" + Press("pay", "Send the order")
+    tHtml += Press("close", "Close the desk") + "</div>"
+    return tHtml + "</form>"
 end
 
 func Field(pvForm, ptName)
@@ -67,6 +82,5 @@ while true
     tSaid = Judged(vForm)
     print tSaid
 end
-tBye = "<body style='font-family:sans-serif'>"
-tBye += "<h1>Payment desk</h1><p>The desk is closed.</p>"
-WebBye(tBye + "</body>")
+tBye = Look() + "<h1>Payment desk</h1>"
+WebBye(tBye + "<p class='said'>The desk is closed.</p>")

@@ -56,11 +56,13 @@ tBars += Mark("text", "x='14' y='" + String(iMeanAt - 6) +
     "' font-size='12'", "mean " + String(nMean))
 
 tSvg = Mark("svg", "viewBox='0 0 430 230' " +
-    "xmlns='http://www.w3.org/2000/svg' " +
-    "style='max-width:520px;font-family:sans-serif'",
+    "xmlns='http://www.w3.org/2000/svg' width='100%' " +
+    "style='max-width:560px;font-family:sans-serif'",
     tBars)
 
+tLook = "<style>body{margin:20px;color:#17140f;" +
+    "font:16px system-ui,sans-serif}" +
+    "h1{font-size:22px;margin:0 0 10px}</style>"
 WebServe(8080)
-WebBye("<body style='margin:20px'>" +
-    "<h1 style='font:20px sans-serif'>Sales by month</h1>" +
-    tSvg + "</body>")
+WebBye(tLook + "<h1>Sales by month</h1>" + tSvg +
+    "<p>A month above the mean is drawn in clay.</p>")

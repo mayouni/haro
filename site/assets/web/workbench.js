@@ -6,19 +6,26 @@ const BASE = new URL('.', import.meta.url).href;
 const KEEP = 'haro-workbench-2';
 const $ = (id) => document.getElementById(id);
 const bench = $('haro-bench');
+const cols = $('bench-cols');
+const split = $('bench-split');
+const shade = $('bench-shade');
 const select = $('bench-example');
 const tabs = $('bench-files');
 const code = $('bench-code');
 const paint = $('bench-hl');
 const state = $('bench-state');
+const where = $('bench-where');
 const note = $('bench-note');
 const about = $('bench-about');
 const maxButton = $('bench-max');
+const codeToggle = $('bench-code-toggle');
+const outToggle = $('bench-out-toggle');
 
 let examples = [];
 let library = null; // Softanza's core library, fetched when an example loads it
 let work = { name: '', main: 'main.haro', files: {}, softanza: false, current: 'main.haro' };
 let marked = new Set(); // the lines Haro named, in the file being edited
+let version = '';
 
 // ---- the editor: the program coloured as Haro reads it, under the field a person types in
 
@@ -70,6 +77,13 @@ function follow() {
   paint.scrollTop = code.scrollTop;
 }
 
+/// where the person is in the file, and which Haro this is: the right end of the line under the workbench
+function place() {
+  const before = code.value.slice(0, code.selectionStart).split('\n');
+  const here = `Line ${before.length}, column ${before[before.length - 1].length + 1}`;
+  where.textContent = version ? `${here} · Haro ${version}` : here;
+}
+
 /// The lines Haro named in what it printed: `Line 9 ...` of a run, `9:7  error` of a check.
 function markLines(text) {
   marked = new Set();
@@ -81,11 +95,35 @@ function markLines(text) {
   repaint();
 }
 
+// ---- what happened, in a person's words: how long Haro worked, the waits for its visitor left out
+
+let asked = 'run';
+let worked = 0;
+let since = null;
+
+function seconds() {
+  const s = worked / 1000;
+  return (s < 10 ? s.toFixed(2) : s.toFixed(1)) + ' s';
+}
+
+function clock(on) {
+  if (on && since === null) since = performance.now();
+  if (!on && since !== null) { worked += performance.now() - since; since = null; }
+}
+
 const app = new HaroApp($('bench-out'), {
   base: BASE,
-  onState: (text) => { state.textContent = text; },
+  onState: (text) => {
+    if (text === 'running') { clock(true); state.textContent = asked === 'check' ? 'Checking…' : 'Running…'; }
+    else if (text === 'waits for a page') { clock(false); state.textContent = 'Waiting for you, in the page above the output'; }
+    else if (text === 'waits for a line') { clock(false); state.textContent = 'Waiting for a line, in the field under the output'; }
+    else if (text === 'stopped') { clock(false); state.textContent = 'Stopped'; }
+  },
   onExit: (exit, left) => {
-    if (exit !== null) state.textContent = 'ended with ' + exit;
+    clock(false);
+    if (exit === null) state.textContent = 'Haro could not be started: see the output';
+    else if (asked === 'check') state.textContent = exit === 0 ? `Checked in ${seconds()}: nothing a run would refuse` : `Checked in ${seconds()}: the report names what a run would refuse`;
+    else state.textContent = exit === 0 ? `Executed in ${seconds()}` : `Stopped by a refusal after ${seconds()}: see the output`;
     markLines(app.out.textContent);
     if (left) takeWritten(left);
   },
@@ -102,6 +140,7 @@ function show(name) {
   code.scrollTop = 0;
   marked = new Set();
   repaint();
+  place();
   tabs.textContent = '';
   for (const file of Object.keys(work.files)) {
     const tab = document.createElement('button');
@@ -112,19 +151,6 @@ function show(name) {
     tab.addEventListener('click', () => { keep(); show(file); });
     tabs.append(tab);
   }
-  const add = document.createElement('button');
-  add.type = 'button';
-  add.textContent = 'New file';
-  add.title = 'Add a file to this program: a Haro program can load other files';
-  add.addEventListener('click', () => {
-    const given = prompt('The name of the new file', 'notes.haro');
-    if (!given || work.files[given] !== undefined) return;
-    keep();
-    work.files[given] = '';
-    show(given);
-    keep();
-  });
-  tabs.append(add);
   note.textContent = work.softanza ? "This example also loads Softanza's core library, whose files are added when it runs." : '';
 }
 
@@ -139,8 +165,9 @@ function open(example) {
   show(example.main);
   describe();
   keep();
+  app.stop();
   app.clear();
-  state.textContent = '';
+  state.textContent = 'Press Run';
 }
 
 /// every file haro is given: the person's, and Softanza's library when the example loads it
@@ -162,35 +189,85 @@ function takeWritten(left) {
   if (added) { show(work.current); keep(); }
 }
 
-async function run(args) {
+async function run(kind) {
+  asked = kind;
+  worked = 0;
+  since = null;
   marked = new Set();
   repaint();
-  app.run(await allFiles(), args);
+  showPane('out', true);
+  app.run(await allFiles(), kind === 'check' ? ['check', work.main] : [work.main]);
+}
+
+// ---- the panes: either can be hidden, the bar between them shares the width, and Maximise opens the workbench over the page
+
+function showPane(which, on) {
+  const cls = which === 'code' ? 'no-code' : 'no-out';
+  const other = which === 'code' ? 'no-out' : 'no-code';
+  bench.classList.toggle(cls, !on);
+  if (!on) bench.classList.remove(other); // one of the two is always shown
+  codeToggle.setAttribute('aria-pressed', bench.classList.contains('no-code') ? 'false' : 'true');
+  outToggle.setAttribute('aria-pressed', bench.classList.contains('no-out') ? 'false' : 'true');
+  repaint();
 }
 
 function maximise(on) {
   bench.classList.toggle('max', on);
+  shade.hidden = !on;
   document.documentElement.classList.toggle('bench-max', on);
-  maxButton.textContent = on ? 'Restore' : 'Maximise';
   maxButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+  maxButton.setAttribute('aria-label', on ? 'Close the large workbench' : 'Maximise the workbench');
+  maxButton.title = on ? 'Close (Escape)' : 'Maximise';
+  if (on) bench.setAttribute('role', 'dialog'); else bench.removeAttribute('role');
   repaint();
 }
 
-$('bench-run').addEventListener('click', () => run([work.main]));
-$('bench-check').addEventListener('click', () => run(['check', work.main]));
+function share(percent) {
+  cols.style.setProperty('--split', Math.min(80, Math.max(20, percent)) + '%');
+  repaint();
+}
+
+split.addEventListener('pointerdown', (ev) => {
+  split.setPointerCapture(ev.pointerId);
+  const move = (e) => {
+    const box = cols.getBoundingClientRect();
+    share(((e.clientX - box.left) / box.width) * 100);
+  };
+  const up = () => {
+    split.removeEventListener('pointermove', move);
+    split.removeEventListener('pointerup', up);
+    split.removeEventListener('pointercancel', up);
+  };
+  split.addEventListener('pointermove', move);
+  split.addEventListener('pointerup', up);
+  split.addEventListener('pointercancel', up);
+  ev.preventDefault();
+});
+split.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+  const now = parseFloat(getComputedStyle(cols).getPropertyValue('--split')) || 60;
+  share(now + (ev.key === 'ArrowLeft' ? -4 : 4));
+  ev.preventDefault();
+});
+
+$('bench-run').addEventListener('click', () => run('run'));
+$('bench-check').addEventListener('click', () => run('check'));
 $('bench-stop').addEventListener('click', () => app.stop());
+codeToggle.addEventListener('click', () => showPane('code', bench.classList.contains('no-code')));
+outToggle.addEventListener('click', () => showPane('out', bench.classList.contains('no-out')));
 maxButton.addEventListener('click', () => maximise(!bench.classList.contains('max')));
+shade.addEventListener('click', () => maximise(false));
 addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && bench.classList.contains('max')) maximise(false);
 });
 $('bench-format').addEventListener('click', async () => {
   if (!work.current.endsWith('.haro')) return;
-  state.textContent = 'formatting';
+  state.textContent = 'Formatting…';
   const got = await haroOnce({ base: BASE, files: await allFiles(), args: ['fmt', work.current] });
-  if (got.code === 0 && got.out) { code.value = got.out; keep(); repaint(); state.textContent = 'formatted'; } else {
+  if (got.code === 0 && got.out) { code.value = got.out; keep(); repaint(); state.textContent = 'Formatted'; } else {
     app.clear();
     app.print(got.out || 'haro fmt gave no text\n', 'haro-err');
-    state.textContent = 'left as it is';
+    state.textContent = 'Left as it is: see the output';
   }
 });
 $('bench-save').addEventListener('click', async () => {
@@ -226,9 +303,9 @@ select.addEventListener('change', () => {
   const example = examples.find((e) => e.name === select.value);
   if (example) open(example);
 });
-code.addEventListener('input', () => { marked = new Set(); keep(); repaint(); });
+code.addEventListener('input', () => { marked = new Set(); keep(); repaint(); place(); });
 code.addEventListener('scroll', follow);
-addEventListener('resize', repaint);
+for (const what of ['keyup', 'click', 'select', 'focus']) code.addEventListener(what, place);
 code.addEventListener('keydown', (ev) => {
   if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
     ev.preventDefault();
@@ -237,9 +314,12 @@ code.addEventListener('keydown', (ev) => {
     repaint();
   } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
     ev.preventDefault();
-    run([work.main]);
+    run('run');
   }
 });
+// the editor's box changes when a pane is hidden, the bar is dragged, the corner is pulled or the window changes
+let again = 0;
+new ResizeObserver(() => { cancelAnimationFrame(again); again = requestAnimationFrame(repaint); }).observe(code);
 
 examples = await (await fetch(new URL('examples.json', BASE))).json();
 const groups = new Map();
@@ -262,5 +342,8 @@ if (kept && kept.files && kept.files[kept.current] !== undefined && examples.som
   select.value = work.name;
   show(work.current);
   describe();
+  state.textContent = 'Press Run';
 } else open(examples.find((e) => e.name === 'agent') || examples[0]);
+try { version = (await (await fetch(new URL('BUILD.json', BASE))).json()).version; } catch { version = ''; }
+place();
 bench.dataset.ready = 'yes';
