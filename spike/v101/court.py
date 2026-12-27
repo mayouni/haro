@@ -4,10 +4,11 @@ what the case names: `input`, a JSON object in which `<case>` stands for the cas
 `stdin_spaces`, that many spaces. The case passes when the exit code is the fixture's, every `err_has` is in the standard error
 (`err_empty`: it is empty), and the standard output is what the case names: empty; or holding every `out_has` and no `out_hasnt`; or, for `reason_has`,
 the hook's answer -- one line in ASCII alone, a JSON object whose `decision` is "block" and whose `reason` holds every `reason_has`
-and, for `report_is_check`, is byte for byte the standard output of `haro check` on that path.
+and, for `report_is_check`, is byte for byte the standard output of `haro check` on that path. For `each_refused`, every `print` line of the case's file is run alone too, and the run must
+refuse it with that code: the check says nothing the run does not.
 
   python spike/v101/court.py                haro and the checked build, as paths.py finds them
-  python spike/v101/court.py --vm X.exe      one build only (the plants)
+  python spike/v101/court.py --vm X.exe      one build only (the plants; --tag <name> gives a run its own folder, so runs stand side by side)
   python spike/v101/court.py --plant         the guard's own plant: one fixture's exit doctored, so the court must fail
 """
 import json
@@ -22,6 +23,7 @@ ROOT = os.path.dirname(SPIKE)
 sys.path.insert(0, ROOT)
 PLANT = '--plant' in sys.argv
 VM = os.path.abspath(sys.argv[sys.argv.index('--vm') + 1]) if '--vm' in sys.argv else None
+TAG = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else 'vm'
 sys.argv = [sys.argv[0]]
 import paths
 
@@ -127,6 +129,14 @@ def judge(exe, tag, fx):
             k = subprocess.run([exe, 'check', path], stdin=subprocess.DEVNULL, capture_output=True, env=env, timeout=300, cwd=d)
             if text(k.stdout) != reason or not reason:
                 bad.append(f'the reason is not the report of haro check: {(reason or "")[:160]!r} against {text(k.stdout)[:160]!r}')
+        # what the check says of a line, the run says of it: each `print` line of the file, run alone, is refused with that code
+        if 'each_refused' in c:
+            lines = [x for x in c['files']['one.haro'].split('\n') if x.startswith('print ')]
+            for k, line in enumerate(lines):
+                open(os.path.join(d, f'line{k}.haro'), 'w', encoding='utf-8', newline='\n').write(line + '\n')
+                q = subprocess.run([exe, f'line{k}.haro'], stdin=subprocess.DEVNULL, capture_output=True, env=env, timeout=300, cwd=d)
+                if q.returncode == 0 or f'Error ({c["each_refused"]})' not in text(q.stdout + q.stderr):
+                    bad.append(f'the run does not refuse {line!r}: {text(q.stdout + q.stderr)[:120]!r}')
         # the case's folder differs between the builds; in a JSON text its separators are written twice
         shown = said + '\x1f' + err
         for form in (json.dumps(d)[1:-1], d, d.replace('\\', '/')):
@@ -141,7 +151,7 @@ def main():
         for c in fx['cases']:
             if c['id'] == 'H02':
                 c['exit'] = 2
-    builds = [('vm', VM)] if VM else list(zip(('haro', 'checked'), paths.need_bins()))
+    builds = [(TAG, VM)] if VM else list(zip(('haro', 'checked'), paths.need_bins()))
     results = [(tag, judge(exe, tag, fx)) for tag, exe in builds]
     fails = 0
     for c in fx['cases']:

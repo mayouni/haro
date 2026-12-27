@@ -568,12 +568,6 @@ fn ringLoadName(alloc: std.mem.Allocator, lit: []const u8, dir: []const u8, is_r
 /// program, its court is forged -- this same haro, run as a child on forge.haro in the forge's folder -- and the file's place in the
 /// unit is taken by three lines: load judge_lib.haro, load the forged court, say the language is loaded. The court a program holds is
 /// the forge's own output, byte for byte the one that judges standing alone.
-/// `haro check --hook`: one line on the standard error, and 1
-fn hookEnd(why: []const u8) noreturn {
-    std.debug.print("{s}\n", .{why});
-    std.process.exit(1);
-}
-
 fn isDeclaration(src: []const u8) bool {
     var i: usize = 0;
     while (i < src.len) {
@@ -586,6 +580,12 @@ fn isDeclaration(src: []const u8) bool {
         break;
     }
     return std.mem.startsWith(u8, src[i..], "DEFINE ") or std.mem.startsWith(u8, src[i..], "DEFINE\t");
+}
+
+/// `haro check --hook`: one line on the standard error, and 1
+fn hookEnd(why: []const u8) noreturn {
+    std.debug.print("{s}\n", .{why});
+    std.process.exit(1);
 }
 
 fn identByte(b: u8) bool {
@@ -4794,7 +4794,7 @@ pub fn main() !void {
         std.debug.print("       haro check <file.haro> [--all]  what the run will refuse, in the file's folder (--all: every file loaded)\n", .{});
         std.debug.print("       haro check --hook               for an AI assistant's hook, run after a tool edited a file: it reads the hook's input\n", .{});
         std.debug.print("                                       from the standard input and checks the .haro file named at tool_input.file_path;\n", .{});
-        std.debug.print("                                       a report that counts an error goes to the standard error, and it ends with 2\n", .{});
+        std.debug.print("                                       a report that counts an error is its answer, in JSON, for the assistant's model\n", .{});
         return;
     }
 
@@ -5970,12 +5970,12 @@ pub fn main() !void {
         if (listeners.items.len == 0) try w.print("  listener-binds-all: no listening native named (--listeners=), so no call was looked at\n", .{});
         try w.flush();
         // v0.101 (HARO-HOOK-01): under --hook a report that counts no error is not written at all -- an assistant is told nothing
-        // of an edit that stands -- and one that counts an error, or whose compile stopped, is written on the standard error and
-        // ends with 2: the code by which Claude Code gives a hook's words to the model. Nothing goes to the standard output.
+        // of an edit that stands -- and one that counts an error, or whose compile stopped, is the hook's answer (hook.answer): one
+        // line of JSON on the standard output, by which the assistant gives the report to its model. The command ended, so with 0.
         if (hook_mode) {
             if (compiler_silent or c.err > 0) {
-                std.fs.File.stderr().writeAll(hook_kept.written()) catch {};
-                std.process.exit(2);
+                try hook.answer(&fw.interface, hook_kept.written());
+                try fw.interface.flush();
             }
             return;
         }

@@ -2,8 +2,8 @@
 //!
 //! An assistant such as Claude Code runs a hook's command after a tool has run, and gives it one JSON object on the standard
 //! input: the event, the tool's name, and under `tool_input` what the tool was given. A tool that writes or edits a file is given
-//! the file's path as `tool_input.file_path`, and that is the one thing read here. The rest of the command is in haro.zig: which
-//! file is left alone, and where the report goes.
+//! the file's path as `tool_input.file_path`, and that is the one thing read here. The hook's answer is written here too. The rest
+//! of the command is in haro.zig: which file is left alone, and when a report is an answer.
 const std = @import("std");
 
 /// The most a hook's input may hold. A Write's input carries the whole text it wrote.
@@ -56,4 +56,40 @@ pub fn asked(alloc: std.mem.Allocator, input: []const u8) Asked {
         .string => |s| .{ .path = s },
         else => .{ .refused = not_text },
     };
+}
+
+/// The hook's answer, one line of JSON: the assistant is told `report`. It is on the standard output, with 0, and not on the
+/// standard error with 2: the shell that runs a hook may fold any ending but 0 into 1 (PowerShell's -Command does), and the
+/// assistant then keeps the words from its model. ASCII alone, for the same shell reads and writes a program's output in a code page
+/// of its own. A byte of the report that is no UTF-8 -- it quotes the program's text -- is written as U+FFFD.
+pub fn answer(w: *std.Io.Writer, report: []const u8) !void {
+    try w.writeAll("{\"decision\":\"block\",\"reason\":\"");
+    var i: usize = 0;
+    while (i < report.len) {
+        const read_one: ?u21 = blk: {
+            const n = std.unicode.utf8ByteSequenceLength(report[i]) catch break :blk null;
+            if (i + n > report.len) break :blk null;
+            const got = std.unicode.utf8Decode(report[i..][0..n]) catch break :blk null;
+            i += n;
+            break :blk got;
+        };
+        if (read_one == null) i += 1;
+        const cp = read_one orelse 0xFFFD;
+        switch (cp) {
+            '"' => try w.writeAll("\\\""),
+            '\\' => try w.writeAll("\\\\"),
+            '\n' => try w.writeAll("\\n"),
+            '\r' => try w.writeAll("\\r"),
+            '\t' => try w.writeAll("\\t"),
+            else => if (cp >= 0x20 and cp < 0x7F) {
+                try w.writeByte(@intCast(cp));
+            } else if (cp > 0xFFFF) {
+                const v = cp - 0x10000;
+                try w.print("\\u{x:0>4}\\u{x:0>4}", .{ 0xD800 + (v >> 10), 0xDC00 + (v & 0x3FF) });
+            } else {
+                try w.print("\\u{x:0>4}", .{cp});
+            },
+        }
+    }
+    try w.writeAll("\"}\n");
 }

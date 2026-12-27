@@ -835,30 +835,51 @@ const Walker = struct {
     // name's type letter, or by a call whose answer has one type; a name lettered x, or anything else, shows none, and then
     // nothing is said -- the run still refuses what it finds.
 
-    /// The type a side of an expression shows: 't', 'i', 'd', 'f', 'n' (a number of unknown kind), or null
-    fn sideType(n: ts.Node) ?u8 {
+    /// v0.101 (HARO-CHECK-CALLTYPE-01): the built-ins whose answer has one type in a .haro file whatever they are given, each
+    /// measured on the run (spike/v101, T03 to T07); 'n' is a number of the kind it is given. A built-in left out answers by its
+    /// arguments -- SubStr a text or a place, Max what it compares -- and shows nothing.
+    const one_answer = [_]struct { l: u8, names: []const []const u8 }{
+        .{ .l = 'i', .names = &.{ "Integer", "Len", "Find", "Floor", "Ceil", "Ascii", "Clock", "IntegerPart", "Random", "Sign" } },
+        .{ .l = 'd', .names = &.{"Decimal"} },
+        .{ .l = 'n', .names = &.{ "Abs", "Round", "Divide", "Pow" } },
+        .{ .l = 'f', .names = &.{ "Float", "Sqrt", "Sin", "Cos", "Tan", "ASin", "ACos", "ATan", "ATan2", "SinH", "CosH", "TanH", "Exp", "Log", "Log10" } },
+        .{ .l = 't', .names = &.{ "String", "Upper", "Lower", "Trim", "Left", "Right", "Char", "Copy", "Type", "Date", "Time", "Hex", "Text", "CurrentDir" } },
+        .{ .l = 'b', .names = &.{ "FExists", "DirExists", "IsEmpty", "HasKey", "Near" } },
+    };
+
+    /// The type a call of a built-in answers; null for a call that answers by what it is given, and for a name the program defines
+    /// itself, in any of its files, as a function, a method or a class: its answer is its own. Where the program's names are not
+    /// all known, the four that ask for a type by name are taken as the built-ins they are, and no other.
+    fn callShows(self: *Walker, name: []const u8) ?u8 {
+        for (one_answer) |kind| for (kind.names, 0..) |nm, at| {
+            if (!std.ascii.eqlIgnoreCase(nm, name)) continue;
+            const asks = at == 0 and (kind.l == 'i' or kind.l == 'd' or kind.l == 'f' or kind.l == 't');
+            const defined = self.ctx.all_defined_vars orelse self.ctx.all_defined orelse return if (asks) kind.l else null;
+            const low = lower(self.arena, name) catch return null;
+            return if (defined.contains(low)) null else kind.l;
+        };
+        return null;
+    }
+
+    /// The type a side of an expression shows: 't', 'i', 'd', 'f', 'n' (a number of unknown kind), 'b', or null
+    fn sideType(self: *Walker, n: ts.Node) ?u8 {
         const k = n.kind();
-        if (std.mem.eql(u8, k, "parenthesized_expression") and n.namedChildCount() == 1) return sideType(n.namedChild(0));
+        if (std.mem.eql(u8, k, "parenthesized_expression") and n.namedChildCount() == 1) return self.sideType(n.namedChild(0));
         if (std.mem.eql(u8, k, "identifier")) {
             const l = Comp.letterOf(n.text()) orelse return null;
             return switch (l) {
-                't', 'i', 'd', 'f', 'n' => l,
+                't', 'i', 'd', 'f', 'n', 'b' => l,
                 else => null,
             };
         }
         if (std.mem.eql(u8, k, "call_expression") and n.namedChildCount() > 0) {
             const callee = n.namedChild(0);
             if (!std.mem.eql(u8, callee.kind(), "identifier")) return null;
-            const c = callee.text();
-            if (std.ascii.eqlIgnoreCase(c, "String")) return 't';
-            if (std.ascii.eqlIgnoreCase(c, "Float")) return 'f';
-            if (std.ascii.eqlIgnoreCase(c, "Integer")) return 'i';
-            if (std.ascii.eqlIgnoreCase(c, "Decimal")) return 'd';
-            return null;
+            return self.callShows(callee.text());
         }
         const lit = Comp.literalLetter(n) orelse return null;
         return switch (lit) {
-            't', 'i', 'd', 'f' => lit,
+            't', 'i', 'd', 'f', 'b' => lit,
             else => null,
         };
     }
@@ -869,6 +890,7 @@ const Walker = struct {
             'i' => "integer",
             'd' => "decimal",
             'f' => "float",
+            'b' => "boolean",
             else => "number",
         };
     }
@@ -897,8 +919,9 @@ const Walker = struct {
             if (!arith) return;
             const a = n.namedChild(0);
             const b = n.namedChild(1);
-            if (sideType(a)) |ta| if (sideType(b)) |tb| {
-                if ((ta == 't' and isNumberType(tb)) or (tb == 't' and isNumberType(ta))) {
+            if (self.sideType(a)) |ta| if (self.sideType(b)) |tb| {
+                const asked = isNumberType(tb) or tb == 'b';
+                if ((ta == 't' and asked) or (tb == 't' and (isNumberType(ta) or ta == 'b'))) {
                     try self.report.add(self.gpa, self.file, n, .err, "haro/no-coercion", "{s} {s} {s} — Error (NO_COERCION) the moment this line runs", .{ typeWordOf(ta), op, typeWordOf(tb) }, "In a .haro file a value changes type only when asked: String(x) makes text of a number, Number(t) a number of a text. Both sides of this expression show their type -- a literal, a type letter, or a call that answers one type -- so the run's refusal is certain here.");
                     return;
                 }
@@ -924,7 +947,7 @@ const Walker = struct {
         }
         if (std.mem.eql(u8, kind, "subscript_expression") and n.namedChildCount() >= 2) {
             const ix = n.namedChild(1);
-            const t = sideType(ix) orelse return;
+            const t = self.sideType(ix) orelse return;
             if (t != 'd' and t != 'f') return;
             try self.report.add(self.gpa, self.file, ix, .err, "haro/index-not-integer", "the index `{s}` is a {s} — Error (INDEX_NOT_INTEGER) the moment this line runs", .{ ix.text(), typeWordOf(t) }, "A list is indexed by an integer: Integer(x) makes one of a whole decimal or float.");
             return;
@@ -959,22 +982,22 @@ const Walker = struct {
                     }
                 }
                 const arg = argAt(n, sp.at) orelse continue;
-                const t = numberShown(arg) orelse continue;
+                const t = self.numberShown(arg) orelse continue;
                 try self.report.add(self.gpa, self.file, arg, .err, "haro/integer-expected", "`{s}` is a {s}, and {s}'s {s} takes an integer — Error (INTEGER_EXPECTED) the moment this line runs", .{ arg.text(), typeWordOf(t), name, sp.arg }, "In a .haro file this argument takes an integer, whatever the number's value: Floor(x) or Ceil(x) cut a fraction, Integer(x) takes a decimal or a float that is whole.");
             }
         }
     }
 
     /// v0.98: a decimal ('d') or a float ('f'), as the file itself shows it; null for an integer and for what the file does not say
-    fn numberShown(n0: ts.Node) ?u8 {
+    fn numberShown(self: *Walker, n0: ts.Node) ?u8 {
         var n = n0;
         while (std.mem.eql(u8, n.kind(), "parenthesized_expression") and n.namedChildCount() == 1) n = n.namedChild(0);
         if (std.mem.eql(u8, n.kind(), "binary_expression") and n.namedChildCount() == 2 and std.mem.eql(u8, Comp.opText(n), "/")) {
-            const ta = sideType(n.namedChild(0)) orelse 0;
-            const tb = sideType(n.namedChild(1)) orelse 0;
+            const ta = self.sideType(n.namedChild(0)) orelse 0;
+            const tb = self.sideType(n.namedChild(1)) orelse 0;
             return if (ta == 'f' or tb == 'f') 'f' else 'd';
         }
-        const t = sideType(n) orelse return null;
+        const t = self.sideType(n) orelse return null;
         return if (t == 'd' or t == 'f') t else null;
     }
 
