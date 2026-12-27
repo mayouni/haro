@@ -19,7 +19,7 @@
 <header class="top"><div class="wrap">
 <a class="brand" href="index.html"><img src="assets/img/mark.svg" alt="" width="38" height="38"><b>Haro</b><span>A Softanza language</span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why</a><a href="languages.html">Languages</a><a href="refinement.html">Refinement</a><a href="platform.html">Platform</a><a href="workbench.html" aria-current="page">Workbench</a><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">Book</a><a class="btn" href="start.html">Download</a></nav>
+<nav class="nav" id="nav" aria-label="The pages of this site"><a href="why.html">Why Haro</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-language">The language</button><div class="nav-sub" id="sub-language"><a href="languages.html">Declare a language</a><a href="refinement.html">Refinement</a><a href="runs.html">Where it runs</a></div></div><a href="workbench.html" aria-current="page">Workbench</a><div class="nav-group"><button class="nav-top" type="button" aria-expanded="false" aria-controls="sub-about">About</button><div class="nav-sub" id="sub-about"><a href="mission.html">Mission</a><a href="story.html">Story</a><a href="book.html">The book</a></div></div><a class="btn" href="start.html">Download</a></nav>
 </div></header>
 <div class="strip" aria-hidden="true"></div>
 <main id="main">
@@ -36,12 +36,20 @@
 <button class="btn ghost" id="bench-check" type="button">Check</button>
 <button class="btn ghost" id="bench-format" type="button">Format</button>
 <button class="btn ghost" id="bench-save" type="button">Save as a web page</button>
+<button class="btn ghost" id="bench-max" type="button" aria-pressed="false">Maximise</button>
 <span class="bench-state" id="bench-state" role="status"></span>
 </div>
+<p class="bench-about" id="bench-about"></p>
 <div class="bench-cols">
 <div class="bench-edit">
 <div class="bench-files" id="bench-files" role="tablist" aria-label="The files of the program"></div>
+<div class="bench-editor">
+<div class="bench-gutter" id="bench-gutter" aria-hidden="true"></div>
+<div class="bench-stack">
+<pre class="bench-hl" id="bench-hl" aria-hidden="true"></pre>
 <textarea id="bench-code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-labelledby="bench-title"></textarea>
+</div>
+</div>
 <p class="bench-note" id="bench-note"></p>
 </div>
 <div class="bench-out" id="bench-out" aria-label="What Haro answers"></div>
@@ -53,14 +61,16 @@
 
 <section id="buttons"><div class="wrap prose">
 <span class="kicker">The buttons</span>
-<h2>Five things the workbench does</h2>
+<h2>What the buttons do</h2>
 <dl class="facts">
 <div><dt>Run</dt><dd>Haro compiles the program and runs it. What the program prints appears on the right. Ctrl and Enter together do the same from the keyboard.</dd></div>
 <div><dt>Check</dt><dd>Haro reads the program and names what a run would refuse, each at its line, and runs nothing. It is the command <code>haro check</code>.</dd></div>
 <div><dt>Format</dt><dd>Haro sets the indentation of the file you are editing. It is the command <code>haro fmt</code>.</dd></div>
 <div><dt>Stop</dt><dd>The program ends where it stands. Use it for a program that waits or loops.</dd></div>
 <div><dt>Save as a web page</dt><dd>The browser downloads one HTML file that holds your program. Open it, or put it on a web server, and the program runs in that page. The file loads Haro from this site.</dd></div>
+<div><dt>Maximise</dt><dd>The workbench takes the whole window, with the program on one side and its answer on the other. Restore, or the Escape key, brings the page back.</dd></div>
 </dl>
+<p>The editor colours a program as Haro reads it. In a name, the letter that says its type is gold: <code>t</code> for a text, <code>i</code> for an integer, <code>d</code> for an exact decimal. When Haro names a line, in a refusal or in a check, the editor marks that line's number.</p>
 <p>Your work stays in this browser between visits. A program can write files: a text file it writes appears beside the others when the program ends.</p>
 </div></section>
 
@@ -77,7 +87,7 @@
 <div><dt>Softanza's core library</dt><dd>The core of Softanza's library is written in Haro, and a program loads it from its own files, as the last example does.</dd></div>
 </dl>
 <p>Haro is free software under the MIT licence. The licences of the software this file contains are in <a href="assets/web/THIRD-PARTY-NOTICES.txt">one text</a>.</p>
-<p class="more"><a href="platform.html">Where a Haro program runs: a desk, a web page, a Harobanda machine</a></p>
+<p class="more"><a href="runs.html">Where a Haro program runs: a desk, a web page, a Harobanda machine</a></p>
 </div></section>
 
 <section id="yours"><div class="wrap prose">
@@ -104,7 +114,7 @@
 <p>The language of languages of the Softanza project. A team declares the language of its domain, AI agents write in it, and a court judges every sentence.</p>
 <p style="margin-top:12px">Haro takes its name from Harobanda, Softanza's operating system, which is named for the bridge across the Niger River at Niamey. The picture of this site shows a pirogue on that river.</p>
 </div>
-<div><h2>This site</h2><ul><li><a href="why.html">Why</a></li><li><a href="languages.html">Languages</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="platform.html">Platform</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">Book</a></li><li><a href="start.html">Start</a></li></ul></div>
+<div><h2>This site</h2><ul><li><a href="why.html">Why Haro</a></li><li><a href="languages.html">Declare a language</a></li><li><a href="refinement.html">Refinement</a></li><li><a href="runs.html">Where it runs</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="mission.html">Mission</a></li><li><a href="story.html">Story</a></li><li><a href="book.html">The book</a></li><li><a href="start.html">Start</a></li></ul></div>
 <div><h2>Elsewhere</h2><ul>
 <li><a href="https://github.com/mayouni/haro">The source, on GitHub</a></li>
 <li><a href="https://github.com/mayouni/haro/releases">The releases</a></li>

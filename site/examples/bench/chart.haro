@@ -1,0 +1,28 @@
+# Softanza's statistics, drawn as a page. The program computes with Softanza's engine,
+# writes a chart as SVG, and shows it. In a web page the chart appears above this output.
+
+xStatistics = LoadLib("stz_stats")
+
+vMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+vSales = [12, 15, 11, 18, 14, 20]
+xSales = StzEngineStatsCreate(vSales)
+nMean = StzEngineStatsMean(xSales)
+print "mean " + String(nMean) + ", median " + String(StzEngineStatsMedian(xSales)) + ", highest " + String(StzEngineStatsMax(xSales))
+
+tSvg = "<svg viewBox='0 0 430 230' xmlns='http://www.w3.org/2000/svg' style='max-width:520px;font-family:system-ui,sans-serif'>"
+for i = 1 to Len(vSales)
+    iTall = vSales[i] * 8
+    iLeft = 24 + (i - 1) * 66
+    tFill = "#0e5a6b"
+    if vSales[i] > nMean tFill = "#a03f18" end
+    tSvg += "<rect x='" + String(iLeft) + "' y='" + String(190 - iTall) + "' width='46' height='" + String(iTall) + "' rx='4' fill='" + tFill + "'/>"
+    tSvg += "<text x='" + String(iLeft + 23) + "' y='" + String(208 - iTall) + "' text-anchor='middle' font-size='13' fill='#ffffff'>" + String(vSales[i]) + "</text>"
+    tSvg += "<text x='" + String(iLeft + 23) + "' y='210' text-anchor='middle' font-size='13'>" + vMonths[i] + "</text>"
+end
+iMeanAt = 190 - Integer(nMean * 8)
+tSvg += "<line x1='14' x2='416' y1='" + String(iMeanAt) + "' y2='" + String(iMeanAt) + "' stroke='#17140f' stroke-dasharray='5 4'/>"
+tSvg += "<text x='14' y='" + String(iMeanAt - 6) + "' font-size='12'>mean " + String(nMean) + "</text>"
+tSvg += "</svg>"
+
+WebServe(8080)
+WebBye("<body style='margin:20px;font-family:system-ui,sans-serif'><h1 style='font-size:20px'>Sales by month</h1>" + tSvg + "<p>A bar above the mean is drawn in clay.</p></body>")

@@ -17,12 +17,20 @@ lede: This page holds Haro itself. Choose an example or write your own program, 
 <button class="btn ghost" id="bench-check" type="button">Check</button>
 <button class="btn ghost" id="bench-format" type="button">Format</button>
 <button class="btn ghost" id="bench-save" type="button">Save as a web page</button>
+<button class="btn ghost" id="bench-max" type="button" aria-pressed="false">Maximise</button>
 <span class="bench-state" id="bench-state" role="status"></span>
 </div>
+<p class="bench-about" id="bench-about"></p>
 <div class="bench-cols">
 <div class="bench-edit">
 <div class="bench-files" id="bench-files" role="tablist" aria-label="The files of the program"></div>
+<div class="bench-editor">
+<div class="bench-gutter" id="bench-gutter" aria-hidden="true"></div>
+<div class="bench-stack">
+<pre class="bench-hl" id="bench-hl" aria-hidden="true"></pre>
 <textarea id="bench-code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-labelledby="bench-title"></textarea>
+</div>
+</div>
 <p class="bench-note" id="bench-note"></p>
 </div>
 <div class="bench-out" id="bench-out" aria-label="What Haro answers"></div>
@@ -34,14 +42,16 @@ lede: This page holds Haro itself. Choose an example or write your own program, 
 
 <section id="buttons"><div class="wrap prose">
 <span class="kicker">The buttons</span>
-<h2>Five things the workbench does</h2>
+<h2>What the buttons do</h2>
 <dl class="facts">
 <div><dt>Run</dt><dd>Haro compiles the program and runs it. What the program prints appears on the right. Ctrl and Enter together do the same from the keyboard.</dd></div>
 <div><dt>Check</dt><dd>Haro reads the program and names what a run would refuse, each at its line, and runs nothing. It is the command <code>haro check</code>.</dd></div>
 <div><dt>Format</dt><dd>Haro sets the indentation of the file you are editing. It is the command <code>haro fmt</code>.</dd></div>
 <div><dt>Stop</dt><dd>The program ends where it stands. Use it for a program that waits or loops.</dd></div>
 <div><dt>Save as a web page</dt><dd>The browser downloads one HTML file that holds your program. Open it, or put it on a web server, and the program runs in that page. The file loads Haro from this site.</dd></div>
+<div><dt>Maximise</dt><dd>The workbench takes the whole window, with the program on one side and its answer on the other. Restore, or the Escape key, brings the page back.</dd></div>
 </dl>
+<p>The editor colours a program as Haro reads it. In a name, the letter that says its type is gold: <code>t</code> for a text, <code>i</code> for an integer, <code>d</code> for an exact decimal. When Haro names a line, in a refusal or in a check, the editor marks that line's number.</p>
 <p>Your work stays in this browser between visits. A program can write files: a text file it writes appears beside the others when the program ends.</p>
 </div></section>
 
@@ -58,7 +68,7 @@ lede: This page holds Haro itself. Choose an example or write your own program, 
 <div><dt>Softanza's core library</dt><dd>The core of Softanza's library is written in Haro, and a program loads it from its own files, as the last example does.</dd></div>
 </dl>
 <p>Haro is free software under the MIT licence. The licences of the software this file contains are in <a href="assets/web/THIRD-PARTY-NOTICES.txt">one text</a>.</p>
-<p class="more"><a href="platform.html">Where a Haro program runs: a desk, a web page, a Harobanda machine</a></p>
+<p class="more"><a href="runs.html">Where a Haro program runs: a desk, a web page, a Harobanda machine</a></p>
 </div></section>
 
 <section id="yours"><div class="wrap prose">

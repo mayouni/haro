@@ -1,0 +1,28 @@
+DEFINE LANGUAGE payments AS (
+  VERSION "1.0", GRAMMAR "1.0",
+  COURT "payments_cases.json",
+  EXTENSION ".pay"
+) RATIONALE "What this bank lets a payment order say, declared by its people before any agent writes one"
+
+DEFINE MENU currencies AS (
+  WORDS [xof, eur],
+  MESSAGE "This bank pays in xof or eur",
+  CODE "UNKNOWN_CURRENCY"
+) RATIONALE "The two currencies the bank holds"
+
+DEFINE MENU approvers AS (
+  WORDS [teller, manager, director],
+  MESSAGE "A payment is approved by a teller, a manager or a director",
+  CODE "UNKNOWN_APPROVER"
+) RATIONALE "The three roles that may approve a payment"
+
+DEFINE RANGE amount AS (
+  MIN 1, MAX 500000,
+  MESSAGE "One order pays 1 to 500000, and {value} is outside that",
+  CODE "AMOUNT_OUT_OF_RANGE"
+) RATIONALE "The bank's ceiling for a single order"
+
+DEFINE DECLARATION pay AS (
+  VERB "PAY",
+  SEATS [amount: amount, currency: currencies, approver: approvers, note: text?]
+) RATIONALE "A payment order: how much, in which currency, and who approves it"

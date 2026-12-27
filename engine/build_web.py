@@ -147,6 +147,11 @@ def forge_files(spike):
         seen.append(name)
         text = io.open(os.path.join(spike, name), encoding='utf-8').read()
         want += re.findall(r'load \\?"([A-Za-z_]+\.haro)', text)
+        # a declaration carried here names the file of its court's cases, read from its own folder when it is forged (D98)
+        if re.match(r'(?:\s|#[^\n]*\n|--[^\n]*\n)*DEFINE\s', text):
+            cases = re.search(r'\bCOURT\s+"([^"]+)"', text)
+            if cases and os.path.exists(os.path.join(spike, *cases.group(1).split('/'))):
+                seen.append(cases.group(1))
     return sorted(seen)
 
 
@@ -155,7 +160,7 @@ def main():
     if forge:
         spike = os.path.join(os.path.dirname(HERE), 'spike')
         names = forge_files(spike)
-        doc = {n: io.open(os.path.join(spike, n), encoding='utf-8').read().replace('\r\n', '\n') for n in names}
+        doc = {n: io.open(os.path.join(spike, *n.split('/')), encoding='utf-8').read().replace('\r\n', '\n') for n in names}
         io.open(forge, 'w', encoding='utf-8', newline='\n').write(json.dumps(doc, ensure_ascii=False))
         print(f'{len(names)} files of the forge in {forge}')
         return

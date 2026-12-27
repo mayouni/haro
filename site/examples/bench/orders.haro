@@ -1,0 +1,25 @@
+# A bank declares the language of its payment orders in payments.haro.
+# This program loads that declaration. Haro writes a court from it, and the court judges every order.
+
+load "payments.haro"
+
+func Judged(ptOrder)
+    try
+        sOrder = payments.Judge(ptOrder)
+        return "accepted"
+    catch eRefusal
+        return "refused -- " + eRefusal.Message()
+    end
+end
+
+vOrders = [
+    'DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE "the office rent"',
+    'DEFINE PAY fleet AS (AMOUNT 900000, CURRENCY xof, APPROVER director) RATIONALE "four cars"',
+    'DEFINE PAY gift AS (AMOUNT 40, CURRENCY usd, APPROVER manager) RATIONALE "a present"',
+    'DEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER intern) RATIONALE "a team lunch"'
+]
+
+for tOrder in vOrders
+    print tOrder
+    print "  " + Judged(tOrder)
+end

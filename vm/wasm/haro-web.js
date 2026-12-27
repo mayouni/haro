@@ -126,16 +126,25 @@ export class Haro {
     return { code, wait: inst.exports.haro_waiting ? inst.exports.haro_waiting() : 0 };
   }
 
-  /// the forge's files, put in the folder once: before the first start when a file of the program is a declaration
+  /// the forge's files, put in the folder once: before the first start when the program needs them (needsForge)
   async forgeFiles() {
     if (this.read('.haro/forge/forge.haro') || !this.opts.forge) return;
     const got = await this.opts.forge();
     const map = got instanceof Map ? got : new Map(Object.entries(got));
     for (const [name, text] of map) this.write('.haro/forge/' + name, bytes(text));
   }
-  declares() {
-    for (const [path, data] of this.files()) {
-      if (path.endsWith('.haro') && /^(?:\s|#[^\n]*\n|--[^\n]*\n)*DEFINE\s/.test(dec.decode(data.subarray(0, 4096)))) return true;
+  /// Does the program need the forge's folder before it starts? It does when one of its files is a declaration, and when it
+  /// loads a file its own folder does not hold: Haro's standard languages (doors.haro) stand in the forge's folder.
+  needsForge() {
+    const files = this.files();
+    const names = new Set([...files.keys()].map((path) => path.split('/').pop()));
+    for (const [path, data] of files) {
+      if (!path.endsWith('.haro')) continue;
+      const text = dec.decode(data);
+      if (/^(?:\s|#[^\n]*\n|--[^\n]*\n)*DEFINE\s/.test(text.slice(0, 4096))) return true;
+      for (const m of text.matchAll(/^[ \t]*load[ \t]+["'`]([^"'`\n]+)["'`]/gm)) {
+        if (!names.has(m[1].split('/').pop())) return true;
+      }
     }
     return false;
   }
@@ -175,7 +184,7 @@ export class Haro {
   async run(args) {
     const out = this.opts.onOut || (() => {});
     const err = this.opts.onErr || out;
-    if (this.declares()) await this.forgeFiles();
+    if (this.needsForge()) await this.forgeFiles();
     let last = '';
     for (let starts = 0; ; starts += 1) {
       if (starts > 64) throw new Error('haro asks for the same program again and again: ' + last);

@@ -3,30 +3,43 @@
   "exit": 0,
   "out": "Hello, Ada"
  },
- "bench_exact": {
+ "bench_tour": {
   "exit": 0,
-  "out": "19.75\n3.5\n0.3"
+  "out": "total     19.75\n0.1 + 0.2 0.3\n7 / 2     3.5\nada       100\neve       0\nada: Late, in 7 days\nlin: Paid, in 30 days"
  },
- "bench_named": {
+ "bench_refusals": {
   "exit": 0,
-  "out": "Up 1\nDown 3"
- },
- "bench_refused": {
-  "exit": 1,
-  "out": "Line 2 Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)\nin file refused.haro"
+  "out": "a text joined to a number\n    Error (NO_COERCION) : text + integer -- a value changes type only when asked: string(x) or number(x)\nten shared among three\n    Error (DECIMAL_INEXACT) : this quotient has no exact decimal -- round it, Divide(a, b, iPlaces), or divide floats, Float(a) / Float(b)\na text given to an integer's name\n    Error (TYPE_LETTER) : `iCount` is lettered i, an integer, and is given a text\na number past 64 bits\n    Error (INTEGER_OVERFLOW) : integer * integer leaves 64 bits\nasked for  -> count: 3\nrounded    -> 3.33\nan integer -> 3"
  },
  "bench_judge": {
   "exit": 0,
   "out": "DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"\nUNKNOWN_APPROVER\nError (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'"
  },
+ "bench_orders": {
+  "exit": 0,
+  "out": "DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE \"the office rent\"\n  accepted\nDEFINE PAY fleet AS (AMOUNT 900000, CURRENCY xof, APPROVER director) RATIONALE \"four cars\"\n  refused -- Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, and 900000 is outside that\nDEFINE PAY gift AS (AMOUNT 40, CURRENCY usd, APPROVER manager) RATIONALE \"a present\"\n  refused -- Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'\nDEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER intern) RATIONALE \"a team lunch\"\n  refused -- Error (UNKNOWN_APPROVER) : A payment is approved by a teller, a manager or a director, not 'intern'"
+ },
+ "bench_agent": {
+  "exit": 0,
+  "out": "the agent drafts: rent\n  try 1: refused\n    Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'cfa'\n  try 2: accepted\n    DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE \"written by the agent\"\nthe agent drafts: lunch\n  try 1: refused\n    Error (UNKNOWN_APPROVER) : A payment is approved by a teller, a manager or a director, not 'boss'\n  try 2: accepted\n    DEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER manager) RATIONALE \"written by the agent\"\nthe agent drafts: salaries\n  try 1: refused\n    Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'cfa'\n  try 2: refused\n    Error (UNKNOWN_APPROVER) : A payment is approved by a teller, a manager or a director, not 'boss'\n  try 3: accepted\n    DEFINE PAY salaries AS (AMOUNT 480000, CURRENCY xof, APPROVER manager) RATIONALE \"written by the agent\"\nthe agent drafts: fleet\n  try 1: refused\n    Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, and 900000 is outside that\n    the agent stops, and hands this order to a person\n3 of 4 orders passed the court; the others wait for a person"
+ },
+ "bench_doors": {
+  "exit": 0,
+  "out": "ada.txt         Dear bank, please confirm my order.\n../payroll.txt  Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `letters`\n/etc/passwd     Error (PLACE_ESCAPES) : `/etc/passwd` leaves the root `letters`\nwrite ada.txt   Error (PLACE_NOT_ALLOWED) : the root `letters` does not allow write\nada.txt again   Dear bank, please confirm my order."
+ },
+ "bench_desk": {
+  "exit": 0,
+  "out": "Accepted: 250000 xof, approved by a manager.\nRefused. Error (AMOUNT_OUT_OF_RANGE) : One order pays 1 to 500000, and 900000 is outside that\nRefused. Error (UNKNOWN_CURRENCY) : This bank pays in xof or eur, not 'usd'",
+  "pages": 5
+ },
  "bench_ask": {
   "exit": 0,
   "out": "What is your name?\nHello, Ada.\nHow many invoices do you send a month?\nThat is 360 a year."
  },
- "bench_desk": {
+ "bench_chart": {
   "exit": 0,
-  "out": "Approved: 40 by a manager.\nRefused: over 100, a director approves.",
-  "pages": 4
+  "out": "mean 15, median 14.5, highest 20",
+  "pages": 1
  },
  "bench_engine": {
   "exit": 0,

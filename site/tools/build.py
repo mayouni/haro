@@ -67,10 +67,17 @@ RELEASE = {
 }
 REPO_URL = "https://github.com/mayouni/haro"
 
-NAV = [("why", "Why", "why.html"), ("languages", "Languages", "languages.html"),
-       ("refinement", "Refinement", "refinement.html"), ("platform", "Platform", "platform.html"),
-       ("workbench", "Workbench", "workbench.html"), ("mission", "Mission", "mission.html"),
-       ("story", "Story", "story.html"), ("book", "Book", "book.html")]
+# The menu at the top of every page: four entries and the download button. An entry is a page, or a group of pages that opens
+# under its word (the Principal, 2026-12-27: "the main menu of the site contains a lot of options! reorganize").
+MENU = [("why", "Why Haro", "why.html"),
+        ("language", "The language", [("languages", "Declare a language", "languages.html"),
+                                      ("refinement", "Refinement", "refinement.html"),
+                                      ("runs", "Where it runs", "runs.html")]),
+        ("workbench", "Workbench", "workbench.html"),
+        ("about", "About", [("mission", "Mission", "mission.html"), ("story", "Story", "story.html"),
+                            ("book", "The book", "book.html")])]
+# every page of the menu, in its order: the foot and llms.txt list them all
+NAV = [page for entry in MENU for page in ([entry] if isinstance(entry[2], str) else entry[2])]
 
 RADAR = ('<script src="https://mayouni.github.io/stzradar/bar/radar-bar-2.1.0.js" '
          'integrity="sha384-uM1noNYE/CZ850/UN582KeW4+niy2vfEk0BMgifpx7dqtIjC1Gzo+99zJRpR/vSZ" '
@@ -126,14 +133,18 @@ def bench():
     """The workbench's examples: each with its files' text, as the page is given them."""
     out = []
     for entry in json.loads(read(BENCH)):
-        files = {os.path.basename(f): read(os.path.join(EX, *f.split("/"))) for f in entry["files"]}
-        out.append({"name": entry["name"], "title": entry["title"], "main": entry["main"], "files": files,
+        # a list names files put beside the program under their own names; an object says where each one goes
+        given = entry["files"]
+        pairs = given.items() if isinstance(given, dict) else [(os.path.basename(f), f) for f in given]
+        files = {to: read(os.path.join(EX, *f.split("/"))) for to, f in pairs}
+        out.append({"name": entry["name"], "group": entry["group"], "title": entry["title"], "about": entry["about"],
+                    "main": entry["main"], "files": files,
                     "softanza": bool(entry.get("softanza")), "answers": entry.get("answers", []), "exit": entry.get("exit", 0)})
     return out
 
 
 def examples_json():
-    return json.dumps([{k: e[k] for k in ("name", "title", "main", "files", "softanza")} for e in bench()],
+    return json.dumps([{k: e[k] for k in ("name", "group", "title", "about", "main", "files", "softanza")} for e in bench()],
                       indent=1, ensure_ascii=False) + "\n"
 
 
@@ -184,14 +195,14 @@ def put_web(wasm, engine):
     for name in sorted(os.listdir(VM_SHIM)):
         shutil.copy(os.path.join(VM_SHIM, name), os.path.join(SHIM, name))
     spike = os.path.join(REPO, "spike")
-    write(os.path.join(WEB, "forge.json"), json.dumps({n: read(os.path.join(spike, n)) for n in build_web.forge_files(spike)},
+    write(os.path.join(WEB, "forge.json"), json.dumps({n: read(os.path.join(spike, *n.split("/"))) for n in build_web.forge_files(spike)},
                                                       ensure_ascii=False))
     library, stzlib = build_web.library(build_web.REF)
     write(os.path.join(WEB, "softanza.json"), json.dumps(library, ensure_ascii=False))
     write(os.path.join(WEB, "examples.json"), examples_json())
     write(os.path.join(WEB, "THIRD-PARTY-NOTICES.txt"), web_notices(engine))
     said = subprocess.run(["node", "--no-warnings", os.path.join(VM_WASM, "run.mjs"), wasm, EX, "version"],
-                          stdout=subprocess.PIPE, timeout=120).stdout.decode("utf-8").strip()
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, timeout=120).stdout.decode("utf-8").strip()
     m = re.match(r"haro (\S+), built from (\S+)$", said)
     if not m:
         sys.exit("the module does not say which haro it is: %r" % said)
@@ -214,7 +225,8 @@ def run_examples():
     shutil.rmtree(forge_dir, ignore_errors=True)
     os.makedirs(forge_dir)
     for n in build_web.forge_files(os.path.join(REPO, "spike")):
-        shutil.copy(os.path.join(REPO, "spike", n), forge_dir)
+        os.makedirs(os.path.dirname(os.path.join(forge_dir, *n.split("/"))), exist_ok=True)
+        shutil.copy(os.path.join(REPO, "spike", *n.split("/")), os.path.join(forge_dir, *n.split("/")))
     for e in bench():
         # in a page, as the workbench runs it: the answers a visitor gives are the entry's
         shutil.rmtree(page_dir, ignore_errors=True)
@@ -226,7 +238,7 @@ def run_examples():
         job = os.path.join(REPO, "runtime", "site", "job.json")
         write(job, json.dumps({"args": [e["main"]], "answers": e["answers"], "forge": forge_dir}))
         p = subprocess.run(["node", "--no-warnings", os.path.join(VM_WASM, "page.mjs"), os.path.join(WEB, "haro.wasm"), page_dir, job],
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
         try:
             got = json.loads(p.stdout.decode("utf-8"))["runs"][0]
         except ValueError:
@@ -335,8 +347,16 @@ def fill(body, answers, problems, page):
 
 
 def layout(meta, body, year):
-    nav = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if meta.get("nav") == key else "", label)
-                  for key, label, href in NAV)
+    here = meta.get("nav")
+    nav = ""
+    for key, label, target in MENU:
+        if isinstance(target, str):
+            nav += '<a href="%s"%s>%s</a>' % (target, ' aria-current="page"' if here == key else "", label)
+            continue
+        inside = any(here == k for k, _, _ in target)
+        links = "".join('<a href="%s"%s>%s</a>' % (href, ' aria-current="page"' if here == k else "", text) for k, text, href in target)
+        nav += ('<div class="nav-group"><button class="nav-top%s" type="button" aria-expanded="false" aria-controls="sub-%s">%s</button>'
+                '<div class="nav-sub" id="sub-%s">%s</div></div>' % (" here" if inside else "", key, label, key, links))
     nav += '<a class="btn" href="start.html"%s>Download</a>' % (' aria-current="page"' if meta.get("nav") == "start" else "")
     if meta.get("hero") == "yes":
         head = ""

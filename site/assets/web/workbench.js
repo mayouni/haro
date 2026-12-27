@@ -1,24 +1,94 @@
-// Haro's workbench: a program written in the page, run by haro.wasm in the page (haro-app.js). Nothing leaves the browser.
+// Haro's workbench: a program written in the page, run by haro.wasm in the page (haro-app.js). The program and its answers
+// stay in the browser.
 import { HaroApp, haroOnce } from './haro-app.js';
 
 const BASE = new URL('.', import.meta.url).href;
-const KEEP = 'haro-workbench-1';
+const KEEP = 'haro-workbench-2';
 const $ = (id) => document.getElementById(id);
+const bench = $('haro-bench');
 const select = $('bench-example');
 const tabs = $('bench-files');
 const code = $('bench-code');
+const paint = $('bench-hl');
+const gutter = $('bench-gutter');
 const state = $('bench-state');
 const note = $('bench-note');
+const about = $('bench-about');
+const maxButton = $('bench-max');
 
 let examples = [];
 let library = null; // Softanza's core library, fetched when an example loads it
 let work = { name: '', main: 'main.haro', files: {}, softanza: false, current: 'main.haro' };
+let marked = new Set(); // the lines Haro named, in the file being edited
+
+// ---- the editor: the program coloured as Haro reads it, under the field a person types in
+
+const WORDS = new Set(('func def class record choice end if elseif else for in to step while switch case try catch finally return exit loop '
+  + 'load print give new and or not true false none maybe of from this').split(' '));
+const TOKEN = /(#[^\n]*|^[ \t]*--[^\n]*)|("[^"\n]*"|'[^'\n]*'|`[^`]*`)|\b(\d+(?:\.\d+)?f?)\b|([A-Za-z_][A-Za-z0-9_]*)/gm;
+const LETTERED = /^(p?[bidfntxkvmroehs])([A-Z][A-Za-z0-9_]*)$/;
+
+function esc(text) {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+}
+
+/// A Haro text as HTML: comments, texts, numbers, Haro's words, a declaration's words, and in a name the letter of its type.
+function coloured(text) {
+  let out = '';
+  let at = 0;
+  for (const m of text.matchAll(TOKEN)) {
+    out += esc(text.slice(at, m.index));
+    at = m.index + m[0].length;
+    if (m[1] !== undefined) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2] !== undefined) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3] !== undefined) out += `<span class="n">${m[3]}</span>`;
+    else {
+      const word = m[4];
+      const name = LETTERED.exec(word);
+      if (WORDS.has(word)) out += `<span class="k">${word}</span>`;
+      else if (/^[A-Z][A-Z_]+$/.test(word)) out += `<span class="w">${word}</span>`;
+      else if (name) out += `<span class="l">${name[1]}</span>${name[2]}`;
+      else out += word;
+    }
+  }
+  return out + esc(text.slice(at));
+}
+
+function repaint() {
+  const text = code.value;
+  const haro = work.current.endsWith('.haro');
+  // one more line than the text has, so the last line scrolls as it does in the field
+  paint.innerHTML = (haro ? coloured(text) : esc(text)) + '\n\n';
+  const lines = text.split('\n').length;
+  let numbers = '';
+  for (let n = 1; n <= lines; n += 1) numbers += marked.has(n) ? `<span class="bad">${n}</span>\n` : n + '\n';
+  gutter.innerHTML = numbers + '\n';
+  follow();
+}
+
+function follow() {
+  paint.scrollTop = code.scrollTop;
+  paint.scrollLeft = code.scrollLeft;
+  gutter.scrollTop = code.scrollTop;
+}
+
+/// The lines Haro named in what it printed: `Line 9 ...` of a run, `9:7  error` of a check.
+function markLines(text) {
+  marked = new Set();
+  for (const m of text.matchAll(/(?:^|\n)Line (\d+) /g)) marked.add(Number(m[1]));
+  for (const m of text.matchAll(/\n\s+(\d+):\d+\s+(?:error|warn)/g)) marked.add(Number(m[1]));
+  // a refusal in another file of the program names that file: its lines are not this one's
+  const other = /in file (\S+)/.exec(text);
+  if (other && !other[1].endsWith(work.current)) marked = new Set();
+  repaint();
+}
 
 const app = new HaroApp($('bench-out'), {
   base: BASE,
   onState: (text) => { state.textContent = text; },
   onExit: (exit, left) => {
     if (exit !== null) state.textContent = 'ended with ' + exit;
+    markLines(app.out.textContent);
     if (left) takeWritten(left);
   },
 });
@@ -31,6 +101,10 @@ function keep() {
 function show(name) {
   work.current = name;
   code.value = work.files[name] ?? '';
+  code.scrollTop = 0;
+  code.scrollLeft = 0;
+  marked = new Set();
+  repaint();
   tabs.textContent = '';
   for (const file of Object.keys(work.files)) {
     const tab = document.createElement('button');
@@ -56,10 +130,16 @@ function show(name) {
   note.textContent = work.softanza ? "This example also loads Softanza's core library, whose files are added when it runs." : '';
 }
 
+function describe() {
+  const example = examples.find((e) => e.name === work.name);
+  about.textContent = example ? example.about : '';
+}
+
 function open(example) {
   work = { name: example.name, main: example.main, files: { ...example.files }, softanza: !!example.softanza, current: example.main };
   select.value = example.name;
   show(example.main);
+  describe();
   keep();
   app.clear();
   state.textContent = '';
@@ -85,17 +165,31 @@ function takeWritten(left) {
 }
 
 async function run(args) {
+  marked = new Set();
+  repaint();
   app.run(await allFiles(), args);
+}
+
+function maximise(on) {
+  bench.classList.toggle('max', on);
+  document.documentElement.classList.toggle('bench-max', on);
+  maxButton.textContent = on ? 'Restore' : 'Maximise';
+  maxButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+  follow();
 }
 
 $('bench-run').addEventListener('click', () => run([work.main]));
 $('bench-check').addEventListener('click', () => run(['check', work.main]));
 $('bench-stop').addEventListener('click', () => app.stop());
+maxButton.addEventListener('click', () => maximise(!bench.classList.contains('max')));
+addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && bench.classList.contains('max')) maximise(false);
+});
 $('bench-format').addEventListener('click', async () => {
   if (!work.current.endsWith('.haro')) return;
   state.textContent = 'formatting';
   const got = await haroOnce({ base: BASE, files: await allFiles(), args: ['fmt', work.current] });
-  if (got.code === 0 && got.out) { code.value = got.out; keep(); state.textContent = 'formatted'; } else {
+  if (got.code === 0 && got.out) { code.value = got.out; keep(); repaint(); state.textContent = 'formatted'; } else {
     app.clear();
     app.print(got.out || 'haro fmt gave no text\n', 'haro-err');
     state.textContent = 'left as it is';
@@ -134,12 +228,14 @@ select.addEventListener('change', () => {
   const example = examples.find((e) => e.name === select.value);
   if (example) open(example);
 });
-code.addEventListener('input', keep);
+code.addEventListener('input', () => { marked = new Set(); keep(); repaint(); });
+code.addEventListener('scroll', follow);
 code.addEventListener('keydown', (ev) => {
   if (ev.key === 'Tab' && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
     ev.preventDefault();
     code.setRangeText('\t', code.selectionStart, code.selectionEnd, 'end');
     keep();
+    repaint();
   } else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
     ev.preventDefault();
     run([work.main]);
@@ -147,17 +243,25 @@ code.addEventListener('keydown', (ev) => {
 });
 
 examples = await (await fetch(new URL('examples.json', BASE))).json();
+const groups = new Map();
 for (const example of examples) {
+  if (!groups.has(example.group)) {
+    const group = document.createElement('optgroup');
+    group.label = example.group;
+    groups.set(example.group, group);
+    select.append(group);
+  }
   const option = document.createElement('option');
   option.value = example.name;
   option.textContent = example.title;
-  select.append(option);
+  groups.get(example.group).append(option);
 }
 let kept = null;
 try { kept = JSON.parse(localStorage.getItem(KEEP)); } catch { kept = null; }
-if (kept && kept.files && kept.files[kept.current] !== undefined) {
+if (kept && kept.files && kept.files[kept.current] !== undefined && examples.some((e) => e.name === kept.name)) {
   work = kept;
   select.value = work.name;
   show(work.current);
-} else open(examples[0]);
-$('haro-bench').dataset.ready = 'yes';
+  describe();
+} else open(examples.find((e) => e.name === 'agent') || examples[0]);
+bench.dataset.ready = 'yes';

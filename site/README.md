@@ -1,7 +1,7 @@
 # Haro's site
 
 The public site of Haro, https://mayouni.github.io/haro/: what the language is, why it exists, its mission, its story
-and its book; the three places a Haro program runs; and a workbench that runs Haro in the reader's browser.
+and its book; where a Haro program runs; and a workbench that runs Haro in the reader's browser.
 
     python -I site/tools/build.py            builds the pages from src/ and checks them
     python -I site/tools/build.py --run      runs every example on haro first, and records what it answers
@@ -50,6 +50,23 @@ To read the site on this machine, serve the folder and open the address it print
   each one in the light and the dark colours.
 - **The foot of every page** carries the Softanza line, the years from 2020 and the licence, and the head carries
   the Softanza Radar line.
+
+## The menu, the page of where Haro runs, and the workbench (the Principal, 2026-12-27)
+
+Three rulings given in the Haro desk's chat after the workbench was first published, each in his words:
+
+- **The menu**: "the main menu of the site contains a lot of options! reorganize". The menu has four entries and the download
+  button: Why Haro, The language (Declare a language, Refinement, Where it runs), Workbench, About (Mission, Story, The book).
+  `MENU` in `tools/build.py` holds it; a group opens under its word, and on a phone it is a labelled part of the list.
+- **No "Platform" here**: "the term "Platform" is over-amplifying for a site about a programming langugae. it's place is in the
+  Softanza site I think and not here. Still, the idea should be explained." The page is `runs.html`, "Where it runs": a desk, a
+  web page, a Harobanda machine, and how Haro works with Softanza and Harobanda. It names no platform, and sends the reader
+  to Softanza's site for the whole.
+- **The workbench**: "the IDE should be maximaisable on the page, and more interesting, captivating, examples should be added,
+  amphasising the Haro identoiy, exoerience, power and use for agentic programming". Maximise takes the whole window. The
+  editor numbers its lines, colours a program as Haro reads it (the letter of a name's type in gold), and marks the line a
+  refusal names. Twelve examples in five groups (`examples/bench/index.json`): Haro itself, a language of your own, agents
+  within bounds, applications in a page, with Softanza. A new visitor meets "An agent writes, the court judges".
 
 ## The identity
 

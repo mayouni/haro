@@ -100,6 +100,14 @@ program and none in what is asked:
   from the declaration's own folder. The plant that switched that code off failed nothing, here and with the program itself in
   a folder: a load is found without it. The code was removed, and the case stays for what it shows.
 
+## After the first push: a standard language in a page
+
+- **L08**, written before its fix (e8555a6): a program that loads `doors.haro`, Haro's standard language of what a program may
+  reach. On a desk the load is found in the forge's folder; in a page that folder was given only to a program holding a
+  declaration of its own, so the load found no file. The host (`vm/wasm/haro-web.js`, `needsForge`) now gives it also when a
+  program loads a file its own folder does not hold; and the forge's files carry, for a declaration among them, the file of its
+  court's cases (`engine/build_web.py`, `forge_files`: doors names `v72/fixtures.json`). 34 cases.
+
 ## One fault of v0.83 found and mended
 
 `haro fmt` answered `WriteFailed` in the browser build since v0.90: it wrote its text at a place of the standard output, and a

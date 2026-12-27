@@ -60,7 +60,8 @@ def forge_folder():
     shutil.rmtree(FORGE, ignore_errors=True)
     os.makedirs(FORGE)
     for name in build_web.forge_files(SPIKE):
-        shutil.copy(os.path.join(SPIKE, name), FORGE)
+        os.makedirs(os.path.dirname(os.path.join(FORGE, *name.split('/'))), exist_ok=True)
+        shutil.copy(os.path.join(SPIKE, *name.split('/')), os.path.join(FORGE, *name.split('/')))
 
 
 def make(c, d, port):

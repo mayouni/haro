@@ -1,0 +1,71 @@
+# An agent writes payment orders in the bank's language, and the court judges each one.
+# A refused order comes back with the name of the rule it broke. The agent repairs what it can and tries again.
+# What it cannot repair inside the bank's bounds, it hands to a person.
+#
+# Here a small function plays the agent, so the example runs anywhere. A real agent is an AI model:
+# it reads the same code and the same words.
+
+load "payments.haro"
+
+record Draft
+    tName
+    iAmount
+    tCurrency
+    tApprover
+end
+
+func Sentence(prDraft)
+    tSeats = "AMOUNT " + String(prDraft.iAmount) + ", CURRENCY " + prDraft.tCurrency + ", APPROVER " + prDraft.tApprover
+    return "DEFINE PAY " + prDraft.tName + " AS (" + tSeats + ') RATIONALE "written by the agent"'
+end
+
+# What the agent knows how to mend: a word the bank's menus do not hold.
+func Mendable(ptCode)
+    return ptCode = "UNKNOWN_CURRENCY" or ptCode = "UNKNOWN_APPROVER"
+end
+
+# The agent's second thought.
+func Repaired(prDraft, ptCode)
+    if ptCode = "UNKNOWN_CURRENCY"
+        return Draft(prDraft.tName, prDraft.iAmount, "xof", prDraft.tApprover)
+    end
+    return Draft(prDraft.tName, prDraft.iAmount, prDraft.tCurrency, "manager")
+end
+
+func Submit(prDraft)
+    rDraft = prDraft
+    for iTry = 1 to 3
+        tOrder = Sentence(rDraft)
+        try
+            sOrder = payments.Judge(tOrder)
+            print "  try " + String(iTry) + ": accepted"
+            print "    " + tOrder
+            return true
+        catch eRefusal
+            print "  try " + String(iTry) + ": refused"
+            print "    " + eRefusal.Message()
+            if not Mendable(eRefusal.Code())
+                print "    the agent stops, and hands this order to a person"
+                return false
+            end
+            rDraft = Repaired(rDraft, eRefusal.Code())
+        end
+    end
+    return false
+end
+
+vDrafts = [
+    Draft("rent", 250000, "cfa", "manager"),
+    Draft("lunch", 15, "eur", "boss"),
+    Draft("salaries", 480000, "cfa", "boss"),
+    Draft("fleet", 900000, "xof", "director")
+]
+
+iAccepted = 0
+for rDraft in vDrafts
+    print "the agent drafts: " + rDraft.tName
+    if Submit(rDraft)
+        iAccepted += 1
+    end
+end
+print String(iAccepted) + " of " + String(Len(vDrafts)) + " orders passed the court; the others wait for a person"

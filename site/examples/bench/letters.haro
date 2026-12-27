@@ -1,0 +1,27 @@
+# A program reaches only what it declared. This one declares a single folder, to read and to list.
+# An agent's program that is told to open another file, or to change one, is stopped by name before the file is touched.
+
+load "doors.haro"
+
+sDoors = doors'DEFINE ROOT letters AS (AT "letters", ALLOWS [read, list]) RATIONALE "The letters this program answers"'
+
+func Opened(psDoors, ptName)
+    try
+        hLetter = psDoors.Place("letters", ptName)
+        return Read(hLetter)
+    catch eRefusal
+        return eRefusal.Message()
+    end
+end
+
+print "ada.txt         " + Opened(sDoors, "ada.txt")
+print "../payroll.txt  " + Opened(sDoors, "../payroll.txt")
+print "/etc/passwd     " + Opened(sDoors, "/etc/passwd")
+
+try
+    Write(sDoors.Place("letters", "ada.txt"), "changed by the agent")
+catch eRefusal
+    print "write ada.txt   " + eRefusal.Message()
+end
+
+print "ada.txt again   " + Opened(sDoors, "ada.txt")

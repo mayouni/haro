@@ -1,0 +1,47 @@
+# Haro changes no value's type unasked, keeps every number exact, and names each thing it refuses.
+# A refusal is a value: a program, or an agent, reads its code and its words and acts on them.
+
+func Joined(pxLeft, pxRight)
+    return pxLeft + pxRight
+end
+
+func Shared(piTotal, piPeople)
+    return piTotal / piPeople
+end
+
+func Counted(pxValue)
+    iCount = pxValue
+    return iCount
+end
+
+func Doubled(piNumber)
+    return piNumber * 2
+end
+
+func Attempt(ptWhat, piCase)
+    try
+        switch piCase
+        case 1
+            print ptWhat + " -> " + String(Joined("count: ", 3))
+        case 2
+            print ptWhat + " -> " + String(Shared(10, 3))
+        case 3
+            print ptWhat + " -> " + String(Counted("three"))
+        case 4
+            print ptWhat + " -> " + String(Doubled(9000000000000000000))
+        end
+    catch eRefusal
+        print ptWhat
+        print "    " + eRefusal.Message()
+    end
+end
+
+Attempt("a text joined to a number", 1)
+Attempt("ten shared among three", 2)
+Attempt("a text given to an integer's name", 3)
+Attempt("a number past 64 bits", 4)
+
+# What the program writes once it has read the refusals:
+print "asked for  -> " + Joined("count: ", String(3))
+print "rounded    -> " + String(Divide(10, 3, 2))
+print "an integer -> " + String(Counted(3))

@@ -1,7 +1,9 @@
 [
  {
   "name": "hello",
+  "group": "Haro itself",
   "title": "A first program",
+  "about": "Four lines: a function, a text, and what Haro prints.",
   "main": "hello.haro",
   "files": {
    "hello.haro": "func Greet(ptName)\n    return \"Hello, \" + ptName\nend\n\nprint Greet(\"Ada\")\n"
@@ -9,35 +11,32 @@
   "softanza": false
  },
  {
-  "name": "exact",
-  "title": "Records and exact numbers",
-  "main": "exact.haro",
+  "name": "tour",
+  "group": "Haro itself",
+  "title": "Names that say what they hold",
+  "about": "Records, choices, exact money, a map that may find nothing, and arguments given by name. In Haro the first letter of a name says its type, and Haro checks it.",
+  "main": "tour.haro",
   "files": {
-   "exact.haro": "record Invoice\n    tClient\n    dAmount\nend\n\nfunc Total(pvInvoices)\n    dSum = 0.00\n    for rInvoice in pvInvoices\n        dSum = dSum + rInvoice.dAmount\n    end\n    return dSum\nend\n\nvInvoices = [Invoice(\"ada\", 12.50), Invoice(\"lin\", 7.25)]\nprint Total(vInvoices)\nprint 7 / 2\nprint 0.1 + 0.2\n"
+   "tour.haro": "# Haro in one page. A name says what it holds by its first letter:\n# t a text, i an integer, d an exact decimal, k a choice, v a vector, m a map, r a record, and p marks a parameter.\n\nrecord Invoice\n    tClient\n    dAmount\nend\n\nchoice Status\n    Paid\n    Late\nend\n\nfunc Total(pvInvoices)\n    dSum = 0.00\n    for rInvoice in pvInvoices\n        dSum = dSum + rInvoice.dAmount\n    end\n    return dSum\nend\n\nfunc Reminder(ptClient, pkState of Status = Status.Late, piDays = 7)\n    return ptClient + \": \" + Text(pkState) + \", in \" + String(piDays) + \" days\"\nend\n\n# Money is exact: these are decimals, and no cent is lost.\nvInvoices = [Invoice(\"ada\", 12.50), Invoice(\"lin\", 7.25)]\nprint \"total     \" + String(Total(vInvoices))\nprint \"0.1 + 0.2 \" + String(0.1 + 0.2)\nprint \"7 / 2     \" + String(7 / 2)\n\n# A map's read may find nothing, and the program says what stands then.\nmLimits = [\"ada\": 100, \"lin\": 250]\nprint \"ada       \" + String(mLimits[\"ada\"] else 0)\nprint \"eve       \" + String(mLimits[\"eve\"] else 0)\n\n# An argument is given by its name, in any order, and a parameter has a default.\nprint Reminder(\"ada\")\nprint Reminder(\"lin\", Days: 30, State: Status.Paid)\n"
   },
   "softanza": false
  },
  {
-  "name": "named",
-  "title": "A choice and named arguments",
-  "main": "named.haro",
+  "name": "refusals",
+  "group": "Haro itself",
+  "title": "Every refusal has a name",
+  "about": "Four things Haro refuses, each caught and read by the program: its code and its words say how to write it. This is what an agent reads when its code is refused.",
+  "main": "refusals.haro",
   "files": {
-   "named.haro": "choice Direction\n    Up\n    Down\nend\n\nfunc Move(piSteps = 1, pkDir of Direction = Direction.Up)\n    return Text(pkDir) + \" \" + String(piSteps)\nend\n\nprint Move()\nprint Move(Steps: 3, Dir: Direction.Down)\n"
-  },
-  "softanza": false
- },
- {
-  "name": "refused",
-  "title": "A refusal, named at its line",
-  "main": "refused.haro",
-  "files": {
-   "refused.haro": "iCount = 3\nprint \"count: \" + iCount\n"
+   "refusals.haro": "# Haro changes no value's type unasked, keeps every number exact, and names each thing it refuses.\n# A refusal is a value: a program, or an agent, reads its code and its words and acts on them.\n\nfunc Joined(pxLeft, pxRight)\n    return pxLeft + pxRight\nend\n\nfunc Shared(piTotal, piPeople)\n    return piTotal / piPeople\nend\n\nfunc Counted(pxValue)\n    iCount = pxValue\n    return iCount\nend\n\nfunc Doubled(piNumber)\n    return piNumber * 2\nend\n\nfunc Attempt(ptWhat, piCase)\n    try\n        switch piCase\n        case 1\n            print ptWhat + \" -> \" + String(Joined(\"count: \", 3))\n        case 2\n            print ptWhat + \" -> \" + String(Shared(10, 3))\n        case 3\n            print ptWhat + \" -> \" + String(Counted(\"three\"))\n        case 4\n            print ptWhat + \" -> \" + String(Doubled(9000000000000000000))\n        end\n    catch eRefusal\n        print ptWhat\n        print \"    \" + eRefusal.Message()\n    end\nend\n\nAttempt(\"a text joined to a number\", 1)\nAttempt(\"ten shared among three\", 2)\nAttempt(\"a text given to an integer's name\", 3)\nAttempt(\"a number past 64 bits\", 4)\n\n# What the program writes once it has read the refusals:\nprint \"asked for  -> \" + Joined(\"count: \", String(3))\nprint \"rounded    -> \" + String(Divide(10, 3, 2))\nprint \"an integer -> \" + String(Counted(3))\n"
   },
   "softanza": false
  },
  {
   "name": "judge",
+  "group": "A language of your own",
   "title": "Declare a language and judge with it",
+  "about": "refunds.haro declares a small language. Haro writes its court in this page, and the program judges two sentences with it.",
   "main": "judge.haro",
   "files": {
    "judge.haro": "load \"refunds.haro\"\n\nsRule = refunds.Judge('DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"')\nprint sRule\n\ntry\n    sRule = refunds.Judge('DEFINE REFUND large AS (APPROVER intern) RATIONALE \"over 100\"')\ncatch e\n    print e.Code()\n    print e.Message()\nend\n",
@@ -47,8 +46,62 @@
   "softanza": false
  },
  {
+  "name": "orders",
+  "group": "A language of your own",
+  "title": "A bank's language of payment orders",
+  "about": "A bank declares what a payment order may say: its currencies, its approvers, its ceiling. Four orders are judged, and each refusal comes back in the bank's own words. Change payments.haro and run again.",
+  "main": "orders.haro",
+  "files": {
+   "orders.haro": "# A bank declares the language of its payment orders in payments.haro.\n# This program loads that declaration. Haro writes a court from it, and the court judges every order.\n\nload \"payments.haro\"\n\nfunc Judged(ptOrder)\n    try\n        sOrder = payments.Judge(ptOrder)\n        return \"accepted\"\n    catch eRefusal\n        return \"refused -- \" + eRefusal.Message()\n    end\nend\n\nvOrders = [\n    'DEFINE PAY rent AS (AMOUNT 250000, CURRENCY xof, APPROVER manager) RATIONALE \"the office rent\"',\n    'DEFINE PAY fleet AS (AMOUNT 900000, CURRENCY xof, APPROVER director) RATIONALE \"four cars\"',\n    'DEFINE PAY gift AS (AMOUNT 40, CURRENCY usd, APPROVER manager) RATIONALE \"a present\"',\n    'DEFINE PAY lunch AS (AMOUNT 15, CURRENCY eur, APPROVER intern) RATIONALE \"a team lunch\"'\n]\n\nfor tOrder in vOrders\n    print tOrder\n    print \"  \" + Judged(tOrder)\nend\n",
+   "payments.haro": "DEFINE LANGUAGE payments AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\",\n  COURT \"payments_cases.json\",\n  EXTENSION \".pay\"\n) RATIONALE \"What this bank lets a payment order say, declared by its people before any agent writes one\"\n\nDEFINE MENU currencies AS (\n  WORDS [xof, eur],\n  MESSAGE \"This bank pays in xof or eur\",\n  CODE \"UNKNOWN_CURRENCY\"\n) RATIONALE \"The two currencies the bank holds\"\n\nDEFINE MENU approvers AS (\n  WORDS [teller, manager, director],\n  MESSAGE \"A payment is approved by a teller, a manager or a director\",\n  CODE \"UNKNOWN_APPROVER\"\n) RATIONALE \"The three roles that may approve a payment\"\n\nDEFINE RANGE amount AS (\n  MIN 1, MAX 500000,\n  MESSAGE \"One order pays 1 to 500000, and {value} is outside that\",\n  CODE \"AMOUNT_OUT_OF_RANGE\"\n) RATIONALE \"The bank's ceiling for a single order\"\n\nDEFINE DECLARATION pay AS (\n  VERB \"PAY\",\n  SEATS [amount: amount, currency: currencies, approver: approvers, note: text?]\n) RATIONALE \"A payment order: how much, in which currency, and who approves it\"\n",
+   "payments_cases.json": "{\"cases\": []}\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "agent",
+  "group": "Agents within bounds",
+  "title": "An agent writes, the court judges",
+  "about": "An agent drafts payment orders. The court refuses what breaks the bank's rules, the agent repairs its sentence from the refusal and tries again, and what it cannot repair goes to a person.",
+  "main": "agent.haro",
+  "files": {
+   "agent.haro": "# An agent writes payment orders in the bank's language, and the court judges each one.\n# A refused order comes back with the name of the rule it broke. The agent repairs what it can and tries again.\n# What it cannot repair inside the bank's bounds, it hands to a person.\n#\n# Here a small function plays the agent, so the example runs anywhere. A real agent is an AI model:\n# it reads the same code and the same words.\n\nload \"payments.haro\"\n\nrecord Draft\n    tName\n    iAmount\n    tCurrency\n    tApprover\nend\n\nfunc Sentence(prDraft)\n    tSeats = \"AMOUNT \" + String(prDraft.iAmount) + \", CURRENCY \" + prDraft.tCurrency + \", APPROVER \" + prDraft.tApprover\n    return \"DEFINE PAY \" + prDraft.tName + \" AS (\" + tSeats + ') RATIONALE \"written by the agent\"'\nend\n\n# What the agent knows how to mend: a word the bank's menus do not hold.\nfunc Mendable(ptCode)\n    return ptCode = \"UNKNOWN_CURRENCY\" or ptCode = \"UNKNOWN_APPROVER\"\nend\n\n# The agent's second thought.\nfunc Repaired(prDraft, ptCode)\n    if ptCode = \"UNKNOWN_CURRENCY\"\n        return Draft(prDraft.tName, prDraft.iAmount, \"xof\", prDraft.tApprover)\n    end\n    return Draft(prDraft.tName, prDraft.iAmount, prDraft.tCurrency, \"manager\")\nend\n\nfunc Submit(prDraft)\n    rDraft = prDraft\n    for iTry = 1 to 3\n        tOrder = Sentence(rDraft)\n        try\n            sOrder = payments.Judge(tOrder)\n            print \"  try \" + String(iTry) + \": accepted\"\n            print \"    \" + tOrder\n            return true\n        catch eRefusal\n            print \"  try \" + String(iTry) + \": refused\"\n            print \"    \" + eRefusal.Message()\n            if not Mendable(eRefusal.Code())\n                print \"    the agent stops, and hands this order to a person\"\n                return false\n            end\n            rDraft = Repaired(rDraft, eRefusal.Code())\n        end\n    end\n    return false\nend\n\nvDrafts = [\n    Draft(\"rent\", 250000, \"cfa\", \"manager\"),\n    Draft(\"lunch\", 15, \"eur\", \"boss\"),\n    Draft(\"salaries\", 480000, \"cfa\", \"boss\"),\n    Draft(\"fleet\", 900000, \"xof\", \"director\")\n]\n\niAccepted = 0\nfor rDraft in vDrafts\n    print \"the agent drafts: \" + rDraft.tName\n    if Submit(rDraft)\n        iAccepted += 1\n    end\nend\nprint String(iAccepted) + \" of \" + String(Len(vDrafts)) + \" orders passed the court; the others wait for a person\"\n",
+   "payments.haro": "DEFINE LANGUAGE payments AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\",\n  COURT \"payments_cases.json\",\n  EXTENSION \".pay\"\n) RATIONALE \"What this bank lets a payment order say, declared by its people before any agent writes one\"\n\nDEFINE MENU currencies AS (\n  WORDS [xof, eur],\n  MESSAGE \"This bank pays in xof or eur\",\n  CODE \"UNKNOWN_CURRENCY\"\n) RATIONALE \"The two currencies the bank holds\"\n\nDEFINE MENU approvers AS (\n  WORDS [teller, manager, director],\n  MESSAGE \"A payment is approved by a teller, a manager or a director\",\n  CODE \"UNKNOWN_APPROVER\"\n) RATIONALE \"The three roles that may approve a payment\"\n\nDEFINE RANGE amount AS (\n  MIN 1, MAX 500000,\n  MESSAGE \"One order pays 1 to 500000, and {value} is outside that\",\n  CODE \"AMOUNT_OUT_OF_RANGE\"\n) RATIONALE \"The bank's ceiling for a single order\"\n\nDEFINE DECLARATION pay AS (\n  VERB \"PAY\",\n  SEATS [amount: amount, currency: currencies, approver: approvers, note: text?]\n) RATIONALE \"A payment order: how much, in which currency, and who approves it\"\n",
+   "payments_cases.json": "{\"cases\": []}\n"
+  },
+  "softanza": false
+ },
+ {
+  "name": "doors",
+  "group": "Agents within bounds",
+  "title": "A program reaches only what it declared",
+  "about": "The program declares one folder, to read. A path that leaves the folder and a write to it are both stopped by name, before any file is touched.",
+  "main": "letters.haro",
+  "files": {
+   "letters.haro": "# A program reaches only what it declared. This one declares a single folder, to read and to list.\n# An agent's program that is told to open another file, or to change one, is stopped by name before the file is touched.\n\nload \"doors.haro\"\n\nsDoors = doors'DEFINE ROOT letters AS (AT \"letters\", ALLOWS [read, list]) RATIONALE \"The letters this program answers\"'\n\nfunc Opened(psDoors, ptName)\n    try\n        hLetter = psDoors.Place(\"letters\", ptName)\n        return Read(hLetter)\n    catch eRefusal\n        return eRefusal.Message()\n    end\nend\n\nprint \"ada.txt         \" + Opened(sDoors, \"ada.txt\")\nprint \"../payroll.txt  \" + Opened(sDoors, \"../payroll.txt\")\nprint \"/etc/passwd     \" + Opened(sDoors, \"/etc/passwd\")\n\ntry\n    Write(sDoors.Place(\"letters\", \"ada.txt\"), \"changed by the agent\")\ncatch eRefusal\n    print \"write ada.txt   \" + eRefusal.Message()\nend\n\nprint \"ada.txt again   \" + Opened(sDoors, \"ada.txt\")\n",
+   "letters/ada.txt": "Dear bank, please confirm my order.",
+   "payroll.txt": "ada 4200, lin 3900"
+  },
+  "softanza": false
+ },
+ {
+  "name": "desk",
+  "group": "Applications in a page",
+  "title": "A page that judges what you write",
+  "about": "A payment desk as a web page, written in Haro. Fill in an order and send it: the bank's court answers. Try 900000, or the currency usd.",
+  "main": "desk.haro",
+  "files": {
+   "desk.haro": "# A payment desk as a web page. The visitor writes an order, and the bank's court judges it.\n# On a desk this program serves the page at http://127.0.0.1:8080. In a web page it shows the page in the page.\n\nload \"payments.haro\"\n\nfunc Safe(ptText)\n    return SubStr(SubStr(ptText, \"&\", \"&amp;\"), \"<\", \"&lt;\")\nend\n\nfunc Page(ptSaid)\n    tHtml = \"<body style='font-family:system-ui,sans-serif;margin:24px'>\"\n    tHtml += \"<h1 style='margin:0 0 8px'>Payment desk</h1><p>\" + Safe(ptSaid) + \"</p>\"\n    tHtml += \"<form method='post'>\"\n    tHtml += \"<label>Amount <input name='amount' value='250000' size='8'></label> \"\n    tHtml += \"<label>Currency <input name='currency' value='xof' size='4'></label> \"\n    tHtml += \"<label>Approver <input name='approver' value='manager' size='9'></label> \"\n    tHtml += \"<p><button name='do' value='pay'>Send the order</button> \"\n    tHtml += \"<button name='do' value='close'>Close the desk</button></p>\"\n    tHtml += \"</form></body>\"\n    return tHtml\nend\n\nfunc Field(pvForm, ptName)\n    for vPair in pvForm\n        if vPair[1] = ptName return vPair[2] end\n    end\n    return \"\"\nend\n\nfunc Judged(pvForm)\n    tSeats = \"AMOUNT \" + Field(pvForm, \"amount\") + \", CURRENCY \" + Field(pvForm, \"currency\") + \", APPROVER \" + Field(pvForm, \"approver\")\n    try\n        sOrder = payments.Judge(\"DEFINE PAY order AS (\" + tSeats + ') RATIONALE \"from the desk\"')\n        return \"Accepted: \" + Field(pvForm, \"amount\") + \" \" + Field(pvForm, \"currency\") + \", approved by a \" + Field(pvForm, \"approver\") + \".\"\n    catch eRefusal\n        return \"Refused. \" + eRefusal.Message()\n    end\nend\n\nWebServe(8080)\ntSaid = \"Write an order. The bank's declared language decides.\"\nwhile true\n    vForm = WebWait(Page(tSaid))\n    if Len(vForm) = 0 or Field(vForm, \"do\") = \"close\" exit end\n    tSaid = Judged(vForm)\n    print tSaid\nend\nWebBye(\"<body style='font-family:system-ui,sans-serif;margin:24px'><h1>Payment desk</h1><p>The desk is closed.</p></body>\")\n",
+   "payments.haro": "DEFINE LANGUAGE payments AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\",\n  COURT \"payments_cases.json\",\n  EXTENSION \".pay\"\n) RATIONALE \"What this bank lets a payment order say, declared by its people before any agent writes one\"\n\nDEFINE MENU currencies AS (\n  WORDS [xof, eur],\n  MESSAGE \"This bank pays in xof or eur\",\n  CODE \"UNKNOWN_CURRENCY\"\n) RATIONALE \"The two currencies the bank holds\"\n\nDEFINE MENU approvers AS (\n  WORDS [teller, manager, director],\n  MESSAGE \"A payment is approved by a teller, a manager or a director\",\n  CODE \"UNKNOWN_APPROVER\"\n) RATIONALE \"The three roles that may approve a payment\"\n\nDEFINE RANGE amount AS (\n  MIN 1, MAX 500000,\n  MESSAGE \"One order pays 1 to 500000, and {value} is outside that\",\n  CODE \"AMOUNT_OUT_OF_RANGE\"\n) RATIONALE \"The bank's ceiling for a single order\"\n\nDEFINE DECLARATION pay AS (\n  VERB \"PAY\",\n  SEATS [amount: amount, currency: currencies, approver: approvers, note: text?]\n) RATIONALE \"A payment order: how much, in which currency, and who approves it\"\n",
+   "payments_cases.json": "{\"cases\": []}\n"
+  },
+  "softanza": false
+ },
+ {
   "name": "ask",
+  "group": "Applications in a page",
   "title": "A program that asks",
+  "about": "The program waits for a line you type in the field under its output, then goes on.",
   "main": "ask.haro",
   "files": {
    "ask.haro": "# A program that asks. `give` waits for a line: on a desk it is typed in the shell, in a web page in the field under the output.\n\nprint \"What is your name?\"\ngive tName\nprint \"Hello, \" + tName + \".\"\n\nprint \"How many invoices do you send a month?\"\ngive tCount\nprint \"That is \" + String(Number(tCount) * 12) + \" a year.\"\n"
@@ -56,17 +109,21 @@
   "softanza": false
  },
  {
-  "name": "desk",
-  "title": "A program that shows a page",
-  "main": "desk.haro",
+  "name": "chart",
+  "group": "Applications in a page",
+  "title": "A chart drawn by a Haro program",
+  "about": "The program computes with Softanza's statistics, writes a chart as SVG, and shows it as a page. Change a number in vSales and run again.",
+  "main": "chart.haro",
   "files": {
-   "desk.haro": "# A program that shows a page and waits for its visitor.\n# On a desk it serves the page at http://127.0.0.1:8080. In a web page it shows the page in the page.\n\nfunc Page(ptSaid)\n    tHtml = \"<h1>Refund desk</h1><p>\" + ptSaid + \"</p>\"\n    tHtml += \"<form method='post'>\"\n    tHtml += \"<label>Amount <input name='amount' value='40' size='6'></label> \"\n    tHtml += \"<label>Approver <select name='approver'><option>manager</option><option>director</option><option>intern</option></select></label> \"\n    tHtml += \"<button name='do' value='ask'>Ask</button> \"\n    tHtml += \"<button name='do' value='close'>Close the desk</button>\"\n    tHtml += \"</form>\"\n    return tHtml\nend\n\nfunc Field(pvForm, ptName)\n    for vPair in pvForm\n        if vPair[1] = ptName return vPair[2] end\n    end\n    return \"\"\nend\n\nfunc Decide(pnAmount, ptApprover)\n    if ptApprover = \"intern\" return \"Refused: an intern approves no refund.\" end\n    if pnAmount > 100 and ptApprover != \"director\" return \"Refused: over 100, a director approves.\" end\n    return \"Approved: \" + String(pnAmount) + \" by a \" + ptApprover + \".\"\nend\n\nWebServe(8080)\ntSaid = \"Ask for a refund.\"\nwhile true\n    vForm = WebWait(Page(tSaid))\n    if Len(vForm) = 0 or Field(vForm, \"do\") = \"close\" exit end\n    tSaid = Decide(Number(Field(vForm, \"amount\")), Field(vForm, \"approver\"))\n    print tSaid\nend\nWebBye(\"<h1>Refund desk</h1><p>The desk is closed.</p>\")\n"
+   "chart.haro": "# Softanza's statistics, drawn as a page. The program computes with Softanza's engine,\n# writes a chart as SVG, and shows it. In a web page the chart appears above this output.\n\nxStatistics = LoadLib(\"stz_stats\")\n\nvMonths = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\"]\nvSales = [12, 15, 11, 18, 14, 20]\nxSales = StzEngineStatsCreate(vSales)\nnMean = StzEngineStatsMean(xSales)\nprint \"mean \" + String(nMean) + \", median \" + String(StzEngineStatsMedian(xSales)) + \", highest \" + String(StzEngineStatsMax(xSales))\n\ntSvg = \"<svg viewBox='0 0 430 230' xmlns='http://www.w3.org/2000/svg' style='max-width:520px;font-family:system-ui,sans-serif'>\"\nfor i = 1 to Len(vSales)\n    iTall = vSales[i] * 8\n    iLeft = 24 + (i - 1) * 66\n    tFill = \"#0e5a6b\"\n    if vSales[i] > nMean tFill = \"#a03f18\" end\n    tSvg += \"<rect x='\" + String(iLeft) + \"' y='\" + String(190 - iTall) + \"' width='46' height='\" + String(iTall) + \"' rx='4' fill='\" + tFill + \"'/>\"\n    tSvg += \"<text x='\" + String(iLeft + 23) + \"' y='\" + String(208 - iTall) + \"' text-anchor='middle' font-size='13' fill='#ffffff'>\" + String(vSales[i]) + \"</text>\"\n    tSvg += \"<text x='\" + String(iLeft + 23) + \"' y='210' text-anchor='middle' font-size='13'>\" + vMonths[i] + \"</text>\"\nend\niMeanAt = 190 - Integer(nMean * 8)\ntSvg += \"<line x1='14' x2='416' y1='\" + String(iMeanAt) + \"' y2='\" + String(iMeanAt) + \"' stroke='#17140f' stroke-dasharray='5 4'/>\"\ntSvg += \"<text x='14' y='\" + String(iMeanAt - 6) + \"' font-size='12'>mean \" + String(nMean) + \"</text>\"\ntSvg += \"</svg>\"\n\nWebServe(8080)\nWebBye(\"<body style='margin:20px;font-family:system-ui,sans-serif'><h1 style='font-size:20px'>Sales by month</h1>\" + tSvg + \"<p>A bar above the mean is drawn in clay.</p></body>\")\n"
   },
   "softanza": false
  },
  {
   "name": "engine",
+  "group": "With Softanza",
   "title": "Softanza's engine: a graph, statistics, a long number",
+  "about": "Three modules of Softanza's engine, loaded by name: the shortest way through a graph, statistics, and a number of sixty digits.",
   "main": "engine.haro",
   "files": {
    "engine.haro": "# Softanza's engine. In a web page its modules are part of Haro, and a module is loaded by its name.\n# On a desk the same call names the module's library file.\n\nxGraphs = LoadLib(\"stz_graph\")\nxRoads = StzEngineGraphCreate(1)\nfor tPlace in [\"home\", \"shop\", \"port\", \"hill\"]\n    StzEngineGraphAddNode(xRoads, tPlace)\nend\nStzEngineGraphAddEdge(xRoads, \"home\", \"shop\", 1)\nStzEngineGraphAddEdge(xRoads, \"shop\", \"port\", 1)\nStzEngineGraphAddEdge(xRoads, \"home\", \"hill\", 1)\nStzEngineGraphAddEdge(xRoads, \"hill\", \"port\", 1)\n\ntWay = \"\"\nfor tPlace in StzEngineGraphShortestPath(xRoads, \"home\", \"port\")\n    if tWay != \"\" tWay += \", then \" end\n    tWay += tPlace\nend\nprint \"The shortest way: \" + tWay\nStzEngineGraphFree(xRoads)\n\nxStatistics = LoadLib(\"stz_stats\")\nxSales = StzEngineStatsCreate([12, 15, 11, 18, 14])\nprint \"Sales: mean \" + String(StzEngineStatsMean(xSales)) + \", median \" + String(StzEngineStatsMedian(xSales))\n\nxNumbers = LoadLib(\"stz_number\")\nxBig = StzEngineBigIntFromString(\"123456789012345678901234567890\")\nprint \"Squared: \" + StzEngineBigIntToString(StzEngineBigIntMul(xBig, xBig))\n"
@@ -75,7 +132,9 @@
  },
  {
   "name": "library",
+  "group": "With Softanza",
   "title": "Softanza's core library",
+  "about": "The core of Softanza's library is written in Haro. This program loads it from its own files.",
   "main": "library.haro",
   "files": {
    "library.haro": "# Softanza's core library, loaded from its own Haro files.\n\nload \"softanza/core/stkLib.haro\"\n\noOrders = new stkList([30, 12, 45])\noOrders.Append(8)\nprint \"orders: \" + String(oOrders.Size())\nprint \"holds 45: \" + String(oOrders.Contains(45))\nprint \"45 stands at: \" + String(oOrders.FindFirst(45))\n\noPrice = new stkNumber(\"12.5\")\nprint \"a price: \" + String(oPrice.Content())\n"

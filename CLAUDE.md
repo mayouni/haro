@@ -853,7 +853,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   `haro_resume` goes on at the instruction that waited (`vm/src/page.zig`); a wait in an `Eval`'s text is `Error (WAIT_IN_EVAL)`;
   a declaration's load has the host run the forge; `haro engine` names the forty modules of Softanza's engine a browser build
   holds (`engine/build_web.py`; `-Dengine=<folder>`), and `LoadLib` finds one by its name. `vm/wasm/haro-web.js` is the host a
-  page, a worker or Node runs; `site/workbench.html` is the workbench and `site/platform.html` the three places a program runs.
+  page, a worker or Node runs; `site/workbench.html` is the workbench and `site/runs.html` the three places a program runs.
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
