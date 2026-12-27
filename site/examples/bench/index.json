@@ -26,7 +26,7 @@
   "answers": [{"line": "Ada"}, {"line": "30"}],
   "about": "The program waits for a line you type in the field under its output, then goes on."},
  {"name": "chart", "group": "Applications in a page", "title": "A chart drawn by a Haro program", "main": "chart.haro", "files": ["bench/chart.haro"],
-  "about": "The program computes with Softanza's statistics, writes a chart as SVG, and shows it as a page. Change a number in vSales and run again."},
+  "about": "Six months of sales: the program reads their mean and their median, writes a chart as SVG, and shows it as a page. Change a number in vSales and run again."},
  {"name": "engine", "group": "With Softanza", "title": "Softanza's engine: a graph, statistics, a long number", "main": "engine.haro", "files": ["bench/engine.haro"],
   "about": "Three modules of Softanza's engine, loaded by name: the shortest way through a graph, statistics, and a number of sixty digits."},
  {"name": "library", "group": "With Softanza", "title": "Softanza's core library", "main": "library.haro", "files": ["bench/library.haro"], "softanza": true,

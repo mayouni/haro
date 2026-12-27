@@ -1,15 +1,12 @@
-# Softanza's statistics, drawn as a page. The program
-# computes with Softanza's engine, writes a chart as
+# Six months of sales, drawn as a page. The program
+# reads their mean and their median, writes a chart as
 # SVG, and shows it. In a web page the chart appears
 # above this output.
 
-xStatistics = LoadLib("stz_stats")
-
 vMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
 vSales = [12, 15, 11, 18, 14, 20]
-xSales = StzEngineStatsCreate(vSales)
-nMean = StzEngineStatsMean(xSales)
-nMedian = StzEngineStatsMedian(xSales)
+nMean = Mean(vSales)
+nMedian = Median(vSales)
 print "mean " + String(nMean) +
     ", median " + String(nMedian)
 
@@ -66,3 +63,23 @@ tLook = "<style>body{margin:20px;color:#17140f;" +
 WebServe(8080)
 WebBye(tLook + "<h1>Sales by month</h1>" + tSvg +
     "<p>A month above the mean is drawn in clay.</p>")
+
+# Two small functions over a list of numbers.
+
+func Mean(pvNumbers)
+    nSum = 0
+    for i = 1 to Len(pvNumbers)
+        nSum += pvNumbers[i]
+    end
+    return nSum / Len(pvNumbers)
+end
+
+func Median(pvNumbers)
+    vSorted = Sort(pvNumbers)
+    iCount = Len(vSorted)
+    iMiddle = Floor(iCount / 2)
+    if iCount % 2 = 1
+        return vSorted[iMiddle + 1]
+    end
+    return (vSorted[iMiddle] + vSorted[iMiddle + 1]) / 2
+end

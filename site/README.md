@@ -104,6 +104,12 @@ Three rulings given in the Haro desk's chat after the workbench was first publis
   27f021c, says the list ran past the bar's edge. That was this desk's own first attempt at the mend, measured on a
   local copy, and was never published.)
 - **The header's words**: "Change "Haro A SOFTANZA LANGUAGE" with "Haro THE SOFTANZA LANGUAGE"".
+- **An example shows what Haro makes easy**: "the goal is not to show how Haro is made internally but how easy and powerful
+  it is. so in this case use just Mean() and Median() functions instead" (of the chart example, which called the engine's
+  own names). The program now reads `nMean = Mean(vSales)` and `nMedian = Median(vSales)`. Softanza's library has both
+  functions in its full library; a page holds Softanza's core, which has `Max` and `Min`, so the example carries the two as
+  small functions of its own, in plain Haro, after the drawing. The example of Softanza's engine stays the place that
+  shows the engine's names.
 - **The mark**: "Make a better more representative yet identical logo as the one we have"; then, of a second drawing
   (a ripple for the bar and a half sun on it), "the logo is not nice, think differently". The mark is now the letter H
   standing in the river at low sun: the tile holds the picture's sky above and its water below, the wave where they meet
