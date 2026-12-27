@@ -445,6 +445,25 @@
    "prints": "DEFINE REFUND small AS (APPROVER manager) RATIONALE \"under 100\"\n"
   },
   {
+   "id": "L08",
+   "what": "a program that loads doors, Haro's standard language of what a program may reach, finds it in a page: a place inside the declared folder is read, one that leaves it and a write are refused by name",
+   "files": {
+    "main.haro": "# A program reaches only what it declared. This one declares a single folder, to read and to list.\n# An agent's program that is told to open another file, or to change one, is stopped by name before the file is touched.\n\nload \"doors.haro\"\n\nsDoors = doors'DEFINE ROOT letters AS (AT \"letters\", ALLOWS [read, list]) RATIONALE \"The letters this program answers\"'\n\nfunc Opened(psDoors, ptName)\n    try\n        hLetter = psDoors.Place(\"letters\", ptName)\n        return Read(hLetter)\n    catch eRefusal\n        return eRefusal.Message()\n    end\nend\n\nprint \"ada.txt         \" + Opened(sDoors, \"ada.txt\")\nprint \"../payroll.txt  \" + Opened(sDoors, \"../payroll.txt\")\nprint \"/etc/passwd     \" + Opened(sDoors, \"/etc/passwd\")\n\ntry\n    Write(sDoors.Place(\"letters\", \"ada.txt\"), \"changed by the agent\")\ncatch eRefusal\n    print \"write ada.txt   \" + eRefusal.Message()\nend\n\nprint \"ada.txt again   \" + Opened(sDoors, \"ada.txt\")\n",
+    "letters/ada.txt": "Dear bank, please confirm my order.",
+    "payroll.txt": "ada 4200, lin 3900"
+   },
+   "on": [
+    "desk",
+    "page"
+   ],
+   "exit": 0,
+   "has": [
+    "Dear bank, please confirm my order.\n",
+    "Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `letters`",
+    "Error (PLACE_NOT_ALLOWED) : the root `letters` does not allow write"
+   ]
+  },
+  {
    "id": "E01",
    "what": "haro names the modules of the engine it holds, the ones engine/build_web.py lists; each loads by its name and by the path a desktop's library has; a module it does not hold is refused, as a missing library is",
    "files": {
