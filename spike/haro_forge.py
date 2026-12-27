@@ -4734,6 +4734,26 @@ def stage106():
     return 0
 
 
+V101_COURT = os.path.join(HERE, 'v101', 'court.py')
+
+
+def stage107():
+    """Haro v0.101 (D129; v101/GRAMMAR.md; HARO-HOOK-01): `haro check --hook`, the command an AI assistant's hook runs after a tool
+    has edited a file -- it reads the hook's input from the standard input, leaves alone what is no .haro program, writes nothing
+    for a report that counts no error, and gives a report that counts one on the standard error, ending with 2. v101/court.py on
+    haro and its checked build, the same bytes from both."""
+    print('stage 107 -- the check an AI assistant\'s hook runs: v101/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V101_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.101:'):
+            print('  ' + line[:400])
+    if p.returncode != 0:
+        print(f'  FAIL the v0.101 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5115,5 +5135,7 @@ if __name__ == '__main__':
         failures += stage105()
     if stage in (None, 106) and os.path.exists(V100_COURT):
         failures += stage106()
+    if stage in (None, 107) and os.path.exists(V101_COURT):
+        failures += stage107()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

@@ -29,6 +29,7 @@ const lift = @import("lift.zig");
 const native = @import("native.zig");
 const twin = @import("twin.zig");
 const parse = @import("parse.zig");
+const hook = @import("hook.zig");
 
 /// Ring's `shutdown(n)` (vendor/ring-vm/src/os_e.c:235): end the program HERE with exit code n -- 0 with no argument,
 /// as `bye` -- wherever it stands; nothing after it runs. A guard ends with `shutdown($nFail)` so that its exit code
@@ -567,6 +568,12 @@ fn ringLoadName(alloc: std.mem.Allocator, lit: []const u8, dir: []const u8, is_r
 /// program, its court is forged -- this same haro, run as a child on forge.haro in the forge's folder -- and the file's place in the
 /// unit is taken by three lines: load judge_lib.haro, load the forged court, say the language is loaded. The court a program holds is
 /// the forge's own output, byte for byte the one that judges standing alone.
+/// `haro check --hook`: one line on the standard error, and 1
+fn hookEnd(why: []const u8) noreturn {
+    std.debug.print("{s}\n", .{why});
+    std.process.exit(1);
+}
+
 fn isDeclaration(src: []const u8) bool {
     var i: usize = 0;
     while (i < src.len) {
@@ -4699,6 +4706,37 @@ pub fn main() !void {
         argv[3] = t;
     }
 
+    // `haro check --hook` (v0.101, HARO-HOOK-01, D129): THE CHECK AN ASSISTANT'S HOOK RUNS. An AI assistant runs it after a tool
+    // has edited a file, and gives it the hook's input on the standard input; the edited file is the text at tool_input.file_path
+    // (src/hook.zig). Left alone, with 0 and no word: an event that names no file, a file that is no .haro file, and a declaration
+    // -- `haro check` reads one as a program and counts errors in it, and its judge is the load that forges its court. Any other
+    // .haro file is checked as `haro check <file>` checks it, from here on: the report is kept, and where it is written is decided
+    // at the check's end. What is not a hook's input, and a file that cannot be read, is one line and 1: the assistant's own
+    // trouble, shown to its person and not given to the model as a fault of the program.
+    var hook_mode = false;
+    if (argv.len >= 3 and std.mem.eql(u8, argv[1], "check") and std.mem.eql(u8, argv[2], "--hook")) {
+        if (argv.len > 3) hookEnd(hook.extra);
+        const input = hook.read(alloc) catch |e| hookEnd(if (e == error.Over) hook.over else hook.not_json);
+        switch (hook.asked(alloc, input)) {
+            .none => return,
+            .refused => |why| hookEnd(why),
+            .path => |p| {
+                if (!lift.isHaro(p)) return;
+                const src = std.fs.cwd().readFileAlloc(alloc, p, 64 << 20) catch |e| {
+                    std.debug.print("haro check --hook: could not read {s} ({s})\n", .{ p, @errorName(e) });
+                    std.process.exit(1);
+                };
+                if (isDeclaration(src)) return;
+                const re = try alloc.alloc([:0]u8, 3);
+                re[0] = argv[0];
+                re[1] = argv[1];
+                re[2] = try alloc.dupeZ(u8, p);
+                argv = re;
+                hook_mode = true;
+            },
+        }
+    }
+
     // `rnxc dump --json <file>` (or `rnxc dump <file> --json`): the parse of ONE file, lossless -- every node with its byte span, every
     // gap, every token the grammar hides (src/dumpjson.zig has the format). It follows no load and compiles nothing.
     if (argv.len >= 4 and std.mem.eql(u8, argv[1], "dump")) {
@@ -4754,6 +4792,9 @@ pub fn main() !void {
         std.debug.print("       haro prefix <library.haro>    compile a library once and keep it: a program whose first statement loads it\n", .{});
         std.debug.print("                                     is compiled on top of it (HARO_PATH=1: a run says which path it took)\n", .{});
         std.debug.print("       haro check <file.haro> [--all]  what the run will refuse, in the file's folder (--all: every file loaded)\n", .{});
+        std.debug.print("       haro check --hook               for an AI assistant's hook, run after a tool edited a file: it reads the hook's input\n", .{});
+        std.debug.print("                                       from the standard input and checks the .haro file named at tool_input.file_path;\n", .{});
+        std.debug.print("                                       a report that counts an error goes to the standard error, and it ends with 2\n", .{});
         return;
     }
 
@@ -4966,7 +5007,9 @@ pub fn main() !void {
 
     var buf: [64 * 1024]u8 = undefined;
     var fw = std.fs.File.stdout().writerStreaming(&buf);
-    const w = &fw.interface;
+    // v0.101: under `check --hook` the report is kept, and the check's end says where it goes
+    var hook_kept = std.Io.Writer.Allocating.init(alloc);
+    const w = if (hook_mode) &hook_kept.writer else &fw.interface;
 
     if (std.mem.eql(u8, argv[1], "dump")) {
         if (tree.root().hasError()) std.debug.print("NOTE: tree contains errors\n", .{});
@@ -5926,6 +5969,16 @@ pub fn main() !void {
         if (compiler_silent) try w.print("  refused-form: NOT checked -- the compiler stopped before the unit's end, so what it refuses is not listed\n", .{});
         if (listeners.items.len == 0) try w.print("  listener-binds-all: no listening native named (--listeners=), so no call was looked at\n", .{});
         try w.flush();
+        // v0.101 (HARO-HOOK-01): under --hook a report that counts no error is not written at all -- an assistant is told nothing
+        // of an edit that stands -- and one that counts an error, or whose compile stopped, is written on the standard error and
+        // ends with 2: the code by which Claude Code gives a hook's words to the model. Nothing goes to the standard output.
+        if (hook_mode) {
+            if (compiler_silent or c.err > 0) {
+                std.fs.File.stderr().writeAll(hook_kept.written()) catch {};
+                std.process.exit(2);
+            }
+            return;
+        }
         // v0.78 (HARO-COMPILE-EXIT-01): the report above is what could be read; the compile behind it failed, and a gate that
         // reads this command's exit code must not take a part of a check for the whole of it
         if (compiler_silent) std.process.exit(1);
