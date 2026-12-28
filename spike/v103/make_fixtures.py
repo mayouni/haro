@@ -55,6 +55,14 @@ case('G05', 'what they answer is an integer: it counts, and it adds exactly', 'i
 case('G06', 'a float\'s floor and ceiling, as they were', 'print Floor(2.5f)\nprint Ceil(2.5f)\nprint Floor(-2.5f)\nprint Ceil(-0.5f)\n', '2\n3\n-3\n0\n')
 case('G07', 'a .ring file reads floor and ceil as it did', 'load "old.ring"\nprint Old()\n', '2 3 -3 -2 7\n',
      files={'old.ring': 'func Old\n\treturn "" + floor(2.5) + " " + ceil(2.5) + " " + floor(-2.5) + " " + ceil(-2.5) + " " + floor(7)\n'})
+# written after the code, 2026-12-28: F13 where only what is left over the division decides, G08 and G09 what a decimal's whole number is read from
+left = ['0.009979358695931158', '0.014492085298756713', '-0.010812306913136849', '0.024655800466869356', '0.012205747348230136']
+case('F13', 'small decimals of eighteen places, where the rest of the division decides', ''.join(f'print Float(Decimal("{t}"))\n' for t in left), ''.join(ft(float(F(t))) + '\n' for t in left))
+case('G08', 'a .ring file reads a decimal as its own number, the float nearest it, and floors that one', 'load "two.haro"\nload "old.ring"\nprint Old()\n',
+     f'{math.floor(float(F("0.999999999999999999")))} {int(float(F("9007199254740993.5"))):x} {int(float(F("9007199254740993.5"))) & 1}\n',
+     files={'two.haro': 'func Near1\n\treturn 0.999999999999999999\nend\nfunc Large\n\treturn 9007199254740993.5\nend\n',
+            'old.ring': 'func Old\n\treturn "" + floor(Near1()) + " " + hex(Large()) + " " + (Large() & 1)\n'})
+case('G09', 'a bit operator takes the whole number the decimal holds', 'print 9007199254740993.0 & 1\nprint -9007199254740993.0 | 0\n', f'{9007199254740993 & 1}\n{-9007199254740993}\n')
 C.append(dict(id='V01', what='the version is this rung\'s', program='print 1\n', args=['version'], has=['haro 0.103, built from '], exit=0))
 about = ('HARO-FLOATDECIMAL-01, found by this desk on 2026-12-28 and answered by the Principal\'s "Fix it": Float(Decimal("123456789.12345679")) gave 123456789.1234568, the neighbour of '
          'the float nearest it. A decimal becomes a float by one division of its units by a power of ten, and past 2^53 units the units were rounded to a float before the division rounded again: about one such '

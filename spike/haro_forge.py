@@ -4773,6 +4773,24 @@ def stage108():
     return 0
 
 
+V103_COURT = os.path.join(HERE, 'v103', 'court.py')
+
+
+def stage109():
+    """Haro v0.103 (D134): a decimal becomes the float nearest it, one rounding and no more (HARO-FLOATDECIMAL-01), and Floor and Ceil of
+    an exact number answer the integer below and above. v103/court.py on haro and its checked build, the same bytes from both."""
+    print('stage 109 -- a decimal and the float nearest it: v103/court.py on haro and its checked build')
+    p = subprocess.run([sys.executable, V103_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith('v0.103:'):
+            print('  ' + line[:400])
+    if p.returncode != 0:
+        print(f'  FAIL the v0.103 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5158,5 +5176,7 @@ if __name__ == '__main__':
         failures += stage107()
     if stage in (None, 108) and os.path.exists(V102_COURT):
         failures += stage108()
+    if stage in (None, 109) and os.path.exists(V103_COURT):
+        failures += stage109()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

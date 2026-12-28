@@ -4798,6 +4798,11 @@ pub const VM = struct {
         return (x.tag == .dec or y.tag == .dec or x.tag == .num or y.tag == .num) and self.strictAt(pc);
     }
 
+    /// an integer or a decimal: what decOf reads without loss
+    inline fn exactOf(v: Value) bool {
+        return v.tag == .int or v.tag == .dec;
+    }
+
     fn decOf(v: Value) decimal.Dec {
         return if (v.tag == .dec) .{ .c = v.p.i, .s = v._r } else .{ .c = v.p.i, .s = 0 };
     }
@@ -5230,8 +5235,14 @@ pub const VM = struct {
         if (x.tag == .int) return x.p.i;
         if (x.tag == .num) return @intFromFloat(x.p.d);
         if (x.tag == .boolean) return x.p.i;
-        if (x.tag == .dec) return @intFromFloat(@trunc(decimal.toF64(.{ .c = x.p.i, .s = x._r })));
+        if (x.tag == .dec) return truncI64(asF64(x)); // as .ring code reads a decimal: the float nearest it, cut (D77)
         @panic("expected a number");
+    }
+
+    /// v0.103: the number a bit operator reads at `pc` -- in a .haro file a decimal's own whole number, never its float's
+    inline fn bitArg(self: *VM, x: Value, pc: u32) i64 {
+        if (x.tag == .dec and self.strictAt(pc)) return @divTrunc(x.p.i, @as(i64, @intCast(decimal.pow10(x._r))));
+        return asInt(x);
     }
 
     inline fn isNum(x: Value) bool {
@@ -6272,7 +6283,7 @@ pub const VM = struct {
                     else => unreachable,
                 };
                 if (isNum(x) and isNum(y)) {
-                    self.setRegB(base + in.a, Value.int(bitOp(aop, asInt(x), asInt(y))), false);
+                    self.setRegB(base + in.a, Value.int(bitOp(aop, self.bitArg(x, pc), self.bitArg(y, pc))), false);
                 } else if (self.opWant(x, y, switch (bop) {
                     .band => "&",
                     .bor => "|",
@@ -8684,8 +8695,9 @@ pub const VM = struct {
                     .filename => {
                         out = Value.str(self.newStr(if (self.argv.len > 1) self.argv[1] else ""));
                     },
-                    .ceil => out = narrow(@ceil(asF64(regs[A]))),
-                    .floor => out = narrow(@floor(asF64(regs[A]))),
+                    // v0.103: in a .haro file an exact number's is the integer above, below; .ring code reads its own number
+                    .ceil => out = if (exactOf(regs[A]) and self.strictAt(pc)) Value.int(decimal.ceil(decOf(regs[A]))) else narrow(@ceil(asF64(regs[A]))),
+                    .floor => out = if (exactOf(regs[A]) and self.strictAt(pc)) Value.int(decimal.floor(decOf(regs[A]))) else narrow(@floor(asF64(regs[A]))),
                     .sqrt => out = self.mathOut(pc, @sqrt(asF64(regs[A]))),
                     .strcmp => {
                         const x = strOf(regs[A]);
