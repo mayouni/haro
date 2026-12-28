@@ -150,8 +150,28 @@ pub fn pow10(s: u32) i128 {
     return POW10[s];
 }
 
+/// The float nearest `x`, a value half way between two going to the even one (v0.103, HARO-FLOATDECIMAL-01). Up to 2^53 units both
+/// numbers of the division are floats already and it rounds once. Past them the units themselves were rounded first, and one decimal in
+/// four came out one float away: the quotient is taken in integers instead, 57 bits of it or more, its last bit set when anything is
+/// left over, and that integer becomes a float once.
 pub fn toF64(x: Dec) f64 {
-    return @as(f64, @floatFromInt(x.c)) / @as(f64, @floatFromInt(POW10[x.s]));
+    const mag: u64 = @abs(x.c);
+    if (mag <= 1 << 53) return @as(f64, @floatFromInt(x.c)) / @as(f64, @floatFromInt(POW10[x.s]));
+    const n = @as(u128, mag) << 64;
+    const p: u128 = @intCast(POW10[x.s]);
+    const q = n / p | @intFromBool(n % p != 0);
+    const f = @as(f64, @floatFromInt(q)) * 0x1p-64;
+    return if (x.c < 0) -f else f;
+}
+
+/// The integer below `x`, and the one above (v0.103): Haro's `Floor` and `Ceil` of a decimal, which went through a float
+pub fn floor(x: Dec) i64 {
+    return @divFloor(x.c, @as(i64, @intCast(POW10[x.s])));
+}
+
+pub fn ceil(x: Dec) i64 {
+    const p: i64 = @intCast(POW10[x.s]);
+    return @divFloor(x.c, p) + @intFromBool(@mod(x.c, p) != 0);
 }
 
 /// whole: its integer, or null
@@ -253,4 +273,7 @@ test "decimal" {
     try std.testing.expectEqualStrings("-0.33", text(try divRound(.{ .c = -1, .s = 0 }, .{ .c = 3, .s = 0 }, 2), &b));
     try std.testing.expectEqualStrings("-1.50", text(.{ .c = -150, .s = 2 }, &b));
     try std.testing.expectEqualStrings("0.005", text(.{ .c = 5, .s = 3 }, &b));
+    try std.testing.expectEqual(@as(f64, 123456789.12345679), toF64(.{ .c = 12345678912345679, .s = 8 }));
+    try std.testing.expectEqual(@as(i64, 0), floor(.{ .c = 999999999999999999, .s = 18 }));
+    try std.testing.expectEqual(@as(i64, -1), ceil(.{ .c = -1000000000000000001, .s = 18 }));
 }
