@@ -1917,6 +1917,17 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## Haro v0.97.2 -- the shared runtime takes the repair of a decimal's float -- 2026-12-28, built and installed
+
+HARO-FLOATDECIMAL-SHARE-01 (D135), on the Principal's "Yes, repair it". Not a rung: v0.97.1 with v0.103's repair, for the haro.exe every desk of this machine runs.
+
+    v97/float/fixtures.json    23 cases: v0.103's twenty-two as they stand there, and the version
+    v97/float/court.py         on haro and its checked build, the same bytes
+
+- **Results.** On the shared v0.97.1, 7 of 23 pass; on v0.97.2, 23 of 23 on both Windows builds with the same bytes and on a Linux build under WSL, 19 of 19 on the browser build. v0.97.1's 19 cases still pass. The guard of v0.97 on these builds: 103 stages owned, 103 run, 0 failed, 1,360 s on four lanes.
+- **The library.** stzlib's own number tests, 410 files of thirteen folders at main 2b7931fa5, on v0.97.1 and on v0.97.2: no difference that comes from the version. 395 give the same output; the others are random draws, timings, a 40-second limit and two tests that write one file at once, each run again. One demo ended once with a crash code: it leaks 7 to 8 KB for each frame it draws, on both versions (8.6 GB in eleven minutes), and waits for a person to close its window; a sweep of the library leaves the `play_` files out.
+- **Installed** 2026-12-28 14:56:24: haro.exe, its checked build and haro.wasm; the notice stood in fifteen mailboxes first.
+
 ## The hundred-and-third rung -- Haro v0.103, a decimal and the float nearest it -- 2026-12-28, built, not installed
 
 HARO-FLOATDECIMAL-01 (D134, HF-212), on the Principal's "Fix it".
