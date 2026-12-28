@@ -16,7 +16,8 @@ attribute is unenforceable).
   python spike/guard_lanes.py --from=84        the stages from 84 on
   python spike/guard_lanes.py --only=100,107   those stages
 
-HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE name the builds judged, as for haro_forge.py. What each stage said is in
+HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE name the builds judged, as for haro_forge.py. A build outside vm/ finds the forge by
+HARO_HOME; this script names spike/ there when nothing else is said (stage 20 failed for its absence, 2026-12-28). What each stage said is in
 runtime/guard/stage<N>.txt.
 """
 import os
@@ -62,6 +63,7 @@ def run(n, results, say):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    os.environ.setdefault('HARO_HOME', HERE)
     owned = stages()
     want = owned
     for a in sys.argv[1:]:

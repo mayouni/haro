@@ -22,7 +22,7 @@ archive holds the `haro` binary, its LICENSE (MIT) and THIRD-PARTY-NOTICES.txt, 
     cd vm && zig build -Doptimize=ReleaseFast -j2                       the Haro VM            vm/zig-out/bin/haro.exe
     cd vm && zig build -Doptimize=ReleaseSafe -j2 -p zig-out-safe       its checked build      vm/zig-out-safe/bin/haro.exe
     cd vm && zig build -Dtarget=wasm32-wasi -Doptimize=ReleaseSmall     Haro for a browser     haro.wasm; vm/wasm/haro-web.js holds it in a page
-    python spike/haro_forge.py                                          the guard: every rung's court on both builds (108 stages)
+    python spike/haro_forge.py                                          the guard: every rung's court on both builds (109 stages)
     python spike/guard_lanes.py                                         the same stages, side by side in four lanes
     python spike/haro_forge.py --stage=N                                one stage
     python spike/haro_forge.py --plant                                  must FAIL: a check that cannot fail is no check

@@ -1917,6 +1917,21 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## The hundred-and-third rung -- Haro v0.103, a decimal and the float nearest it -- 2026-12-28, built, not installed
+
+HARO-FLOATDECIMAL-01 (D134, HF-212), on the Principal's "Fix it".
+
+    v103/make_fixtures.py  writes the cases; every answer from Python's exact arithmetic
+    v103/fixtures.json     23 cases: 20 before the code (f372ea7), three with it (F13, G08, G09)
+    v103/court.py          on haro and its checked build, the same bytes
+    v103/plants.py         9 protections switched off in turn, in one build
+    vm/src/decimal.zig     toF64, floor, ceil
+    vm/src/main.zig        Floor, Ceil, bitArg
+
+- **Results.** On v0.102, 6 of the first 20 pass: the ones that hold what must not change. On v0.103, 23 of 23 on both Windows builds with the same bytes and on a Linux build under WSL, 19 of 19 on the browser build (three others load a `.ring` file, and the version is the command line's); plants 9 of 9 caught. The guard on the builds made from a1d03e7: 109 stages owned, 109 run, 0 failed: 108 in 1,098 s on four lanes, and stage 20 in a second run of 93 s. In the first, HARO_HOME was not set and a build outside vm/ did not find the forge; guard_lanes.py now names it.
+- **Speed.** Three million conversions, the best of three: a decimal of up to 2^53 units 109 ms before and after; a longer one 110 ms before, 147 ms after; `Floor` of a decimal 80 ms before, 100 ms after.
+- **Not installed**: the builds stand in `runtime/v103/`. The shared v0.97.1 and the release v0.102 hold the fault.
+
 ## Haro v0.97.1 -- the shared runtime's repair of a subtraction -- 2026-12-28, built and installed
 
 HARO-MINUSASSIGN-SHARE-01 (D133), on the Principal's "Repair it". Not a rung: v0.97 with v0.102's repair of `x -= y`, for the haro.exe every desk of this machine runs.

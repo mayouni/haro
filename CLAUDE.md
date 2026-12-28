@@ -561,7 +561,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
                      (one heavy job each: the grammar's parser is 21 MB of C). vm/NOTES.md: what the fork kept and why
     spike/           the meta-court (haro.haro, haro_lib.haro), the forge (forge.haro), the libraries, the forged courts and grammars,
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
-                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 108 stages, --stage=N runs one,
+                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 109 stages, --stage=N runs one,
                      --plant must fail it. spike/f/ringflex_record.json: RingFlex's own court's answers, recorded (D41)
     vm/wasm/         Haro in a web page (D128): haro-web.js holds haro.wasm in a page, a worker or Node; haro-worker.js and haro-app.js
                      are what a page uses; page.mjs plays a visitor's answers from Node; run.mjs is the host that answers nothing
@@ -857,7 +857,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.1** (D133) until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
-  `runtime/v102/`**: on the shared runtime stages 100 and 102 to 108 fail by design.
+  `runtime/v103/`**: on the shared runtime stages 100 and 102 to 109 fail by design.
   **v0.100 is built and NOT installed** (D128, HF-209, stage 106; the Principal's request of 2026-12-27): a web page holds a whole
   Haro program. Under a host that says `HARO_PAGE`, `WebWait`, `give`, `FGets`, `FRead` and `FGetc` end the program's turn and
   `haro_resume` goes on at the instruction that waited (`vm/src/page.zig`); a wait in an `Eval`'s text is `Error (WAIT_IN_EVAL)`;
@@ -867,6 +867,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
+  **v0.103 is built and NOT installed** (D134, HF-212, stage 109; the Principal's "Fix it"): a decimal becomes the float nearest it. Past 2^53 units (16 digits)
+  one decimal in four was one float away, so one computed fraction in ten changed on its way from a `.ring` file through a `.haro` function and back; in a
+  `.haro` file `Floor` and `Ceil` of an integer or a decimal are exact integers. The shared v0.97.1 and the release v0.102 hold the fault. Its builds stand in
+  `runtime/v103/`. Open: HARO-DECIMALROUND-01, `Decimal(f, iPlaces)` rounds a tie away from zero where `Round` and `Text` go to the even digit.
   **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
   v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared v0.97.1 and the release v0.102 repair it; write `x = x - y` in a program
   that runs on v0.94. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
