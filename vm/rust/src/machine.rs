@@ -1,9 +1,11 @@
 //! The loop that runs a program's instructions -- in U0, the thirty-four that the programs of spike/rust/u0/loop are made of, each with
 //! the whole of its meaning for the values those programs hold, so that its time is comparable with Zig's (vm/src/main.zig, `runFrom`).
 //!
-//! Each instruction is written once, as a step. A step reads the registers of its function's window and says what comes next: `Go`,
-//! `Stop` or `Raise`. Two loops use the steps: `run_match`, one `match` inside a `loop`, and `run_calls`, a table of functions of
-//! which each calls the next one last. spike/rust/u0/loop.py times both.
+//! The loop is one `match` inside a `loop`. An instruction reads the registers of its function's window and says what comes next: `Go`,
+//! `Stop` or `Raise`. What keeps it quick is that nothing in the `match` has an address: an instruction's rare part is a function of its
+//! own, never inlined, which takes its place as plain numbers and writes its answer itself. spike/rust/u0/loop.py times it against Zig's.
+//! (The other way, a table of functions each calling the next one last, was a tenth to a third quicker and is not used: no word of stable
+//! Rust promises that the last call is a jump, and in a build without optimisation the stack overflows. doc/RUST.md, section 8.)
 use crate::decimal::{self, Dec};
 use crate::number;
 use crate::op::{Instr, Op};
@@ -60,7 +62,6 @@ struct At {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-#[repr(u8)]
 enum Next {
     Go,
     Stop,
@@ -291,7 +292,7 @@ impl Machine {
 
     /// Two numbers of which one is no integer, or an integer past the exact range: a `.haro` file's are exact or both floats, a `.ring`
     /// file's are floats. The second is the instruction's own number when `own`. A slow path takes the place it is asked from as plain
-    /// numbers, and writes its answer itself: no step then holds memory of its own, and the next one can be jumped to.
+    /// numbers, and writes its answer itself, so the loop's own state stays in the processor's registers.
     #[inline(never)]
     fn arith(&mut self, pc: u32, base: u32, i: Instr, op: u8, own: bool) -> Next {
         let at = At { pc, base, depth: 0 };
@@ -873,25 +874,21 @@ impl Machine {
         Go
     }
 
-    // ---- the two loops
+    // ---- the loop
 
     /// Runs the program from `entry` to its `halt`; the error it raised, if it did
-    pub fn run(&mut self, entry: u32, calls: bool, limit: u8) -> Result<(), String> {
+    pub fn run(&mut self, entry: u32, limit: u8) -> Result<(), String> {
         let at = At { pc: entry, base: 0, depth: 0 };
-        let end = match (calls, limit) {
-            (false, NONE) => self.run_match::<NONE>(at),
-            (false, EVERY) => self.run_match::<EVERY>(at),
-            (false, _) => self.run_match::<BACK>(at),
-            (true, NONE) => self.run_calls::<NONE>(at),
-            (true, EVERY) => self.run_calls::<EVERY>(at),
-            (true, _) => self.run_calls::<BACK>(at),
+        let end = match limit {
+            NONE => self.run_from::<NONE>(at),
+            EVERY => self.run_from::<EVERY>(at),
+            _ => self.run_from::<BACK>(at),
         };
         if end == Raise { Err(std::mem::take(&mut self.said)) } else { Ok(()) }
     }
 
-    /// The first way: one `match` inside a `loop`
     #[inline(never)]
-    fn run_match<const LIMIT: u8>(&mut self, start: At) -> Next {
+    fn run_from<const LIMIT: u8>(&mut self, start: At) -> Next {
         let mut at = start;
         loop {
             let i = self.instr(at.pc);
@@ -907,54 +904,7 @@ impl Machine {
             }
         }
     }
-
-    /// The second way: a table of functions, each calling the next one last. The build makes that call a jump, or the stack grows with
-    /// every instruction: no word of stable Rust promises it, so it is looked for in the machine code (spike/rust/u0/loop.py).
-    #[inline(never)]
-    fn run_calls<const LIMIT: u8>(&mut self, at: At) -> Next {
-        next::<LIMIT>(self, at.pc, at.base, at.depth)
-    }
 }
-
-type Arm = extern "sysv64" fn(&mut Machine, u32, u32, u32) -> Next;
-
-/// the instruction `OP`, then a jump to the next one's function
-extern "sysv64" fn arm<const OP: u8, const LIMIT: u8>(m: &mut Machine, pc: u32, base: u32, depth: u32) -> Next {
-    let mut at = At { pc, base, depth };
-    let i = m.instr(pc);
-    match m.step::<LIMIT>(Op::ALL[OP as usize], &mut at, i) {
-        Go => next::<LIMIT>(m, at.pc, at.base, at.depth),
-        end => end,
-    }
-}
-
-#[inline(always)]
-fn next<const LIMIT: u8>(m: &mut Machine, pc: u32, base: u32, depth: u32) -> Next {
-    if LIMIT == EVERY {
-        m.left = m.left.wrapping_sub(1);
-        if m.left == 0 {
-            return m.out_of_steps(pc);
-        }
-    }
-    let i = m.instr(pc);
-    Table::<LIMIT>::ARMS[i.op as usize](m, pc, base, depth)
-}
-
-struct Table<const LIMIT: u8>;
-
-macro_rules! arms {
-    ($($n:literal)*) => { [$(arm::<$n, LIMIT>),*] };
-}
-
-impl<const LIMIT: u8> Table<LIMIT> {
-    const ARMS: &'static [Arm; 110] = &arms!(
-        0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47
-        48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92
-        93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109
-    );
-}
-
-const _: () = assert!(Op::ALL.len() == 110);
 
 /// A vector's own copy, and of every vector in it; anything else is itself
 fn copied(v: Value) -> Value {
@@ -1024,7 +974,7 @@ mod tests {
         for limit in [EVERY, BACK] {
             let endless = program(&[(Op::loadi, 0, 0, 0, 1), (Op::addi, 0, 0, 0, 1), (Op::jmp, 0, 0, 0, 1), (Op::halt, 0, 0, 0, 0)]);
             let mut m = Machine::new(endless, 1000);
-            let said = m.run(0, false, limit).expect_err("it has no end");
+            let said = m.run(0, limit).expect_err("it has no end");
             assert!(said.starts_with("Error (STEP_LIMIT)"), "{said}");
             // every instruction counted: one for the start, then two a turn; at the jumps back alone: one a turn
             let turns = if limit == EVERY { 499 } else { 1000 };
@@ -1037,7 +987,7 @@ mod tests {
     fn a_limit_not_reached_changes_nothing() {
         for limit in [NONE, EVERY, BACK] {
             let mut m = Machine::new(program(&[(Op::loadi, 0, 0, 0, 7), (Op::say, 0, 0, 0, 0), (Op::halt, 0, 0, 0, 0)]), 4);
-            assert_eq!(Ok(()), m.run(0, false, limit));
+            assert_eq!(Ok(()), m.run(0, limit));
             assert_eq!(b"7\n", &m.out[..]);
         }
     }
@@ -1046,7 +996,7 @@ mod tests {
     #[test]
     fn calls_without_end() {
         let mut m = Machine::new(program(&[(Op::call, 1, 1, 0, 0), (Op::halt, 0, 0, 0, 0)]), 0);
-        assert_eq!(Err("Error (R4) : Stack Overflow".into()), m.run(0, false, NONE));
+        assert_eq!(Err("Error (R4) : Stack Overflow".into()), m.run(0, NONE));
     }
 
     /// A vector given to a second name is copied, and what nothing holds is freed: the counts come back to one
@@ -1066,7 +1016,7 @@ mod tests {
             ]),
             0,
         );
-        assert_eq!(Ok(()), m.run(0, false, NONE));
+        assert_eq!(Ok(()), m.run(0, NONE));
         assert_eq!("[5]\n[5, 5]\n", String::from_utf8_lossy(&m.out));
         for r in [0, 2] {
             let Value::Vec(l) = m.regs[r] else { panic!("a vector") };

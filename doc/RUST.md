@@ -61,7 +61,7 @@ Two ways were weighed.
 
 ## 4. What needs care
 
-1. **The loop that runs a program.** The machine has 104 instructions, and in Zig each one jumps straight to the next (465 places write
+1. **The loop that runs a program.** The machine has 110 instructions, and in Zig each one jumps straight to the next (465 places write
    `continue :dispatch`). Rust writes this differently, and how fast it is must be measured first. This is the one unknown that can change
    the plan, so it is the first unit.
 2. **The C runtime.** `haro.exe` takes its number printing, its sines and its powers from Windows' Universal C Runtime (12 of its DLLs are named
@@ -117,3 +117,41 @@ rate, and the date is proposed from it.**
 
 One finding for the engine's desk, through Central: Haro's browser build holds forty modules of the engine, compiled from Zig by
 `engine/build_web.py`. U6 needs those forty in Rust for `wasm32-wasip1`.
+
+## 8. U0, done 2026-12-28
+
+`vm/rust/` holds the project: Rust 1.99.1's standard library alone, the C of `vm/vendor` compiled by `build.rs` with `zig cc`, 2,460 lines. The
+comparison was committed first (72536aa) and is `spike/rust/u0/`: three scripts, each with a planted fault that makes it fail.
+
+| what | what was compared | result |
+|---|---|---|
+| the numbers | 67,052 questions and 3,029 literals, asked of haro v0.103 (Zig) and answered by Rust, on the build and on the checked one | the same |
+| the instructions | 110 names in their order, an instruction of 8 bytes, a value of 16 | the same |
+| the loop | six programs, their instructions as `haro dis` prints them | the same answers |
+
+**One difference was found and repaired in the numbers.** When two shortest digits stand equally far from a float, Zig writes the even one and
+Rust the upper one: 2^-25 ends in 312 in Zig, in 313 in Rust. `number.rs` takes the even one.
+
+**The loop, the best of five runs, a whole process less an empty program's; haro v0.103 (Zig) is 1.00, and more is slower:**
+
+| | sum | fib | sieve | orbit | money | walk |
+|---|---:|---:|---:|---:|---:|---:|
+| one `match` in a `loop` | 0.64 | 0.50 | 0.93 | 0.46 | 0.47 | 0.50 |
+| a table of functions, each calling the next one last | 0.45 | 0.44 | 0.84 | 0.43 | 0.43 | 0.43 |
+
+- **What the figures say**: the loop asked for no more than 1.05 and is at 0.46 to 0.93. **What they do not say**: the Rust loop holds the
+  thirty-four instructions these programs use, and Zig's holds all 110. It is timed again in U3, when it holds them all.
+- **The way chosen is the first.** The second is quicker by 5 to 30 parts in a hundred, but no word of stable Rust promises that a last call is a jump:
+  the unoptimised build overflows its stack within a thousand instructions. It stands at 6092577 for the day Rust promises it (`become`).
+- **What keeps it quick**, and is a rule for U3: nothing in the `match` has an address. The rare part of an instruction is a function of its own,
+  never inlined, which takes its place as plain numbers and writes its answer itself.
+
+**A limit of steps, measured** (RADAR-STEPLIMIT-01), against the same loop with none:
+
+| what is counted | sum | fib | sieve | orbit | money | walk |
+|---|---:|---:|---:|---:|---:|---:|
+| every instruction | +10% | +8% | +2% | +7% | +11% | +11% |
+| the places a program can go back: a jump to an earlier instruction, a call | 0% | +1% | -2% | +1% | +3% | +1% |
+
+The second is taken. It costs what the runs vary by, because the Zig loop already looks at a watchdog in those places and one counter serves both.
+Its number is turns and calls, not instructions: a program without a loop or a call ends by itself.

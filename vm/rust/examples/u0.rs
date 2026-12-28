@@ -3,7 +3,7 @@
 //!   u0 table                          the instructions, in their order, and the sizes of one and of a value
 //!   u0 numbers <file>                 each case of the file answered as numbers.haro answers it
 //!   u0 literals <file>                each literal of the file as `print` writes it
-//!   u0 run match|calls none|every|back <file>    a program's instructions, run
+//!   u0 run none|every|back <file>    a program's instructions, run; what is counted for a limit of steps
 use haro::decimal::{self, Dec, Fail};
 use haro::machine::{self, Machine, Program};
 use haro::op::{Instr, Op};
@@ -19,9 +19,9 @@ fn main() -> ExitCode {
         ["table"] => table(),
         ["numbers", f] => numbers(&read(f)),
         ["literals", f] => read(f).lines().map(|t| literal(t).unwrap_or_else(|| "refused".into()) + "\n").collect(),
-        ["run", way, limit, f] => return run(way, limit, f),
+        ["run", limit, f] => return run(limit, f),
         _ => {
-            eprintln!("u0 table | numbers <file> | literals <file> | run match|calls none|every|back <file>");
+            eprintln!("u0 table | numbers <file> | literals <file> | run none|every|back <file>");
             return ExitCode::from(2);
         }
     };
@@ -44,7 +44,7 @@ fn table() -> String {
 
 // ---- the program
 
-fn run(way: &str, limit: &str, f: &str) -> ExitCode {
+fn run(limit: &str, f: &str) -> ExitCode {
     let mut p = Program::default();
     for line in read(f).lines() {
         let mut w = line.splitn(2, ' ');
@@ -68,7 +68,7 @@ fn run(way: &str, limit: &str, f: &str) -> ExitCode {
         _ => machine::BACK,
     };
     let mut m = Machine::new(p, u64::MAX);
-    let end = m.run(entry, way == "calls", limit);
+    let end = m.run(entry, limit);
     say(&m.out);
     match end {
         Ok(()) => ExitCode::SUCCESS,

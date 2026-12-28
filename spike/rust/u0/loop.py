@@ -1,12 +1,14 @@
 """U0 of doc/RUST.md: the loop that runs a program, in Zig and in Rust, on the same instructions.
 
 `haro dis` prints the instructions of each program of loop/; the Rust loop runs them as they are, so the two do the same work. What is
-timed is a whole process, less the time of one that has nothing to run, the best of the runs, the programs taken in turn.
+timed is a whole process, less the time of one that has nothing to run, the best of the runs, the programs taken in turn. The three
+lines of Rust are three things a limit of steps can count: nothing, every instruction, and the places a program can go back. (The loop
+was timed written another way too, at the commit before this file last changed: doc/RUST.md, section 8.)
 
-  python -I spike/rust/u0/loop.py                    the answers, on both builds, then the times of each way of writing the loop
+  python -I spike/rust/u0/loop.py                    the answers, on both builds, then the times
   python -I spike/rust/u0/loop.py --answers          the answers alone
   python -I spike/rust/u0/loop.py --runs 9           more runs of each (7)
-  python -I spike/rust/u0/loop.py --only sum,fib     some of the programs; --ways match and --limits none,back the same
+  python -I spike/rust/u0/loop.py --only sum,fib     some of the programs; --limits none,back the same
   python -I spike/rust/u0/loop.py --plant            one answer changed: it must fail
 """
 import json
@@ -38,7 +40,6 @@ def arg(name, other):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else other
 
 
-WAYS = arg('--ways', 'match,calls').split(',')
 LIMITS = arg('--limits', 'none,every,back').split(',')
 
 
@@ -77,17 +78,17 @@ def main():
     # the answers are asked four at a time; the times, below, one at a time
     with ThreadPoolExecutor(4) as pool:
         want = {p: pool.submit(run, zig[p]) for p in progs}
-        got = {(p, name, way, lim): pool.submit(run, [exe, 'run', way, lim, files[p]])
-               for p in progs for exe, name in ((RUST, 'the build'), (SAFE, 'the checked build')) for way in WAYS for lim in LIMITS}
+        got = {(p, name, lim): pool.submit(run, [exe, 'run', lim, files[p]])
+               for p in progs for exe, name in ((RUST, 'the build'), (SAFE, 'the checked build')) for lim in LIMITS}
     want = {p: f.result()[1:] for p, f in want.items()}
     if '--plant' in sys.argv:
         want[progs[0]] = (want[progs[0]][0], '7' + want[progs[0]][1])
     bad = 0
-    for (p, name, way, lim), f in got.items():
+    for (p, name, lim), f in got.items():
         if f.result()[1:] != want[p]:
             bad += 1
-            print(f'  {p}, {name}, {way}, limit {lim}: Zig {want[p]!r}, Rust {f.result()[1:]!r}'[:300])
-    print(f'{len(progs)} programs, 2 builds, {len(WAYS)} ways, {len(LIMITS)} limits: ' + ('the same answers' if not bad else f'{bad} answered another way'))
+            print(f'  {p}, {name}, limit {lim}: Zig {want[p]!r}, Rust {f.result()[1:]!r}'[:300])
+    print(f'{len(progs)} programs, 2 builds, {len(LIMITS)} limits: ' + ('the same answers' if not bad else f'{bad} answered another way'))
     if bad or '--answers' in sys.argv or '--plant' in sys.argv:
         sys.exit(1 if bad else 0)
 
@@ -98,11 +99,10 @@ def main():
         h.write('mask 0\nconst str \ncode halt 0 0 0 0\ncode halt 0 0 0 0\n')
     todo = {('zig', p): zig[p] for p in progs}
     todo.update({('zig', None): [ZIG, none]})
-    for way in WAYS:
-        for lim in LIMITS:
-            todo[(way + ' ' + lim, None)] = [RUST, 'run', way, lim, nothing]
-            for p in progs:
-                todo[(way + ' ' + lim, p)] = [RUST, 'run', way, lim, files[p]]
+    for lim in LIMITS:
+        todo[(lim, None)] = [RUST, 'run', lim, nothing]
+        for p in progs:
+            todo[(lim, p)] = [RUST, 'run', lim, files[p]]
     best = {}
     for i in range(int(arg('--runs', 7))):
         for k, cmd in todo.items():
@@ -111,7 +111,7 @@ def main():
     net = {k: best[k] - best[(k[0], None)] for k in best if k[1]}
     print('seconds, the best of the runs, less an empty program')
     print('%-14s' % '' + ''.join('%9s' % p for p in progs))
-    cols = ['zig'] + [w + ' ' + l for w in WAYS for l in LIMITS]
+    cols = ['zig'] + LIMITS
     for c in cols:
         print('%-14s' % c + ''.join('%9.3f' % net[(c, p)] for p in progs))
     print('against Zig (1.00 is the same time, more is slower)')
