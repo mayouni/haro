@@ -586,6 +586,8 @@ decisions, D1 to D95; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-152, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
+**No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): `doc/RUST.md` is the map and the order of the
+move of `vm/` to Rust (HARO-RUSTMOVE-01, PROPOSED, nothing built).
 
 ## The neighbours
 
@@ -824,7 +826,9 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   beside it: seven built by Zig from stzlib b1df173d2 (2026-12-27 10:00:04, HARO-ENGINE-READERS-01) and eight from Rust at
   729d85b9a (2026-12-27 17:09:29, HARO-ENGINE-SHARE8-01, the Principal's "Share them": stz_crypto, stz_list, stz_yielder,
   stz_string, stk_string, stz_number, stz_stats, stz_matrix), and six from Rust at 6a6e00b0a (2026-12-28 16:43:03, WAVE4-SHARE-01, the
-  Principal's "Yes, copy them": stz_gpu, stz_image, stz_testoor, stz_ws, stz_reactor, and stz_agentslots, new beside stz_softanzuter).
+  Principal's "Yes, copy them": stz_gpu, stz_image, stz_testoor, stz_ws, stz_reactor, and stz_agentslots, new beside stz_softanzuter), and
+  five of 5a6884771 (2026-12-28 19:26:36, NEXT5-SHARE-01, "Yes, copy the five": stz_crypto, stz_stats, stz_http and stz_reactor from Rust,
+  stz_voice by Zig): 86 of 97 groups are Rust there.
   A shared change is made by `rename, then copy`, never by writing into a file: files of before are also the live files of other desks' folders.
   **v0.94 is built** (D117, HF-203, stage 100): in a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules, one
   written in a `.ring` file by that file's, and a `.ring` program is as it was, the `.haro` libraries it loads included (its text is its
