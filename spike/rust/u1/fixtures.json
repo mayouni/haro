@@ -1,0 +1,34 @@
+{
+  "what": "U1 of doc/RUST.md: reading and layout. Haro v0.103 (Zig, runtime/v103/inst-fast) answers first, one answer a file; the Rust program must give the same bytes, on the build and on the checked build.",
+  "asked": {
+    "tree": "haro twin --own: the tree Haro's own parser makes of a .haro file, every node with its kind, field, span and text",
+    "fmt": "haro fmt: the laid-out text of a .haro file and the printed text of a .ring file, or the words of the refusal",
+    "dump": "haro dump --json: the tree the grammar makes, of a .haro and of a .ring file, every byte of the file in it",
+    "lift": "HARO_LIFT_TRACE=1 haro census: each `not` a .ring file's reading puts in parentheses, and the counts of `catch e` and of within and using"
+  },
+  "texts": {
+    "haro": "every distinct text among the tracked .haro files of this machine's repositories, stzlib's at its origin/main",
+    "ring": "every distinct text among the .ring files of stzlib's origin/main",
+    "hurt": "800 of the .haro texts, each damaged three ways (a token dropped, doubled, exchanged or put in; a line dropped; the file cut), so that refusals are asked as often as readings",
+    "case": "the fixtures of spike/p1 and spike/p2, and the .ring forms of cases/ that the library writes rarely"
+  },
+  "at_least": {"haro": 1500, "ring": 6000, "hurt": 2300, "case": 90},
+  "plants": {
+    "bom": "a byte order mark is no token",
+    "dotstmt": "a call that stands as the statement may end with a dot",
+    "withincatch": "a catch inside within is the catch of the try it becomes",
+    "scanlast": "the scanner's state moves only on a token the scanner gives",
+    "notfield": "a lifted not keeps the field its chain held",
+    "notlift": "not takes the whole chain it leads",
+    "comments": "a comment stands in the deepest node with tokens on both its sides",
+    "plan": "the token pass: heads, ends, print, maybe, record, maps, ranges",
+    "refuse": "what is not read is refused by name",
+    "unclosed": "a text or a comment never closed is refused before anything else",
+    "deep": "nesting stops at 1,000 levels",
+    "keyword": "a keyword is no value",
+    "nameless": "a definition named by a text is read",
+    "rangeword": "a range's word stays its own",
+    "brace": "a brace closes only a block a brace opened",
+    "ofrow": "a check that `of` asks for stands on the row of what it checks"
+  }
+}
