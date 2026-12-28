@@ -1,9 +1,9 @@
 # Haro's VM and compiler, from Zig to Rust -- the map and the order (HARO-RUSTMOVE-01)
 
-**Status: PROPOSED 2026-12-28. No line of the port is written.** The direction is ruled: on 2026-12-28, in the compass chat, the
+**Status: RULED 2026-12-28, "Yes, as proposed" (D136): the four parts of section 7 hold.** The direction was ruled first: on 2026-12-28, in the compass chat, the
 Principal said "yes to no new Zig, share wave 4. Also I want us to move the other Zig code too (Haro engine, Harobanda, Harobanda Edge, and
 Harobase (leave Zin for future)." (COMPASS-RUSTMOVE-01 (a) and (c), relayed by the compass). How Haro moves, in what order and by when is
-this desk's to propose; section 7 holds what is asked. Read at haro 6a7fbf3. The method is the engine's, whose move is done for 97 of 97
+this desk's to propose; section 7 holds what was asked. Read at haro 6a7fbf3. The method is the engine's, whose move is done for 97 of 97
 groups (softanza `memos/2026-12-28-zig-to-rust-method.md`).
 
 ## 1. What there is
@@ -105,7 +105,7 @@ The engine's desk measured 850 Zig lines an hour, checks included, on its first 
 the differences, the builds, the guard (23 minutes a run) and the sweeps are the long part, and they are not measured yet. **U0 and U1 give the
 rate, and the date is proposed from it.**
 
-## 7. What is asked: HARO-RUSTMOVE-01, one row with parts
+## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
 - **(a) The way**: a second, whole program compared border by border (section 3). Recommended: yes.
 - **(b) The start**: U0 and U1 now; the switch stays last of the four repositories. Recommended: yes.
