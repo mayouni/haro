@@ -145,13 +145,13 @@
   },
   {
    "id": "W01",
-   "what": "`haro version` says 0.97.1",
+   "what": "`haro version` says 0.97.2",
    "program": "print 1\n",
    "args": [
     "version"
    ],
    "has": [
-    "haro 0.97.1, built from "
+    "haro 0.97.2, built from "
    ],
    "exit": 0
   }
