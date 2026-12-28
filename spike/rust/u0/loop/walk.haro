@@ -1,0 +1,18 @@
+func Steps(piTop)
+    viNext = []
+    for iAt = 1 to 1000
+        Add(viNext, iAt * 7 % 1000 + 1)
+    end
+    iAt = 1
+    iSum = 0
+    iLeft = piTop
+    while iLeft > 0
+        iAt = viNext[iAt]
+        iSum = iSum + iAt
+        viNext[iAt] = viNext[iAt]
+        iLeft = iLeft - 1
+    end
+    return iSum
+end
+
+print Steps(20000000)

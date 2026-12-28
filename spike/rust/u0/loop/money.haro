@@ -1,0 +1,14 @@
+func Interest(piDays)
+    dBalance = 1000.00
+    dPaid = 0.00
+    for iDay = 1 to piDays
+        dBalance = dBalance + 0.25
+        if dBalance > 2000.00
+            dPaid = dPaid + 1000.00
+            dBalance = dBalance - 1000.00
+        end
+    end
+    return dPaid + dBalance
+end
+
+print Interest(12000000)

@@ -1,0 +1,72 @@
+# U0 of doc/RUST.md: the answers of Haro's numbers, one line for each case. A case is four lines of the file given: what is asked, two
+# numbers as they are written, and a count of places. numbers.py writes the file and compares these answers with the Rust program's.
+
+func Answer(ptAsk, ptA, ptB, piPlaces)
+	if Left(ptAsk, 1) = "f"
+		return OfFloat(ptAsk, Float(ptA), piPlaces)
+	end
+	return OfDecimal(ptAsk, Decimal(ptA), ptB, piPlaces)
+end
+
+func OfFloat(ptAsk, pfA, piPlaces)
+	switch ptAsk
+	case "ftext"
+		return String(pfA)
+	case "fplaces"
+		return Text(pfA, piPlaces)
+	case "fdecimal"
+		return String(Decimal(pfA, piPlaces))
+	case "fround"
+		return String(Round(pfA, piPlaces))
+	end
+	return "?"
+end
+
+func OfDecimal(ptAsk, pdA, ptB, piPlaces)
+	switch ptAsk
+	case "text"
+		return String(pdA)
+	case "tofloat"
+		return String(Float(pdA))
+	case "floor"
+		return String(Floor(pdA))
+	case "ceil"
+		return String(Ceil(pdA))
+	case "whole"
+		return String(Integer(pdA))
+	case "round"
+		return String(Decimal(pdA, piPlaces))
+	end
+	dB = Decimal(ptB)
+	switch ptAsk
+	case "add"
+		return String(pdA + dB)
+	case "sub"
+		return String(pdA - dB)
+	case "mul"
+		return String(pdA * dB)
+	case "div"
+		return String(pdA / dB)
+	case "rem"
+		return String(pdA % dB)
+	case "divide"
+		return String(Divide(pdA, dB, piPlaces))
+	case "compare"
+		if pdA < dB
+			return "-1"
+		elseif pdA > dB
+			return "1"
+		end
+		return "0"
+	end
+	return "?"
+end
+
+vtLines = Str2List(Read(SysArgv[Len(SysArgv)]))
+for iAt = 1 to Len(vtLines) - 3 step 4
+	try
+		print Answer(vtLines[iAt], vtLines[iAt + 1], vtLines[iAt + 2], Integer(vtLines[iAt + 3]))
+	catch e
+		print "!" + e.Code()
+	end
+end

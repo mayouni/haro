@@ -1,0 +1,18 @@
+func Primes(piTop)
+    vbPrime = []
+    for iAt = 1 to piTop
+        Add(vbPrime, true)
+    end
+    iCount = 0
+    for iAt = 2 to piTop
+        if vbPrime[iAt]
+            iCount++
+            for iMul = iAt + iAt to piTop step iAt
+                vbPrime[iMul] = false
+            end
+        end
+    end
+    return iCount
+end
+
+print Primes(3000000)

@@ -1,0 +1,28 @@
+{
+ "unit": "U0",
+ "rows": ["HARO-RUSTMOVE-01"],
+ "about": "What the first unit of the move to Rust (doc/RUST.md, D136) must show, written before any line of it. The Zig program is the reference: each comparison asks it first and the Rust one after, with the same input, and compares what they print, byte for byte.",
+ "compared_with": "haro v0.103, runtime/v103/inst-fast, built from a1d03e7: the source that is ported",
+ "numbers": {
+  "run": "python -I spike/rust/u0/numbers.py",
+  "seed": 20261228,
+  "cases_at_least": 60000,
+  "literals_at_least": 3000,
+  "wants": "every line the same, on the Rust build and on its checked build",
+  "covers": ["decimal.zig", "numlit.zig", "how Zig writes a float: its shortest digits, and at a number of places", "how Zig reads a float"]
+ },
+ "instructions": {
+  "run": "python -I spike/rust/u0/table.py",
+  "wants": "the names of the instructions, in their order, are those of vm/src/main.zig; an instruction is 8 bytes and a value 16"
+ },
+ "loop": {
+  "run": "python -I spike/rust/u0/loop.py",
+  "programs": ["sum", "fib", "sieve", "orbit", "money", "walk"],
+  "how": "the instructions are those `haro dis` prints for each program, run by the Rust loop as they are. The time is the best of the runs, the two programs taken in turn; the Zig one is a whole process less the time of an empty program",
+  "wants_answer": "the same answer as the Zig program's, on the Rust build and on its checked build",
+  "wants_ratio_at_most": 1.05,
+  "ways": ["match: one `match` in a loop", "calls: a table of functions, each calling the next one last"],
+  "step_limit": "each way is timed again with a limit of steps that is never reached: counted at every instruction, and counted where a program can go back (a jump, a loop, a call)"
+ },
+ "plants": ["a digit of one answer changed: numbers.py must fail", "two instructions exchanged in the table: table.py must fail", "one answer of the loop changed: loop.py must fail"]
+}

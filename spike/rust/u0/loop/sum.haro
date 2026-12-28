@@ -1,0 +1,11 @@
+func Sum(piTop)
+    iSum = 0
+    for iAt = 1 to piTop
+        if iAt % 3 = 0 or iAt % 5 = 0
+            iSum += iAt
+        end
+    end
+    return iSum
+end
+
+print Sum(60000000)
