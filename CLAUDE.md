@@ -854,7 +854,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.99 is built and NOT installed** (D127, HF-208, stage 105; HARNESS-NEAR-SHADOW-01): `haro check` names, as a warning
   (`haro/builtin-replaced`), a function of a `.haro` file that carries a built-in's name -- it takes the built-in's place in every file
   of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
-  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97** until
+  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.1** (D133) until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
   `runtime/v102/`**: on the shared runtime stages 100 and 102 to 108 fail by design.
@@ -868,8 +868,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
   **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
-  v0.101**, but on a plain name at a program's top -- the shared v0.97 and the release v0.94 have it, the release v0.102 repairs it; write `x = x - y` in a program
-  that runs on them. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
+  v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared v0.97.1 and the release v0.102 repair it; write `x = x - y` in a program
+  that runs on v0.94. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
   alone on its line (`haro/bare-name`: `let vX = ...`). Its builds stand in `runtime/v102/`, and its release notes in `release/notes/`.
   **v0.101 is built and NOT installed** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI
   assistant's hook runs after an edit -- it reads the hook's JSON from the standard input, and answers in JSON on the standard output
@@ -878,7 +878,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   HARO-CHECK-BARENAME-01, `let vX = ...` passes the check. Its builds stand in `runtime/v101/` (`inst-fast`, `inst-safe`, `inst-wasm`,
   `inst-wasm-engine`, `inst-linux`): name them by HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE. **Run the guard with
   `python spike/guard_lanes.py`**: every stage, in four lanes, with its wall time.
-  The shared haro.exe is v0.97 since 2026-12-26 01:24:16 (haro e1b0f54; the checked build and haro.wasm with it).
+  The shared haro.exe was v0.97 from 2026-12-26 01:24:16 (haro e1b0f54). **It is v0.97.1 since 2026-12-28 10:49:53** (haro 3f84fcf; D133, the Principal's "Repair it"; the
+  checked build and haro.wasm with it): v0.97 with the repair of `x -= y` and nothing else, its court `spike/v97/repair/`; the file of before is haro.exe.v097 beside it.
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood
   in and a program cannot ask; the clock first, in place of the three `HARO_` variables a court uses; a root's stand-in a folder,

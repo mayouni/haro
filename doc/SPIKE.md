@@ -1917,6 +1917,17 @@ D58, the Principal's ruling of 2026-11-09 ("ParentClassName"), revising v0.42's 
 
 **Results.** 9 of 9 cases on both builds; 5 of 5 plants; v36 to v48's courts green. Haro's 2,172 calls re-spelled by a tool (20fc236, listed in v20/tool_commits.txt).
 
+## Haro v0.97.1 -- the shared runtime's repair of a subtraction -- 2026-12-28, built and installed
+
+HARO-MINUSASSIGN-SHARE-01 (D133), on the Principal's "Repair it". Not a rung: v0.97 with v0.102's repair of `x -= y`, for the haro.exe every desk of this machine runs.
+
+    v97/repair/fixtures.json   19 cases, written before the code: v0.102's M01 to M18 as they stand there, and the version
+    v97/repair/court.py        on haro and its checked build, the same bytes
+
+- **Results.** On the shared v0.97, 5 of 19 pass; on v0.97.1, 19 of 19 on both Windows builds with the same bytes and on a Linux build under WSL, 17 of 17 on the browser build (the two others are a `.ring` file's and the command line's). The guard of v0.97 on these builds: 103 stages owned, 103 run, 0 failed, 1,174 s on four lanes.
+- **An image kept by v0.97 is not used by v0.97.1**: it names the size and the date of the haro that wrote it. A program kept by the first with the wrong subtraction was compiled again by the second.
+- **Installed** 2026-12-28 10:49:53: haro.exe, its checked build and haro.wasm; the notice stood in fifteen mailboxes first.
+
 ## The hundred-and-second rung -- Haro v0.102, a subtraction that forgot its value, maps by an index, a bare name -- 2026-12-27, built, not installed
 
 HARO-MINUSASSIGN-01, HARO-MAPSPEED-01, HARO-CHECK-BARENAME-01 (D130, HF-211). The first is the stzlib-haroport desk's report of 2026-12-23, unread here until the site's comparisons (D131) met the same fault.

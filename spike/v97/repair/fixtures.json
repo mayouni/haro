@@ -1,0 +1,159 @@
+{
+ "rung": "v0.97.1",
+ "rows": [
+  "HARO-MINUSASSIGN-01",
+  "HARO-MINUSASSIGN-SHARE-01"
+ ],
+ "about": "Haro v0.97 with one repair and nothing else: `x -= y` on a decimal or a float keeps what x held. The cases M01 to M18 are v0.102's own (spike/v102/fixtures.json on main), as they stand there.",
+ "cases": [
+  {
+   "id": "M01",
+   "what": "a float in a function: 1 less a quarter",
+   "program": "func F\n    fB = 1.0f\n    fB -= 0.25f\n    return fB\nend\nprint F()\n",
+   "prints": "0.75\n",
+   "exit": 0
+  },
+  {
+   "id": "M02",
+   "what": "a decimal in a function: a balance less a withdrawal",
+   "program": "func F\n    dBalance = 50.00\n    dBalance -= 20.00\n    return dBalance\nend\nprint F()\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M03",
+   "what": "an amount given by another name",
+   "program": "func F\n    dBalance = 50.00\n    dOut = 20.00\n    dBalance -= dOut\n    return dBalance\nend\nprint F()\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M04",
+   "what": "a parameter",
+   "program": "func F(pdBalance)\n    pdBalance -= 20.00\n    return pdBalance\nend\nprint F(50.00)\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M05",
+   "what": "in a loop, three times",
+   "program": "func F\n    fB = 1.0f\n    for iAt = 1 to 3\n        fB -= 0.25f\n    end\n    return fB\nend\nprint F()\n",
+   "prints": "0.25\n",
+   "exit": 0
+  },
+  {
+   "id": "M06",
+   "what": "an amount that is a product, and one that a function answers",
+   "program": "func G\n    return 2.0\nend\nfunc F\n    dA = 9.0\n    dA -= 2.0 * 2.0\n    dA -= G()\n    return dA\nend\nprint F()\n",
+   "prints": "3.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M07",
+   "what": "an attribute, inside a method and from outside",
+   "program": "class K\n    dB = 50.00\n    def Out(pdBy)\n        dB -= pdBy\n        return dB\n    end\nend\noKept = new K\nprint oKept.Out(20.00)\noKept.dB -= 5.00\nprint oKept.dB\n",
+   "prints": "30.00\n25.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M08",
+   "what": "a record's field, in a function and at the top",
+   "program": "record R\n    dB\nend\nfunc F\n    rOne = R(50.00)\n    rOne.dB -= 20.00\n    return rOne.dB\nend\nprint F()\nrTwo = R(9.0)\nrTwo.dB -= 2.0\nprint rTwo.dB\n",
+   "prints": "30.00\n7.0\n",
+   "exit": 0
+  },
+  {
+   "id": "M09",
+   "what": "a place in a vector, in a function and at the top",
+   "program": "func F\n    vN = [50.00]\n    vN[1] -= 20.00\n    return vN[1]\nend\nprint F()\nvM = [9.0]\nvM[1] -= 2.0\nprint vM[1]\n",
+   "prints": "30.00\n7.0\n",
+   "exit": 0
+  },
+  {
+   "id": "M10",
+   "what": "a name lettered x and one lettered n, holding a float",
+   "program": "func F\n    xA = 8.0f\n    xA -= 2.0f\n    nB = 8.0f\n    nB -= 2.0f\n    return xA + nB\nend\nprint F()\n",
+   "prints": "12\n",
+   "exit": 0
+  },
+  {
+   "id": "M11",
+   "what": "a global, written from a function",
+   "program": "$dLeft = 50.00\nfunc F\n    $dLeft -= 20.00\nend\nF()\nprint $dLeft\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M12",
+   "what": "a negation is still a negation: a float, a decimal, an integer",
+   "program": "func F\n    fA = 2.0f\n    dA = 3.5\n    iA = 4\n    return String(-fA) + \" \" + String(-dA) + \" \" + String(-iA)\nend\nprint F()\n",
+   "prints": "-2 -3.5 -4\n",
+   "exit": 0
+  },
+  {
+   "id": "M13",
+   "what": "the other operators as they were: + * / on a decimal in a function",
+   "program": "func F\n    dA = 8.0\n    dA += 2.0\n    dA *= 3.0\n    dA /= 4.0\n    return dA\nend\nprint F()\n",
+   "prints": "7.5\n",
+   "exit": 0
+  },
+  {
+   "id": "M14",
+   "what": "an integer less an integer, as it was, and past 64 bits refused",
+   "program": "func F\n    iA = 8\n    iA -= 2\n    return iA\nend\nprint F()\nfunc G\n    iA = -9000000000000000000\n    iA -= 9000000000000000000\n    return iA\nend\nprint G()\n",
+   "has": [
+    "6\n",
+    "INTEGER_OVERFLOW"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "M15",
+   "what": "a decimal less a float is refused by name, as a - b is",
+   "program": "func F\n    dA = 8.0\n    dA -= 2.0f\n    return dA\nend\nprint F()\n",
+   "has": [
+    "NUMBER_MIX"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "M16",
+   "what": "a map's value less an amount, and a place of a vector held in a map",
+   "program": "func F\n    mAll = [\"ada\": 50.00]\n    dHeld = mAll[\"ada\"] else 0.00\n    dHeld -= 20.00\n    mAll[\"ada\"] = dHeld\n    return mAll[\"ada\"] else 0.00\nend\nprint F()\n",
+   "prints": "30.00\n",
+   "exit": 0
+  },
+  {
+   "id": "M17",
+   "what": "a .ring file's float in a function, an element and an attribute: as they were",
+   "files": {
+    "old.ring": "? F()\nfunc F()\n\tx = 1.5\n\tx -= 0.25\n\ta = [5]\n\ta[1] -= 0.5\n\to = new K\n\to.n -= 1.5\n\treturn \"\" + x + \" \" + a[1] + \" \" + o.n\nclass K\n\tn = 4\n"
+   },
+   "program": "print 1\n",
+   "args": [
+    "old.ring"
+   ],
+   "prints": "1.25 4.50 2.50\n",
+   "exit": 0
+  },
+  {
+   "id": "M18",
+   "what": "an element at two depths, and an attribute that is a vector's place",
+   "program": "class K\n    vN = [9.0, 8.0]\n    def Out\n        vN[2] -= 3.0\n        return vN[2]\n    end\nend\nfunc F\n    vR = [[5.0, 6.0]]\n    vR[1][2] -= 2.0\n    return vR[1][2]\nend\nprint F()\noKept = new K\nprint oKept.Out()\n",
+   "prints": "4.0\n5.0\n",
+   "exit": 0
+  },
+  {
+   "id": "W01",
+   "what": "`haro version` says 0.97.1",
+   "program": "print 1\n",
+   "args": [
+    "version"
+   ],
+   "has": [
+    "haro 0.97.1, built from "
+   ],
+   "exit": 0
+  }
+ ]
+}
