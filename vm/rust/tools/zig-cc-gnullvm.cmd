@@ -1,0 +1,46 @@
+@echo off
+rem The linker of Haro in Rust for x86_64-pc-windows-gnullvm: `zig cc`, a clang driver over mingw's Universal C Runtime with lld. It is a
+rem tool, not Zig code (doc/RUST.md 5). From Softanza's engine (stzlib, engine/rust/tools/zig-cc-gnullvm.cmd, MIT, the same authors);
+rem its CPP-TARGET.md says why each argument is rewritten:
+rem   -Wl,-O1         dropped: zig's lld ignores it with a warning
+rem   -Wl,<file>.def  the file alone: zig takes it as an input
+rem   -lmsvcrt        dropped: the C runtime is the UCRT, which zig links itself
+rem Every argument goes to zig through a response file, its backslashes made slashes. HARO_ZIG_CC names another zig.
+setlocal DisableDelayedExpansion
+rem The same bytes on every build (RUST-REPRO-TIMESTAMP-01): zig's lld writes this as the link time; zig cc refuses
+rem -Wl,--no-insert-timestamp, which the gnu target uses (.cargo/config.toml).
+set "SOURCE_DATE_EPOCH=0"
+set "ZIG=zig"
+if defined HARO_ZIG_CC set "ZIG=%HARO_ZIG_CC%"
+set "RSP=%TEMP%\zig-cc-gnullvm-%RANDOM%%RANDOM%.rsp"
+type nul > "%RSP%"
+:next
+if "%~1"=="" goto link
+set "A=%~1"
+if "%A:~0,1%"=="@" (
+  for /f "usebackq eol=| delims=" %%L in ("%A:~1%") do (
+    set "A=%%L"
+    call :unescape
+  )
+) else (
+  call :emit
+)
+shift
+goto next
+:link
+"%ZIG%" cc -target x86_64-windows-gnu -mcpu=x86_64_v2 "@%RSP%"
+set "RC=%ERRORLEVEL%"
+del "%RSP%" 2>nul
+exit /b %RC%
+
+rem one line of rustc's response file: an escaped backslash is a slash, an escaped space a space
+:unescape
+set "A=%A:\\=/%"
+set "A=%A:\ = %"
+:emit
+if /i "%A%"=="-lmsvcrt" goto :eof
+if "%A%"=="-Wl,-O1" goto :eof
+set "A=%A:\=/%"
+if /i "%A:~-4%"==".def" if "%A:~0,4%"=="-Wl," set "A=%A:~4%"
+>>"%RSP%" echo "%A%"
+goto :eof

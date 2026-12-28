@@ -1,0 +1,34 @@
+# Haro's VM and compiler in Rust: the second, whole program of doc/RUST.md (D136). Until it is whole and the Principal says so, the
+# shared haro.exe is the Zig one of vm/src.
+#
+# Rust's standard library alone. The C it links is the C of vm/vendor, compiled by build.rs.
+[package]
+name = "haro"
+version = "0.103.0"
+edition = "2024"
+rust-version = "1.99.1"
+license = "MIT"
+publish = false
+build = "build.rs"
+
+[lib]
+name = "haro"
+path = "src/lib.rs"
+
+# The program every desk will run: the counterpart of Zig's ReleaseFast.
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+debug = false
+strip = true
+overflow-checks = false
+debug-assertions = false
+
+# The checked build (D41): the same program with every check on -- a number that does not fit stops it, and each debug_assert is
+# asked. It must print the same bytes.
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true

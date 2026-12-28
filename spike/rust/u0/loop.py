@@ -6,7 +6,7 @@ timed is a whole process, less the time of one that has nothing to run, the best
   python -I spike/rust/u0/loop.py                    the answers, on both builds, then the times of each way of writing the loop
   python -I spike/rust/u0/loop.py --answers          the answers alone
   python -I spike/rust/u0/loop.py --runs 9           more runs of each (7)
-  python -I spike/rust/u0/loop.py --only sum,fib     some of the programs
+  python -I spike/rust/u0/loop.py --only sum,fib     some of the programs; --ways match and --limits none,back the same
   python -I spike/rust/u0/loop.py --plant            one answer changed: it must fail
 """
 import json
@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -31,12 +32,14 @@ CONST = {
     'money': {2: ('dec', '1000.00'), 3: ('dec', '0.00'), 4: ('dec', '0.25'), 6: ('dec', '2000.00'), 8: ('str', '')},
     'walk': {6: ('str', '')},
 }
-WAYS = ['match', 'calls']
-LIMITS = ['none', 'every', 'back']
 
 
 def arg(name, other):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else other
+
+
+WAYS = arg('--ways', 'match,calls').split(',')
+LIMITS = arg('--limits', 'none,every,back').split(',')
 
 
 def written(p):
@@ -71,18 +74,19 @@ def main():
     progs = [p for p in CONST if p in arg('--only', ','.join(CONST)).split(',')]
     files = {p: written(p) for p in progs}
     zig = {p: [ZIG, os.path.join(HERE, 'loop', p + '.haro')] for p in progs}
+    # the answers are asked four at a time; the times, below, one at a time
+    with ThreadPoolExecutor(4) as pool:
+        want = {p: pool.submit(run, zig[p]) for p in progs}
+        got = {(p, name, way, lim): pool.submit(run, [exe, 'run', way, lim, files[p]])
+               for p in progs for exe, name in ((RUST, 'the build'), (SAFE, 'the checked build')) for way in WAYS for lim in LIMITS}
+    want = {p: f.result()[1:] for p, f in want.items()}
+    if '--plant' in sys.argv:
+        want[progs[0]] = (want[progs[0]][0], '7' + want[progs[0]][1])
     bad = 0
-    for p in progs:
-        _, rc, want = run(zig[p])
-        if p == progs[0] and '--plant' in sys.argv:
-            want = '7' + want
-        for exe, name in ((RUST, 'the build'), (SAFE, 'the checked build')):
-            for way in WAYS:
-                for lim in LIMITS:
-                    _, rg, got = run([exe, 'run', way, lim, files[p]])
-                    if (rc, want) != (rg, got):
-                        bad += 1
-                        print(f'  {p}, {name}, {way}, limit {lim}: Zig {want[:80]!r} ({rc}), Rust {got[:200]!r} ({rg})')
+    for (p, name, way, lim), f in got.items():
+        if f.result()[1:] != want[p]:
+            bad += 1
+            print(f'  {p}, {name}, {way}, limit {lim}: Zig {want[p]!r}, Rust {f.result()[1:]!r}'[:300])
     print(f'{len(progs)} programs, 2 builds, {len(WAYS)} ways, {len(LIMITS)} limits: ' + ('the same answers' if not bad else f'{bad} answered another way'))
     if bad or '--answers' in sys.argv or '--plant' in sys.argv:
         sys.exit(1 if bad else 0)

@@ -2,7 +2,7 @@
 # numbers as they are written, and a count of places. numbers.py writes the file and compares these answers with the Rust program's.
 
 func Answer(ptAsk, ptA, ptB, piPlaces)
-	if Left(ptAsk, 1) = "f"
+	if Left(ptAsk, 1) = "f" and ptAsk != "floor"
 		return OfFloat(ptAsk, Float(ptA), piPlaces)
 	end
 	return OfDecimal(ptAsk, Decimal(ptA), ptB, piPlaces)

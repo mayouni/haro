@@ -1,0 +1,14 @@
+# Two jobs: this machine freezes under memory pressure (CLAUDE.md). Offline: nothing is downloaded by a build.
+# The target is mingw over the Universal C Runtime, the C runtime the Zig program uses, so numbers print alike (doc/RUST.md 4).
+# The CPU is named by the build that is asked (tools/build.py), never here.
+[build]
+jobs = 2
+target = "x86_64-pc-windows-gnullvm"
+# what a build writes stands outside the sources, in the folder git ignores
+target-dir = "../../runtime/rust/target"
+
+[target.x86_64-pc-windows-gnullvm]
+linker = "tools/zig-cc-gnullvm.cmd"
+
+[net]
+offline = true

@@ -167,6 +167,8 @@ def main():
     lwant = lwant[:-1] + lwant_past + ['']
     if rc or rl or len(want) != len(cs) + 1 or len(lwant) != len(ls) + 1:
         sys.exit(f'the Zig program answered {len(want) - 1} of {len(cs)} cases (ending {rc}) and {len(lwant) - 1} of {len(ls)} literals (ending {rl}): {(err + lerr)[-300:]} {lwant[-3:]}')
+    if '?' in want:
+        sys.exit(f'{want.count("?")} cases asked a question numbers.haro does not know, the first: {cs[want.index("?")]}')
     print(f'the Zig program: {len(cs)} numbers and {len(ls)} literals answered, {sum(w[:1] == "!" for w in want)} and {len(past)} of them refused')
     if '--zig' in sys.argv:
         return
