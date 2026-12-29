@@ -875,7 +875,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.99 is built and NOT installed** (D127, HF-208, stage 105; HARNESS-NEAR-SHADOW-01): `haro check` names, as a warning
   (`haro/builtin-replaced`), a function of a `.haro` file that carries a built-in's name -- it takes the built-in's place in every file
   of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
-  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.2** (D133, D135) until
+  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.3** (D133, D135, D141) until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
   `runtime/v103/`**: on the shared runtime stages 100 and 102 to 109 fail by design.
@@ -890,11 +890,12 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
   **v0.103 is built and NOT installed** (D134, HF-212, stage 109; the Principal's "Fix it"): a decimal becomes the float nearest it. Past 2^53 units (16 digits)
   one decimal in four was one float away, so one computed fraction in ten changed on its way from a `.ring` file through a `.haro` function and back; in a
-  `.haro` file `Floor` and `Ceil` of an integer or a decimal are exact integers. The shared v0.97.2 has the repair, the release v0.102 holds the fault. Its builds stand in
-  `runtime/v103/`, and in `runtime/v103k/` with D140's repair (HF-217): **in the shared v0.97.2 and the release, a list of eight pairs or more that was read by its key
-  misses a pair added later, or a key written over in its pair, and answers the empty text**; the shared program changes on the Principal's word. Open: HARO-DECIMALROUND-01, `Decimal(f, iPlaces)` rounds a tie away from zero where `Round` and `Text` go to the even digit.
+  `.haro` file `Floor` and `Ceil` of an integer or a decimal are exact integers. The shared program has the repair since v0.97.2, the release v0.102 holds the fault. Its builds stand in
+  `runtime/v103/`, and in `runtime/v103k/` with D140's repair (HF-217): **in the release, and in haro.exe before v0.97.3, a list of eight pairs or more that was read by its key
+  misses a pair added later, or a key written over in its pair, and answers the empty text**. **A repair is timed on a program that uses what it touches
+  before it is shared**: this one was right and two hundred times slower at first. Open: HARO-DECIMALROUND-01, `Decimal(f, iPlaces)` rounds a tie away from zero where `Round` and `Text` go to the even digit.
   **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
-  v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared v0.97.2 and the release v0.102 repair it; write `x = x - y` in a program
+  v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared v0.97.3 and the release v0.102 repair it; write `x = x - y` in a program
   that runs on v0.94. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
   alone on its line (`haro/bare-name`: `let vX = ...`). Its builds stand in `runtime/v102/`, and its release notes in `release/notes/`.
   **v0.101 is built and NOT installed** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI
@@ -906,8 +907,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   `python spike/guard_lanes.py`**: every stage, in four lanes, with its wall time.
   The shared haro.exe was v0.97 from 2026-12-26 01:24:16 (haro e1b0f54). It was v0.97.1 from 2026-12-28 10:49:53 (haro 3f84fcf; D133, the Principal's "Repair it"; the
   checked build and haro.wasm with it): v0.97 with the repair of `x -= y` and nothing else, its court `spike/v97/repair/`; the file of before is haro.exe.v097 beside it.
-  **It is v0.97.2 since 2026-12-28 14:56:24** (haro c1d002c; D135, the Principal's "Yes, repair it"): v0.97.1 with v0.103's repair of a decimal's float and nothing
+  It was v0.97.2 from 2026-12-28 14:56:24 (haro c1d002c; D135, the Principal's "Yes, repair it"): v0.97.1 with v0.103's repair of a decimal's float and nothing
   else, its court `spike/v97/float/`; the file of before is haro.exe.v0971 beside it.
+  **It is v0.97.3 since 2026-12-29 20:45:38** (haro 98ae498; D141, the Principal's "Yes, repair it"): v0.97.2 with the repair of a list read by its key and
+  nothing else, its court `spike/v97/keys/`; the file of before is haro.exe.v0972 beside it. **Before an install, look for a sweep of another desk on
+  the shared program and ask that desk**; a guard run from a worktree under `runtime/` needs `STZLIB` naming the stzlib folder.
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood
   in and a program cannot ask; the clock first, in place of the three `HARO_` variables a court uses; a root's stand-in a folder,

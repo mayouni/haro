@@ -1928,6 +1928,18 @@ HARO-FLOATDECIMAL-SHARE-01 (D135), on the Principal's "Yes, repair it". Not a ru
 - **The library.** stzlib's own number tests, 410 files of thirteen folders at main 2b7931fa5, on v0.97.1 and on v0.97.2: no difference that comes from the version. 395 give the same output; the others are random draws, timings, a 40-second limit and two tests that write one file at once, each run again. One demo ended once with a crash code: it leaks 7 to 8 KB for each frame it draws, on both versions (8.6 GB in eleven minutes), and waits for a person to close its window; a sweep of the library leaves the `play_` files out.
 - **Installed** 2026-12-28 14:56:24: haro.exe, its checked build and haro.wasm; the notice stood in fifteen mailboxes first.
 
+## Haro v0.97.3 -- the shared runtime takes the repair of a list read by its key -- 2026-12-29, built and installed
+
+HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: v0.97.2 with D140's repair, for the haro.exe every desk of this machine runs.
+
+    v97/keys/fixtures.json     16 cases: three are v0.103's own programs, five pin what stays, one is the version
+    v97/keys/court.py          on haro and its checked build, the same bytes
+
+- **Results.** On the shared v0.97.2, 5 of 16 pass; on v0.97.3, 16 of 16 on both Windows builds with the same bytes and on a Linux build under WSL. The cases of v0.97.1 (19) and v0.97.2 (23) still pass. The browser build reads `.haro` files alone: the 3 cases without a `.ring` file pass there. The guard of v0.97 on these builds: 103 stages owned, 103 run, 0 failed; stage 24 failed at first, because the run was not told where stzlib is, and passed when it was.
+- **The library.** 744 of stzlib's own tests at main 6ac342f21 (tables, graphs, hash lists, entities, grids, trees and fifteen folders more; the notice said 755, which counts the eleven of trees twice), on v0.97.2 and on v0.97.3: 726 give the same output, 18 differ from one run to the next on one version, none differs because of the version.
+- **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
+- **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
+
 ## The hundred-and-third rung -- Haro v0.103, a decimal and the float nearest it -- 2026-12-28, built, not installed
 
 HARO-FLOATDECIMAL-01 (D134, HF-212), on the Principal's "Fix it".
