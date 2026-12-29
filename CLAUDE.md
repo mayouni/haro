@@ -586,8 +586,12 @@ decisions, D1 to D95; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-152, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
-**No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): `doc/RUST.md` is the map and the order of the
-move of `vm/` to Rust (HARO-RUSTMOVE-01, PROPOSED, nothing built).
+**No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
+and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
+with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop) and U1 (reading, `haro fmt`, `haro dump`) are done**, U2 is the compiler.
+Build with `runtime/rust/cargo.sh build --example u1 --release` (and `--profile checked`); compare with `python -I spike/rust/u1/reading.py`,
+under a minute; `spike/rust/u1/plants.py` after a change to a protection. No new form, built-in or refusal during the move; a wrong
+answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the same day.
 
 ## The neighbours
 

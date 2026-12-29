@@ -37,8 +37,6 @@ inherits = "release"
 overflow-checks = true
 debug-assertions = true
 
-# the same questions, asked of the build with plants (spike/rust/u1/plants.py)
 [[example]]
 name = "u1p"
-path = "examples/u1.rs"
 required-features = ["plants"]

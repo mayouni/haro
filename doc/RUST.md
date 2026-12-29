@@ -100,10 +100,21 @@ Each unit starts with its comparison, committed before its code, and ends when e
 
 ## 6. The date
 
-The engine's desk measured 850 Zig lines an hour, checks included, on its first four groups; it had proposed April 2027 and was done on
-2026-12-12. Neither figure describes a compiler. Writing is the short part: at this desk's speed, about an hour and a half for the whole. Reading
-the differences, the builds, the guard (23 minutes a run) and the sweeps are the long part, and they are not measured yet. **U0 and U1 give the
-rate, and the date is proposed from it.**
+**Proposed on 2026-12-29: the Rust program is whole and compared by 2027-01-10.** The switch of the shared `haro.exe` keeps its own word, after the
+other three repositories.
+
+| | what it is | this desk's working time |
+|---|---|---:|
+| measured, U0 | the numbers, the table, the loop | 21 minutes |
+| measured, U1 | reading and layout: 6,730 lines of Zig, its comparison and its planted faults included | 98 minutes |
+| to do, U2 to U5 | the compiler, the machine, the command line, the checker: 42,200 lines | 10 hours at U1's rate, 21 at half of it |
+| to do, U6 and U7 | the other targets, the sweep of stzlib's guards | not measured |
+
+- **Half of U1's rate is counted on, not U1's rate.** A tree is compared file by file in seconds; a compiler and a machine hold far more that
+  hangs together, and the whole forge takes 23 minutes a run.
+- **Twenty-one hours of work are three days; the date gives twelve**, since the desk works when it is called, and U6 waits for the engine's forty
+  modules in Rust for the browser.
+- **The date is looked at again after U2**, the first unit of the hard kind, and said again if U2's rate changes it.
 
 ## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
@@ -155,3 +166,41 @@ Rust the upper one: 2^-25 ends in 312 in Zig, in 313 in Rust. `number.rs` takes 
 
 The second is taken. It costs what the runs vary by, because the Zig loop already looks at a watchdog in those places and one counter serves both.
 Its number is turns and calls, not instructions: a program without a loop or a call ends by itself.
+
+## 9. U1, done 2026-12-29: reading and layout
+
+Thirteen files of `vm/rust/src`, 5,700 lines, take the place of 6,730 lines of Zig: Haro's own parser and its token pass (`parse.rs`, `plan.rs`), the
+grammar of `.ring` files and the reading of one (`grammar.rs`, `lift.rs`), the tree both make (`tree.rs`, `kind.rs`), `haro fmt` (`layout.rs`,
+`fmt.rs`), `haro dump` and `haro twin --own` (`dump.rs`, `twin.rs`), and the names of a loaded language (`sugar.rs`). The comparison was
+committed first (d4ac906) and is `spike/rust/u1/`.
+
+**The corpus is 10,949 texts, 65 MB**: the 2,166 `.haro` texts of this machine's repositories, the 6,292 `.ring` texts of stzlib's main (ad5355c44),
+2,392 programs damaged on purpose, so that refusals are asked as often as readings, and 99 fixtures. Haro v0.103 answered first, and the Rust
+program must give the same bytes:
+
+| what was asked | answers | the same, on the build and on the checked one |
+|---|---:|---:|
+| the tree of a `.haro` file, every node with its kind, its field, its place and its text | 4,652 | 4,652 |
+| `haro fmt`: the text it writes, or the words of its refusal | 10,949 | 10,949 |
+| `haro dump --json`: the grammar's tree, with every byte of the file | 8,556 | 8,556 |
+| every `not` that the reading of a `.ring` file puts in parentheses, and the counts of `catch e`, `within` and `using` | 6,297 files | 6,295 |
+
+- **One text of the 8,556 was asked of the build alone**: a chain of 50,000 operators, over which the C grammar takes nine minutes
+  (`--slow`). The checked build answered the other 8,555.
+- **Three texts have no answer to compare, because the Zig program dies on them**: the two `.ring` files of HF-213, and a program of 50,000 nested
+  parentheses whose tree `haro dump` cannot walk.
+- **Every protection is asked for.** The Rust program is built a second time with 21 plants, each of which switches one protection off; each makes the
+  comparison fail (`plants.py`). Two of the printer's were asked for by no file of the estate, and `cases/written_back.ring` was written for them.
+- **Changed in the fixtures after they were committed**: the plants `rangeword` and `ofrow` move to U2, because the printed tree shows neither a
+  range's word as the compiler reads it nor the row of a check. Seven plants of the printer were added.
+- **One tree for both parsers.** In Zig the compiler asks a node which parser made it; here the grammar's tree is copied once into the tree of Haro's
+  own parser, and everything after it reads one kind of node. A check over every file of the corpus finds no field named otherwise than the
+  grammar names it (`u1 fields`).
+- **Nothing is kept in a global table.** In Zig the token pass leaves what it found in tables by file name; here it is returned with the tree. All of
+  the `unsafe` lines of the thirteen files are the eight that call the C grammar.
+- **The time**, the least of five runs of each program in turn: the 2,166 `.haro` texts, 30 MB, are read in 0.62 s against 1.31 s, 0.47 of Zig's;
+  `haro fmt` over half of them, the whole command, takes 0.99 s against 2.03 s. On 1,048 `.ring` files `haro fmt` takes 1.90 s against 2.03 s: there
+  the time is the C grammar's, the same in both.
+
+**What is not carried into Rust**, because it compared the old reading of `.haro` files with the new one and its work is done: `HARO_PARSER`, `haro
+twin`'s comparison and its `--old`, and the half of the lift that read `.haro` files through the grammar. `haro twin --own` stays, for the comparison.

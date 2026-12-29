@@ -425,10 +425,11 @@ impl<'s> Reader<'s> {
         let mut out = Vec::with_capacity(kids.len());
         let mut kids = kids.into_iter().peekable();
         while let Some(mut cur) = kids.next() {
-            let Some((mut next, close)) = kids.next_if(|n| self.folds(&cur, n).is_some()).and_then(|n| self.folds(&cur, &n).map(|c| (n, c))) else {
+            let Some(close) = kids.peek().and_then(|n| self.folds(&cur, n)) else {
                 out.push(cur);
                 continue;
             };
+            let mut next = kids.next().expect("the one just seen");
             let rest = next.kids.split_off(close + 1);
             let end = next.kids[close].end;
             let name = next.kids[1].take();
