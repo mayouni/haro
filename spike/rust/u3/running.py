@@ -14,8 +14,11 @@ the standard output and on the standard error, the number it ended with, and eve
 differs from the kept one is asked of the Zig program again: what changes from one day to the next is no difference.
 """
 import collections
+import contextlib
+import functools
 import importlib.util
 import json
+import msvcrt
 import os
 import pickle
 import re
@@ -39,8 +42,10 @@ def beside(name, path):
 u1 = beside('reading', os.path.join(os.path.dirname(HERE), 'u1', 'reading.py'))
 grid = beside('grid', os.path.join(HERE, 'grid.py'))
 serving = beside('serving', os.path.join(HERE, 'serving.py'))
-ROOT, ZIG, OUT, sha = u1.ROOT, u1.ZIG, u1.OUT, u1.sha
-ZIG_CHECKED = os.environ.get('HARO_ZIG_CHECKED', os.path.join(ROOT, 'runtime', 'v103', 'inst-safe', 'bin', 'haro.exe'))
+ROOT, OUT, sha = u1.ROOT, u1.OUT, u1.sha
+# v0.103 with the repair of 2026-12-29 (HF-217): U1 and U2 read v0.103 as it was, whose reading and compiling are the same
+ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103k', 'inst-fast', 'bin', 'haro.exe'))
+ZIG_CHECKED = os.environ.get('HARO_ZIG_CHECKED', os.path.join(ROOT, 'runtime', 'v103k', 'inst-safe', 'bin', 'haro.exe'))
 WORK = os.path.join(ROOT, 'runtime', 'rust', 'u3')
 AT = os.path.join(WORK, 'at')
 LEFT = os.path.join(HERE, 'left.json')
@@ -95,10 +100,17 @@ def judges(files, name, seen=None):
     return any(judges(files, os.path.normpath(os.path.join(os.path.dirname(name), m.decode('utf-8', 'replace'))).replace('\\', '/'), seen) for m in LOAD.findall(b))
 
 
+@functools.lru_cache(None)
+def tracked():
+    """every tracked file, and this comparison's own programs before they are committed: asked of git once, since each start of it costs"""
+    def ask(*how):
+        return subprocess.run(['git', '-C', ROOT, 'ls-files', '-z', *how], capture_output=True, check=True).stdout.decode().split('\0')
+    return sorted(set(ask() + ask('-o', '--exclude-standard', '--', 'spike/rust/u3')))
+
+
 def folder(rel, exts=None):
     """the tracked files of a folder, name -> path"""
-    new = ['-co', '--exclude-standard'] if rel.startswith('spike/rust/u3') else []  # this comparison's own programs, before they are committed
-    names = subprocess.run(['git', '-C', ROOT, 'ls-files', '-z'] + new + ['--', rel], capture_output=True, check=True).stdout.decode().split('\0')
+    names = [n for n in tracked() if n.startswith(rel + '/')]
     return {n[len(rel) + 1:]: os.path.join(ROOT, *n.split('/')) for n in names if n and (exts is None or n.endswith(exts))}
 
 
@@ -219,14 +231,18 @@ def of_courts(tell):
     said = {'tontine.z': 'z'}
     exts = {'.machine': 'machine', '.a': 'a', '.f': 'f', '.bank': 'bank', '.clinic': 'clinic', '.door': 'door', '.grant': 'grants', '.ledger': 'ledger', '.z': 'z', '.n': 'n',
             '.panel': 'panel', '.notice': 'notice', '.medium': 'medium', '.fleet': 'fleet', '.v': 'stzv'}
-    every = folder('spike')
+    every, later = folder('spike'), []
     for n, p in sorted(every.items()):
         court = said.get(n) or exts.get(os.path.splitext(n)[1])
         if not court or n.startswith('rust') or court + '_court.haro' not in code:
             continue
+        if judges(code, court + '_court.haro'):  # its library loads a declaration, as the letter N's loads doors.haro
+            later.append(n)
+            continue
         near = {m: q for m, q in every.items() if os.path.dirname(m) == os.path.dirname(n) and not m.endswith('.haro')}
         for verb in ('check', 'world', 'diagnose', 'narrate'):
             out.append(program('court', '%s-%s' % (n, verb), dict(code, **near), [court + '_court.haro', verb, n]))
+    tell('sentences whose court loads a declaration itself (U4)', later)
     return out
 
 
@@ -275,7 +291,10 @@ def bundle(tests):
 def programs(only=None, say=print):
     notes = []
     tell = lambda what, names: notes.append((what, names))
-    all_ = of_rungs(tell) + of_cases(tell) + of_grid(tell) + of_serving(tell) + of_courts(tell) + of_library(tell)
+    of = [(of_rungs, 'rung site hand'), (of_cases, 'case'), (of_grid, 'grid raise'), (of_serving, 'served'), (of_courts, 'forge meta court'), (of_library, 'library')]
+    all_ = [p for f, kinds in of if not only or set(only) & set(kinds.split()) for p in f(tell)]
+    odd = {p.kind for p in all_} - set(' '.join(k for _, k in of).split())
+    assert not odd, odd
     seen = collections.Counter(p.name for p in all_)
     assert max(seen.values()) == 1, [n for n, k in seen.items() if k > 1]
     if say:
@@ -322,7 +341,7 @@ def run(exe, p, limit=None, **more):
         if isinstance(p.stdin, tuple):
             *out, back = serving.serve(exe, p.args, cwd, env, *p.stdin)
             raise StopIteration
-        r = subprocess.run([exe] + p.args, input=p.stdin, capture_output=True, cwd=cwd, env=env, timeout=limit or p.limit)
+        r = subprocess.run([exe] + p.args, input=p.stdin, capture_output=True, cwd=cwd, env=env, timeout=limit or (LIMIT and exe != ZIG and min(LIMIT, p.limit)) or p.limit)
         out = (r.stdout, r.stderr, r.returncode)
     except subprocess.TimeoutExpired as e:
         out = (e.stdout or b'', e.stderr or b'', 'no end')
@@ -340,6 +359,19 @@ def run(exe, p, limit=None, **more):
                 break
             time.sleep(0.05)
     return out + (files,)
+
+
+@contextlib.contextmanager
+def alone(kind):
+    """a program runs at the same path every time, so two runs of one kind would share its folder: the second waits for the first"""
+    with open(os.path.join(WORK, kind + '.turn'), 'a') as f:
+        while True:
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                time.sleep(0.2)
+        yield
 
 
 def each(work, items, lanes=4):
@@ -421,21 +453,22 @@ def ask_zig(ps):
     for p in ps:
         by[p.kind].append(p)
     for kind, its in by.items():
-        t = time.time()
-        had = kept.of(kind)
-        new = [p for p in its if had.get(p.name, (None,))[0] != key(p)]
-        lanes = 2 if kind == 'library' else 4
-        first = each(lambda p: run(ZIG, p), new, lanes)
-        again = each(lambda p: run(ZIG, p), new, lanes)
-        got = {p.name: had[p.name] for p in its if p not in new} if len(new) < len(its) else {}
-        for p, a, b in zip(new, first, again):
-            got[p.name] = (key(p), a, 'the same' if a == b else 'another each time' if a[2] != 'no end' else 'no end')
-        kept.put(kind, got)
-        shy = [n for n, (_, a, how) in got.items() if how != 'the same']
-        dead = [n for n, (_, a, how) in got.items() if how == 'the same' and died(a)]
-        print('zig %-8s %5d programs, %d asked now, %.0f s; ended with %s%s%s' % (kind, len(got), len(new), time.time() - t,
-              dict(collections.Counter(str(a[2]) for _, a, _ in got.values()).most_common(5)),
-              '; %d answer another thing each time: %s' % (len(shy), ', '.join(shy[:12])) if shy else '', '; it dies on %d: %s' % (len(dead), ', '.join(dead[:12])) if dead else ''), flush=True)
+        with alone(kind):
+            t = time.time()
+            had = kept.of(kind)
+            new = [p for p in its if had.get(p.name, (None,))[0] != key(p)]
+            lanes = 2 if kind == 'library' else 4
+            first = each(lambda p: run(ZIG, p), new, lanes)
+            again = each(lambda p: run(ZIG, p), new, lanes)
+            got = dict(had) if ONLY_NAME else {p.name: had[p.name] for p in its if p not in new} if len(new) < len(its) else {}
+            for p, a, b in zip(new, first, again):
+                got[p.name] = (key(p), a, 'the same' if a == b else 'another each time' if a[2] != 'no end' else 'no end')
+            kept.put(kind, got)
+            shy = [n for n, (_, a, how) in got.items() if how != 'the same']
+            dead = [n for n, (_, a, how) in got.items() if how == 'the same' and died(a)]
+            print('zig %-8s %5d programs, %d asked now, %.0f s; ended with %s%s%s' % (kind, len(got), len(new), time.time() - t,
+                  dict(collections.Counter(str(a[2]) for _, a, _ in got.values()).most_common(5)),
+                  '; %d answer another thing each time: %s' % (len(shy), ', '.join(shy[:12])) if shy else '', '; it dies on %d: %s' % (len(dead), ', '.join(dead[:12])) if dead else ''), flush=True)
 
 
 # ---- the comparison
@@ -466,45 +499,47 @@ def compare(ps, builds, plant=False, show=3, **more):
     for p in ps:
         by[p.kind].append(p)
     for kind, its in by.items():
-        have = kept.of(kind)
-        lost = [p.name for p in its if have.get(p.name, (None,))[0] != key(p)]
-        if lost:
-            sys.exit('no answer of the Zig program for %d programs of %s (%s): run with --zig first' % (len(lost), kind, ', '.join(lost[:4])))
-        out_ = [p.name for p in its if have[p.name][2] != 'the same' or died(have[p.name][1]) or have[p.name][1][2] == 'no end']
-        if out_ and show is not None:
-            print('  left out of %s, since the Zig program answers another thing each time, dies or does not end: %s' % (kind, ', '.join(out_[:12])))
-        its = [p for p in its if p.name not in out_]
-        if plant and its:
-            n = its[len(its) // 2].name
-            k, a, how = have[n]
-            have[n] = (k, (a[0] + b'planted', a[1], a[2], a[3]), how)
-        for tag, exe in builds:
-            t = time.time()
+        with alone(kind):
+            have = kept.of(kind)
+            lost = [p.name for p in its if have.get(p.name, (None,))[0] != key(p)]
+            if lost:
+                sys.exit('no answer of the Zig program for %d programs of %s (%s): run with --zig first' % (len(lost), kind, ', '.join(lost[:4])))
+            out_ = [p.name for p in its if have[p.name][2] != 'the same' or died(have[p.name][1]) or have[p.name][1][2] == 'no end']
+            if out_ and show is not None:
+                print('  left out of %s, since the Zig program answers another thing each time, dies or does not end: %s' % (kind, ', '.join(out_[:12])))
+            its = [p for p in its if p.name not in out_]
+            if plant and its:
+                n = its[len(its) // 2].name
+                k, a, how = have[n]
+                have[n] = (k, (a[0] + b'planted', a[1], a[2], a[3]), how)
+            for tag, exe in builds:
+                t = time.time()
 
-            def one(p):
-                a, b = have[p.name][1], run(exe, p, **more)
-                if a != b and not plant and not more:
-                    a = run(ZIG, p)
-                return None if a == b else (p.name, a, b)
-            out = [x for x in each(one, its, 2 if kind == 'library' else 4) if x]
-            bad[kind] += [(tag,) + x for x in out]
-            if show is not None:
-                print('%-8s %-8s %5d of %5d the same, %.0f s' % (kind, tag, len(its) - len(out), len(its), time.time() - t), flush=True)
-                for name, a, b in out[:show]:
-                    print('  %s: %s' % (name, part(a, b)))
-                if len(out) > show:
-                    print('  and %d more: %s' % (len(out) - show, ', '.join(x[0] for x in out[show:show + 40])))
-        if len(its) < FIX['at_least'].get(kind, 1) and show is not None and not ONLY_NAME:
-            bad[kind].append(('few', '%d programs, and %d are owed' % (len(its), FIX['at_least'].get(kind, 1)), None, None))
-            print('  %s asks %d programs, under the %d of fixtures.json' % (kind, len(its), FIX['at_least'].get(kind, 1)))
+                def one(p):
+                    a, b = have[p.name][1], run(exe, p, **more)
+                    if a != b and not plant:
+                        a = run(ZIG, p)
+                    return None if a == b else (p.name, a, b)
+                out = [x for x in each(one, its, 2 if kind == 'library' else 4) if x]
+                bad[kind] += [(tag,) + x for x in out]
+                if show is not None:
+                    print('%-8s %-8s %5d of %5d the same, %.0f s' % (kind, tag, len(its) - len(out), len(its), time.time() - t), flush=True)
+                    for name, a, b in out[:show]:
+                        print('  %s: %s' % (name, part(a, b)))
+                    if len(out) > show:
+                        print('  and %d more: %s' % (len(out) - show, ', '.join(x[0] for x in out[show:show + 40])))
+            if len(its) < FIX['at_least'].get(kind, 1) and show is not None and not ONLY_NAME:
+                bad[kind].append(('few', '%d programs, and %d are owed' % (len(its), FIX['at_least'].get(kind, 1)), None, None))
+                print('  %s asks %d programs, under the %d of fixtures.json' % (kind, len(its), FIX['at_least'].get(kind, 1)))
     return bad
 
 
 ONLY_NAME = None
+LIMIT = None
 
 
 def main():
-    global ONLY_NAME
+    global ONLY_NAME, LIMIT
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     args = sys.argv[1:]
 
@@ -514,7 +549,7 @@ def main():
             v = args[i + 1]
             del args[i:i + 2]
             return v
-    kinds, ONLY_NAME, build, off = value('--kind'), value('--name'), value('--build'), value('--with')
+    kinds, ONLY_NAME, build, off, LIMIT = value('--kind'), value('--name'), value('--build'), value('--with'), float(value('--limit') or 0)
     u1.cap(3000)
     os.makedirs(AT, exist_ok=True)
     if '--left' in args:
@@ -525,7 +560,7 @@ def main():
     if '--zig' in args:
         return ask_zig(ps)
     if off:
-        bad = compare(ps, [('planted', os.path.join(OUT, 'release', 'examples', 'u3p.exe'))], HARO_PLANT=off)
+        bad = compare(ps, [('planted', os.path.join(OUT, 'release', 'examples', 'u3p.exe'))], HARO_PLANT=off, **{k: v for k, v in os.environ.items() if k == 'HARO_SEEN'})
         return 1 if any(bad.values()) else 0
     builds = [(b, os.environ.get('HARO_RUST_' + b.upper(), BUILDS[b])) for b in ([build] if build else ['fast', 'checked'])]
     t = time.time()

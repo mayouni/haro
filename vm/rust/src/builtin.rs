@@ -15,6 +15,12 @@ macro_rules! builtins {
 
         impl Builtin {
             pub const ALL: &'static [Builtin] = &[$(Builtin::$name),*];
+
+            fn word(self) -> &'static str {
+                match self {
+                    $(Builtin::$name => stringify!($name)),*
+                }
+            }
         }
     };
 }
@@ -34,6 +40,36 @@ builtins! {
     addattribute addmethod refv refcount catchlast eval find4 newlist1 newlist2d reference object2pointer pointer2object obj2ptr ptr2obj
     pointercompare ptrcmp admitfile admitcode replacefile replacecode releasefile releasecode admitapp replaceapp admitstart2 admitstart3
     admitstart4 admitstate0 admitstate1 admitfinish
+}
+
+impl Builtin {
+    /// The name of the built-in in the report of an error that ends the program; None for one that the report leaves out
+    pub fn reported(self) -> Option<&'static str> {
+        use Builtin as B;
+        Some(match self {
+            B::sysargv | B::stdinv | B::stdoutv | B::stderrv | B::catchlast | B::bye | B::giveline | B::eval => return None,
+            B::float1 | B::decimal1 | B::decimal2 | B::integer1 | B::divide3 | B::near3 | B::isempty1 | B::text1 | B::text2 => return None,
+            B::round1 | B::round2 | B::integerpart1 | B::decimalpart1 | B::decimals1h | B::digits1 | B::abs1 | B::sign1 => return None,
+            B::clamp3 | B::fromhex1 | B::mapof1 | B::keys1 | B::values1 | B::haskey2 | B::makedir1 | B::cmdguard1 => return None,
+            B::copystr => "copy",
+            B::typeof_ => "type",
+            B::find2 | B::find3 | B::find4 => "find",
+            B::sort1 | B::sort2 => "sort",
+            B::removefile => "remove",
+            B::substr2 | B::substr3 | B::substr4 => "substr",
+            B::readf => "read",
+            B::writef => "write",
+            B::random0 => "random",
+            B::list2str1 | B::list2str2 | B::list2str3 => "list2str",
+            B::unsigned2 | B::unsigned3 => "unsigned",
+            B::list1 | B::list2d => "list",
+            B::newlist1 | B::newlist2d => "newlist",
+            B::refv => "ref",
+            B::admitstart2 | B::admitstart3 | B::admitstart4 => "admitstart",
+            B::admitstate0 | B::admitstate1 => "admitstate",
+            b => b.word(),
+        })
+    }
 }
 
 use Builtin as B;

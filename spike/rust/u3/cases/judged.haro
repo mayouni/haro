@@ -1,0 +1,76 @@
+# what a door does with a place and with an invocation, and what is written into neither
+load "judge_lib.haro"
+
+func Main
+	Write("free.txt", "written here" + nl)
+	hPlace = Place("data", "", "free.txt", ["read", "list"])
+	print Read(hPlace)
+	print FExists(hPlace)
+	print Said("write")
+	print Said("remove")
+	print Said("into a place")
+	print Said("into a sentence")
+	print Said("into an invocation")
+	print Said("into an endpoint")
+	print Said("nothing to start")
+	hCall = Cmd("echo from a command")
+	print System(hCall)
+	print SystemCmd(hCall)
+	vGot = Ran(Cmd("echo out& echo err>&2& exit 3"))
+	print vGot
+	hSort = Started(["cmd", "/c", "sort"])
+	vGot = RanReading(hSort, hPlace)
+	print vGot
+	print Said("no place to read")
+	print Said("no file to read")
+	MakeDir("root/inner")
+	MakeDir("outside")
+	Write("outside/secret.txt", "secret")
+	print SystemCmd("mklink /J root\link outside >nul && echo linked")
+	print Said("a link that leads out")
+	print Said("a new file past the link")
+	print Said("a path beside its root")
+	print SystemCmd("rmdir root\link && echo removed")
+end
+
+func Cmd(ptWords)
+	return Started(["cmd", "/c", ptWords])
+end
+
+func Said(ptWhat)
+	hPlace = Place("data", "", "free.txt", ["read", "list"])
+	try
+		switch ptWhat
+		case "write"
+			Write(hPlace, "again")
+		case "remove"
+			Remove(hPlace)
+		case "into a place"
+			hPlace.tPath = "elsewhere"
+		case "into a sentence"
+			xIt = Sentence()
+			xIt.tText = "elsewhere"
+		case "into an invocation"
+			hPlace = Cmd("dir")
+			hPlace.bQuiet = true
+		case "into an endpoint"
+			xIt = Endpoint()
+			xIt.tUrl = "elsewhere"
+		case "nothing to start"
+			print System(Started(["no-such-program-here", "x"]))
+		case "no place to read"
+			print RanReading(Cmd("sort"), "free.txt")
+		case "no file to read"
+			print RanReading(Cmd("sort"), Place("data", "", "missing.txt", ["read"]))
+		case "a link that leads out"
+			print Read(Place("root", "root", "root/link/secret.txt", ["read"]))
+		case "a path beside its root"
+			print Read(Place("root", "root", "outside/secret.txt", ["read"]))
+		case "a new file past the link"
+			Write(Place("root", "root", "root/link/new.txt", ["write"]), "x")
+		end
+		return "nothing was said of: " + ptWhat
+	catch e
+		return e.Message()
+	end
+end

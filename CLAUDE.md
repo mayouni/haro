@@ -588,8 +588,10 @@ decisions, D1 to D95; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
 and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
-with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`) and U2 (the compiler) are done**, U3 is
-the machine. U2's comparison is `python -I spike/rust/u2/compiled.py` (two minutes; `--kind case,haro` in ten seconds), its plants `spike/rust/u2/plants.py`.
+with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler) and
+U3 (the machine and what it opens) are done**, U4 is the command line. U3's comparison runs 2,977 programs on haro v0.103 as repaired (`runtime/v103k`) and on the
+Rust program: `python -I spike/rust/u3/running.py` (`--zig` first after a program changes, `--kind hand,case` in seconds), its plants `spike/rust/u3/plants.py`,
+its time against Zig `spike/rust/u0/loop.py`. U2's comparison is `python -I spike/rust/u2/compiled.py` (two minutes; `--kind case,haro` in ten seconds), its plants `spike/rust/u2/plants.py`.
 Build with `runtime/rust/cargo.sh build --example u1 --release` (and `--profile checked`); compare with `python -I spike/rust/u1/reading.py`,
 under a minute; `spike/rust/u1/plants.py` after a change to a protection. No new form, built-in or refusal during the move; a wrong
 answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the same day.
@@ -889,7 +891,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.103 is built and NOT installed** (D134, HF-212, stage 109; the Principal's "Fix it"): a decimal becomes the float nearest it. Past 2^53 units (16 digits)
   one decimal in four was one float away, so one computed fraction in ten changed on its way from a `.ring` file through a `.haro` function and back; in a
   `.haro` file `Floor` and `Ceil` of an integer or a decimal are exact integers. The shared v0.97.2 has the repair, the release v0.102 holds the fault. Its builds stand in
-  `runtime/v103/`. Open: HARO-DECIMALROUND-01, `Decimal(f, iPlaces)` rounds a tie away from zero where `Round` and `Text` go to the even digit.
+  `runtime/v103/`, and in `runtime/v103k/` with D140's repair (HF-217): **in the shared v0.97.2 and the release, a list of eight pairs or more that was read by its key
+  misses a pair added later, or a key written over in its pair, and answers the empty text**; the shared program changes on the Principal's word. Open: HARO-DECIMALROUND-01, `Decimal(f, iPlaces)` rounds a tie away from zero where `Round` and `Text` go to the even digit.
   **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
   v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared v0.97.2 and the release v0.102 repair it; write `x = x - y` in a program
   that runs on v0.94. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name

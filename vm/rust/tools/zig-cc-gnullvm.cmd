@@ -12,7 +12,11 @@ rem -Wl,--no-insert-timestamp, which the gnu target uses (.cargo/config.toml).
 set "SOURCE_DATE_EPOCH=0"
 set "ZIG=zig"
 if defined HARO_ZIG_CC set "ZIG=%HARO_ZIG_CC%"
-set "RSP=%TEMP%\zig-cc-gnullvm-%RANDOM%%RANDOM%.rsp"
+rem Two links started in one second draw the same %RANDOM%, so the name is taken by making its folder: the second one draws again.
+:draw
+set "OWN=%TEMP%\zig-cc-gnullvm-%RANDOM%%RANDOM%"
+mkdir "%OWN%" 2>nul || goto draw
+set "RSP=%OWN%\link.rsp"
 type nul > "%RSP%"
 :next
 if "%~1"=="" goto link
@@ -30,7 +34,7 @@ goto next
 :link
 "%ZIG%" cc -target x86_64-windows-gnu -mcpu=x86_64_v2 "@%RSP%"
 set "RC=%ERRORLEVEL%"
-del "%RSP%" 2>nul
+rd /s /q "%OWN%" 2>nul
 exit /b %RC%
 
 rem one line of rustc's response file: an escaped backslash is a slash, an escaped space a space

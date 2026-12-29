@@ -1,0 +1,70 @@
+# the judged things of judged.haro: only a file of this name makes them, and the forge's own makes them after its court has spoken (U4)
+func Place(ptRoot, ptAt, ptPath, pvAllows)
+	return new HaroPlace(ptRoot, ptAt, ptPath, pvAllows)
+end
+
+func Started(pvArgv)
+	return new HaroInvocation(pvArgv)
+end
+
+func Ran(pxCall)
+	return SystemRun(pxCall)
+end
+
+func RanReading(pxCall, pxInput)
+	return SystemRun(pxCall, pxInput)
+end
+
+func Sentence
+	return new HaroSentence
+end
+
+func Endpoint
+	return new HaroEndpoint
+end
+
+class HaroPlace
+	tRoot = ""
+	tAt = ""
+	tPath = ""
+	vAllows = []
+	bFixed = false
+
+	def init(ptRoot, ptAt, ptPath, pvAllows)
+		tRoot = ptRoot
+		tAt = ptAt
+		tPath = ptPath
+		vAllows = pvAllows
+		bFixed = true
+	end
+end
+
+class HaroInvocation
+	tCommand = "asked"
+	bQuiet = false
+	tLine = ""
+	vArgv = []
+	bFixed = false
+	tFolder = ""
+
+	def init(pvArgv)
+		vArgv = pvArgv
+		bFixed = true
+	end
+end
+
+class HaroSentence
+	tLanguage = ""
+	tVersion = ""
+	tText = ""
+	vWarnings = []
+	bFixed = true
+end
+
+class HaroEndpoint
+	tPeer = ""
+	tScheme = ""
+	tUrl = ""
+	tHost = ""
+	bFixed = true
+end

@@ -3,9 +3,7 @@
 //!   u0 table                          the instructions, in their order, and the sizes of one and of a value
 //!   u0 numbers <file>                 each case of the file answered as numbers.haro answers it
 //!   u0 literals <file>                each literal of the file as `print` writes it
-//!   u0 run none|every|back <file>    a program's instructions, run; what is counted for a limit of steps
 use haro::decimal::{self, Dec, Fail};
-use haro::machine::{self, Machine, Program};
 use haro::op::{Instr, Op};
 use haro::value::Value;
 use haro::{number, numlit};
@@ -19,9 +17,8 @@ fn main() -> ExitCode {
         ["table"] => table(),
         ["numbers", f] => numbers(&read(f)),
         ["literals", f] => read(f).lines().map(|t| literal(t).unwrap_or_else(|| "refused".into()) + "\n").collect(),
-        ["run", limit, f] => return run(limit, f),
         _ => {
-            eprintln!("u0 table | numbers <file> | literals <file> | run none|every|back <file>");
+            eprintln!("u0 table | numbers <file> | literals <file>");
             return ExitCode::from(2);
         }
     };
@@ -40,52 +37,6 @@ fn say(b: &[u8]) {
 fn table() -> String {
     let sizes = format!("instruction {} value {}\n", size_of::<Instr>(), size_of::<Value>());
     Op::ALL.iter().fold(sizes, |t, o| t + o.name() + "\n")
-}
-
-// ---- the program
-
-fn run(limit: &str, f: &str) -> ExitCode {
-    let mut p = Program::default();
-    for line in read(f).lines() {
-        let mut w = line.splitn(2, ' ');
-        let (kind, rest) = (w.next().unwrap_or(""), w.next().unwrap_or(""));
-        match kind {
-            "mask" => p.masks.push(rest.parse().expect("a mask is a number")),
-            "const" => p.consts.push(constant(rest)),
-            _ => {
-                let w: Vec<&str> = rest.split(' ').collect();
-                let byte = |i: usize| w[i].parse::<u8>().expect("a register is a small number");
-                let op = Op::named(w[0]).unwrap_or_else(|| panic!("no instruction is named {}", w[0]));
-                p.code.push(Instr { op, a: byte(1), b: byte(2), c: byte(3), d: w[4].parse().expect("a number of 32 bits") });
-            }
-        }
-    }
-    // the program's own start is its last call, before the last `halt`
-    let entry = u32::try_from(p.code.len() - 2).expect("a small program");
-    let limit = match limit {
-        "none" => machine::NONE,
-        "every" => machine::EVERY,
-        _ => machine::BACK,
-    };
-    let mut m = Machine::new(p, u64::MAX);
-    let end = m.run(entry, limit);
-    say(&m.out);
-    match end {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(e) => {
-            eprintln!("{e}");
-            ExitCode::from(1)
-        }
-    }
-}
-
-fn constant(t: &str) -> Value {
-    let (kind, t) = t.split_once(' ').unwrap_or((t, ""));
-    match kind {
-        "num" => Value::Num(t.parse().expect("a float")),
-        "dec" => decimal::parse(t.as_bytes()).ok().flatten().expect("a decimal").into(),
-        _ => machine::constant_text(t.as_bytes()),
-    }
 }
 
 // ---- the numbers, as numbers.haro asks them: an answer, or `!` and the code of the error

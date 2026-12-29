@@ -77,7 +77,12 @@ pub fn parse(src: &[u8], counts: &mut Counts) -> Option<Tree> {
 
 /// A `.ring` file's tree as Ring reads the file.
 pub fn read(src: &[u8], counts: &mut Counts) -> Option<Lifted> {
-    let mut l = blocks(parse(src, counts)?, counts);
+    Some(apply(parse(src, counts)?, counts))
+}
+
+/// A tree of `parse` as Ring reads its text.
+pub fn apply(tree: Tree, counts: &mut Counts) -> Lifted {
+    let mut l = blocks(tree, counts);
     if holds(l.tree.src(), b"catch") {
         let mut edits = vec![];
         for n in l.tree.root().walk() {
@@ -89,7 +94,7 @@ pub fn read(src: &[u8], counts: &mut Counts) -> Option<Lifted> {
         }
     }
     if !holds(l.tree.src(), b"not") && !l.tree.src().contains(&b'!') {
-        return Some(l);
+        return l;
     }
     // a `not not` chain gains one level of parentheses a pass, and Ring refuses that shape, so the bound only has to be finite
     let mut here = 0;
@@ -106,7 +111,7 @@ pub fn read(src: &[u8], counts: &mut Counts) -> Option<Lifted> {
     }
     counts.nots += here;
     counts.files += (here > 0) as u32;
-    Some(l)
+    l
 }
 
 /// The blocks alone: what `haro fmt` reads, which prints them back as they were written.

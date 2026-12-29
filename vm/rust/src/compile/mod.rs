@@ -147,7 +147,7 @@ pub struct Compiler<'t> {
     pub code: Vec<Instr>, pub rows: Vec<u32>, pub file_ids: Vec<u16>, pub row: u32, pub file: u16, pub last_file: Option<(usize, u16)>,
     pub funcs: Vec<Func<'t>>, pub now: usize, pub func_names: First, pub class_names: First, pub global_names: First, pub main_fn: Option<u32>,
     pub classes: Vec<ClassInfo<'t>>, pub method_maps: Vec<Option<Map<Vec<u8>, u32>>>, pub resolve_pass: u32, pub global_cls: Map<Vec<u8>, Option<u16>>,
-    pub names: Vec<&'t [u8]>, pub name_map: Map<Vec<u8>, u16>, pub names_frozen: bool, pub globals: Vec<&'t [u8]>, pub natives: Vec<u16>,
+    pub names: Vec<&'t [u8]>, pub name_map: Map<Vec<u8>, u16>, pub globals: Vec<&'t [u8]>, pub natives: Vec<u16>,
     pub konst: Vec<Konst<'t>>, pub konst_map: Map<&'t [u8], i32>,
     /// where each constant's value first stands, up to the constant `konst_read`
     pub konst_first: Map<konst::Key<'t>, u32>, pub konst_read: usize,
@@ -179,7 +179,7 @@ impl<'t> Compiler<'t> {
             keep, eval: None, files: unit.files, places: unit.places, file_keys: Map::default(), file_slots: Map::default(),
             nested_stmts: Map::default(), nested_skip: Map::default(), code: vec![], rows: vec![], file_ids: vec![], row: 0, file: 0, last_file: None,
             funcs: vec![], now: 0, func_names: First::default(), class_names: First::default(), global_names: First::default(), main_fn: None, classes: vec![], method_maps: vec![], resolve_pass: 0,
-            global_cls: Map::default(), names: vec![], name_map: Map::default(), names_frozen: false, globals: vec![], natives: vec![], konst: vec![],
+            global_cls: Map::default(), names: vec![], name_map: Map::default(), globals: vec![], natives: vec![], konst: vec![],
             konst_map: Map::default(), konst_first: Map::default(), konst_read: 0, choice_files: 0, fixups: vec![], temp: 0, floor: 0, high: 0, depth: 0, stmt_level: 0, braces: vec![],
             brace_walk: false, retired: Map::default(), active_loops: vec![], breaks: vec![], continues: vec![], try_open: 0, loop_try: vec![],
             try_borrows: vec![], fin_regions: vec![], loop_fin: vec![], catch_regs: vec![], new_early: None, bool_call: None, fail: None, last: None,

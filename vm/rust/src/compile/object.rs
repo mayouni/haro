@@ -460,11 +460,18 @@ impl<'t> Compiler<'t> {
 
     pub fn known_global(&mut self, name: &'t [u8]) -> Option<i32> {
         let i = self.find_global(name)?;
-        self.spell_at(name, self.globals[i], b"");
+        let declared = match &self.eval {
+            Some(ev) => ev.running.global(name)?.1,
+            None => self.globals[i],
+        };
+        self.spell_at(name, declared, b"");
         Some(i as i32)
     }
 
     pub fn find_global(&mut self, name: &[u8]) -> Option<usize> {
+        if let Some(ev) = &self.eval {
+            return ev.running.global(name).map(|g| g.0);
+        }
         self.global_names.find(name, self.globals.len(), |i| Some(self.globals[i]))
     }
 
@@ -481,6 +488,10 @@ impl<'t> Compiler<'t> {
 
     /// the number of a name that is looked for while the program runs
     pub fn name_index(&mut self, name: &'t [u8]) -> R<u16> {
+        if let Some(ev) = &self.eval {
+            let known = ev.running.name(name);
+            return known.ok_or_else(|| self.eval_refused("eval: a name the program never mentions", name));
+        }
         let mut b = [0; 256];
         let known = match low(name, &mut b) {
             Some(key) => self.name_map.get(key),
@@ -488,9 +499,6 @@ impl<'t> Compiler<'t> {
         };
         if let Some(&i) = known {
             return Ok(i);
-        }
-        if self.names_frozen {
-            return Err(self.eval_refused("eval: a name the program never mentions", name));
         }
         self.names.push(name);
         let i = self.names.len() as u16 - 1;

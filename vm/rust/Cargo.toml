@@ -44,3 +44,7 @@ required-features = ["plants"]
 [[example]]
 name = "u2p"
 required-features = ["plants"]
+
+[[example]]
+name = "u3p"
+required-features = ["plants"]

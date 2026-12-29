@@ -15,6 +15,8 @@ use std::path::Path;
 #[derive(Clone, Copy)]
 pub struct File<'t> {
     pub path: &'t str,
+    /// how a report names it: the root as it was given, and any other file whole, with its load as it was written
+    pub name: &'t str,
     /// read by Haro's rules
     pub haro: bool,
     pub root: Node<'t>,
@@ -85,7 +87,7 @@ pub struct Held {
     fault: Option<Fault>,
 }
 
-fn join(parts: &[&str]) -> String {
+pub fn join(parts: &[&str]) -> String {
     let mut out = String::new();
     for p in parts.iter().filter(|p| !p.is_empty()) {
         match (out.is_empty() || out.ends_with(is_sep), p.starts_with(is_sep)) {
@@ -113,8 +115,14 @@ pub fn folder(path: &str) -> &str {
 }
 
 /// a path as two spellings of one place share it
-fn key(path: &str) -> String {
+pub fn key(path: &str) -> String {
     path.replace('\\', "/").to_ascii_lowercase()
+}
+
+/// the one name of a file that is there, whatever the way to it
+pub fn same_file(path: &str) -> String {
+    let real = std::fs::canonicalize(path).ok().and_then(|p| p.into_os_string().into_string().ok());
+    key(real.as_deref().unwrap_or(path))
 }
 
 /// how a load writes its path: under this haro's folder, whole, or from the file that loads
@@ -154,8 +162,29 @@ impl Places {
         }
     }
 
+    /// how a report names the file `path` that a load means: the folder it was found from, then what the load says
+    pub fn name(&self, lit: &str, dir: &str, is_root: bool, path: &str) -> String {
+        let sep = std::path::MAIN_SEPARATOR;
+        let exe = &self.exe;
+        match way(lit) {
+            Way::Rooted if path == lit => lit.into(),
+            Way::Rooted if path == join(&[exe, &lit[1..]]) => format!("{exe}{sep}{lit}"),
+            Way::Whole => lit.into(),
+            Way::Beside if path == join(&[dir, lit]) => {
+                let whole = std::path::absolute(dir).unwrap_or_else(|_| dir.into());
+                format!("{}{sep}{lit}", whole.to_string_lossy())
+            }
+            Way::Beside if is_root && path == lit => {
+                let here = std::env::current_dir().unwrap_or_default();
+                format!("{}{sep}{lit}", here.to_string_lossy())
+            }
+            Way::Beside if path == join(&[exe, lit]) => format!("{exe}{sep}{lit}"),
+            Way::Rooted | Way::Beside => format!("{exe}{sep}load/{lit}"),
+        }
+    }
+
     /// The file a load names: the first candidate that is there, or the one that is reported as missing.
-    fn resolve(&self, lit: &str, dir: &str, is_root: bool) -> String {
+    pub fn resolve(&self, lit: &str, dir: &str, is_root: bool) -> String {
         let mut all = self.candidates(lit, dir, is_root);
         match all.iter().position(|c| Path::new(c).exists()) {
             Some(i) => all.swap_remove(i),
@@ -166,7 +195,7 @@ impl Places {
 }
 
 /// the path a `load` writes, without its quotes; None for a load that names nothing
-fn path_of<'t>(load: Node<'t>) -> Option<&'t str> {
+pub fn path_of<'t>(load: Node<'t>) -> Option<&'t str> {
     let t = load.named_kid(0)?.text();
     let t = match t {
         [b'"' | b'\'' | b'`', inside @ .., _] => inside,
@@ -180,7 +209,7 @@ fn is_definition(k: K) -> bool {
 }
 
 /// every load outside the definitions, those inside blocks too, in the order they are written
-fn loads<'t>(n: Node<'t>, out: &mut Vec<Node<'t>>) {
+pub fn loads<'t>(n: Node<'t>, out: &mut Vec<Node<'t>>) {
     for k in n.named_kids() {
         if k.is(K::LoadStatement) {
             out.push(k);
@@ -190,8 +219,7 @@ fn loads<'t>(n: Node<'t>, out: &mut Vec<Node<'t>>) {
     }
 }
 
-fn read(path: &str, choices: &mut Choices, langs: &mut dyn FnMut(&[u8]) -> Vec<Vec<u8>>) -> Option<Held> {
-    let written = std::fs::read(path).ok()?;
+fn read(path: &str, written: Vec<u8>, choices: &mut Choices, langs: &mut dyn FnMut(&[u8]) -> Vec<Vec<u8>>) -> Option<Held> {
     if lift::is_haro(path) && !sugar::is_declaration(&written) {
         let s = sugar::read(&written, &langs(&written), &mut |_, _| None);
         let r = parse::read(&s.text, Who::File(path), choices, &s.ofs, parse::Comments::NoOperand);
@@ -201,18 +229,32 @@ fn read(path: &str, choices: &mut Choices, langs: &mut dyn FnMut(&[u8]) -> Vec<V
     Some(Held { tree: l.tree, written, inserts: l.inserts, marks: None, fault: None })
 }
 
+/// why a file was not read, in one word
+fn why(e: &std::io::Error) -> &'static str {
+    use std::io::ErrorKind as E;
+    match e.kind() {
+        E::NotFound => "FileNotFound",
+        E::PermissionDenied if cfg!(windows) && e.raw_os_error() == Some(5) => "IsDir",
+        E::PermissionDenied => "AccessDenied",
+        E::IsADirectory => "IsDir",
+        E::InvalidFilename => "BadPathName",
+        E::InvalidInput => "BadPathName",
+        E::OutOfMemory => "OutOfMemory",
+        _ => "Unexpected",
+    }
+}
+
 impl<'t> Unit<'t> {
     /// Read a program from its root. `held` keeps what is read, and `keep` the texts made for it.
     pub fn load(root: &str, places: Places, held: &'t Shelf, keep: &mut Keeper<'t>, choices: &mut Choices) -> Unit<'t> {
         let mut u = Unit { files: vec![], places, missing: 0 };
-        let mut queue = vec![root.to_string()];
+        let mut queue = vec![(root.to_string(), root.to_string())];
         let mut seen: Map<String, ()> = Map::default();
         let mut next = 0;
-        while let Some(path) = queue.get(next).cloned() {
+        while let Some((path, name)) = queue.get(next).cloned() {
             let is_root = next == 0;
             next += 1;
-            let real = std::fs::canonicalize(&path).ok().and_then(|p| p.into_os_string().into_string().ok());
-            if seen.insert(key(real.as_deref().unwrap_or(&path)), ()).is_some() {
+            if seen.insert(same_file(&path), ()).is_some() {
                 continue;
             }
             let dir = folder(&path).to_string();
@@ -223,15 +265,21 @@ impl<'t> Unit<'t> {
                 };
                 sugar::loads(src).filter(|f| f.ends_with(b".haro")).filter_map(declared).collect()
             };
-            let Some(h) = read(&path, choices, &mut langs) else {
-                eprintln!("note: could not read {path}");
-                u.missing += 1;
-                continue;
+            let h = std::fs::read(&path).map(|t| read(&path, t, choices, &mut langs));
+            let h = match h {
+                Ok(Some(h)) => h,
+                failed => {
+                    eprintln!("note: could not read {path} ({})", failed.err().map_or("Unexpected", |e| why(&e)));
+                    u.missing += 1;
+                    continue;
+                }
             };
             let h = held.put(h);
-            let path = std::str::from_utf8(keep.text(path)).unwrap_or_default();
+            let mut text = |t: String| std::str::from_utf8(keep.text(t)).unwrap_or_default();
+            let (path, name) = (text(path), text(name));
             let f = File {
                 path,
+                name,
                 haro: lift::is_haro(path),
                 root: h.tree.root(),
                 written: &h.written,
@@ -241,7 +289,11 @@ impl<'t> Unit<'t> {
             };
             let mut named = vec![];
             loads(f.root, &mut named);
-            queue.extend(named.into_iter().filter_map(path_of).map(|lit| u.places.resolve(lit, &dir, is_root)));
+            for lit in named.into_iter().filter_map(path_of) {
+                let path = u.places.resolve(lit, &dir, is_root);
+                let name = u.places.name(lit, &dir, is_root, &path);
+                queue.push((path, name));
+            }
             u.files.push(f);
         }
         u

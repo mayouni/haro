@@ -108,7 +108,8 @@ other three repositories.
 | measured, U0 | the numbers, the table, the loop | 21 minutes |
 | measured, U1 | reading and layout: 6,730 lines of Zig, its comparison and its planted faults included | 98 minutes |
 | measured, U2 | the compiler: 16,160 lines of Zig, its comparison and its planted faults included | 2 hours and 20 minutes |
-| to do, U3 to U5 | the machine, the command line, the checker: 26,000 lines | 6 hours at U1's rate, 13 at half of it |
+| measured, U3 | the machine: 13,100 lines of Zig, its comparison, its planted faults and the repair of two faults of the Zig program included | 3 hours and 20 minutes |
+| to do, U4 and U5 | the command line, kept images and libraries, the forge, the checker: 13,000 lines | 3 hours at U1's rate, 6 at half of it |
 | to do, U6 and U7 | the other targets, the sweep of stzlib's guards | not measured |
 
 - **Half of U1's rate is counted on, not U1's rate.** A tree is compared file by file in seconds; a compiler and a machine hold far more that
@@ -117,6 +118,8 @@ other three repositories.
   modules in Rust for the browser.
 - **Looked at again after U2, 2026-12-29: the date stays.** The compiler, the first unit of the hard kind, went at 1.7 times U1's rate, so the counted
   half is safe. The machine is the next hard one, and what it gives a program is asked by the courts, which are slower to run than a listing.
+- **Looked at again after U3, 2026-12-29: the date stays.** The machine was the last of the two hard ones. What is left before the browser is the
+  command line and the checker, then the other targets.
 
 ## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
@@ -244,3 +247,58 @@ them** (787 files, 1.6 million instructions). Haro v0.103 answered first, and th
 - **Where the library's time went** (HF-214): since names are spelled one way, each call written in a `.haro` file goes through every function of the
   program, 51,495 of them, and each member through every method. Compiled the same way, the Rust program took 55 to 79 seconds, and it was measured
   function by function; with a table for the names it takes 4. The instructions are the same bytes before and after.
+
+## 11. U3, done 2026-12-29: the machine, and what it opens
+
+Twenty-five files of `vm/rust/src/run`, 7,690 lines, and three beside them, 460 lines (`exec.rs` runs a program from its files, `refuse.rs` refuses one before
+it starts, `c.rs` holds the C runtime's functions) take the place of 13,100 lines of Zig: `main.zig`, `native.zig`, `handles.zig`, `syscmd.zig`,
+`web.zig` and `httpd.zig`. The comparison was committed first (1c2c38a) and is `spike/rust/u3/`.
+
+**Each program runs in a folder of its own, on both programs.** What it writes on the standard output and on the standard error, the number it ends
+with, and every file it makes, changes or removes must be the same, on the build and on the checked one:
+
+| what was run | programs | the same, on both builds |
+|---|---:|---:|
+| the program files of the rungs and of the port | 720 | 720 |
+| the programs written inside the rungs' fixtures, with their input and their environment | 338 | 338 |
+| the programs of the site | 31 | 31 |
+| programs written for what the others leave out: files, folders, time, the console, an `Eval`, native libraries, commands, doors | 41 | 41 |
+| generated calls: each built-in with values of every type, each operator between every two values, reads and writes by index, loops | 763 | 763 |
+| each error, where nothing catches it | 184 | 184 |
+| programs that serve a page, and every byte their visitor receives | 3 | 3 |
+| the forge on each declaration of `spike/` | 30 | 30 |
+| the meta-court on each declaration of the fixtures | 413 | 413 |
+| the forged courts on their sentences: check, world, diagnose, narrate | 452 | 452 |
+| tests of Softanza's library, on the shared engine | 48 tests in 2 programs | the same |
+
+(The 48 tests are gathered into two programs, since the library takes the Zig program a minute to compile, and a test gathered so finds some names
+changed: 16 of their 1,472 checks fail, the same 16 on both programs. U7 asks the library's tests one by one.)
+
+- **Left out, by name**: the generated calls over which the Zig program crashes or reads memory that is not its own (HF-216, `left.json`); the
+  106 programs that load a declaration, which are U4's; and three programs that answer another thing at each run, or do not end.
+- **Everything the machine has is reached, or its reason is written.** 365 of its 391 instructions, built-ins and errors are met by a
+  program of the comparison. The other 26 are fourteen built-ins of `haro resident` (U4), and twelve instructions that no program can reach
+  (`fixtures.json`, `unreached`).
+- **Every protection is asked for.** The program is built again with 30 plants, each of which switches one protection off, and each makes the
+  comparison fail; with none switched off it is the same (`plants.py`, three minutes).
+- **Two faults of the Zig program were found by it and repaired in both programs the same day** (D136 (c)). A list of eight pairs or more, read by its
+  key, could miss a pair added later or renamed, and answered the empty text (HF-217). A refusal named a very long float `0f` (HF-218). So the program
+  asked first is haro v0.103 with those two repairs, `runtime/v103k`.
+- **Changed in the comparison after it was committed**: the courts number 452 and not 456, since the four left out load a declaration; four rung
+  programs and nine written by hand are added, for the repairs and for what no program had reached; and the time of six programs
+  (`spike/rust/u0/loop.py`) is taken from the whole Rust program, which now reads and compiles them itself.
+- **Two runs of one kind wait for each other**, since a program runs at the same path every time; and the visitor of a program that serves waits for its
+  sign. Before that, four programs of 2,977 seemed to differ when two comparisons ran at once.
+- **What is `unsafe`** stands where the machine meets C, a native library or a counted value: 110 lines in 12 files.
+- **The time**, the six programs of U0, the best of seven runs, a whole process less an empty program's; haro v0.103 (Zig) is 1.00, and more is slower:
+
+| | sum | fib | sieve | orbit | money | walk |
+|---|---:|---:|---:|---:|---:|---:|
+| Rust | 0.52 | 0.54 | 1.00 | 0.67 | 0.62 | 0.47 |
+
+  It loads and compiles faster too: the 48 tests with the whole library take 14 seconds and took 89; the forge and the courts, whose programs are
+  small, take 0.82 to 0.98 of the time. Two floats and two decimals had first been answered far from the loop (1.04 and 0.96); they are answered
+  before anything else is asked now.
+- **The programs that ran before U3 on the first loop** (U0) are run by this machine now, and that loop is deleted.
+- **A limit of steps** (RADAR-STEPLIMIT-01) comes with U4, since it is asked on the command line; the place where it counts is in the loop already, where
+  `HARO_WATCHDOG` looks at the clock.

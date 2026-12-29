@@ -1,5 +1,5 @@
 {
-  "what": "U3 of doc/RUST.md: the machine and what it opens. Haro v0.103 (Zig, runtime/v103/inst-fast) answers first; the Rust program must write the same bytes on the standard output and on the standard error, end with the same number and leave the same files, on the build and on the checked build.",
+  "what": "U3 of doc/RUST.md: the machine and what it opens. Haro v0.103 (Zig, with the repair of HF-217: runtime/v103k/inst-fast) answers first; the Rust program must write the same bytes on the standard output and on the standard error, end with the same number and leave the same files, on the build and on the checked build.",
   "kinds": {
     "rung": "every program file of the rungs (spike/v*, spike/p*) and of the port, in a copy of its folder",
     "case": "every run of a program written inside a rung's fixtures, with the environment and the input the case gives",
@@ -13,7 +13,44 @@
     "court": "each forged court on each sentence of spike/: check, world, diagnose, narrate",
     "library": "tests of Softanza's library, some of each folder, gathered into a few programs, on the shared engine"
   },
-  "at_least": {"rung": 716, "case": 338, "site": 31, "hand": 32, "grid": 763, "raise": 184, "served": 3, "forge": 30, "meta": 413, "court": 456, "library": 2},
+  "at_least": {"rung": 720, "case": 338, "site": 31, "hand": 41, "grid": 763, "raise": 184, "served": 3, "forge": 30, "meta": 413, "court": 452, "library": 2},
   "library": {"programs": 2, "without": ["grid/stzGrid_defects_narrated.ring", "locale/01_languagename_narrated.ring", "security/secret_memory_narrated.ring"], "each": 8, "folders": ["string", "list", "table", "number", "char", "listofstrings", "graph", "locale", "listofnumbers", "datetime", "regex", "matrix", "json", "hashlist", "math", "natural", "date", "time", "duration", "object", "security", "grid", "calendar", "diagram", "plot"]},
-  "plants": {}
+  "plants": {
+    "condition": "in a .haro file a condition takes a boolean, asked again of a value the compiler could not know",
+    "coerce": "in a .haro file a text and a number are not joined unasked",
+    "mix": "in a .haro file a float mixes with no other number",
+    "overflow": "in a .haro file an integer leaves 64 bits by an error, not by a wrong number",
+    "order": "in a .haro file an order is asked of two values of one type",
+    "equal": "in a .haro file `=` is asked of two values of one type, and not of floats",
+    "letter": "in a .haro file a name's letter is asked of the value it is given",
+    "crossing": "what .ring code gives a parameter becomes what its letter says",
+    "integer": "in a .haro file a count, a position or an index takes an integer",
+    "choice": "a parameter of a choice takes a value of that choice alone",
+    "key": "a map's key is a text or an integer",
+    "duplicate": "a map holds a key once",
+    "index": "a pair added after a list was read by key is found by its key",
+    "rekeyed": "a key written over in its pair is found under its new name",
+    "holes": "an item too short to be a pair is found once it has become one",
+    "copy": "a list given a second name is copied",
+    "append": "a list added to a list is a copy of it",
+    "exact_for": "a loop over decimals counts exactly",
+    "fit": "a call's arguments are fitted to the function's parameters: by name, and from its defaults",
+    "arity": "a call with too many arguments, or too few, is refused",
+    "calls": "a function that calls itself without end is stopped by an error",
+    "evalrules": "an Eval's text is read by the rules of the file it is written in",
+    "forget": "an error that was caught is not told again at the end",
+    "fixed": "a sentence, a place, an invocation and an endpoint are not written into",
+    "command": "in a .haro file a command line that was built is refused where it arrives",
+    "allowed": "a place opens only what its root allows",
+    "escapes": "a place whose path leads out of its root by a link is refused",
+    "header": "a reply's type holds no line break",
+    "taken": "a name drawn for a temporary file is of no file that is there",
+    "unread": "a program whose load names no file, or whose text is not closed, runs nothing"
+  },
+  "unreached": {
+    "U4: a program that takes another file while it runs is `haro resident`, a command": ["built-in admitcode", "built-in admitfile", "built-in admitapp", "built-in admitstart2", "built-in admitstart3", "built-in admitstart4", "built-in admitstate0", "built-in admitstate1", "built-in admitfinish", "built-in replacecode", "built-in replacefile", "built-in replaceapp", "built-in releasecode", "built-in releasefile"],
+    "the word an instruction before it reads, never run itself": ["op sig", "op lnhi"],
+    "no compiler writes it": ["op callp", "op idivi", "op idivi_u", "op jeqi", "op jgti", "op jnei", "op newn", "op opcall", "op raise"],
+    "the built-in of the same name comes first": ["op istag"]
+  }
 }

@@ -1,0 +1,7 @@
+func Summary(pmGiven)
+	tLine = String(Len(pmGiven)) + ":"
+	for xKey in Keys(pmGiven)
+		tLine = tLine + " " + String(xKey) + "=" + String(pmGiven[xKey] else "nothing")
+	end
+	return tLine
+end

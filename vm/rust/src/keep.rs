@@ -1,11 +1,13 @@
 //! What a program's compiling makes and every part of it then reads: the texts written for it and the trees of the texts read again. Each is
 //! kept until the program is given up, so a name is a slice wherever it came from.
+use crate::plan::Marks;
 use crate::tree::Tree;
 use std::cell::OnceCell;
 
 enum Kept {
     Text(Vec<u8>),
     Tree(Tree),
+    Marks(Marks),
 }
 
 struct Link {
@@ -49,14 +51,21 @@ impl<'t> Keeper<'t> {
     pub fn text(&mut self, t: impl Into<Vec<u8>>) -> &'t [u8] {
         match self.add(Kept::Text(t.into())) {
             Kept::Text(t) => t,
-            Kept::Tree(_) => b"",
+            _ => b"",
         }
     }
 
     pub fn tree(&mut self, t: Tree) -> &'t Tree {
         match self.add(Kept::Tree(t)) {
             Kept::Tree(t) => t,
-            Kept::Text(_) => unreachable!("a tree was just kept"),
+            _ => unreachable!("a tree was just kept"),
+        }
+    }
+
+    pub fn marks(&mut self, m: Marks) -> &'t Marks {
+        match self.add(Kept::Marks(m)) {
+            Kept::Marks(m) => m,
+            _ => unreachable!("marks were just kept"),
         }
     }
 }
