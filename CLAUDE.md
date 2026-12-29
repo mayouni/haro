@@ -593,6 +593,9 @@ the machine. U2's comparison is `python -I spike/rust/u2/compiled.py` (two minut
 Build with `runtime/rust/cargo.sh build --example u1 --release` (and `--profile checked`); compare with `python -I spike/rust/u1/reading.py`,
 under a minute; `spike/rust/u1/plants.py` after a change to a protection. No new form, built-in or refusal during the move; a wrong
 answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the same day.
+**Haro without glibc** (the Maqeen box, a Raspberry Pi 4; D139, HF-215): a static build, `-Dtarget=aarch64-linux-musl`, holds its own `Sin`, `Exp`,
+`Log` and their family since 2026-12-29. `python -I spike/v103/musl/court.py arm:<haro>` starts it on an emulated Raspberry Pi 4 in seconds, and
+`--rung spike/vNN/fixtures.json` runs a rung's cases there; `wsl:` and `here:` do the same for a Linux and a Windows build.
 
 ## The neighbours
 

@@ -1,0 +1,9 @@
+Log Error (R51) : Value Error
+Log Error (R51) : Value Error
+ASin Error (R51) : Value Error
+Pow Error (R51) : Value Error
+inf
+1024
+0
+1
+0

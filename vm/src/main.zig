@@ -347,6 +347,8 @@ const F1 = *const fn (f64) callconv(.c) f64;
 const F2 = *const fn (f64, f64) callconv(.c) f64;
 
 fn glibcFn(comptime T: type, comptime name: [:0]const u8) T {
+    // a build without glibc is static (musl): it opens no library and holds these functions itself (HARO-MUSLMATH-01)
+    if (comptime !@import("builtin").target.isGnuLibC()) return @extern(T, .{ .name = name });
     // THE NAME IS PART OF THE CACHE'S TYPE ON PURPOSE: a struct declared here
     // is memoised on what it captures, and capturing T alone gave sin, cos
     // and exp ONE slot -- cos(x) answered sin(x) on the first build of this.
