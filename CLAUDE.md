@@ -836,6 +836,9 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   stz_voice by Zig), and stz_neural from Rust at cdf2e3225 (2026-12-29 04:25:22, NEURAL-SHARE-01, "Yes, copy it"): 87 of 97 are Rust there. The staging
   copy, `runtime/engine`, says each library's commit in SUMS.txt; thirteen of d442766c2 wait there for the Principal's word.
   A shared change is made by `rename, then copy`, never by writing into a file: files of before are also the live files of other desks' folders.
+  **A checked library is copied there without a new question, on five terms** (D138, the Principal's "Yes, on those terms", 2026-12-29; LEDGER 585):
+  a named stzlib commit and the sum its desk published; that desk's guards green on the staging folder, before; a notice first and a line in
+  REPLACED.txt; the file of before kept; this machine only. If one fails, ask him and name it. The shared haro.exe is NOT covered.
   **v0.94 is built** (D117, HF-203, stage 100): in a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules, one
   written in a `.ring` file by that file's, and a `.ring` program is as it was, the `.haro` libraries it loads included (its text is its
   own); `haro version` prints the version and the commit. A rung raises `vm/src/version.zig`. A change to what an `Eval` or a library
