@@ -1822,11 +1822,11 @@ pub const Vec = struct {
     /// v0.67 (D79, HARO-MAP-01): a map -- its items are [key, value] pairs, a key a text or an integer, held once, in the order added
     map: bool = false,
     /// HARO-KEYINDEX-01: this vector is an item of an indexed list, so its first item may be a key: a change of it here
-    /// makes every index older than the change be made again (see hindexDrop)
+    /// makes every index older than the change be made again (see hindexMoved)
     keyed: bool = false,
 };
 
-/// HARO-KEYINDEX-01: how many times a vector that stands in an index was changed in place
+/// HARO-KEYINDEX-01: how many times the first item of a vector that stands in an index was changed in place
 var g_rekeyed: u32 = 0;
 
 /// The map type (charter §6 item 7), built the way the charter requires:
@@ -5130,8 +5130,13 @@ pub const VM = struct {
 
     // ---- the map index ---------------------------------------------------
 
+    /// the item at `at` is another one from now on, and so may be those after it: only a first item is a key of the lists that hold `v`
+    fn hindexMoved(self: *VM, v: *Vec, at: usize) void {
+        if (at == 0 and v.keyed) g_rekeyed +%= 1;
+        self.hindexDrop(v);
+    }
+
     fn hindexDrop(self: *VM, v: *Vec) void {
-        if (v.keyed) g_rekeyed +%= 1;
         if (v.idx) |ix| {
             self.alloc.free(ix.slots);
             self.alloc.destroy(ix);
@@ -6997,13 +7002,13 @@ pub const VM = struct {
                     continue :dispatch .raise;
                 }
                 const v = self.cowFor(base + in.a, vv);
-                // a positional write may replace a PAIR: the index is stale
-                self.hindexDrop(v);
                 const idx = iv.p.i;
                 if (idx < 1 or idx > v.len) {
                     self.pending = R2;
                     continue :dispatch .raise;
                 }
+                // a positional write may replace a PAIR, or a pair's key: the index is stale
+                self.hindexMoved(v, @intCast(idx - 1));
                 const nv = regs[base + in.c];
                 if (!TYPED or in.d != 0) {
                     retain(nv);
@@ -7333,7 +7338,7 @@ pub const VM = struct {
                     retain(nv);
                     self.release(cv.p.v.ptr[at]);
                     cv.p.v.ptr[at] = nv;
-                    self.hindexDrop(cv.p.v);
+                    self.hindexMoved(cv.p.v, at);
                 }
                 pc += 1;
                 continue :dispatch code[pc].op;
@@ -7367,7 +7372,7 @@ pub const VM = struct {
                 while (k > pos) : (k -= 1) v.ptr[k] = v.ptr[k - 1];
                 retain(item);
                 v.ptr[@intCast(pos)] = item;
-                self.hindexDrop(v);
+                self.hindexMoved(v, @intCast(pos));
                 pc += 1;
                 continue :dispatch code[pc].op;
             },
@@ -7410,7 +7415,7 @@ pub const VM = struct {
                 while (k + 1 < v.len) : (k += 1) v.ptr[k] = v.ptr[k + 1];
                 v.len -= 1;
                 // every pair after `at` just moved: the index is stale
-                self.hindexDrop(v);
+                self.hindexMoved(v, at);
                 pc += 1;
                 continue :dispatch code[pc].op;
             },

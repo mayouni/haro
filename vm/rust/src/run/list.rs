@@ -259,16 +259,18 @@ impl Machine {
         let name = if i.op == Op::vins { "Insert" } else { "Del" };
         self.integer(at.pc, at.depth, name, "index", 1, k)?;
         let n = k.whole();
-        if i.op == Op::vins {
+        let n = if i.op == Op::vins {
             let Some(n) = usize::try_from(n).ok().filter(|n| *n <= l.items.len()) else { return self.fail(BADRANGE) };
             let v = self.get(at, i.c);
             keep(v);
             l.items.insert(n, v);
+            n
         } else {
             let Some(n) = place(n, l.items.len()) else { return self.fail(BADRANGE) };
             release(l.items.remove(n));
-        }
-        map::moved(&mut l);
+            n
+        };
+        map::moved(&mut l, n);
         Ok(())
     }
 
@@ -462,7 +464,7 @@ impl Machine {
 
 /// the item at `n` is another one from now on
 fn put_item(mut l: P<List>, n: usize, v: Value) {
-    map::moved(&mut l);
+    map::moved(&mut l, n);
     keep(v);
     release(std::mem::replace(&mut l.items[n], v));
 }

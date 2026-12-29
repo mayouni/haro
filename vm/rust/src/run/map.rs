@@ -11,17 +11,18 @@ use std::cell::Cell;
 const SHORT: usize = 8;
 
 thread_local! {
-    /// How many times a list that stands in an index was written over in place. A pair does not know the lists that hold it, so an index made
-    /// before the change is made again.
+    /// How many times the first item of a list that stands in an index was written over in place. A pair does not know the lists that hold it,
+    /// so an index made before the change is made again.
     static REKEYED: Cell<u32> = const { Cell::new(0) };
 }
 
-/// The items of a list are no longer where they were: its index goes, and the indexes it may be a pair of are made again
+/// The item at `n` is another one from now on, and so may be those after it: the list's index goes. A first item is a key when the list is a pair,
+/// and then the indexes it may stand in are made again too.
 #[cold]
 #[inline(never)]
-pub(super) fn moved(l: &mut List) {
+pub(super) fn moved(l: &mut List, n: usize) {
     l.index = None;
-    if l.keyed && !planted("rekeyed") {
+    if n == 0 && l.keyed && !planted("rekeyed") {
         REKEYED.set(REKEYED.get().wrapping_add(1));
     }
 }

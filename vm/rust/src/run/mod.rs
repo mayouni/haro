@@ -827,10 +827,11 @@ impl Machine {
                     && !l.map
                 {
                     let v = self.get(*at, i.c);
-                    if l.index.is_some() || l.keyed {
-                        map::moved(&mut l);
+                    let n = k.wrapping_sub(1).cast_unsigned() as usize;
+                    if l.index.is_some() || n == 0 && l.keyed {
+                        map::moved(&mut l, n);
                     }
-                    let Some(slot) = l.items.get_mut(k.wrapping_sub(1).cast_unsigned() as usize) else { return self.raise(R2) };
+                    let Some(slot) = l.items.get_mut(n) else { return self.raise(R2) };
                     let old = std::mem::replace(slot, v);
                     if i.d != 0 {
                         keep(v);
