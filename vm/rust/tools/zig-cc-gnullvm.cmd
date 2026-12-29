@@ -13,7 +13,14 @@ set "SOURCE_DATE_EPOCH=0"
 set "ZIG=zig"
 if defined HARO_ZIG_CC set "ZIG=%HARO_ZIG_CC%"
 rem Two links started in one second draw the same %RANDOM%, so the name is taken by making its folder: the second one draws again.
+rem A folder that can never be made ends the link with a message. The labels below need this file's line ends to be CRLF (.gitattributes).
+set "TRIES=0"
 :draw
+set /a TRIES+=1
+if %TRIES% gtr 500 (
+  echo zig-cc-gnullvm: no folder can be made in "%TEMP%" 1>&2
+  exit /b 1
+)
 set "OWN=%TEMP%\zig-cc-gnullvm-%RANDOM%%RANDOM%"
 mkdir "%OWN%" 2>nul || goto draw
 set "RSP=%OWN%\link.rsp"
