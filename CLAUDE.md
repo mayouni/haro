@@ -833,7 +833,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   stz_string, stk_string, stz_number, stz_stats, stz_matrix), and six from Rust at 6a6e00b0a (2026-12-28 16:43:03, WAVE4-SHARE-01, the
   Principal's "Yes, copy them": stz_gpu, stz_image, stz_testoor, stz_ws, stz_reactor, and stz_agentslots, new beside stz_softanzuter), and
   five of 5a6884771 (2026-12-28 19:26:36, NEXT5-SHARE-01, "Yes, copy the five": stz_crypto, stz_stats, stz_http and stz_reactor from Rust,
-  stz_voice by Zig): 86 of 97 groups are Rust there.
+  stz_voice by Zig), and stz_neural from Rust at cdf2e3225 (2026-12-29 04:25:22, NEURAL-SHARE-01, "Yes, copy it"): 87 of 97 are Rust there. The staging
+  copy, `runtime/engine`, says each library's commit in SUMS.txt; thirteen of d442766c2 wait there for the Principal's word.
   A shared change is made by `rename, then copy`, never by writing into a file: files of before are also the live files of other desks' folders.
   **v0.94 is built** (D117, HF-203, stage 100): in a `.haro` program an `Eval` written in a `.haro` file is read and run by its rules, one
   written in a `.ring` file by that file's, and a `.ring` program is as it was, the `.haro` libraries it loads included (its text is its
