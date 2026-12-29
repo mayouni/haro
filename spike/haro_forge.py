@@ -4788,7 +4788,10 @@ def stage109():
     if p.returncode != 0:
         print(f'  FAIL the v0.103 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
         return 1
-    return 0
+    # HARO-KEYINDEX-01 (HF-217): a list read by key sees every pair and every key, whatever way they came
+    p = subprocess.run([sys.executable, os.path.join(HERE, 'v103', 'keys', 'court.py')] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=600)
+    print((p.stdout + p.stderr).decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10)).rstrip()[:2000])
+    return 1 if p.returncode else 0
 
 
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')

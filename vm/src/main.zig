@@ -1821,7 +1821,13 @@ pub const Vec = struct {
     idx: ?*HIndex = null,
     /// v0.67 (D79, HARO-MAP-01): a map -- its items are [key, value] pairs, a key a text or an integer, held once, in the order added
     map: bool = false,
+    /// HARO-KEYINDEX-01: this vector is an item of an indexed list, so its first item may be a key: a change of it here
+    /// makes every index older than the change be made again (see hindexDrop)
+    keyed: bool = false,
 };
+
+/// HARO-KEYINDEX-01: how many times a vector that stands in an index was changed in place
+var g_rekeyed: u32 = 0;
 
 /// The map type (charter §6 item 7), built the way the charter requires:
 /// the hash list STAYS a vector of [key, value] pairs, so `m[i][1]` and
@@ -1838,7 +1844,9 @@ pub const Vec = struct {
 ///
 /// Read-never-writes is unchanged: a missing key yields "" and the list is
 /// left alone -- the registered divergence from Ring, which inserts.
-pub const HIndex = struct { slots: []u32, count: u32 };
+/// HARO-KEYINDEX-01: `seen` items of the list are in it -- those after them were added since, by whatever way, and join it at
+/// the next read -- `rekeyed` is what g_rekeyed was, and `holes` says an item was too short to be a pair and may become one.
+pub const HIndex = struct { slots: []u32, count: u32, seen: u32 = 0, rekeyed: u32 = 0, holes: bool = false };
 pub const HINDEX_MIN: u32 = 8;
 
 /// FNV-1a over the LOWERED bytes. Ring's key compare is case-insensitive
@@ -4596,7 +4604,7 @@ pub const VM = struct {
     /// value and the conversion that makes it one; anywhere else it stays Ring's "Bad parameter type!"
     fn badIndex(self: *VM, pc: u32, iv: Value) []const u8 {
         if (!self.strictAt(pc) or (iv.tag != .dec and iv.tag != .num)) return BADPARAM;
-        var buf: [64]u8 = undefined;
+        var buf: [400]u8 = undefined;
         const t = numText(iv, &buf);
         return self.haroMsg("Error (INDEX_NOT_INTEGER) : a list is indexed by an integer, and this index is {s} {s}{s} -- Integer(x) when it is whole", .{ if (iv.tag == .dec) @as([]const u8, "the decimal") else "the float", t, if (iv.tag == .num) @as([]const u8, "f") else "" });
     }
@@ -4631,7 +4639,7 @@ pub const VM = struct {
         if (gop.found_existing) return;
         const f = fopen(path, "ab") orelse return;
         defer _ = fclose(f);
-        var vb: [64]u8 = undefined;
+        var vb: [400]u8 = undefined;
         const float = v.tag == .num;
         const vt = if (float) floatText(v.p.d, &vb) else numText(v, &vb);
         const spc = self.sitePc(pc, fsp);
@@ -4657,7 +4665,7 @@ pub const VM = struct {
         if (v.tag != .dec and v.tag != .num) return null;
         if (!self.strictAt(pc)) return null;
         if (g_whole_log != null) self.wholeReport(pc, fsp, builtin_name, arg, slot, v);
-        var vb: [64]u8 = undefined;
+        var vb: [400]u8 = undefined;
         const float = v.tag == .num;
         const vt = if (float) floatText(v.p.d, &vb) else numText(v, &vb);
         return self.haroMsg("Error (INTEGER_EXPECTED) : {s}'s {s} takes an integer, and this is {s} {s}{s} -- say what is meant: Floor(x), Ceil(x), or Integer(x) when it is whole", .{
@@ -5123,6 +5131,7 @@ pub const VM = struct {
     // ---- the map index ---------------------------------------------------
 
     fn hindexDrop(self: *VM, v: *Vec) void {
+        if (v.keyed) g_rekeyed +%= 1;
         if (v.idx) |ix| {
             self.alloc.free(ix.slots);
             self.alloc.destroy(ix);
@@ -5145,16 +5154,20 @@ pub const VM = struct {
         const slots = self.alloc.alloc(u32, cap) catch @panic("oom");
         @memset(slots, 0);
         const ix = self.alloc.create(HIndex) catch @panic("oom");
-        ix.* = .{ .slots = slots, .count = 0 };
-        var i: u32 = 0;
-        while (i < v.len) : (i += 1) {
-            const e = v.ptr[i];
-            if (e.tag != .vec or e.p.v.len < 2) continue;
-            const kk = e.p.v.ptr[0];
-            if (kk.tag != .str) continue;
-            hindexInsert(ix, kk.p.s.ptr[0..kk.p.s.len], i);
-        }
+        ix.* = .{ .slots = slots, .count = 0, .rekeyed = g_rekeyed };
+        while (ix.seen < v.len) hindexTake(ix, v.ptr[ix.seen]);
         v.idx = ix;
+    }
+
+    /// the next item of the list joins its index
+    fn hindexTake(ix: *HIndex, e: Value) void {
+        ix.seen += 1;
+        if (e.tag != .vec) return;
+        e.p.v.keyed = true;
+        if (e.p.v.len < 2) ix.holes = true;
+        if (e.p.v.len < 2 or e.p.v.ptr[0].tag != .str) return;
+        const k = e.p.v.ptr[0].p.s;
+        hindexInsert(ix, k.ptr[0..k.len], ix.seen - 1);
     }
 
     /// hfind through the index once there is one. Every hit is re-checked
@@ -5162,7 +5175,11 @@ pub const VM = struct {
     /// miss, never answer wrongly.
     fn hfindFast(self: *VM, v: *Vec, key: *Str) ?u32 {
         if (v.len < HINDEX_MIN or v.map) return hfind(v, key);
+        if (v.idx) |old| {
+            if (old.rekeyed != g_rekeyed or old.seen > v.len or @as(usize, v.len) * 2 > old.slots.len) self.hindexDrop(v);
+        }
         if (v.idx == null) self.hindexBuild(v);
+        while (v.idx.?.seen < v.len) hindexTake(v.idx.?, v.ptr[v.idx.?.seen]);
         const ix = v.idx.?;
         const seek = key.ptr[0..key.len];
         const mask = ix.slots.len - 1;
@@ -5177,21 +5194,7 @@ pub const VM = struct {
                 }
             }
         }
-        return null;
-    }
-
-    /// An APPENDED pair joins the index in place; past half load the index
-    /// is rebuilt from the vector, which already holds the new pair.
-    fn hindexAdd(self: *VM, v: *Vec, key: *Str, pos: u32) void {
-        const ix = v.idx orelse return;
-        // a map's index is of its own kind (mapFind): this path knows only the keyed list's, so the map's is dropped and made again
-        if (v.map) return self.hindexDrop(v);
-        if ((@as(usize, ix.count) + 1) * 2 > ix.slots.len) {
-            self.hindexDrop(v);
-            self.hindexBuild(v);
-            return;
-        }
-        hindexInsert(ix, key.ptr[0..key.len], pos);
+        return if (ix.holes) hfind(v, key) else null;
     }
 
     /// Ring's key compare is case-insensitive -- `aH["Name"]` finds the key
@@ -5379,17 +5382,18 @@ pub const VM = struct {
             return null;
         }
         if (v.idx) |old| {
-            if (old.count != v.len) self.hindexDrop(v);
+            if (old.count != v.len or old.rekeyed != g_rekeyed) self.hindexDrop(v);
         }
         if (v.idx == null) {
             var n: usize = 16;
             while (n < @as(usize, v.len) * 4) n *= 2;
             const ix = self.alloc.create(HIndex) catch @panic("oom");
-            ix.* = .{ .slots = self.alloc.alloc(u32, n) catch @panic("oom"), .count = 0 };
+            ix.* = .{ .slots = self.alloc.alloc(u32, n) catch @panic("oom"), .count = 0, .rekeyed = g_rekeyed };
             @memset(ix.slots, 0);
             var i: u32 = 0;
             while (i < v.len) : (i += 1) {
                 const pr = v.ptr[i];
+                if (pr.tag == .vec) pr.p.v.keyed = true;
                 if (pr.tag == .vec and pr.p.v.len >= 1) mapIndexInsert(ix, pr.p.v.ptr[0], i) else ix.count += 1;
             }
             v.idx = ix;
@@ -5431,6 +5435,7 @@ pub const VM = struct {
             return true;
         }
         const pair = self.newVec(2);
+        pair.keyed = true;
         self.vecPushB(pair, k, true);
         self.vecPushB(pair, nv, true);
         self.vecPushB(v, Value.vec(pair), true);
@@ -7259,7 +7264,6 @@ pub const VM = struct {
                     // stored without one, the pair was freed by the
                     // container's own release and underflowed the count.
                     self.vecPushB(v, Value.vec(pair), true);
-                    self.hindexAdd(v, kv.p.s, v.len - 1);
                 }
                 pc += 1;
                 continue :dispatch code[pc].op;

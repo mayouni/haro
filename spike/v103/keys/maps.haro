@@ -1,0 +1,25 @@
+# HARO-KEYINDEX-01 in a .haro file: a list of pairs that grows after it was read by key, and a map whose keys .ring code writes over
+load "rename.ring"
+
+func Main
+	vP = []
+	for i = 1 to 12
+		vP + ["k" + String(i), i]
+	end
+	print vP["k3"]
+	vP + ["new", 99]
+	print vP["new"]
+	Add(vP, ["two", 98])
+	print vP["two"]
+	mAges = [:]
+	for i = 1 to 12
+		mAges["a" + String(i)] = i
+	end
+	print mAges["a7"] else 0
+	RenameKey(mAges, 7, "seven")
+	print mAges["seven"] else 0
+	print mAges["a7"] else 0
+	mAges["a13"] = 13
+	RenameKey(mAges, 13, "last")
+	print mAges["last"] else 0
+end

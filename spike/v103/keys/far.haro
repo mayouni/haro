@@ -1,0 +1,12 @@
+fFar = 1e300f
+try
+	print Left("abc", fFar)
+catch e
+	print Len(e.Message()) > 300
+end
+try
+	vL = [1, 2]
+	print vL[fFar]
+catch e
+	print Len(e.Message()) > 300
+end
