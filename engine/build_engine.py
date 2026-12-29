@@ -57,7 +57,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DST = os.path.join(ROOT, 'runtime', 'engine')
 BACKEND = os.path.join(HERE, 'ring_api_haro.zig')
-KEEP = ('.zig-cache', 'zig-out', 'BUILT.txt', 'REF.txt', 'rust-target')
+KEEP = ('.zig-cache', 'zig-out', 'BUILT.txt', 'REF.txt', 'SUMS.txt', 'rust-target')
 BATCH = 12
 FLOOR_GB = 11.0
 GNULLVM = 'x86_64-pc-windows-gnullvm'
@@ -234,6 +234,27 @@ def write_built(results, order):
                 fh.write(f'{g}\t{rec[g]}\n')
 
 
+def write_sums(built):
+    """SUMS.txt beside REF.txt: each library's sha256, its bytes and the commit it was built from. REF.txt names the commit of the sources alone,
+    and a build of some names leaves the other libraries as an earlier commit made them. `?` stands for a commit nobody wrote down."""
+    p = os.path.join(DST, 'SUMS.txt')
+    ref = open(os.path.join(DST, 'REF.txt')).read().split()[-1]
+    had = {}
+    if os.path.exists(p):
+        for line in open(p, encoding='utf-8'):
+            if not line.startswith('#'):
+                name, sha, _, commit = line.split()
+                had[name] = (sha, commit)
+    bindir = os.path.join(DST, 'zig-out', 'bin')
+    with open(p, 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('# library\tsha256\tbytes\tthe stzlib commit it was built from\n')
+        for f in sorted(n for n in os.listdir(bindir) if n.endswith('.dll')):
+            b = open(os.path.join(bindir, f), 'rb').read()
+            sha = hashlib.sha256(b).hexdigest()
+            commit = ref if f[:-4] in built else had[f][1] if had.get(f, ('',))[0] == sha else '?'
+            fh.write(f'{f}\t{sha}\t{len(b)}\t{commit}\n')
+
+
 def rust_groups():
     """the copy's engine/rust/GROUPS.tsv: group -> (crate folder, target)"""
     p = os.path.join(DST, 'rust', 'GROUPS.tsv')
@@ -366,6 +387,7 @@ def build(domains, rust=(), back=()):
     rres = rust_build(list(rust), before) if rust else {}
     results.update(rres)
     write_built(results, list(domains) + list(rust))
+    write_sums([g for g, v in results.items() if v.startswith('built')])
     nr = sum(1 for v in rres.values() if v.startswith('built rust'))
     print(f'ENGINE {nb} of {len(domains)} domains built by Zig, {nr} of {len(rust)} groups by Rust, in {time.time() - t_all:.0f} s; '
           + os.path.join(DST, 'BUILT.txt'))
