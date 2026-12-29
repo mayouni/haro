@@ -5,11 +5,13 @@
   python -I spike/rust/u1/reading.py               the Rust program on both builds against those answers (about a minute)
         --only tree,fmt,dump,lift    these questions alone
         --plant                      one text of each question is given to Rust with a word more: each question must fail
+        --slow                       and the one text the grammar takes minutes over, in both programs (SLOW)
         --with <name>                a build with plants, and the protection of the parser it switches off (plants.py asks this)
 
 What the four questions are: fixtures.json, `asked`. A file whose answers differ is asked again of both programs, and the first line that
 differs is shown; the two answers stay in runtime/rust/u1/diff.
 """
+import glob
 import hashlib
 import json
 import os
@@ -32,9 +34,30 @@ RUST = [('the build', os.environ.get('HARO_RUST', os.path.join(OUT, 'release', '
 FIX = json.load(open(os.path.join(HERE, 'fixtures.json'), encoding='utf-8'))
 QUESTIONS = ['tree', 'fmt', 'dump', 'lift']
 LANES = 4
+SLOW = 40000  # bytes: a .haro text of the fixtures over this is one chain, and the grammar's parser (dump) takes minutes over it
 ENV = dict(os.environ, HARO_NOIMAGE='1', HARO_HOME=os.path.join(ROOT, 'spike'))
 for k in ('HARO_PARSER', 'HARO_P1_PLANT', 'HARO_LIFT_TRACE', 'HARO_PLANT'):
     ENV.pop(k, None)
+
+
+def cap(mb):
+    """No program this one starts may commit more than `mb` megabytes: a reading that never ends is a failure of its own, never the machine's."""
+    import ctypes
+    from ctypes import wintypes as w
+
+    class Limits(ctypes.Structure):  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION
+        _fields_ = [('process_time', ctypes.c_int64), ('job_time', ctypes.c_int64), ('flags', w.DWORD), ('min_set', ctypes.c_size_t),
+                    ('max_set', ctypes.c_size_t), ('processes', w.DWORD), ('affinity', ctypes.c_size_t), ('priority', w.DWORD),
+                    ('scheduling', w.DWORD), ('io', ctypes.c_uint64 * 6), ('process_memory', ctypes.c_size_t), ('job_memory', ctypes.c_size_t),
+                    ('peak_process', ctypes.c_size_t), ('peak_job', ctypes.c_size_t)]
+    k = ctypes.WinDLL('kernel32', use_last_error=True)
+    k.CreateJobObjectW.restype = k.GetCurrentProcess.restype = w.HANDLE
+    k.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]
+    k.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
+    job = k.CreateJobObjectW(None, None)
+    lim = Limits(flags=0x100, process_memory=mb << 20)  # JOB_OBJECT_LIMIT_PROCESS_MEMORY
+    if not (k.SetInformationJobObject(job, 9, ctypes.byref(lim), ctypes.sizeof(lim)) and k.AssignProcessToJobObject(job, k.GetCurrentProcess())):
+        sys.exit('no cap of memory could be set (error %d); nothing ran' % ctypes.get_last_error())
 
 
 def sha(b):
@@ -194,7 +217,7 @@ def zig_tree(part):
 def zig_fmt(part):
     d = os.path.join(WORK, 'zig', 'fmt-' + part[0])
     shutil.rmtree(d, ignore_errors=True)
-    os.makedirs(d)
+    os.makedirs(d, exist_ok=True)
     for n in part:
         shutil.copyfile(os.path.join(CORPUS, n), os.path.join(d, n))
     r = zig(['fmt', '--write'] + part, cwd=d)
@@ -226,47 +249,92 @@ def zig_lift(part):
     root = 'root-' + part[0]
     d = os.path.join(WORK, 'zig', 'lift-' + part[0])
     shutil.rmtree(d, ignore_errors=True)
-    os.makedirs(d)
+    os.makedirs(d, exist_ok=True)
     for n in part:
         # alone: what a file loads is not here
         shutil.copyfile(os.path.join(CORPUS, n), os.path.join(d, n))
     open(os.path.join(d, root), 'w', newline='\n').write(''.join('load "%s"\n' % n for n in part))
     r = zig(['census', root], cwd=d, HARO_LIFT_TRACE='1')
     m = re.search(rb'(?m)^lift: (\d+ `not` site\(s\) in \d+ file\(s\), \d+ `catch e` bound, \d+ `within`/`using` block\(s\))', r.stdout)
-    if not m:
-        sys.exit('the census of %s gave no count of the lift: %r' % (part[0], r.stderr[-300:]))
     shutil.rmtree(d)
+    if not m:
+        # the census compiles what it counts, and the compiler can die on a file: the files round it are asked without it
+        if len(part) == 1:
+            return {part[0]: [1, 'died %d' % r.returncode, 0, '']}
+        k = len(part) // 2
+        return {**zig_lift(part[:k]), **zig_lift(part[k:])}
     lines = sorted(re.findall(rb'(?m)^lift: .*[\\/]([a-z]+\d+\.ring:\d+: .*?)\r?$', r.stderr))
     return {part[0]: [len(part), m.group(1).decode(), len(lines), sha(b'\n'.join(lines))]}
 
 
-def zig_answers(c, fresh):
+def kept(texts, new):
+    """what the same Zig program answered before on the same texts, whatever their names then"""
+    for f in sorted(glob.glob(new.rsplit('-', 1)[0] + '-*.json'), key=os.path.getmtime, reverse=True):
+        old = json.load(open(f))
+        if 'texts' not in old:
+            continue
+        was, names, out = old['texts'], asked('lift', list(old['texts'])), {}
+        now = asked('lift', list(texts))
+        for q in ('tree', 'fmt', 'dump'):
+            key = (lambda n, h: (n, h)) if q == 'dump' else (lambda n, h: (n[-5:], h))  # the export holds the file's name
+            by = {key(n, was[n]): a for n, a in old[q].items()}
+            out[q] = {n: by[key(n, h)] for n, h in texts.items() if key(n, h) in by and n in set_of(q, texts)}
+        # a batch of the lift is counted as one: it is kept when it is the same texts under the same names
+        out['lift'] = {n: a for n, a in old['lift'].items() if n in now and
+                       [(x, texts.get(x)) for x in now[now.index(n):][:a[0]]] == [(x, was[x]) for x in names[names.index(n):][:a[0]]]}
+        return out
+    return {}
+
+
+def set_of(q, texts, memo={}):
+    return memo.setdefault((q, id(texts)), set(asked(q, list(texts))))
+
+
+def zig_answers(c, fresh, only):
     f = os.path.join(WORK, 'zig-%s-%s.json' % (sha(open(ZIG, 'rb').read())[:12], c['id']))
     got = json.load(open(f)) if os.path.exists(f) else {}
     if not fresh:
-        if set(got) != set(QUESTIONS):
+        if set(only) - set(got):
             sys.exit('no answers of the Zig program for this corpus: run with --zig first')
         return got
     os.makedirs(os.path.join(WORK, 'zig'), exist_ok=True)
     names = [r[0] for r in c['files']]
+    texts = {r[0]: r[2] for r in c['files']}
+    if not got:
+        got = kept(texts, f)
+    got['texts'] = texts
     for q, work, size in (('tree', zig_tree, 150), ('lift', zig_lift, 400), ('fmt', zig_fmt, 200), ('dump', zig_dump, 60)):
-        if q in got:
-            continue
         t = time.time()
-        got[q] = lanes(work, cut(asked(q, names), size))
+        ask = asked(q, names)
+        had = got.setdefault(q, {})
+        done = {x for n, a in had.items() for x in ask[ask.index(n):][:a[0]]} if q == 'lift' else set(had)
+        left = cut([n for n in ask if n not in done], size)
+        had.update(lanes(work, left))
+        # a machine with no memory left is no answer: those are asked again
+        starved = [n for n, a in got[q].items() if 'OutOfMemory' in a]
+        if starved:
+            got[q].update(work(starved))
         json.dump(got, open(f, 'w'), indent=0)
-        dead = [n for n, a in got[q].items() if isinstance(a, str) and a.startswith('died')]
-        print('zig %s: %d answers in %.0f s%s' % (q, len(got[q]), time.time() - t, '; the program died on %d: %s' % (len(dead), dead[:5]) if dead else ''), flush=True)
+        dead = died(got[q])
+        print('zig %s: %d answers, %d of them asked now, in %.0f s%s%s' % (q, len(got[q]), sum(map(len, left)), time.time() - t, '; %d asked again, for want of memory' % len(starved) if starved else '',
+              '; the program died on %d: %s' % (len(dead), dead[:5]) if dead else ''), flush=True)
     return got
+
+
+def died(answers):
+    return [n for n, a in answers.items() if (a if isinstance(a, str) else a[1]).startswith('died')]
 
 
 # ---- the comparison
 
 def rust(exe, args, cwd=CORPUS):
-    return subprocess.run([exe] + args, capture_output=True, cwd=cwd, env=ENV, stdin=subprocess.DEVNULL, timeout=900)
+    try:
+        return subprocess.run([exe] + args, capture_output=True, cwd=cwd, env=ENV, stdin=subprocess.DEVNULL, timeout=60 if 'HARO_PLANT' in ENV else 1800)
+    except subprocess.TimeoutExpired as e:
+        return subprocess.CompletedProcess(e.cmd, 1, e.stdout or b'', b'it did not end')
 
 
-def rust_answers(exe, q, names, tag):
+def rust_answers(exe, q, parts, tag):
     d = os.path.join(WORK, 'lists')
     os.makedirs(d, exist_ok=True)
 
@@ -276,17 +344,17 @@ def rust_answers(exe, q, names, tag):
         r = rust(exe, [q, '--list', lst])
         if q == 'lift':
             m = re.search(rb'(?m)^count (.*)$', r.stdout)
-            lines = sorted(re.findall(rb'(?m)^lift: (.*)$', r.stdout))
+            lines = sorted(re.findall(rb'(?m)^lift: ([a-z]+\d+\.ring:\d+: .*?)\r?$', r.stdout))
             return {part[0]: [len(part), m.group(1).decode() if m else 'nothing', len(lines), sha(b'\n'.join(lines))]}
         out = dict(ln.split('\t', 1) for ln in r.stdout.decode('utf-8', 'replace').split('\n') if '\t' in ln)
         if len(out) < len(part) and r.returncode:
             next_ = next(n for n in part if n not in out)
             out[next_] = 'died %d: %s' % (r.returncode, r.stderr.decode('utf-8', 'replace').strip()[-300:])
             rest = part[part.index(next_) + 1:]
-            if rest:
+            if rest and 'HARO_PLANT' not in ENV:  # with a protection off, one text that kills the program is the answer
                 out.update(work(rest))
         return out
-    return lanes(work, cut(names, 400 if q == 'lift' else 120))
+    return lanes(work, parts)
 
 
 def show(q, n, exe, where):
@@ -321,14 +389,15 @@ def main():
     c = corpus()
     if '--gather' in args:
         return 0
-    want = zig_answers(c, '--zig' in args)
+    only = args[args.index('--only') + 1].split(',') if '--only' in args else QUESTIONS
+    want = zig_answers(c, '--zig' in args, only)
     if '--zig' in args:
         return 0
-    only = args[args.index('--only') + 1].split(',') if '--only' in args else QUESTIONS
+    cap(1500)
     names = [r[0] for r in c['files']]
     where = {r[0]: r[1] for r in c['files']}
     plant = '--plant' in args
-    exes = RUST
+    exes = [r for r in RUST if r[1]]
     if '--with' in args:
         ENV['HARO_PLANT'] = args[args.index('--with') + 1]
         exes = [('the build with plants', os.path.join(OUT, 'release', 'examples', 'u1p.exe'))]
@@ -337,6 +406,11 @@ def main():
         for q in only:
             t = time.time()
             ask = asked(q, names)
+            dead = set(died(want[q]))
+            slow = [n for n in ask if q == 'dump' and n.startswith('case') and os.path.getsize(os.path.join(CORPUS, n)) > SLOW and n not in dead]
+            if slow and '--slow' not in args:
+                print('%-20s %s left out: the grammar takes minutes over it in both programs (--slow asks it)' % (tag, ', '.join(slow)))
+                dead |= set(slow)
             if plant:
                 # the text of one file, given to Rust with a word more, and put back after
                 victim = next(n for n in ask if n.startswith('ring' if q in ('lift', 'dump') else 'haro') and os.path.getsize(os.path.join(CORPUS, n)) > 800)
@@ -344,12 +418,15 @@ def main():
                 kept = open(p, 'rb').read()
                 open(p, 'wb').write((b'if not a = 1 b = 2 ok\n' if q == 'lift' else b'aWord  = 1\n') + kept)
             try:
-                got = rust_answers(exe, q, ask, tag.replace(' ', '-'))
+                # a batch of the lift is the one the Zig program counted; a text it died on has no answer to compare
+                parts = [ask[ask.index(n):][:a[0]] for n, a in want[q].items() if n not in dead] if q == 'lift' else cut([n for n in ask if n not in dead], 120)
+                got = rust_answers(exe, q, parts, tag.replace(' ', '-'))
             finally:
                 if plant:
                     open(p, 'wb').write(kept)
-            off = [n for n, a in want[q].items() if got.get(n) != a]
-            print('%-20s %-5s %5d of %5d the same (%.0f s)' % (tag, q, len(want[q]) - len(off), len(want[q]), time.time() - t), flush=True)
+            off = [n for n, a in want[q].items() if n not in dead and got.get(n) != a]
+            print('%-20s %-5s %5d of %5d the same (%.0f s)%s' % (tag, q, len(want[q]) - len(dead) - len(off), len(want[q]) - len(dead), time.time() - t,
+                  '; not compared, the Zig program dies on them: %s' % ', '.join(died(want[q])) if died(want[q]) else ''), flush=True)
             bad += len(off)
             if '--with' in args:
                 continue

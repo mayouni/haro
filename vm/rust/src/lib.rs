@@ -1,11 +1,25 @@
 //! Haro's VM and compiler in Rust: the second, whole program of doc/RUST.md, grown border by border beside the Zig one of vm/src.
 //!
-//! What is here so far: U0 -- the numbers, the table of instructions, and the loop measured against Zig's.
+//! What is here so far: U0 -- the numbers, the table of instructions, and the loop measured against Zig's; U1 -- reading a file, by Haro's own
+//! parser or by the grammar of `.ring` files, and laying it out.
 
 pub mod decimal;
+pub mod dump;
+pub mod fmt;
+pub mod grammar;
+pub mod kind;
+pub mod layout;
+pub mod lift;
 pub mod machine;
 pub mod memory;
 pub mod number;
 pub mod numlit;
 pub mod op;
+pub mod parse;
+pub mod plan;
+pub mod plant;
+pub mod sha256;
+pub mod sugar;
+pub mod tree;
+pub mod twin;
 pub mod value;

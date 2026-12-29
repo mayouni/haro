@@ -15,6 +15,10 @@ build = "build.rs"
 name = "haro"
 path = "src/lib.rs"
 
+# The courts' plants: HARO_PLANT names one protection to switch off (src/plant.rs). No program is built with them.
+[features]
+plants = []
+
 # The program every desk will run: the counterpart of Zig's ReleaseFast.
 [profile.release]
 opt-level = 3
@@ -32,3 +36,9 @@ debug-assertions = false
 inherits = "release"
 overflow-checks = true
 debug-assertions = true
+
+# the same questions, asked of the build with plants (spike/rust/u1/plants.py)
+[[example]]
+name = "u1p"
+path = "examples/u1.rs"
+required-features = ["plants"]

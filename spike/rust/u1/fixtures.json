@@ -27,8 +27,17 @@
     "deep": "nesting stops at 1,000 levels",
     "keyword": "a keyword is no value",
     "nameless": "a definition named by a text is read",
-    "rangeword": "a range's word stays its own",
     "brace": "a brace closes only a block a brace opened",
-    "ofrow": "a check that `of` asks for stands on the row of what it checks"
+    "fmtraw": "a line that begins inside a text or a comment is left as it is",
+    "fmtabsorb": "what is written after a definition runs in its last function, and is printed there",
+    "fmtreread": "a line is read to its end where the grammar cuts it",
+    "fmtreturn": "a `return` that ends its line is bare",
+    "fmtunary": "a sign of one operand that begins a statement binds tightest",
+    "fmtnot": "`not` takes the whole comparison it leads",
+    "fmtparens": "an operand stands in parentheses where the text would read as another program"
+  },
+  "seen_in_u2": {
+    "rangeword": "a range's word stays its own: the compiler reads it, and the printed tree shows the file's text",
+    "ofrow": "a check that `of` asks for stands on the row of what it checks: the compiler reads the row, and the printed tree shows bytes"
   }
 }
