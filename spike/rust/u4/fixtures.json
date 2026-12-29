@@ -1,0 +1,25 @@
+{
+ "what": "U4 of doc/RUST.md: haro's commands, its kept libraries and programs, and the programs that load a declaration. Haro v0.103 (Zig, runtime/v103k/inst-fast) answers first; the Rust program must write the same bytes on the standard output and on the standard error, end with the same number and leave the same files, on the build and on the checked build.",
+ "kinds": {
+  "kept": "sequences.py: a library kept and a program compiled on it, a program kept and run again, and what happens when a file changes, goes, or a kept file is damaged",
+  "command": "sequences.py: each command, on a file, on none, and on what it cannot read",
+  "judged": "every program of the rungs that loads a declaration, and every sentence whose court loads one: forged by the program itself, then run with its court there",
+  "again": "every program of U3 run twice, the second time from what the first one kept",
+  "onto": "every program of U3 whose first statement is a load: its library kept, and the program compiled on it",
+  "graph": "haro graph on every program of U3 and on a tenth of U1's corpus",
+  "call": "haro call on three functions of every program file of the rungs, the port and the site",
+  "library": "Softanza's library kept once, and the two programs of U3's tests on it, each run twice"
+ },
+ "at_least": {
+  "kept": 110,
+  "command": 33,
+  "judged": 105,
+  "again": 1130,
+  "onto": 96,
+  "graph": 2220,
+  "call": 420,
+  "library": 1
+ },
+ "differs": {},
+ "not_compared": "the size of a kept file, the name of the folder a court is forged into and the program's own path, which are each program's own; the commit a build says it was made from"
+}
