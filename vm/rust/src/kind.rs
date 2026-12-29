@@ -22,6 +22,8 @@ macro_rules! kinds {
 }
 
 kinds! {
+    // of no node: the kind of a child that is not there
+    Nothing = "",
     Error = "ERROR",
     // named nodes
     SourceFile = "source_file", ScannerCommand = "scanner_command", PackageDefinition = "package_definition",

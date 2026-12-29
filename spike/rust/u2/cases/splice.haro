@@ -1,0 +1,4 @@
+nBefore = 1
+load "splice_part.haro"
+nAfter = nBefore + Twice(nMiddle)
+print nAfter

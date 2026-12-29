@@ -87,15 +87,15 @@ Each unit starts with its comparison, committed before its code, and ends when e
 | U3 | the machine, and what it opens: libraries, commands, the web | every court's program answers the same |
 | U4 | the command line, kept images and libraries, the page's program | the forge, whole, on both builds, with its planted faults still caught |
 | U5 | the checker | its words and its facts on every file of the corpus |
-| U6 | the other targets: Linux, macOS, the browser | each target's own court |
+| U6 | the other targets: Linux on x86-64 and on 64-bit ARM (`aarch64-unknown-linux-musl`, static, for the Maqeen box: MAQEEN-FIRSTBOX-HARO-01), macOS, the browser | each target's own court; on Linux without glibc, `Sin` and its family answer from the C library the program holds |
 | U7 | a sweep of stzlib's guards, then the switch | the Principal's word, after the other three repositories have moved |
 
 - **The interface with the engine does not change**: `rpp_init`, `rpp_abi_version` 3. Every library loads as it is.
 - **The speed asked of it**: on the programs U0 names, no more than 5% slower than the Zig build, the best of repeated runs.
 - **A limit of steps** (RADAR-STEPLIMIT-01), chosen by whoever runs a program an agent wrote, is measured in U0 with the loop and written in the
   Rust machine alone. It is off unless asked for.
-- **The targets to add** are downloads of rustup, recorded as the download rule asks: `x86_64-unknown-linux-gnu`, `aarch64-apple-darwin`,
-  `wasm32-wasip1`. `zig cc` stays as the C compiler and the linker: a tool, not Zig code.
+- **The targets to add** are downloads of rustup, recorded as the download rule asks: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-musl`,
+  `aarch64-apple-darwin`, `wasm32-wasip1`. `zig cc` stays as the C compiler and the linker: a tool, not Zig code.
 - **The Zig is deleted last**, after the Rust program has served every desk.
 
 ## 6. The date
@@ -107,14 +107,16 @@ other three repositories.
 |---|---|---:|
 | measured, U0 | the numbers, the table, the loop | 21 minutes |
 | measured, U1 | reading and layout: 6,730 lines of Zig, its comparison and its planted faults included | 98 minutes |
-| to do, U2 to U5 | the compiler, the machine, the command line, the checker: 42,200 lines | 10 hours at U1's rate, 21 at half of it |
+| measured, U2 | the compiler: 16,160 lines of Zig, its comparison and its planted faults included | 2 hours and 20 minutes |
+| to do, U3 to U5 | the machine, the command line, the checker: 26,000 lines | 6 hours at U1's rate, 13 at half of it |
 | to do, U6 and U7 | the other targets, the sweep of stzlib's guards | not measured |
 
 - **Half of U1's rate is counted on, not U1's rate.** A tree is compared file by file in seconds; a compiler and a machine hold far more that
   hangs together, and the whole forge takes 23 minutes a run.
-- **Twenty-one hours of work are three days; the date gives twelve**, since the desk works when it is called, and U6 waits for the engine's forty
+- **Twenty-one hours of work were three days, and the date gave twelve**, since the desk works when it is called, and U6 waits for the engine's forty
   modules in Rust for the browser.
-- **The date is looked at again after U2**, the first unit of the hard kind, and said again if U2's rate changes it.
+- **Looked at again after U2, 2026-12-29: the date stays.** The compiler, the first unit of the hard kind, went at 1.7 times U1's rate, so the counted
+  half is safe. The machine is the next hard one, and what it gives a program is asked by the courts, which are slower to run than a listing.
 
 ## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
@@ -204,3 +206,41 @@ program must give the same bytes:
 
 **What is not carried into Rust**, because it compared the old reading of `.haro` files with the new one and its work is done: `HARO_PARSER`, `haro
 twin`'s comparison and its `--old`, and the half of the lift that read `.haro` files through the grammar. `haro twin --own` stays, for the comparison.
+
+## 10. U2, done 2026-12-29: the compiler
+
+Twenty-one files of `vm/rust/src`, 8,060 lines, take the place of 16,160 lines of Zig (`compile.zig`, `builtins.zig`, `sig.zig`): sixteen of
+`compile/`, and the built-ins' names, a function's signature, the words of a refusal, the texts a program keeps and the table names are found in
+(`builtin.rs`, `sig.rs`, `say.rs`, `keep.rs`, `hash.rs`). They hold no `unsafe` line. The comparison was committed first (46a7b63) and is
+`spike/rust/u2/`.
+
+**Two questions are asked of each program of U1's corpus, and of 27 whole programs with all they load, Softanza's library from its two roots among
+them** (787 files, 1.6 million instructions). Haro v0.103 answered first, and the Rust program must give the same bytes:
+
+| what was asked | programs | the same, on the build and on the checked one |
+|---|---:|---:|
+| `haro dis`: every function's entry, frame, mask, answer and locals, and every instruction of the finished program | 10,826 | 10,826 |
+| `haro prefix`: what a kept library holds -- the instructions with their lines and files, the names, the constants, the functions, the classes | 10,828 | 10,828 |
+
+- **Left out, by name**: 151 declarations and the programs of `spike/` that load one, because the forge reads a declaration, and that is U4's; the
+  two `.ring` files of HF-213, over which the Zig program dies, in the first question.
+- **Written and not yet compared**: what compiles an `Eval`'s text (`eval.rs`, 320 lines). It is asked for only while a program runs, so U3 asks it.
+- **Every protection is asked for.** The program is built again with 22 plants, each of which switches one protection off, and each makes the
+  comparison fail; with none switched off it is the same (`plants.py`, 75 seconds).
+- **Changed in the comparison after it was committed**: a load's path that climbs with `..` is asked as `?`, since Windows found files of this machine
+  behind it, and the Zig program answered those 6,137 programs again; declarations are left out, their number printed; three programs are added
+  (`cases/`), two of them because no file of the estate asks for `misread`, one a file they load; `ofrow` moves to U4, since only a program that loads a
+  declaration holds such a check; and each run of the comparison writes a list file of its own, because two runs at once shared one and made a
+  protection look asked for when it was not.
+- **The time**, a whole process that reads, compiles and writes the kept form, the least of five runs, two for the library, each program in turn, another desk's program
+  running beside them:
+
+| | haro v0.103 (Zig) | Rust | |
+|---|---:|---:|---:|
+| the 25 programs of `spike/` that load others | 1.45 s | 0.68 s | 0.47 |
+| Softanza's library, from `stzBase` | 47.1 s | 4.3 s | 0.09 |
+| Softanza's library, from `stzLib` | 51.3 s | 4.6 s | 0.09 |
+
+- **Where the library's time went** (HF-214): since names are spelled one way, each call written in a `.haro` file goes through every function of the
+  program, 51,495 of them, and each member through every method. Compiled the same way, the Rust program took 55 to 79 seconds, and it was measured
+  function by function; with a table for the names it takes 4. The instructions are the same bytes before and after.

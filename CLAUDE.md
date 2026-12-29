@@ -588,7 +588,8 @@ decisions, D1 to D95; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
 and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
-with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop) and U1 (reading, `haro fmt`, `haro dump`) are done**, U2 is the compiler.
+with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`) and U2 (the compiler) are done**, U3 is
+the machine. U2's comparison is `python -I spike/rust/u2/compiled.py` (two minutes; `--kind case,haro` in ten seconds), its plants `spike/rust/u2/plants.py`.
 Build with `runtime/rust/cargo.sh build --example u1 --release` (and `--profile checked`); compare with `python -I spike/rust/u1/reading.py`,
 under a minute; `spike/rust/u1/plants.py` after a change to a protection. No new form, built-in or refusal during the move; a wrong
 answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the same day.

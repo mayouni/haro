@@ -50,8 +50,11 @@ def corpus():
 
 def gather(c):
     """the corpus twice: with a `?` where each load's path begins, so that no file of this machine answers it, and with every load blanked;
-    every other byte where it was. And the library at the corpus's commit, without its tests"""
-    absent = lambda m: m.group(1) + m.group(2)[:m.start(3) - m.start(2) + 1] + b'?' + m.group(3)[2:]
+    every other byte where it was. A path that climbs a folder is `?` whole: Windows reads `?/../x` as `x`. And the library at the corpus's
+    commit, without its tests"""
+    def absent(m):
+        q = m.group(3)
+        return m.group(1) + m.group(2)[:m.start(3) - m.start(2)] + (q[:1] + b'?' * (len(q) - 2) + q[-1:] if b'..' in q else q[:1] + b'?' + q[2:])
     blank = lambda m: m.group(1) + b' ' * len(m.group(2))
     for folder, become in ((ALONE, absent), (BLANK, blank)):
         shutil.rmtree(folder, ignore_errors=True)
@@ -67,18 +70,32 @@ def gather(c):
             t.extractall(c['lib'], filter='data')
 
 
+def declares(t):
+    """a declaration is no program: the forge reads it, and the forge is U4's"""
+    said = next((l for l in map(bytes.strip, t.split(b'\n')) if l and not l.startswith((b'--', b'#'))), b'')
+    return re.match(rb'DEFINE[ \t]', said) is not None
+
+
 def whole(c):
     """name -> the root file of a program asked with all it loads"""
     out = {w: os.path.join(c['lib'], w) for w in FIX['whole']}
     spike = os.path.join(ROOT, 'spike')
-    said = lambda t: next((l for l in map(bytes.strip, t.split(b'\n')) if l and not l.startswith((b'--', b'#'))), b'')
-    declares = lambda t: re.match(rb'DEFINE[ \t]', said(t))
     texts = {n: open(os.path.join(spike, n), 'rb').read() for n in sorted(os.listdir(spike)) if n.endswith('.haro')}
-    for n, t in texts.items():
-        loads = [m.group(3)[1:-1].decode() for m in LOAD.finditer(t)]
-        if loads and not declares(t) and all(l in texts and not declares(texts[l]) for l in loads):
+    loads = {n: [m.group(3)[1:-1].decode() for m in LOAD.finditer(t)] for n, t in texts.items()}
+    for n in texts:
+        # all it loads, and all they load: n_court.haro loads n_lib.haro, which loads the declaration doors.haro
+        met = [n]
+        for m in met:
+            met += [l for l in loads.get(m, ()) if l not in met]
+        if len(met) > 1 and all(m in texts and not declares(texts[m]) for m in met):
             out['spike/' + n] = os.path.join(spike, n)
+    d = os.path.join(HERE, 'cases')
+    out.update(('case/' + n, os.path.join(d, n)) for n in sorted(os.listdir(d)))
     return out
+
+
+def kind_of(c, n):
+    return re.match('[a-z]+', n).group() if n.startswith('case/') or n not in whole_of(c) else 'whole'
 
 
 # ---- the two answers, as bytes
@@ -241,15 +258,18 @@ def zig_answers(c, fresh):
     for q in QUESTIONS:
         t = time.time()
         had = got.setdefault(q, {})
-        # a program of spike/ may have changed since: those with what they load are asked every time
+        # a program of this repository may have changed since: those with what they load are asked every time, Softanza's library once
         left = [r[0] for r in c['files'] if r[0] not in had]
         for part in cut(left, 800):
             had.update(lanes(lambda ns: {n: zig_one(q, path_of(c, q, n)) for n in ns}, cut(part, 20)))
             json.dump(got, open(f, 'w'), indent=0)
-        for n in whole_of(c):  # one at a time: Softanza's library takes 2 GB
+        again = [n for n in whole_of(c) if n not in had or n not in FIX['whole']]
+        for n in again:  # one at a time: Softanza's library takes 2 GB
             had[n] = zig_one(q, path_of(c, q, n))
+        for n in set(had) - set(r[0] for r in c['files']) - set(whole_of(c)):
+            del had[n]
         json.dump(got, open(f, 'w'), indent=0)
-        left += list(whole_of(c))
+        left += again
         dead = [n for n, a in had.items() if a.startswith('died')]
         print('zig %s: %d answers, %d of them asked now, in %.0f s; %d are a program%s' % (q, len(had), len(left), time.time() - t,
               sum(len(a) == 64 for a in had.values()), '; the program died on %d: %s' % (len(dead), dead[:8]) if dead else ''), flush=True)
@@ -271,9 +291,10 @@ def rust_answers(c, exe, q, names, tag):
     os.makedirs(d, exist_ok=True)
 
     def work(part):
-        lst = os.path.join(d, '%s-%s-%s.list' % (tag, q, re.sub(r'\W', '-', part[0])))
+        lst = os.path.join(d, '%s-%s-%s-%d.list' % (tag, q, re.sub(r'\W', '-', part[0]), os.getpid()))  # several of these run at once
         open(lst, 'w', newline='\n', encoding='utf-8').write(''.join('%s\t%s\n' % (n, path_of(c, q, n)) for n in part))
         r = rust(exe, [q, '--list', lst], ALONE if q == 'dis' else BLANK)
+        os.remove(lst)
         out, at = {}, 0
         while at < len(r.stdout):
             e = r.stdout.find(b'\n', at)
@@ -375,9 +396,10 @@ def main():
     for tag, exe in exes:
         for q in only:
             t = time.time()
-            ask = [n for n in want[q] if (('whole' in kinds) if n in whole_of(c) else re.match('[a-z]+', n).group() in kinds)]
+            ask = [n for n in want[q] if kind_of(c, n) in kinds]
             dead = {n for n in ask if want[q][n].startswith('died')}
-            ask = [n for n in ask if n not in dead]
+            forged = {n for n in ask if n.endswith('.haro') and n not in whole_of(c) and declares(open(path_of(c, q, n), 'rb').read())}
+            ask = [n for n in ask if n not in dead | forged]
             victim, kept = None, None
             if '--plant' in args:
                 victim = path_of(c, q, next(n for n in ask if n.startswith('haro') and len(want[q][n]) == 64))
@@ -389,7 +411,8 @@ def main():
                 if victim:
                     open(victim, 'wb').write(kept)
             off = [n for n in ask if got.get(n) != want[q][n]]
-            print('%-22s %-6s %5d of %5d the same (%.0f s)%s' % (tag, q, len(ask) - len(off), len(ask), time.time() - t,
+            print('%-22s %-6s %5d of %5d the same (%.0f s)%s%s' % (tag, q, len(ask) - len(off), len(ask), time.time() - t,
+                  "; %d declarations are the forge's" % len(forged) if forged else '',
                   '; not compared, the Zig program dies on them: %s' % ', '.join(sorted(dead)) if dead else ''), flush=True)
             bad += len(off)
             if opt('--with'):

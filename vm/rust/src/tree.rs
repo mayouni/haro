@@ -71,8 +71,11 @@ pub struct Data {
     pub stands: Option<(u32, u32)>,
 }
 
+/// what a node that is not there says of itself
+static NOTHING: Data = Data::new(K::Nothing, false, 0, 0, Point { row: 0, col: 0 }, Point { row: 0, col: 0 });
+
 impl Data {
-    pub fn new(kind: K, named: bool, start: u32, end: u32, sp: Point, ep: Point) -> Data {
+    pub const fn new(kind: K, named: bool, start: u32, end: u32, sp: Point, ep: Point) -> Data {
         Data {
             kind,
             named,
@@ -169,7 +172,7 @@ impl PartialEq for Node<'_> {
 
 impl<'t> Node<'t> {
     pub fn data(self) -> &'t Data {
-        &self.tree.nodes[self.id as usize]
+        self.tree.nodes.get(self.id as usize).unwrap_or(&NOTHING)
     }
 
     fn to(self, id: u32) -> Node<'t> {
@@ -192,6 +195,10 @@ impl<'t> Node<'t> {
     /// what could not be read, or what the parser put in for it
     pub fn is_error(self) -> bool {
         self.data().error || self.data().missing
+    }
+
+    pub fn missing(self) -> bool {
+        self.data().missing
     }
 
     pub fn has_error(self) -> bool {
@@ -253,6 +260,11 @@ impl<'t> Node<'t> {
     pub fn named_kid(self, i: u32) -> Option<Node<'t>> {
         let (from, n) = self.data().named_kids;
         (i < n).then(|| self.to(self.tree.kids[(from + i) as usize]))
+    }
+
+    /// the named child at `i`; one that is not there is a node of nothing, whose kind is no kind and whose text is empty
+    pub fn nth(self, i: u32) -> Node<'t> {
+        self.named_kid(i).unwrap_or(Node { tree: self.tree, id: NONE })
     }
 
     pub fn named_kids(self) -> impl DoubleEndedIterator<Item = Node<'t>> + ExactSizeIterator {

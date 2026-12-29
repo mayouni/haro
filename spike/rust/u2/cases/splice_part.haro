@@ -1,0 +1,6 @@
+nMiddle = 20
+print "the part runs where it is loaded"
+
+func Twice(pnValue)
+	return pnValue * 2
+end

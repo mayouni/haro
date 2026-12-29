@@ -6,13 +6,13 @@
   },
   "texts": {
     "corpus": "U1's corpus, each file alone. For `dis` a `?` stands where each load's path begins, so no file of this machine answers it and what is asked is how a load that finds nothing is compiled; for `state`, which keeps no program with a missing load, the loads are blanked. Every other byte stands where it stood",
-    "whole": "programs with everything they load, in their places: Softanza's library from its two roots, at the corpus's commit, and every program of spike/ that loads another file and no declaration"
+    "whole": "programs with everything they load, in their places: Softanza's library from its two roots, at the corpus's commit, and every program of spike/ that loads another file and no declaration",
+    "cases": "spike/rust/u2/cases: programs written for a protection that no file of the corpus asks for, each with what it loads"
   },
   "at_least": {"dis": 10900, "state": 10900, "kept": 8000, "whole": 25},
   "whole": ["libraries/stzlib/base/stzBase.ring", "libraries/stzlib/stzLib.ring"],
   "plants": {
     "rangeword": "a range's word stays its own, and both spellings of a range are one operation",
-    "ofrow": "a check that `of` asks for stands on the row of what it checks",
     "letter": "in a .haro file a name's letter is asked",
     "spelled": "in a .haro file a name is spelled as it was declared",
     "named": "an argument given by its parameter's name goes to that parameter",
@@ -34,5 +34,8 @@
     "trap": "a statement that is refused raises when it is reached, and the statements round it are compiled",
     "mark": "a choice's value is a constant of its own beside the text of the same letters",
     "exact": "a number's constant keeps its type: 2, 2.0 and 2.0f are three"
+  },
+  "asked_later": {
+    "ofrow": "a check that `of` asks for stands on the row of what it checks: only a program that loads a declaration holds one, and the forge that reads a declaration is U4's"
   }
 }
