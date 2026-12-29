@@ -1,0 +1,38 @@
+{
+  "what": "U2 of doc/RUST.md: the compiler. Haro v0.103 (Zig, runtime/v103/inst-fast) answers first, one answer a program; the Rust program must give the same bytes, on the build and on the checked build.",
+  "asked": {
+    "dis": "haro dis: every function's entry, frame, mask, answer and locals, and every instruction of the finished program",
+    "state": "haro prefix: what a compiled program is before it is finished -- its instructions with the line and the file of each, the names, the globals, the constants with their marks, the functions with their parameters, the classes with their attributes, slots and methods, and the counts of statements compiled and refused"
+  },
+  "texts": {
+    "corpus": "U1's corpus, each file alone. For `dis` a `?` stands where each load's path begins, so no file of this machine answers it and what is asked is how a load that finds nothing is compiled; for `state`, which keeps no program with a missing load, the loads are blanked. Every other byte stands where it stood",
+    "whole": "programs with everything they load, in their places: Softanza's library from its two roots, at the corpus's commit, and every program of spike/ that loads another file and no declaration"
+  },
+  "at_least": {"dis": 10900, "state": 10900, "kept": 8000, "whole": 25},
+  "whole": ["libraries/stzlib/base/stzBase.ring", "libraries/stzlib/stzLib.ring"],
+  "plants": {
+    "rangeword": "a range's word stays its own, and both spellings of a range are one operation",
+    "ofrow": "a check that `of` asks for stands on the row of what it checks",
+    "letter": "in a .haro file a name's letter is asked",
+    "spelled": "in a .haro file a name is spelled as it was declared",
+    "named": "an argument given by its parameter's name goes to that parameter",
+    "default": "a call that leaves out an argument is given the default",
+    "boolean": "in a .haro file a condition takes a boolean",
+    "graft": "a class's attributes begin after its parent's, and its parent's first values are given first",
+    "borrow": "a register that borrows a list gives it back when a try ends its block early",
+    "share": "a function with more names than the window has registers shares them between names that never live together",
+    "unset": "a local read where it may have no value is set to nothing first",
+    "lines": "the line an error names is the one the statement before it left",
+    "finally": "a finally runs on every way out of its try",
+    "inplace": "an operation whose answer replaces its operand has an instruction of its own",
+    "mask": "the frame's mask names the registers that hold a counted value",
+    "classes": "what a register holds is joined over the whole program until nothing changes",
+    "reread": "a statement the grammar cut in two is read again as one",
+    "misread": "an assignment the grammar read as a comparison is read again as an assignment",
+    "splice": "a file's top level runs where its load stands",
+    "capture": "a lambda holds the values of the names it reads outside itself",
+    "trap": "a statement that is refused raises when it is reached, and the statements round it are compiled",
+    "mark": "a choice's value is a constant of its own beside the text of the same letters",
+    "exact": "a number's constant keeps its type: 2, 2.0 and 2.0f are three"
+  }
+}
