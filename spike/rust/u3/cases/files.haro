@@ -1,0 +1,67 @@
+# files and folders: what each door answers, and what each refusal says
+func Attempt(ptWhat, pxDo)
+	try
+		xIt = call pxDo()
+		print ptWhat + ": " + String(xIt)
+	catch eIt
+		print ptWhat + " raised " + eIt.Message()
+	end
+end
+Write("one.txt", "first" + Char(10) + "second")
+print Read("one.txt")
+print FExists("one.txt")
+print FExists("none.txt")
+print DirExists("one.txt")
+print DirExists(".")
+Write("one.txt", "")
+print Len(Read("one.txt"))
+Write("bytes.bin", Char(0) + Char(255) + Char(13) + Char(10) + Char(26) + "end")
+print Len(Read("bytes.bin"))
+print Bytes(Read("bytes.bin"))
+Attempt("read none", func() { return Read("none.txt") })
+Attempt("read a folder", func() { return Read(".") })
+Attempt("write nowhere", func() { return Write("nowhere/one.txt", "x") })
+Attempt("remove none", func() { return Remove("none.txt") })
+Attempt("remove", func() { return Remove("one.txt") })
+print FExists("one.txt")
+Attempt("make a folder", func() { return MakeDir("made/deep/er") })
+Attempt("make it again", func() { return MakeDir("made/deep/er") })
+Attempt("make over a file", func() { return MakeDir("bytes.bin/in") })
+Attempt("make nothing", func() { return MakeDir("") })
+print DirExists("made/deep")
+Write("made/b.txt", "b")
+Write("made/a.txt", "a")
+Write("made/Z.txt", "z")
+print Sort(Dir("made"), 1)
+Attempt("list none", func() { return Dir("none") })
+Attempt("list a file", func() { return Dir("bytes.bin") })
+print Rename("made/a.txt", "made/c.txt")
+Attempt("rename none", func() { return Rename("made/none", "made/n") })
+print Sort(Dir("made"), 1)
+print GetPathType("made")
+print GetPathType("made/b.txt")
+print GetPathType("made/none")
+ChDir("made")
+print Read("b.txt")
+print Right(CurrentDir(), 5)
+Attempt("change to none", func() { return ChDir("none") })
+ChDir("..")
+print Read("made/b.txt")
+print FileName()
+print PrevFileName()
+print IsText(ExeFileName(), "exe")
+print Len(ExeFolder()) > 3
+Write("é ü.txt", "a name that is not ASCII")
+print Read("é ü.txt")
+print FExists("é ü.txt")
+print Remove("é ü.txt")
+func IsText(ptIt, ptEnd)
+	return Right(ptIt, Len(ptEnd)) = ptEnd
+end
+func Bytes(ptIt)
+	tAll = ""
+	for iAt = 1 to Len(ptIt)
+		tAll += Hex(Ascii(ptIt[iAt])) + " "
+	end
+	return tAll
+end

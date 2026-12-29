@@ -1,0 +1,14 @@
+# what a person types: a line, a line without its end, then nothing
+print "name?"
+give tName
+print "[" + tName + "]"
+tLine = FGets(stdin, 100)
+print "[" + tLine + "]"
+print FGetC(stdin)
+print "[" + FRead(stdin, 4) + "]"
+print FEOF(stdin)
+give tRest
+print "[" + tRest + "]"
+give tNone
+print "[" + tNone + "]"
+print FEOF(stdin)

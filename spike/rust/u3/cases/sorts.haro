@@ -1,0 +1,40 @@
+# the same in a .haro file, with decimals, floats and texts
+iN = 11
+for iLen in [0, 1, 5, 12, 13, 20, 21, 50, 51, 200, 600]
+	vI = []
+	vD = []
+	vF = []
+	vT = []
+	vRows = []
+	for iAt = 1 to iLen
+		iN = (iN * 1103 + 12345) % 1048576
+		iK = iN % 37
+		Add(vI, iK)
+		Add(vD, Decimal(iK) * 0.25)
+		Add(vF, Float(iK) / 3.0f)
+		Add(vT, "t" + String(iK))
+		Add(vRows, [iK, "r" + String(iAt)])
+	end
+	print Told(Sort(vI))
+	print Told(Sort(vD))
+	print Told(Sort(vF))
+	print Told(Sort(vT))
+	print Told(Firsts(Sort(vRows, 1)))
+	print Told(Sort(vRows, 2))
+end
+print Sort([3, 1.5, 2])
+func Firsts(pvRows)
+	vOut = []
+	for vRow in pvRows
+		Add(vOut, String(vRow[1]) + ":" + vRow[2])
+	end
+	return vOut
+end
+func Told(pvAll)
+	tAll = List2Str(pvAll)
+	iFold = 5381
+	for iAt = 1 to Len(tAll)
+		iFold = (iFold * 33 + Ascii(tAll[iAt])) % 4294967296
+	end
+	return String(Len(tAll)) + "/" + String(iFold)
+end

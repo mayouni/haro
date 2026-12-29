@@ -1,0 +1,43 @@
+# the same in a .haro file: the text is read by the rules of a .haro file
+Eval("iX = 5 + 1")
+print iX
+print Eval("return 7 * 6")
+Attempt("func Added(piA, piB) { return piA + piB }")
+Attempt("return Added(2, 3)")
+print Inside(4)
+oP = new Holder
+print oP.Ask("return nIn")
+print oP.Ask("return 7 / 2")
+Attempt("iX = 1 / 0")
+Attempt("print notthere")
+Attempt("return NoFunc()")
+Attempt("iX = = 2")
+Attempt("return [1, 2, [3, 'four']]")
+Attempt("return 1 = 1")
+Attempt("return 0.1 + 0.2")
+Attempt("Raise('from within')")
+Attempt("if 1 print 2 end")
+Attempt("return " + Char(34) + "a" + Char(34) + " + 1")
+iAll = 0
+for iAt = 1 to 300
+	iAll += Eval("return " + String(iAt))
+end
+print iAll
+func Inside(iN)
+	iM = 10
+	Eval("iM = iM + iN")
+	return iM
+end
+func Attempt(ptCode)
+	try
+		print Eval(ptCode)
+	catch eIt
+		print "raised " + eIt.Message()
+	end
+end
+class Holder
+	nIn = 5
+	def Ask(ptCode)
+		return Eval(ptCode)
+	end
+end

@@ -1,0 +1,11 @@
+# a command written at the call: its output, its end, and what it wrote on the standard error
+print System("echo shown")
+print System("exit 5")
+print SystemCmd("echo kept")
+print "[" + SystemCmd("echo one&& echo two") + "]"
+print "[" + SystemCmd("exit 4") + "]"
+print System("no-such-program-at-all 2>nul")
+print "[" + SystemCmd("echo said>&2") + "]"
+print "last"
+Shutdown(6)
+print "never"

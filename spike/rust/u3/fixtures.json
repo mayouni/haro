@@ -1,0 +1,19 @@
+{
+  "what": "U3 of doc/RUST.md: the machine and what it opens. Haro v0.103 (Zig, runtime/v103/inst-fast) answers first; the Rust program must write the same bytes on the standard output and on the standard error, end with the same number and leave the same files, on the build and on the checked build.",
+  "kinds": {
+    "rung": "every program file of the rungs (spike/v*, spike/p*) and of the port, in a copy of its folder",
+    "case": "every run of a program written inside a rung's fixtures, with the environment and the input the case gives",
+    "site": "every program the site shows",
+    "hand": "spike/rust/u3/cases: programs written for what the others leave out -- files, folders, time, the console, Eval, native libraries, commands",
+    "grid": "grid.py: each built-in called with values of every type at each argument, each operator between every two values, reads and writes by index, loops, in a .haro file and in a .ring one",
+    "raise": "grid.py: each error, raised where nothing catches it: at the top, two calls down, in a method of a loaded file, and again inside a catch",
+    "served": "serving.py: programs that serve a page or answer requests, and every byte they send their visitor",
+    "forge": "the forge on each declaration of spike/: the court and the grammar it writes",
+    "meta": "the meta-court on each declaration of the rungs' fixtures",
+    "court": "each forged court on each sentence of spike/: check, world, diagnose, narrate",
+    "library": "tests of Softanza's library, some of each folder, gathered into a few programs, on the shared engine"
+  },
+  "at_least": {"rung": 716, "case": 338, "site": 31, "hand": 32, "grid": 763, "raise": 184, "served": 3, "forge": 30, "meta": 413, "court": 456, "library": 2},
+  "library": {"programs": 2, "without": ["grid/stzGrid_defects_narrated.ring", "locale/01_languagename_narrated.ring", "security/secret_memory_narrated.ring"], "each": 8, "folders": ["string", "list", "table", "number", "char", "listofstrings", "graph", "locale", "listofnumbers", "datetime", "regex", "matrix", "json", "hashlist", "math", "natural", "date", "time", "duration", "object", "security", "grid", "calendar", "diagram", "plot"]},
+  "plants": {}
+}

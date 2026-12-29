@@ -1,0 +1,57 @@
+# decimals, floats and integers of a .haro file, each written and turned into the others
+vD = [0.0, 0.1, -0.1, 0.5, 1.5, 2.5, 2.675, 1.005, 99.995, 123456789.123456789, 0.000001, 0.000000000000000001, -7.25, 1000000.0, 12.50]
+for dIt in vD
+	print dIt
+	print Text(dIt, 2) + " " + String(Round(dIt)) + " " + String(Round(dIt, 1)) + " " + String(Floor(dIt)) + " " + String(Ceil(dIt)) + " " + String(IntegerPart(dIt)) + " " + String(DecimalPart(dIt)) + " " + String(Decimals(dIt)) + " " + String(Float(dIt)) + " " + String(Abs(dIt)) + " " + String(Sign(dIt))
+end
+vF = [0.1f, 1.0f, 2.5f, 1e300f, 1e-300f, 123456789.123f, 1e21f, 1e20f, 1e-7f, 0.30000000000000004f, 9007199254740993f, -2.5f]
+for fOne in vF
+	print fOne
+	print Typed(func(pfIt) { return Text(pfIt, 3) }, fOne) + " " + Typed(func(pfIt) { return Round(pfIt, 2) }, fOne) + " " + String(Floor(fOne)) + " " + String(Abs(fOne)) + " " + Typed(func(pfIt) { return Decimal(pfIt) }, fOne) + " " + Typed(func(pfIt) { return Decimal(pfIt, 2) }, fOne) + " " + Typed(func(pfIt) { return Integer(pfIt) }, fOne)
+end
+for tOne in ["12", " 12 ", "12.5", "-3", "+4", "1e5", "0x10", ".5", "5.", "", "abc", "9007199254740993", "9223372036854775807", "9223372036854775808", "1.0", "12.50", "0.1f"]
+	print "[" + tOne + "] " + Typed(func(ptIt) { return Number(ptIt) }, tOne) + " " + Typed(func(ptIt) { return Decimal(ptIt) }, tOne) + " " + Typed(func(ptIt) { return Integer(ptIt) }, tOne) + " " + Typed(func(ptIt) { return Float(ptIt) }, tOne)
+end
+print 0.1 + 0.2 = 0.3
+print 1.10 = 1.1
+print 12.50 * 3
+print 12.50 * 1.25
+print 1.0 / 8
+print 7 / 2
+print 6 / 2
+print 7 % 3
+print -7 % 3
+print 7.5 % 2
+print Typed(func(piIt) { return piIt / 3 }, 10)
+print Typed(func(piIt) { return piIt / 0 }, 10)
+print Typed(func(piIt) { return piIt * piIt }, 4611686018427387904)
+print Typed(func(piIt) { return piIt + 1 }, 9223372036854775807)
+print Typed(func(piIt) { return piIt * 1.000000001 }, 9223372036854775807)
+print Divide(10, 3, 5)
+print Divide(2.5, 0.5, 0)
+print Divide(1, 8, 2)
+print Divide(3, 8, 2)
+print Near(0.1f + 0.2f, 0.3f, 0.0001f)
+print 1.5 < 2
+print 0xFF
+print 1e3
+print 1.5e-3
+print Clamp(5, 1, 3)
+print Digits(1230)
+print FromHex("ff")
+print Hex(255)
+print Pow(2, 62)
+print Pow(2.0f, 0.5f)
+print Sqrt(16)
+print Integer(Sqrt(16))
+print Sin(1) + Cos(1) * Tan(0.5) - Exp(1) / Log(10) + Log10(1000) + ATan2(1, 2)
+print Max(3, 2.5)
+print Min(3, 2.5)
+func Typed(pxDo, pxIt)
+	try
+		xGot = call pxDo(pxIt)
+		return Type(xGot) + " " + String(xGot)
+	catch eIt
+		return eIt.Code()
+	end
+end

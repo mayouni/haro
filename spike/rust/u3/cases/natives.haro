@@ -1,0 +1,23 @@
+# the same from a .haro file, with an h name for each handle
+tAt = SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/"
+hLib = LoadLib(tAt + "stz_string.dll")
+print IsPointer(hLib)
+print Type(hLib)
+iIt = StzEngineString("Hello")
+print StzEngineStringData(iIt)
+print StzEngineStringCount(iIt)
+print Type(StzEngineStringCount(iIt))
+Attempt(func() { return StzEngineStringData(5) })
+Attempt(func() { return StzEngineStringData(2.5) })
+Attempt(func() { return StzEngineStringData(true) })
+Attempt(func() { return StzEngineStringData("") })
+Attempt(func() { return LoadLib("none.dll") })
+StzEngineStringFree(iIt)
+print "freed"
+func Attempt(pxDo)
+	try
+		print call pxDo()
+	catch eIt
+		print "raised " + eIt.Message()
+	end
+end

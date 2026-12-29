@@ -1,0 +1,164 @@
+# objects, records, choices and maps of a .haro file
+oCat = new Cat("Tom")
+print oCat.tName + " " + oCat.Speak()
+print oCat
+oTwo = oCat
+oTwo.tName = "Copy"
+print oCat.tName + " " + oTwo.tName
+vAll = [oCat, new Dog]
+vAll[2].tName = "Rex"
+print vAll[2].Speak()
+print ClassName(oCat) + " " + ParentClassName(oCat)
+print Attributes(oCat)
+print Sort(Methods(oCat))
+print IsMethod(oCat, "Speak")
+print IsAttribute(oCat, "tName")
+print GetAttribute(oCat, "tName")
+SetAttribute(oCat, "tName", "Set")
+print oCat.tName
+Attempt(func() { return GetAttribute(new Dog, "none") })
+Attempt(func() { return Hidden() })
+Attempt(func() { return new Cat })
+rAda = User("ada", 36)
+rBen = rAda
+rBen.tName = "ben"
+print rAda
+print rBen.tName + " " + rAda.tName
+print rAda = User("ada", 36)
+print rAda = rBen
+vUsers = [rAda, rBen]
+vUsers[1].iAge = 37
+print vUsers[1].iAge
+print rAda.iAge
+Attempt(func() { return Wrong() })
+mAges = ["ada": 36, "ben": 41]
+mAges["eve"] = 29
+print mAges
+print mAges["ada"] else 0
+print mAges["none"] else 0
+print Keys(mAges)
+print Values(mAges)
+print HasKey(mAges, "Ada")
+Del(mAges, "ada")
+print Keys(mAges)
+print Len(mAges)
+mTwo = mAges
+mTwo["ben"] = 1
+print mAges["ben"] else 0
+mIn = ["a": ["b": ["c": 5]]]
+mIn["b"] = [1, 2]
+print mIn
+for tKey in Keys(mIn)
+	print tKey
+end
+mMany = [:]
+for iAt = 1 to 2000
+	mMany["k" + String(iAt * 7 % 1009)] = iAt
+end
+print Len(mMany)
+print mMany["k5"] else 0
+print Keys(mMany)[1000]
+for iAt = 1 to 1000
+	Del(mMany, "k" + String(iAt))
+end
+print Len(mMany)
+print Keys(mMany)
+mNum = [1: "one", 2: "two"]
+print mNum[2] else "none"
+print mNum[3] else "none"
+kWay = Way.Up
+print kWay
+print kWay = Way.Down
+print Way.Values()
+print Way.Named("Down") else Way.Up
+print Text(Way.Up)
+Attempt(func() { return Way.Up = Turn.Left })
+print Moved(Way.Down)
+print Moved()
+xMaybe = Perhaps(3) else "nothing"
+print xMaybe
+print Perhaps(30) else "nothing"
+iTotal = 0
+for iAt = 10 to 1 step -3
+	iTotal += iAt
+end
+print iTotal
+print Joined("a", Between: "-", Second: "b")
+print Joined("a", "b")
+xTwice = func(piOne) { return piOne * 2 }
+print call xTwice(8)
+print Applied(func(piOne) { return piOne * 3 }, 5)
+print 7 / 2
+print 10 / 4 * 2
+print Divide(10, 3, 4)
+func Attempt(pxDo)
+	try
+		print call pxDo()
+	catch eIt
+		print "raised " + eIt.Code() + " | " + eIt.Message()
+	end
+end
+func Hidden
+	oIt = new Cat("x")
+	return oIt.Secret()
+end
+func Wrong
+	rIt = User("ada", 36)
+	rIt.iAge = "old"
+	return rIt
+end
+func Moved(pkWay of Way = Way.Up)
+	return "moved " + Text(pkWay)
+end
+func Perhaps(iN) maybe
+	if iN > 10
+		return none
+	end
+	return iN
+end
+func Joined(ptFirst, ptSecond, ptBetween = "+")
+	return ptFirst + ptBetween + ptSecond
+end
+func Applied(pxDo, piTo)
+	return call pxDo(piTo)
+end
+choice Way
+	Up
+	Down
+end
+choice Turn
+	Left
+	Right
+end
+record User
+	tName
+	iAge
+end
+class Animal
+	tName = "none"
+	iLegs = 4
+	def init(ptName)
+		tName = ptName
+	end
+	def Speak
+		return tName + " speaks"
+	end
+end
+class Cat from Animal
+	bTail = true
+	def Speak
+		return super.Speak() + " on " + String(iLegs)
+	end
+	private
+	def Secret
+		return 8
+	end
+end
+class Dog from Animal
+	def init
+		super.init("dog")
+	end
+	def Speak
+		return this.tName + " barks"
+	end
+end

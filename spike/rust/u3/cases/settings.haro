@@ -1,0 +1,44 @@
+# the environment, and a program's words
+print SysGet("HARO_CASE_GIVEN")
+print IsEmpty(SysGet("HARO_CASE_NONE"))
+print SysSet("HARO_CASE_NONE", "set here")
+print SysGet("HARO_CASE_NONE")
+print SystemCmd("echo %HARO_CASE_NONE%")
+print SysUnset("HARO_CASE_NONE")
+print IsEmpty(SysGet("HARO_CASE_NONE"))
+print SysSet("HARO_CASE_É", "ü")
+print SysGet("HARO_CASE_É")
+print Len(SysArgv)
+print SysArgv[2]
+print SysArgv[3]
+print SysArgv[4]
+print IsWindows()
+print IsWindows64()
+print IsLinux()
+print IsUnix()
+print IsMacOSX()
+print IsFreeBSD()
+print IsAndroid()
+print IsMSDOS()
+print Version()
+print Bytes(WindowsNL())
+SRandom(7)
+vSeen = []
+for iAt = 1 to 40
+	Add(vSeen, Random(1000))
+end
+print vSeen
+SRandom(7)
+print Random(1000) = vSeen[1]
+print Random(0)
+iAny = Random()
+print iAny >= 0
+print TempName()
+print TempName()
+func Bytes(ptIt)
+	tAll = ""
+	for iAt = 1 to Len(ptIt)
+		tAll += Hex(Ascii(ptIt[iAt])) + " "
+	end
+	return tAll
+end

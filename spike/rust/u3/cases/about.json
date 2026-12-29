@@ -1,0 +1,5 @@
+{
+  "asked.haro": {"stdin": "Ada Lovelace\nsecond line\nxyz12\nrest of it\n"},
+  "asked.ring": {"stdin": "41\nsome words\n12\nqab\nthe last"},
+  "settings.haro": {"args": ["first word", "second"], "env": {"HARO_CASE_GIVEN": "from outside", "HARO_TEMPNAME_SEED": "12345", "TEMP": "C:\\Windows\\Temp", "TMP": "C:\\Windows\\Temp"}}
+}
