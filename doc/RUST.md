@@ -100,7 +100,7 @@ Each unit starts with its comparison, committed before its code, and ends when e
 
 ## 6. The date
 
-**Proposed on 2026-12-29: the Rust program is whole and compared by 2027-01-10.** The switch of the shared `haro.exe` keeps its own word, after the
+**RULED 2026-12-29, "Yes, go on" (D137): the Rust program is whole and compared by 2027-01-10.** The switch of the shared `haro.exe` keeps its own word, after the
 other three repositories.
 
 | | what it is | this desk's working time |
