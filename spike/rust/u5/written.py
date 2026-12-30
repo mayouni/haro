@@ -156,6 +156,8 @@ end
 \tprint Copy("a", Decimal(3))
 end
 ''',
+    # a map is asked by its key, and Del of one takes any key: only of a list is it a place
+    'a-key-of-a-map': 'func Main\n\tmAges = ["ada": 36, 7: 40]\n\tDel(mAges, 2.5)\n\tvAges = [1, 2]\n\tDel(vAges, 1.5)\nend\n',
     'replaced': 'func Len(pvOf)\n\treturn 7\nend\nfunc Near(pf, pg)\n\treturn true\nend\nprint Len([1])\n',
     'classes': '''load "more.haro"
 oA = new Absent
