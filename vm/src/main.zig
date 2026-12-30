@@ -1764,6 +1764,11 @@ pub fn choiceHead(table: []const Value, name: []const u8) ?u32 {
     return null;
 }
 
+/// the name of the choice a constant names, or null for any other constant
+pub fn headName(v: Value) ?[]const u8 {
+    return if (v.tag == .str and v.p.s.err & (CHOICE | HEAD) == CHOICE | HEAD) textOf(v) else null;
+}
+
 /// The constants of the values of the choice whose head stands at `head`
 pub fn choiceValues(table: []const Value, head: u32) []const Value {
     const id = table[head].p.s.err & ~(CHOICE | HEAD);
@@ -4092,7 +4097,7 @@ pub const VM = struct {
         } else if (self.cfnAt(pc0, &cfn_low)) |cf| {
             outPrint("In {s}() ", .{cf});
         }
-        if (f == self.main_fn or f >= self.fn_names.len) {
+        if (self.isTop(f)) {
             outPrint("in file {s} ", .{self.fileName(fi)});
             outFlush();
             return;
@@ -4106,7 +4111,7 @@ pub const VM = struct {
             const crow = self.reportRow(call_pc, k - 1);
             const cfi = if (call_pc < self.files.len) self.files[call_pc] else 0;
             f = if (call_pc < self.fn_of.len) self.fn_of[call_pc] else self.main_fn;
-            if (f == self.main_fn or f >= self.fn_names.len) {
+            if (self.isTop(f)) {
                 outPrint("\nCalled from line {d} in file {s} ", .{ crow, self.fileName(cfi) });
                 break;
             }
@@ -4114,6 +4119,11 @@ pub const VM = struct {
             self.printFn(f, cfi);
         }
         outFlush();
+    }
+
+    /// the top of a file and no function: a program on a kept library has two, the library's and its own (HF-219)
+    fn isTop(self: *VM, f: u32) bool {
+        return f == self.main_fn or f >= self.fn_names.len or std.mem.eql(u8, self.fn_names[f], "@@main");
     }
 
     fn fileName(self: *VM, fi: u16) []const u8 {

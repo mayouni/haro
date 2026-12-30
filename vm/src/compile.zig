@@ -2251,6 +2251,12 @@ pub const Compiler = struct {
     /// The prefix's own @@main -- the LIBRARY's top level. The file compiled
     /// on top gets its own, and the entry runs them in that order.
     prefix_main: ?u32 = null,
+    prefix_konst: usize = 0,
+    /// A library kept for any program (HF-219): a function of it may be given anything (widenEntryParams), and `wants` holds the names
+    /// it looked for and none of its files declares -- a letter, then the name: n a function, a class, a record or a choice; a an
+    /// attribute between braces; m a maybe; s a member, as it is spelled. A program that declares one of them is compiled whole.
+    library: bool = false,
+    wants: std.StringHashMapUnmanaged(void) = .{},
     /// THE RESIDENT VM (`rnxc resident`, compileAdmit): the program is OPEN.
     /// Code admitted later may call any function admitted now, with any
     /// argument, so no parameter is typed from the call sites seen so far
@@ -2745,6 +2751,31 @@ pub const Compiler = struct {
         return @intCast(std.mem.count(u8, src[0 .. a - b], "\n") + 1);
     }
 
+    fn looked(self: *Compiler, kind: u8, name: []const u8) void {
+        if (!self.library or name.len > 255) return;
+        var b: [256]u8 = undefined;
+        b[0] = kind;
+        for (name, 1..) |ch, i| b[i] = if (kind == 'm' or kind == 's') ch else std.ascii.toLower(ch);
+        const gop = self.wants.getOrPut(self.alloc, b[0 .. name.len + 1]) catch return;
+        if (!gop.found_existing) gop.key_ptr.* = self.alloc.dupe(u8, b[0 .. name.len + 1]) catch "";
+    }
+
+    /// whether the library looked for a name that is declared above it; a member is wanted when its letters are the same and its case not
+    fn wanted(self: *Compiler, kind: u8, name: []const u8) bool {
+        var b: [256]u8 = undefined;
+        if (self.wants.count() == 0 or name.len > 255) return false;
+        if (kind == 's') {
+            var it = self.wants.keyIterator();
+            while (it.next()) |k| {
+                if (k.*[0] == 's' and std.ascii.eqlIgnoreCase(k.*[1..], name) and !std.mem.eql(u8, k.*[1..], name)) return true;
+            }
+            return false;
+        }
+        b[0] = kind;
+        for (name, 1..) |ch, i| b[i] = if (kind == 'm') ch else std.ascii.toLower(ch);
+        return self.wants.contains(b[0 .. name.len + 1]);
+    }
+
     fn spellSet(self: *Compiler, use: []const u8, why: []const u8) void {
         self.spell_fault = why;
         self.spell_use = use;
@@ -2810,7 +2841,7 @@ pub const Compiler = struct {
                 }
             }
         }
-        if (first) |d| self.spellAt(use, d, first_src);
+        if (first) |d| self.spellAt(use, d, first_src) else self.looked('s', use);
     }
 
     /// A built-in is spelled as Softanza writes a name, in a .haro file: one spelling each, `builtins.pascal` (v0.48, the Principal's ruling
@@ -3008,7 +3039,9 @@ pub const Compiler = struct {
         if (!std.mem.eql(u8, n.kind(), "identifier")) return null;
         const t = n.text();
         if (t.len == 0 or !std.ascii.isUpper(t[0]) or !self.haroNode(n)) return null;
-        return vm.choiceHead(self.konstTable(), t);
+        const h = vm.choiceHead(self.konstTable(), t);
+        if (h == null) self.looked('n', t);
+        return h;
     }
 
     /// The constant of the value `v` of the choice at `head`, or null
@@ -3408,10 +3441,15 @@ pub const Compiler = struct {
             const name = if (std.mem.eql(u8, f.kind(), "member_expression")) f.namedChild(f.namedChildCount() - 1).text() else f.text();
             const method = std.mem.eql(u8, f.kind(), "member_expression");
             // one lookup per call: a walk of every function per call made stage 6 pay for every statement
-            const kinds = self.maybe_funcs.get(name) orelse return null;
-            return if ((kinds & (if (method) @as(u8, 2) else 1)) != 0) name else null;
+            const kinds = self.maybe_funcs.get(name) orelse 0;
+            if ((kinds & (if (method) @as(u8, 2) else 1)) != 0) return name;
+            self.looked('m', name);
+            return null;
         }
-        if (std.mem.eql(u8, k, "identifier") and self.cur.owner != null and self.maybe_attrs.contains(n.text())) return n.text();
+        if (std.mem.eql(u8, k, "identifier") and self.cur.owner != null) {
+            if (self.maybe_attrs.contains(n.text())) return n.text();
+            self.looked('m', n.text());
+        }
         // v0.67 (D79): a read of a map -- an m name subscripted -- may find nothing
         if (self.mapRead(n)) return n.text();
         return null;
@@ -6434,6 +6472,7 @@ pub const Compiler = struct {
             scans[3] += 1;
             if (std.ascii.eqlIgnoreCase(c.name, name)) return c;
         }
+        self.looked('n', name);
         return null;
     }
 
@@ -6958,6 +6997,7 @@ pub const Compiler = struct {
         for (0..self.classes.items.len) |i| {
             if (self.attrSlotOf(@intCast(i), nm) != null) return true;
         }
+        self.looked('a', nm);
         return false;
     }
 
@@ -7593,7 +7633,10 @@ pub const Compiler = struct {
         self.catchUpFuncs() catch return self.findFuncSlow(name);
         var buf: [256]u8 = undefined;
         const key = if (name.len <= buf.len) std.ascii.lowerString(&buf, name) else (self.foldKey(name) catch return self.findFuncSlow(name));
-        const i = self.fn_index.get(key) orelse return null;
+        const i = self.fn_index.get(key) orelse {
+            self.looked('n', name);
+            return null;
+        };
         return &self.funcs.items[i];
     }
 
@@ -10736,6 +10779,7 @@ fn compileWith(alloc: std.mem.Allocator, roots: []const ts.Node, lenient: bool, 
 /// compileOnto against it.
 pub fn compilePrefix(c: *Compiler, roots: []const ts.Node, alloc: std.mem.Allocator) Error!void {
     last_fail = .{};
+    c.library = true;
     // roots[0] is the file that will be compiled ON TOP. The prefix is
     // everything it loads, spliced from the first of them.
     if (roots.len < 2) return;
@@ -10748,6 +10792,7 @@ pub fn compilePrefix(c: *Compiler, roots: []const ts.Node, alloc: std.mem.Alloca
 /// at the root like any other compile.
 pub fn compilePrefixWhole(c: *Compiler, roots: []const ts.Node, alloc: std.mem.Allocator) Error!void {
     last_fail = .{};
+    c.library = true;
     try compileFront(c, roots, roots, 0, alloc);
     markPrefix(c);
 }
@@ -10757,6 +10802,8 @@ fn markPrefix(c: *Compiler) void {
     c.prefix_classes = c.classes.items.len;
     c.prefix_code = c.code.items.len;
     c.prefix_fixups = c.fixups.items.len;
+    c.prefix_konst = c.konst.items.len;
+    c.library = false;
     // The library's top level is finished. The file compiled on top gets a
     // @@main of its own, and the entry runs the library's and then that one
     // -- which is the order Ring runs them in when the file's first
@@ -10780,6 +10827,8 @@ pub fn compileOnto(c: *Compiler, roots: []const ts.Node, start: u32, alloc: std.
     // narrated test in the estate loads the library and then the harness.
     // Below `start` sit the library's entries, parallel to load_paths so a
     // load resolves to the right index, and never walked.
+    // A global the library set holds no proved class: the file on top may give it another (HF-219).
+    for (c.globals.items) |g| try c.global_cls.put(alloc, try c.foldKey(g), null);
     for (roots[start..]) |r| try collectAll(c, r, alloc);
     try resolveAllSlots(c, alloc);
     if (roots.len - start > 1) try spliceMain(c, roots, start, alloc);
@@ -11259,7 +11308,7 @@ fn prefixApplies(c: *Compiler, roots: []const ts.Node, start: u32, alloc: std.me
         // one @@main per top level and the entry trampoline calls both, and
         // a lambda is reached through the closure that carries its id.
         if (vm.internalFn(f.name)) continue;
-        if (deferred.contains(f.name_idx)) {
+        if (deferred.contains(f.name_idx) or c.wanted('n', f.name)) {
             prefix_blocked_by = f.name;
             return Error.PrefixInapplicable;
         }
@@ -11279,7 +11328,29 @@ fn prefixApplies(c: *Compiler, roots: []const ts.Node, start: u32, alloc: std.me
                 return Error.PrefixInapplicable;
             }
         }
+        if (c.wanted('n', ci.name)) prefix_blocked_by = ci.name;
+        for (ci.attrs.items) |a| {
+            if (c.wanted('a', a.name) or c.wanted('s', a.name) or (c.maybe_attrs.contains(a.name) and c.wanted('m', a.name))) prefix_blocked_by = a.name;
+        }
     }
+    for (c.funcs.items[c.prefix_funcs..]) |*f| {
+        if (f.owner != null and (c.wanted('s', f.name) or (f.maybe and c.wanted('m', f.name)))) prefix_blocked_by = f.name;
+    }
+    for (c.konst.items[c.prefix_konst..]) |v| {
+        if (vm.headName(v)) |name| if (c.wanted('n', name)) {
+            prefix_blocked_by = name;
+        };
+    }
+    // a choice the library declares, declared again with other values: whole, it is refused
+    for (load_paths[start..]) |p| if (lift.marks.get(p)) |m| for (m.choices) |ch| {
+        const h = vm.choiceHead(c.konst.items[0..c.prefix_konst], ch.name) orelse continue;
+        const was = vm.choiceValues(c.konst.items, h);
+        const same = was.len == ch.values.len and for (was, ch.values) |v, w| {
+            if (!std.mem.eql(u8, v.p.s.ptr[0..v.p.s.len], w)) break false;
+        } else true;
+        if (!same) prefix_blocked_by = ch.name;
+    };
+    if (prefix_blocked_by.len > 0) return Error.PrefixInapplicable;
 }
 
 fn compileFront(
@@ -11734,7 +11805,8 @@ fn compileFinish(c: *Compiler, alloc: std.mem.Allocator) Error!Program {
     };
     if (c.prefix_main != null or user_main != null) {
         entry_tramp = c.here();
-        if (c.prefix_main) |pm| {
+        // a file on top that could not be read stops the program before the library runs (HF-219)
+        if (if (c.file_fault == null) c.prefix_main else null) |pm| {
             const pf = &c.funcs.items[pm];
             const pmid: u8 = if (pf.id < vm.fn_masks.len) @intCast(pf.id) else vm.NO_MASK;
             _ = try c.emit(.call, 0, pf.frame, pmid, @intCast(pf.entry));
@@ -12943,6 +13015,7 @@ fn resolveParent(c: *Compiler, ci: *ClassInfo) void {
     for (c.classes.items) |*p| {
         if (std.ascii.eqlIgnoreCase(p.name, ci.parent_name)) ci.parent = p.id;
     }
+    if (ci.parent == null) c.looked('n', ci.parent_name);
     const k = std.mem.indexOf(u8, ci.name, "::") orelse return;
     for (c.classes.items) |*p| {
         if (p.name.len == k + 2 + ci.parent_name.len and std.ascii.eqlIgnoreCase(p.name[0..k], ci.name[0..k]) and
@@ -15104,7 +15177,7 @@ fn widenEntryParams(c: *Compiler, from: usize) bool {
     for (c.funcs.items[from..]) |*f| {
         // resident: every function is an entry point, since code admitted
         // later may call it with anything (Compiler.resident)
-        if (f.called and !c.resident) continue;
+        if (f.called and !c.resident and !c.library) continue;
         for (f.params) |p| {
             for (f.locals.items) |*l| {
                 if (std.ascii.eqlIgnoreCase(l.name, p) and !l.declared and l.class != .ref) {
