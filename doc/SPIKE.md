@@ -1928,6 +1928,18 @@ HARO-FLOATDECIMAL-SHARE-01 (D135), on the Principal's "Yes, repair it". Not a ru
 - **The library.** stzlib's own number tests, 410 files of thirteen folders at main 2b7931fa5, on v0.97.1 and on v0.97.2: no difference that comes from the version. 395 give the same output; the others are random draws, timings, a 40-second limit and two tests that write one file at once, each run again. One demo ended once with a crash code: it leaks 7 to 8 KB for each frame it draws, on both versions (8.6 GB in eleven minutes), and waits for a person to close its window; a sweep of the library leaves the `play_` files out.
 - **Installed** 2026-12-28 14:56:24: haro.exe, its checked build and haro.wasm; the notice stood in fifteen mailboxes first.
 
+## Haro v0.97.4 -- the shared runtime takes the repair of kept libraries -- 2026-12-30, built and installed
+
+HARO-KEPTLIB-SHARE-01 (D143), on the Principal's "Yes, repair it". Not a rung: v0.97.3 with D142's repair and HF-221's, for the haro.exe every desk of this machine runs.
+
+    v97/kept/cases.json        27 cases, a library and a program on it, each run whole, on the kept library, as its image is written, and from it
+    v97/kept/court.py          on haro and its checked build, the same bytes
+
+- **Results.** On the shared v0.97.3, 0 of 27 pass; on v0.97.4, 27 of 27 on both Windows builds with the same bytes. The cases of v0.97.1, v0.97.2 and v0.97.3 still pass, on the Linux build and in the browser build too, but for those that need a `.ring` file, which that one does not read. The guard of v0.97 on these builds: 103 stages owned, 103 run, 0 failed.
+- **The library.** 367 of stzlib's own tests at main 9fb2cd3de, on the library kept by each version: 352 the same, 14 that differ from run to run by themselves, none because of the version, and one compiled whole (`StrFill`, a name the library looks for and does not hold): the same answer as on v0.97.3 compiled whole, 63 s at the first run and one second from its kept image.
+- **Its pace**, measured before the install: a function of a kept library that computes on integers alone takes 22 per cent more time (94 to 115 ms, the least of eleven runs), since its parameters are typed for any program; lists, texts, methods and loops differ by 7 per cent at the most, and a program compiled whole does not change.
+- **Installed** 2026-12-30 16:49:13: haro.exe, its checked build and haro.wasm; the notice stood in the desks' mailboxes first.
+
 ## Haro v0.97.3 -- the shared runtime takes the repair of a list read by its key -- 2026-12-29, built and installed
 
 HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: v0.97.2 with D140's repair, for the haro.exe every desk of this machine runs.

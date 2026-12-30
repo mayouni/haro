@@ -582,7 +582,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D142; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+decisions, D1 to D143; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-222, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
@@ -591,7 +591,7 @@ and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what
 with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
 U3 (the machine and what it opens), U4 (the command line, what is kept, the forge) and U5 (`haro check`, its hook, its facts, `census`) are done**; `haro resident`, U6 (the other
 targets) and U7 (the sweep, the switch) are left. U5's comparison is `python -I spike/rust/u5/checking.py` (`--zig` first after a program changes; `--kind rules,hook,case` in seconds;
-its Zig program is `runtime/v103t`), its plants `spike/rust/u5/plants.py`, not asked yet; what a program says when no memory is left, `spike/rust/u4/memory.py`. The Zig program asked first
+its Zig program is `runtime/v103t`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`. The Zig program asked first
 is haro v0.103 as repaired, `runtime/v103s` (its builds: `inst-fast`, `inst-safe`). U4's comparison is `python -I spike/rust/u4/commanding.py` (`--zig` first after a program changes,
 `--kind kept,command` in ten seconds; every kind but `library` in five minutes), its plants `spike/rust/u4/plants.py`, from `--example planted --release --features plants`. The program is
 `bash runtime/rust/cargo.sh build --release --bin haro` (and `--profile checked`), in `runtime/rust/target/x86_64-pc-windows-gnullvm/`; `haro --steps N prog.haro` stops a run at N steps
@@ -600,7 +600,7 @@ its time against Zig `spike/rust/u0/loop.py`. U2's comparison is `python -I spik
 Build with `runtime/rust/cargo.sh build --example u1 --release` (and `--profile checked`); compare with `python -I spike/rust/u1/reading.py`,
 under a minute; `spike/rust/u1/plants.py` after a change to a protection. No new form, built-in or refusal during the move; a wrong
 answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the same day.
-**A kept library could change what a program says** (D142, HF-219; repaired in main, in Zig and in Rust; **the shared v0.97.3 has the fault**): a program compiled on a library kept by
+**A kept library could change what a program says** (D142, HF-219; repaired in main, in Zig and in Rust, and in the shared program since v0.97.4, D143; **the release v0.102 has the fault**): a program compiled on a library kept by
 `haro prefix` can crash or answer another thing when it gives a library's function another kind of value than the library does, or declares a name the library looked for. Before believing
 a failure met on a kept library, run the program with `HARO_NOCACHE=1`, which compiles it whole. Its court: `spike/v103/kept/court.py`, in stage 109.
 **Haro without glibc** (the Maqeen box, a Raspberry Pi 4; D139, HF-215): a static build, `-Dtarget=aarch64-linux-musl`, holds its own `Sin`, `Exp`,
@@ -883,7 +883,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.99 is built and NOT installed** (D127, HF-208, stage 105; HARNESS-NEAR-SHADOW-01): `haro check` names, as a warning
   (`haro/builtin-replaced`), a function of a `.haro` file that carries a built-in's name -- it takes the built-in's place in every file
   of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
-  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.3** (D133, D135, D141) until
+  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.4** (D133, D135, D141, D143) until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
   `runtime/v103/`**: on the shared runtime stages 100 and 102 to 109 fail by design.
@@ -903,7 +903,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   misses a pair added later, or a key written over in its pair, and answers the empty text**. **A repair is timed on a program that uses what it touches
   before it is shared**: this one was right and two hundred times slower at first. Open: HARO-DECIMALROUND-01, `Decimal(f, iPlaces)` rounds a tie away from zero where `Round` and `Text` go to the even digit.
   **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
-  v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared v0.97.3 and the release v0.102 repair it; write `x = x - y` in a program
+  v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared program since v0.97.1 and the release v0.102 repair it; write `x = x - y` in a program
   that runs on v0.94. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
   alone on its line (`haro/bare-name`: `let vX = ...`). Its builds stand in `runtime/v102/`, and its release notes in `release/notes/`.
   **v0.101 is built and NOT installed** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI
@@ -917,8 +917,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   checked build and haro.wasm with it): v0.97 with the repair of `x -= y` and nothing else, its court `spike/v97/repair/`; the file of before is haro.exe.v097 beside it.
   It was v0.97.2 from 2026-12-28 14:56:24 (haro c1d002c; D135, the Principal's "Yes, repair it"): v0.97.1 with v0.103's repair of a decimal's float and nothing
   else, its court `spike/v97/float/`; the file of before is haro.exe.v0971 beside it.
-  **It is v0.97.3 since 2026-12-29 20:45:38** (haro 98ae498; D141, the Principal's "Yes, repair it"): v0.97.2 with the repair of a list read by its key and
-  nothing else, its court `spike/v97/keys/`; the file of before is haro.exe.v0972 beside it. **Before an install, look for a sweep of another desk on
+  It was v0.97.3 from 2026-12-29 20:45:38 (haro 98ae498; D141, the Principal's "Yes, repair it"): v0.97.2 with the repair of a list read by its key and
+  nothing else, its court `spike/v97/keys/`; the file of before is haro.exe.v0972 beside it.
+  **It is v0.97.4 since 2026-12-30 16:49:13** (haro 986a5bf; D143, the Principal's "Yes, repair it"): v0.97.3 with the repair of kept libraries (D142) and of a program given no more memory (HF-221), and
+  nothing else, its court `spike/v97/kept/`; the file of before is haro.exe.v0973 beside it. A library kept before it is kept again by `haro prefix`. **Before an install, look for a sweep of another desk on
   the shared program and ask that desk**; a guard run from a worktree under `runtime/` needs `STZLIB` naming the stzlib folder.
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood
