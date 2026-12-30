@@ -405,6 +405,7 @@ pub fn freeze(c: *co.Compiler, from_fn: usize, from_cls: usize, reused: []const 
             .poisoned_own = f.poisoned_own,
             .emitted = f.emitted,
             .is_main = f.is_main,
+            .maybe = f.maybe,
             .replaced_by = f.replaced_by,
             .locals = locals,
             .reg_top = top,
@@ -428,6 +429,7 @@ pub fn freeze(c: *co.Compiler, from_fn: usize, from_cls: usize, reused: []const 
             .inherited = ci.inherited,
             .attrs = ci.attrs,
             .methods = ci.methods,
+            .is_record = ci.is_record,
         };
     }
 }

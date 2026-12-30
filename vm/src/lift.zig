@@ -597,6 +597,14 @@ pub const Fault = struct { why: []const u8, word: []const u8, row: u32 };
 /// the fault of each .haro file read, by its name
 pub var faults: std.StringHashMapUnmanaged(Fault) = .{};
 
+/// A file's name as this table and `marks` hold it: their own copy, since the name given may go before they do (`haro resident`, HF-227)
+fn ownName(table: anytype, name: []const u8) []const u8 {
+    return table.getKey(name) orelse (std.heap.page_allocator.dupe(u8, name) catch name);
+}
+pub fn setFault(name: []const u8, f: Fault) void {
+    faults.put(std.heap.page_allocator, ownName(&faults, name), f) catch {};
+}
+
 pub const R_NOEND = "a definition ends with `end`, and this one has none; written";
 pub const R_STRAY = "an `end` closes nothing here; written";
 pub const R_ONELINE = "a definition's body starts on the line after its header; written";
@@ -697,6 +705,7 @@ pub fn defaultAt(n: ts.Node) ?[]const u8 {
 
 /// What the loader put into the file's text before the token pass, and what the compiler's text has in all: kept with the marks.
 pub fn placeMarks(name: []const u8, pre: []const Insert, total: []const Insert, text: []const u8, file: []const u8) void {
+    _ = texts.remove(@intFromPtr(text.ptr)); // a text that stood at this address before has gone (HF-227)
     const m = if (eq(name, "eval")) &eval_marks else (marks.getPtr(name) orelse return);
     // v0.92: the `to` of a range, given to the grammar as `<<`, stands in the compiler's text as it was written -- which is how it is told
     // from a shift (compile.zig, opText)
@@ -714,7 +723,7 @@ pub fn placeMarks(name: []const u8, pre: []const Insert, total: []const Insert, 
     }
     if (m.labels.len == 0 and m.defaults.len == 0 and m.ofs.len == 0 and !m.tos) return;
     const keep = std.heap.page_allocator;
-    if (!eq(name, "eval")) texts.put(keep, @intFromPtr(text.ptr), .{ .name = name, .len = text.len, .file = file }) catch {};
+    if (!eq(name, "eval")) texts.put(keep, @intFromPtr(text.ptr), .{ .name = ownName(&marks, name), .len = text.len, .file = file }) catch {};
     m.pre = if (eq(name, "eval")) pre else keep.dupe(Insert, pre) catch &.{};
     m.total = if (eq(name, "eval")) total else keep.dupe(Insert, total) catch &.{};
 }
@@ -1444,7 +1453,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
     // the compiler reads it for a file only
     const keep = !eq(name, "eval");
     if (fault) |f| {
-        if (keep) faults.put(std.heap.page_allocator, name, f) catch {};
+        if (keep) setFault(name, f);
         return null;
     }
     if (keep) _ = faults.remove(name);
@@ -1459,7 +1468,7 @@ pub fn haroPlan(alloc: std.mem.Allocator, src: []const u8, name: []const u8) ?Pl
         if (maybe_rows.items.len > 0 or else_at.items.len > 0 or record_rows.items.len > 0 or map_at.items.len > 0 or labels.items.len > 0 or
             defaults.items.len > 0 or ofs.items.len > 0 or chosen.items.len > 0 or tos.items.len > 0)
         {
-            marks.put(std.heap.page_allocator, name, .{
+            marks.put(std.heap.page_allocator, ownName(&marks, name), .{
                 .maybe_rows = std.heap.page_allocator.dupe(u32, maybe_rows.items) catch &.{},
                 .else_at = std.heap.page_allocator.dupe([2]u32, else_at.items) catch &.{},
                 .record_rows = std.heap.page_allocator.dupe(u32, record_rows.items) catch &.{},
@@ -1598,7 +1607,7 @@ pub fn apply(alloc: std.mem.Allocator, parser: ts.Parser, tree_in: ts.Tree, src_
                 ins = r.inserts;
             } else if (ofs.len > 0 and !faults.contains(name)) {
                 // never silently: a check that could not be written refuses the program
-                faults.put(std.heap.page_allocator, name, .{ .why = R_OFCHECK, .word = "of", .row = ofs[0].row }) catch {};
+                setFault(name, .{ .why = R_OFCHECK, .word = "of", .row = ofs[0].row });
             }
         }
     }

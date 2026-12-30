@@ -633,6 +633,8 @@ fn slashed(alloc: std.mem.Allocator, s: []const u8) []const u8 {
 const Forged = struct { glue: []const u8, fault: ?lift.Fault = null, home: []const u8 = "", out: []const u8 = "", lang: []const u8 = "" };
 /// one forge a declaration a process: the loader asks when it reads the file, and before that when a literal of it is judged
 var forged_memo: std.StringHashMapUnmanaged(Forged) = .{};
+/// what each of those answers is made of: as long as the program, never the memory of the file that asked (HF-227)
+var forged_words = std.heap.ArenaAllocator.init(std.heap.page_allocator);
 
 fn forgeRefused(alloc: std.mem.Allocator, p: []const u8, why: []const u8, row: u32) Forged {
     // the glue names the file at the meta-court's own line, so the refusal stands there
@@ -650,7 +652,7 @@ fn forgeRefused(alloc: std.mem.Allocator, p: []const u8, why: []const u8, row: u
 fn forgeDeclaration(alloc: std.mem.Allocator, p: []const u8, decl: []const u8) Forged {
     const key = normalisePath(alloc, p) catch p;
     if (forged_memo.get(key)) |f| return f;
-    const f = forgeDeclarationNow(alloc, p, decl);
+    const f = forgeDeclarationNow(forged_words.allocator(), p, decl);
     forged_memo.put(std.heap.page_allocator, std.heap.page_allocator.dupe(u8, key) catch key, f) catch {};
     return f;
 }
@@ -1176,7 +1178,7 @@ fn loadUnit(
         lift.placeMarks(p, pre_inserts, lf.inserts, lf.src, src);
         // a declaration the meta-court refused, a literal its court refused, an `of` that names no language: the program is refused
         // with those words (after the lift, which keeps a file's fault)
-        if (decl_fault) |f| lift.faults.put(std.heap.page_allocator, p, f) catch {};
+        if (decl_fault) |f| lift.setFault(p, f);
         const tree = lf.tree;
         try u.trees.append(alloc, tree);
         try u.roots.append(alloc, tree.root());
@@ -2646,8 +2648,8 @@ fn bgFinish(rs: *Resident, at: RunAt) ?[]const u8 {
 fn bgDiscard(rs: *Resident) void {
     const job = rs.bg orelse return;
     vm.outPrint("not admitted {s}: started in the background (admitstart) and never finished\n", .{job.path});
-    rs.refused += 1;
     rs.bg_done.wait();
+    if (job.why == null) rs.refused += 1; // one its compile refused is counted already
     rs.bg = null;
     if (job.compiled) {
         var undo = Undo{ .rs = rs, .c = job.c, .marks = &job.marks, .before = job.check_before };

@@ -152,7 +152,7 @@ fn unclosed(s: []const u8) ?u32 {
 
 /// The refusal kept for the compiler, which reads it by the file's name; a word that is no part of a line is given whole
 fn keepFault(name: []const u8, f: lift.Fault) void {
-    lift.faults.put(std.heap.page_allocator, name, f) catch {};
+    lift.setFault(name, f);
 }
 
 // ---------------------------------------------------------------- tokens

@@ -4811,6 +4811,7 @@ pub const Compiler = struct {
             }
         }
         if (std.mem.eql(u8, k, "parenthesized_expression")) {
+            if (n.namedChildCount() == 0) return self.nope(n); // `Bye()` in a `.ring` file is `Bye`, then `()` (HF-226)
             return self.expr(n.namedChild(0), dst);
         }
         // `n++` AS A VALUE, and Ring's POSTFIX SYNTAX HAS PRE-INCREMENT
@@ -10858,6 +10859,8 @@ pub fn takeProgram(dst: *Compiler, src: *Compiler) void {
     dst.funcs = src.funcs;
     dst.classes = src.classes;
     dst.global_cls = src.global_cls;
+    dst.maybe_attrs = src.maybe_attrs; // what a file admitted earlier declared maybe (HF-224)
+    dst.maybe_funcs = src.maybe_funcs;
     dst.fn_index = src.fn_index;
     dst.fn_indexed = src.fn_indexed;
     dst.stmts_ok = src.stmts_ok;
@@ -10893,6 +10896,7 @@ pub const Marks = struct {
     /// the list WHOLE and refills it with this admission's own, so a refused
     /// one is undone by putting the copy back (RNXC_RESIDENT_CHECK found it)
     natives_copy: []u16,
+    maybe_attrs: ?std.StringHashMapUnmanaged(void) = null,
     counters: [5]usize,
     prefix_main: ?u32,
 };
@@ -10909,6 +10913,7 @@ pub fn markProgram(c: *Compiler, alloc: std.mem.Allocator) !Marks {
         .classes = c.classes.items.len,
         .classes_copy = try alloc.dupe(ClassInfo, c.classes.items),
         .natives_copy = try alloc.dupe(u16, c.natives.items),
+        .maybe_attrs = try c.maybe_attrs.clone(alloc),
         .counters = .{ c.stmts_ok, c.stmts_bad, c.stmts_native, c.spread_direct, c.spread_dyn },
         .prefix_main = c.prefix_main,
     };
@@ -10955,6 +10960,16 @@ pub fn rollbackProgram(c: *Compiler, m: *const Marks) void {
     c.classes.shrinkRetainingCapacity(m.classes);
     // (a release passes none: it touches no class, rnxc.zig ReleaseRec)
     if (m.classes_copy.len == c.classes.items.len) @memcpy(c.classes.items, m.classes_copy);
+    c.maybe_funcs.clearRetainingCapacity();
+    for (c.funcs.items) |f| if (f.maybe) {
+        const kinds = c.maybe_funcs.get(f.name) orelse 0;
+        c.maybe_funcs.put(c.alloc, f.name, kinds | (if (f.owner != null) @as(u8, 2) else 1)) catch @panic("oom");
+    };
+    if (m.maybe_attrs) |was| {
+        c.maybe_attrs.clearRetainingCapacity();
+        var it = was.keyIterator();
+        while (it.next()) |k| c.maybe_attrs.put(c.alloc, k.*, {}) catch @panic("oom");
+    }
     // the one flag an admission sets on an earlier function; poison is never
     // spread in a resident program (compileFrontAfterCollect)
     for (c.called_log.items) |gi| c.funcs.items[gi].called = false;
@@ -13012,6 +13027,13 @@ fn residentFrozen(c: *const Compiler, cid: usize) bool {
 /// app (`zoo::Dog`), its app's own class of that name (`zoo::Animal`) before the base's. Both places that resolve a parent
 /// ask here, so an app's class cannot be given the base's parent by one and its app's by the other.
 fn resolveParent(c: *Compiler, ci: *ClassInfo) void {
+    defer {
+        // a class that is its own ancestor (`class A from A`) has no parent, so every walk from parent to parent ends (HF-225)
+        var up = ci.parent;
+        while (up) |id| : (up = if (ci.parent == null) null else c.classes.items[id].parent) {
+            if (id == ci.id) ci.parent = null;
+        }
+    }
     for (c.classes.items) |*p| {
         if (std.ascii.eqlIgnoreCase(p.name, ci.parent_name)) ci.parent = p.id;
     }
