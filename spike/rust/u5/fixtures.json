@@ -1,0 +1,50 @@
+{
+ "what": "U5 of doc/RUST.md: haro check, its hook, its facts, and haro census. Haro v0.103 (Zig, runtime/v103t/inst-fast) answers first; the Rust program must write the same words and end the same way, on its fast build and on its checked one. Written before the code of U5.",
+ "kinds": {
+  "rules": "the programs of the checker's own tests, each as a .ring and as a .haro file, and the programs of written.py",
+  "hook": "what an assistant's hook gives on the standard input: the cases of v0.101 and those of written.py",
+  "case": "every code file of every rung's fixtures, checked in four forms",
+  "declared": "the programs that load a declaration",
+  "onto": "a program checked on its library kept",
+  "unit": "every program of the rungs, the port, the site and U3 with all it loads, checked in four forms and its census taken",
+  "alone": "one in three of U1's corpus, each file alone",
+  "library": "Softanza's base checked whole, its facts and its census, and tests of it checked on the library kept"
+ },
+ "at_least": {"rules": 120, "hook": 40, "case": 440, "declared": 100, "onto": 90, "unit": 1100, "alone": 3000, "library": 2},
+ "said": ["perf, ", " note   in ", "loaded from outside its folder", "where a measured idiom is faster", "checked CLOSED", "undefined-function, unknown-class/-package: NOT checked",
+          "uninitialized-variable: NOT checked", "refused-form: NOT checked", "listener-binds-all: no listening native", "a loaded file could not be read", "a loaded file did not parse",
+          "nothing in this unit runs", "the unit admits code while it runs", "the unit calls loadlib() or eval()", "an eval() in the unit assigns a name",
+          "{\"decision\":\"block\"", "\"impure\": {", "\"reaches_uncompiled\": true", "\"calls_dynamic\": [\"", "every refusal", "every `new` of a class", "native: ", "path: kept library",
+          "path: whole, the kept library does not apply", "path: whole, the kept library is stale"],
+ "not_reached": {
+  "haro/type-duplicate-func": "the program never asks its pass over types for duplicates: haro/duplicate-func names them from the whole unit",
+  "refused-form: NOT checked": "only a compiler that runs out of memory stops before the end of a unit: spike/v83's X04 asks it",
+  "an eval() in the unit assigns a name": "the reason given for the names is printed in its place, whenever there is an eval"
+ },
+ "differs": {},
+ "left_out": {},
+ "plants": {
+   "exit": "a check that finds an error ends with 1",
+   "empty-catch": "a catch with nothing in it, but for the note that says why",
+   "number-mix": "a float with a decimal or an integer",
+   "open-world": "a program that makes code while it runs is told of no name nowhere",
+   "missing": "a program with a file that could not be read",
+   "a-library": "a file that runs nothing",
+   "hidden-eval": "an Eval whose text is made while the program runs",
+   "library-names": "the names of the kept library a program stands on",
+   "scope": "a file loaded from outside the folder is not reported",
+   "stopped": "a file its parser refused has that one refusal",
+   "twice": "one refusal is said once",
+   "standing": "a refusal in code that was compiled again is said as it stands last",
+   "inserted": "a column is that of the file as it is written",
+   "brace": "a call inside the braces of an object",
+   "no-read": "a word that is part of the form it stands in",
+   "map-del": "Del of a map takes a key",
+   "goes-on": "a call that goes on from the line above",
+   "held": "the lines a function of a .ring file holds",
+   "refused-line": "the line where a function that did not compile was refused",
+   "hook-errors": "the hook speaks of errors alone",
+   "ascii": "the hook answers in letters of ASCII",
+   "family": "a census counts the refusals of one kind together"
+ }
+}
