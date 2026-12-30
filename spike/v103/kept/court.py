@@ -39,7 +39,7 @@ for i, exe in enumerate(exes):
                 r = subprocess.run([os.path.abspath(exe), *args], cwd=d, stdin=subprocess.DEVNULL, capture_output=True, timeout=10, env=dict(base, HARO_CACHE=os.path.join(d, 'cache'), HARO_PATH='1', **env))
             except subprocess.TimeoutExpired:
                 return 'no end in 10 s', '', None, None
-            out, err = (b.decode('utf-8', 'replace').replace('\r\n', '\n').replace(d, '<case>') for b in (r.stdout, r.stderr))
+            out, err = (b.decode('utf-8', 'replace').replace('\r\n', '\n').replace(d, '<case>').replace('<case>' + os.sep, '<case>\\') for b in (r.stdout, r.stderr))
             way = re.search(r'(?m)^path: (.*)\n', err)
             return out, re.sub(r'(?m)^path: .*\n', '', err), r.returncode, way and way[1]
 
