@@ -582,7 +582,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D144; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+decisions, D1 to D145; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-223, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
@@ -602,11 +602,11 @@ its time against Zig `spike/rust/u0/loop.py`. U2's comparison is `python -I spik
 Build with `runtime/rust/cargo.sh build --example u1 --release` (and `--profile checked`); compare with `python -I spike/rust/u1/reading.py`,
 under a minute; `spike/rust/u1/plants.py` after a change to a protection. No new form, built-in or refusal during the move; a wrong
 answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the same day.
-**A kept library could change what a program says** (D142, HF-219; repaired in main, in Zig and in Rust, and in the shared program since v0.97.4, D143; **the release v0.102 has the fault**): a program compiled on a library kept by
+**A kept library could change what a program says** (D142, HF-219; repaired in main, in Zig and in Rust, and in the shared program since v0.97.4, D143; **the release v0.103 has the repair, v0.102 the fault**): a program compiled on a library kept by
 `haro prefix` can crash or answer another thing when it gives a library's function another kind of value than the library does, or declares a name the library looked for. Before believing
 a failure met on a kept library, run the program with `HARO_NOCACHE=1`, which compiles it whole. Its court: `spike/v103/kept/court.py`, in stage 109.
 **A call that fails inside an `Eval` could free a list that the program still holds** (HF-228, HARO-EVALFAULT-01): the program ended later with a memory fault, or said another
-thing. Repaired in main, in Zig and in Rust, and in the shared program since v0.97.5 (D144); **the release v0.102 has the fault**. Its court: `spike/v103/lent/court.py`, in stage 109.
+thing. Repaired in main, in Zig and in Rust, and in the shared program since v0.97.5 (D144); **the release v0.103 has the repair, v0.102 the fault**. Its court: `spike/v103/lent/court.py`, in stage 109.
 **Haro without glibc** (the Maqeen box, a Raspberry Pi 4; D139, HF-215): a static build, `-Dtarget=aarch64-linux-musl`, holds its own `Sin`, `Exp`,
 `Log` and their family since 2026-12-29. `python -I spike/v103/musl/court.py arm:<haro>` starts it on an emulated Raspberry Pi 4 in seconds, and
 `--rung spike/vNN/fixtures.json` runs a rung's cases there; `wsl:` and `here:` do the same for a Linux and a Windows build.
@@ -692,7 +692,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   refused, stdout written streaming (a Git Bash pipe lost output past 64 KB). **v0.50** (D60, HF-156, stage 54): a program that
   serves another -- `give` sends the output before it waits and reads a line whole, `stdin`/`stdout`/`stderr` are Ring's file
   handles, `FFlush(stdout)`, `FEOF(stdin)` a boolean in .haro. The release builds are `release/` (HARO-RELEASE-ADOPT-01, D63:
-  MIT; PUBLISHED on this repository's releases page, v0.51-269f15a, v0.94-2034f5f and v0.102-fa877c1, windows and linux, tagged at the commit that built them;
+  MIT; PUBLISHED on this repository's releases page, v0.51-269f15a, v0.94-2034f5f, v0.102-fa877c1 and v0.103-47d896e, windows and linux, tagged at the commit that built them;
   macos joins when accepted on a Mac). **v0.51** (D61, HF-157, stage 55):
   `haro check --facts`, one JSON record per unit -- the checker's commit (baked in by build.zig), each file's sha256, every
   function's lines, findings, calls, first direct impurity, whether it compiled. **v0.52 is built** (D64, HF-158, stage 56):
@@ -868,6 +868,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   does with a caller's text is counted on stzlib's `.ring` tests too (`spike/v94/ring_run.py`). The shared haro.exe is v0.94 since
   2026-12-24 00:27:49 (haro 2034f5f), and v0.94-2034f5f was the PUBLIC release from 2026-12-24 (D118, "Publish, checksums only") until v0.102-fa877c1
   took its place on 2026-12-28 with the site's new pages (D132, "Publish both").
+  It gave its place to v0.103-47d896e on 2026-12-30 (D145, "Publish both"), the release that holds every repair made since.
   **v0.95 is built** (D121, HF-204, stage 101): `FSeek` and `FTell` name every position of a file with one whole number, past 2 GB too, in a
   `.haro` and a `.ring` file, on every platform (`fileSeek`, `fileTell`; the largest offset 9,007,199,254,740,991); `spike/v95/court.py` makes
   and removes a sparse file of 5 GB. Left for a rung of its own: `clock()` is a 32-bit `long` on Windows; a fraction in an offset is cut.
