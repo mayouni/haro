@@ -375,9 +375,11 @@ declare together, the words of each rule, the facts, the hook, the report, the c
   grammar and the lift, which go (D116), and what it then says of it has no use. The Rust program reads it as a `.ring` file. That `haro check` should judge a
   declaration by its court is for after the move (HARO-CHECKDECL-01). And 23 files of the corpus that load another by a full path of this
   machine, since that file changes under the comparison, and 5 that load
-  `../../../engine`, a folder that stands beside one build and not the other.
+  `../../../engine`, a folder that stands beside one build and not the other. And 2 that load Softanza's whole library from another desk's folder: the Zig program does not end
+  on them within the limit.
 - **Still to be asked, and why**: the 22 plants of `plants.py`, each of which switches one protection off; Softanza's library checked whole (`--kind library`); and the stages of the
-  guard that ask `haro check`, on the Rust program. The machine ran at about a thirtieth of its speed that morning, and a run of the guard failed two stages on their time limits.
+  guard that ask `haro check`, on the Rust program. The machine ran at about a thirtieth of its speed that morning, and a run of the guard on the Zig program was stopped after 12 stages, of which 10 had passed and two, 23 and 24, had met
+  their own time limits. So the whole guard on the repairs of b29af4e is owed too.
 - **A fault of the Zig program was found by it**: the explanation under a name alone on its line was printed from memory already given back (HF-222). It is
   repaired there in one word.
 - **Changed in the comparison after the code had spoken**: natives that are called as often as each other are compared in the order of their letters, since the
