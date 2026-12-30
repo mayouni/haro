@@ -92,6 +92,10 @@ fn commit() -> String {
         let o = Command::new("git").args(["-C", ".."]).args(a).output().ok()?;
         o.status.success().then(|| String::from_utf8_lossy(&o.stdout).trim().to_string())
     };
+    // git adds a line here at every commit: a build made after one says its name, not the name of the commit before
+    if let Some(p) = git(&["rev-parse", "--path-format=absolute", "--git-path", "logs/HEAD"]) {
+        println!("cargo:rerun-if-changed={p}");
+    }
     match git(&["log", "-1", "--format=%H", "--", "."]) {
         Some(h) if !h.is_empty() => match git(&["status", "--porcelain", "--untracked-files=no", "--", "."]) {
             Some(s) if s.is_empty() => h,

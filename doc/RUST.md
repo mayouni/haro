@@ -262,7 +262,7 @@ with, and every file it makes, changes or removes must be the same, on the build
 
 | what was run | programs | the same, on both builds |
 |---|---:|---:|
-| the program files of the rungs and of the port | 720 | 720 |
+| the program files of the rungs and of the port | 721 | 721 |
 | the programs written inside the rungs' fixtures, with their input and their environment | 338 | 338 |
 | the programs of the site | 31 | 31 |
 | programs written for what the others leave out: files, folders, time, the console, an `Eval`, native libraries, commands, doors | 41 | 41 |
@@ -316,7 +316,7 @@ outputs, the number each run ends with, and the files that are left.
 | what is asked | sequences | the same, on the build and on the checked build |
 |---|---:|---:|
 | a program or a library kept and used again: a file changed, gone, damaged, another build of haro, a full folder | 160 | 160 |
-| each command: on a file, on none, on what it cannot read; the limit of steps | 43 | 43 |
+| each command: on a file, on none, on what it cannot read; the limit of steps | 44 | 44 |
 | every program of U3 whose first statement is a load, compiled on its kept library | 96 | 96 |
 | every program that loads a declaration: the court forged by the program itself, then found forged | 105 | 105 |
 | every program of U3 run twice, the second time from what the first run kept | 1,131 | 1,131 |
@@ -350,9 +350,19 @@ outputs, the number each run ends with, and the files that are left.
   Eight tools of the Zig program's own building (`time`, `poison`, `usable`, `migrate`, `shadows`, `attrs`, `bench`, `run`) are not written; the
   Rust program says so when it is asked for one. Whether they are wanted is the Principal's to say (HARO-RUSTTOOLS-01).
 - **The guard was run on these builds**, before U5: 81 stages of 109 passed. The 28 others: 24, 44, 50, 55, 74 to 84, 87, 90, 91, 94, 95, 97 to 99 and 104 to 108. Nearly all of them ask
-  `haro check`, which this unit did not hold; four ask `haro twin` of both parsers. The court of 87 now reads what each program keeps, and passes on both. The 28 are to be
-  run again on the program of U5.
-- **The time is still to be measured.** The machine ran at about a thirtieth of its speed when this unit ended, and no timing taken then is a measurement.
+  `haro check`, which this unit did not hold; four ask `haro twin` of both parsers. The court of 87 now reads what each program keeps, and passes on both. The 28 were
+  run again on the program of U5 and U5b, 2026-12-30: 23 pass, and the five that do not ask what the Rust program does not hold. Four ask `haro twin` (90, 95, 97, 98, the last one
+  through `port/ranges.py` too, which reads a tree of the old parser). In 99 the court passes, 81 cases on each build, and its ten plants change the Zig program's own parser; the Rust
+  parser's protections are U1's plants. U7 says what becomes of these five at the switch.
+- **The time**, measured on a quiet machine on 2026-12-30 with the program of U5b, the six programs of U0, the best of nine runs, a whole process less an empty program's; haro v0.103
+  (Zig) is 1.00, and more is slower:
+
+| | sum | fib | sieve | orbit | money | walk |
+|---|---:|---:|---:|---:|---:|---:|
+| Rust | 0.53 | 0.56 | 1.09 | 0.70 | 0.65 | 0.49 |
+
+  Each is 2 to 9 per cent above the figure of U3. `sieve`, which reads and writes a list by its place and does nothing else, is above the 1.05 that U0 asked for. Whether that
+  is so at every run, and what takes it, is still to be looked for.
 
 ## 13. U5, written 2026-12-30: the checker
 
@@ -383,7 +393,7 @@ declare together, the words of each rule, the facts, the hook, the report, the c
   key where `Del` of a list takes a place, and a program was written for it (`written.py`, `a-key-of-a-map`).
 - **Asked again whole on 2026-12-30**, of a Zig program with the repairs of HF-221 to HF-227: 5,532 sequences, the same on both builds. One answer of the Zig program had
   changed, for the better: a file that could not be read past a `()` has one error now, where it had three (HF-226).
-- **Still to be asked**: the stages of the guard that ask `haro check`, on the Rust program.
+- **The stages of the guard that ask `haro check`** pass on the Rust program (section 12).
 - **A fault of the Zig program was found by it**: the explanation under a name alone on its line was printed from memory already given back (HF-222). It is
   repaired there in one word.
 - **Changed in the comparison after the code had spoken**: natives that are called as often as each other are compared in the order of their letters, since the
