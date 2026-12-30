@@ -26,6 +26,8 @@ import tarfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# haro v0.103 with the repair of a kept library (HF-219)
+os.environ.setdefault('HARO_ZIG', os.path.join(HERE, *3 * ['..'], 'runtime', 'v103s', 'inst-fast', 'bin', 'haro.exe'))
 spec = importlib.util.spec_from_file_location('reading', os.path.join(os.path.dirname(HERE), 'u1', 'reading.py'))
 u1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(u1)
@@ -104,7 +106,7 @@ Kept = collections.namedtuple('Kept', 'counts sections')
 SECTIONS = ['code:instr', 'rows:u32', 'files:u16', 'fixups:fix', 'names:str', 'globals:str', 'natives:u16', 'constants:konst', 'indexed:u8',
             'functions:func', 'function names:str', 'parameters:str', 'hints:u8', 'locals of each:u32', 'local names:str', 'local registers:u8',
             'local boxed:u8', 'classes:class', 'class names:str', 'parents:str', 'attributes:str', 'slots:u32', 'methods:u32',
-            'classes of globals:str', 'their numbers:i32']
+            'classes of globals:str', 'their numbers:i32', 'wants:str']
 SIZE = {'instr': 8, 'u32': 4, 'i32': 4, 'u16': 2, 'u8': 1, 'fix': 12, 'func': 48, 'class': 24}
 
 
@@ -169,9 +171,11 @@ def kept_of_rust(b):
 
 
 def in_order(k):
-    # the classes of globals come out of a table with no order
+    # the classes of globals and what a library wants come out of tables with no order
     pairs = sorted(zip(k.sections['classes of globals'], k.sections['their numbers']))
     k.sections['classes of globals'], k.sections['their numbers'] = [a for a, _ in pairs], [b for _, b in pairs]
+    # a letter, then a name; the Zig program notes no name longer than 255 bytes, and the Rust one does (they are whole expressions, no names)
+    k.sections['wants'] = sorted(w for w in k.sections['wants'] if len(w) <= 256)
     return k
 
 
@@ -180,7 +184,7 @@ def lines(k, ops):
     yield 'main %d %d, ok %d, bad %d, native %d, poisoned %d and %d' % k.counts
     s = k.sections
     t = lambda b: b.decode('utf-8', 'replace').replace('\n', '\\n')[:400]
-    for name in ('names', 'globals', 'function names', 'parameters', 'local names', 'class names', 'parents', 'attributes', 'classes of globals'):
+    for name in ('names', 'globals', 'function names', 'parameters', 'local names', 'class names', 'parents', 'attributes', 'classes of globals', 'wants'):
         for i, x in enumerate(s[name]):
             yield '%s %d: %s' % (name, i, t(x))
     for i, (tag, n, p, b) in enumerate(s['constants']):

@@ -1,6 +1,7 @@
 //! What a `.haro` file says beside its tree, and the token pass keeps in marks (plan.rs): choices and their values, the names a call gives its
 //! arguments by, a parameter's default and its `of`, records, and where a maybe or a map stands.
 use super::konst::{self, Konst};
+use super::onto::Want;
 use super::{Compiler, R, Stop};
 use crate::plant::planted;
 use crate::builtin::Builtin;
@@ -107,7 +108,11 @@ impl<'t> Compiler<'t> {
         if !n.is(K::Identifier) || !t.first()?.is_ascii_uppercase() || !self.haro_node(n) {
             return None;
         }
-        konst::choice_head(self.table(), t)
+        let head = konst::choice_head(self.table(), t);
+        if head.is_none() {
+            self.looked(Want::Named, t);
+        }
+        head
     }
 
     /// the constant of a choice's value
@@ -480,10 +485,17 @@ impl<'t> Compiler<'t> {
             if method && name == b"Named" && self.choice_at(f.nth(0)).is_some() {
                 return Some(b"Named");
             }
-            let kinds = *self.maybe_funcs.get(name)?;
-            return (kinds & if method { 2 } else { 1 } != 0).then_some(name);
+            let kinds = self.maybe_funcs.get(name).map_or(0, |k| *k);
+            if kinds & if method { 2 } else { 1 } != 0 {
+                return Some(name);
+            }
+            self.looked(Want::Maybe, name);
+            return None;
         }
         let attr = n.is(K::Identifier) && self.cur().owner.is_some() && self.maybe_attrs.contains(n.text());
+        if n.is(K::Identifier) && self.cur().owner.is_some() && !attr {
+            self.looked(Want::Maybe, n.text());
+        }
         (attr || self.map_read(n)).then(|| n.text())
     }
 

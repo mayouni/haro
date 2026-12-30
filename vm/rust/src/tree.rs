@@ -170,6 +170,13 @@ impl PartialEq for Node<'_> {
     }
 }
 
+/// the node of what was compiled in another run: nothing, of no text
+pub fn nowhere() -> Node<'static> {
+    static EMPTY: std::sync::OnceLock<Tree> = std::sync::OnceLock::new();
+    let tree = EMPTY.get_or_init(|| Tree { nodes: vec![], kids: vec![], root: NONE, texts: vec![vec![]] });
+    Node { tree, id: NONE }
+}
+
 impl<'t> Node<'t> {
     pub fn data(self) -> &'t Data {
         self.tree.nodes.get(self.id as usize).unwrap_or(&NOTHING)

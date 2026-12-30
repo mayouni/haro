@@ -1,7 +1,7 @@
 """Each protection of the Rust machine switched off in turn: running.py must then find a program that answers something else (fixtures.json, `plants`).
 And what no program reaches: the instructions, the built-ins and the errors that the machine never came to while the comparison ran.
 
-  python -I spike/rust/u3/plants.py [name ...]     from a build made with the plants in (runtime/rust: --example u3p --release --features plants)
+  python -I spike/rust/u3/plants.py [name ...]     from a build made with the plants in (runtime/rust: --example planted --release --features plants)
   python -I spike/rust/u3/plants.py --seen         the second half alone
 """
 import concurrent.futures

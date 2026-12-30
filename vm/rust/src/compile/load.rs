@@ -1,5 +1,6 @@
 //! A program's files: its root, and every file a `load` names, each read once, in the order they are first named; and which statements of them
 //! run when the program starts, in the order they run: a file's top level runs where its load stands.
+use super::onto::Source;
 use super::spell::is_sep;
 use super::{Compiler, slot_of};
 use crate::hash::Map;
@@ -8,8 +9,9 @@ use crate::kind::K;
 use crate::plan::{Choices, Fault, Insert, Marks, Who, file_byte};
 use crate::plant::planted;
 use crate::tree::Node;
-use crate::{lift, parse, sugar};
+use crate::{forge, lift, parse, sugar};
 use std::path::Path;
+use std::rc::Rc;
 
 /// A file of a program.
 #[derive(Clone, Copy)]
@@ -22,6 +24,8 @@ pub struct File<'t> {
     pub root: Node<'t>,
     /// the file's own bytes; the tree's text may hold more
     pub written: &'t [u8],
+    /// a declaration, read as the lines that load its court
+    pub forged: bool,
     pub inserts: &'t [Insert],
     pub marks: Option<&'t Marks>,
     pub fault: Option<&'t Fault>,
@@ -31,11 +35,12 @@ impl<'t> File<'t> {
     /// A piece of the file's text as it was written, without what the reading put into it.
     pub fn as_written(&self, src: &'t [u8], t: &'t [u8]) -> &'t [u8] {
         let from = (t.as_ptr() as usize).wrapping_sub(src.as_ptr() as usize);
-        if self.marks.is_none() || slot_of(src) != slot_of(self.root.src()) || from + t.len() > src.len() {
+        if self.marks.is_none() || self.forged || slot_of(src) != slot_of(self.root.src()) || from + t.len() > src.len() {
             return t;
         }
         let at = |b: usize| file_byte(self.inserts, b as u32) as usize;
-        self.written.get(at(from)..at(from + t.len())).unwrap_or(t)
+        // a word that the reading put there is said as it is
+        self.written.get(at(from)..at(from + t.len())).filter(|w| !w.is_empty()).unwrap_or(t)
     }
 }
 
@@ -73,15 +78,21 @@ pub fn unclosed(src: &[u8]) -> Option<(bool, u32)> {
 
 pub struct Unit<'t> {
     pub files: Vec<File<'t>>,
+    /// the root's place among them: a library's stand before it
+    pub top: usize,
     pub places: Places,
     /// the loads that found no file
     pub missing: u32,
 }
 
+/// Files read from another's text: `same_file` of each, and the file whose text stands for it.
+pub type InPlace = [(String, String)];
+
 /// What a file read becomes, kept as long as the program.
 pub struct Held {
     tree: crate::tree::Tree,
     written: Vec<u8>,
+    forged: bool,
     inserts: Vec<Insert>,
     marks: Option<Marks>,
     fault: Option<Fault>,
@@ -144,6 +155,12 @@ fn way(lit: &str) -> Way {
 }
 
 impl Places {
+    /// where this haro looks: its own folder, and the forge's
+    pub fn here() -> Places {
+        let exe = std::env::current_exe().ok().and_then(|p| Some(p.parent()?.to_string_lossy().into_owned())).unwrap_or_default();
+        Places { home: forge::home(&exe), exe }
+    }
+
     /// the paths a load may mean, in the order they are looked at
     fn candidates(&self, lit: &str, dir: &str, is_root: bool) -> Vec<String> {
         match way(lit) {
@@ -219,18 +236,84 @@ pub fn loads<'t>(n: Node<'t>, out: &mut Vec<Node<'t>>) {
     }
 }
 
-fn read(path: &str, written: Vec<u8>, choices: &mut Choices, langs: &mut dyn FnMut(&[u8]) -> Vec<Vec<u8>>) -> Option<Held> {
-    if lift::is_haro(path) && !sugar::is_declaration(&written) {
-        let s = sugar::read(&written, &langs(&written), &mut |_, _| None);
-        let r = parse::read(&s.text, Who::File(path), choices, &s.ofs, parse::Comments::NoOperand);
-        return Some(Held { tree: r.tree, written, inserts: s.inserts, marks: Some(r.marks), fault: r.fault });
+/// The path of the load a file begins with, when nothing but comments and empty lines stand before it: what it names is a library that a kept
+/// one may stand for.
+pub fn first_load(path: &str) -> Option<String> {
+    let src = std::fs::read(path).ok()?;
+    if !lift::is_haro(path) {
+        let read = lift::parse(&src, &mut lift::Counts::default())?;
+        let first = read.root().named_kids().find(|k| !k.is(K::Comment)).filter(|k| k.is(K::LoadStatement))?;
+        return path_of(first).map(String::from);
     }
+    let mut left = src.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&src);
+    let after = |t: &'_ [u8], end: &[u8]| t.windows(end.len()).position(|w| w == end).map(|n| n + end.len());
+    loop {
+        left = left.trim_ascii_start();
+        let end: &[u8] = match left {
+            [b'#', ..] | [b'/', b'/', ..] => b"\n",
+            [b'/', b'*', ..] => b"*/",
+            _ => break,
+        };
+        left = &left[2..][after(&left[2..], end)?..];
+    }
+    let named = left.strip_prefix(b"load")?;
+    let named = &named[named.iter().take_while(|b| matches!(b, b' ' | b'\t')).count()..];
+    let quote = named.first().filter(|b| matches!(b, b'"' | b'\'' | b'`'))?;
+    let end = named[1..].iter().position(|b| b == quote).filter(|n| *n > 0)?;
+    std::str::from_utf8(&named[1..=end]).ok().map(String::from)
+}
+
+/// a language of a file, by the name its declaration gives it
+type Language = (Vec<u8>, Rc<forge::Forged>);
+
+impl Places {
+    /// the languages whose declarations a file of the folder `dir` loads
+    fn languages(&self, src: &[u8], dir: &str, is_root: bool) -> Vec<Language> {
+        let of = |f: &[u8]| {
+            let path = self.resolve(std::str::from_utf8(f).ok()?, dir, is_root);
+            let d = std::fs::read(&path).ok().filter(|d| lift::is_haro(&path) && sugar::is_declaration(d))?;
+            Some((sugar::declared_language(&d)?.to_vec(), forge::forge(&self.exe, &path, &d)))
+        };
+        sugar::loads(src).filter_map(of).collect()
+    }
+
+    /// Read a file of a program. A declaration that a program loads is read as the lines that load its court.
+    fn read(&self, path: &str, is_root: bool, written: Vec<u8>, choices: &mut Choices) -> Option<Held> {
+        if !lift::is_haro(path) || is_root && sugar::is_declaration(&written) {
+            return as_ring(written);
+        }
+        let forged = sugar::is_declaration(&written);
+        let s = if forged {
+            let f = forge::forge(&self.exe, path, &written);
+            sugar::Sugar { text: f.glue.clone(), inserts: vec![], ofs: vec![], fault: f.fault.clone() }
+        } else {
+            let langs = self.languages(&written, folder(path), is_root);
+            let names: Vec<_> = langs.iter().map(|l| l.0.clone()).collect();
+            sugar::read(&written, &names, &mut |name, text| langs.iter().find(|l| l.0 == name).and_then(|l| forge::judge(name, &l.1, text)))
+        };
+        let r = parse::read(&s.text, Who::File(path), choices, &s.ofs, parse::Comments::NoOperand);
+        // what the court or the forge refused is said before what the parser did
+        Some(Held { tree: r.tree, written, forged, inserts: s.inserts, marks: Some(r.marks), fault: s.fault.or(r.fault) })
+    }
+}
+
+impl Places {
+    /// the tree of a `.haro` file that is read alone
+    pub fn read_alone(&self, path: &str, src: &[u8]) -> crate::tree::Tree {
+        let langs = if sugar::is_declaration(src) { vec![] } else { self.languages(src, folder(path), true) };
+        let names: Vec<_> = langs.iter().map(|l| l.0.clone()).collect();
+        let s = sugar::read(src, &names, &mut |name, text| langs.iter().find(|l| l.0 == name).and_then(|l| forge::judge(name, &l.1, text)));
+        parse::read(&s.text, Who::File(path), &mut Choices::new(), &s.ofs, parse::Comments::All).tree
+    }
+}
+
+fn as_ring(written: Vec<u8>) -> Option<Held> {
     let l = lift::read(&written, &mut lift::Counts::default())?;
-    Some(Held { tree: l.tree, written, inserts: l.inserts, marks: None, fault: None })
+    Some(Held { tree: l.tree, written, forged: false, inserts: l.inserts, marks: None, fault: None })
 }
 
 /// why a file was not read, in one word
-fn why(e: &std::io::Error) -> &'static str {
+pub fn why(e: &std::io::Error) -> &'static str {
     use std::io::ErrorKind as E;
     match e.kind() {
         E::NotFound => "FileNotFound",
@@ -245,27 +328,36 @@ fn why(e: &std::io::Error) -> &'static str {
 }
 
 impl<'t> Unit<'t> {
-    /// Read a program from its root. `held` keeps what is read, and `keep` the texts made for it.
-    pub fn load(root: &str, places: Places, held: &'t Shelf, keep: &mut Keeper<'t>, choices: &mut Choices) -> Unit<'t> {
-        let mut u = Unit { files: vec![], places, missing: 0 };
+    /// Read a program from its root, on the files of a library that is compiled already, which are not read. `held` keeps what is read, and
+    /// `keep` the texts made for it.
+    pub fn load(root: &str, on: &[Source<'t>], places: Places, held: &'t Shelf, keep: &mut Keeper<'t>, choices: &mut Choices) -> Unit<'t> {
+        Unit::load_with(root, on, places, held, keep, choices, &[])
+    }
+
+    /// `load`, some files read from another's text
+    pub fn load_with(
+        root: &str,
+        on: &[Source<'t>],
+        places: Places,
+        held: &'t Shelf,
+        keep: &mut Keeper<'t>,
+        choices: &mut Choices,
+        in_place: &InPlace,
+    ) -> Unit<'t> {
+        let mut u = Unit { files: on.iter().map(Source::file).collect(), top: on.len(), places, missing: 0 };
         let mut queue = vec![(root.to_string(), root.to_string())];
-        let mut seen: Map<String, ()> = Map::default();
+        let mut seen: Map<String, ()> = on.iter().map(|s| (s.key.to_string(), ())).collect();
         let mut next = 0;
         while let Some((path, name)) = queue.get(next).cloned() {
             let is_root = next == 0;
             next += 1;
-            if seen.insert(same_file(&path), ()).is_some() {
+            let file = same_file(&path);
+            let text = in_place.iter().find(|x| x.0 == file).map_or(&path, |x| &x.1);
+            if seen.insert(file.clone(), ()).is_some() {
                 continue;
             }
             let dir = folder(&path).to_string();
-            let mut langs = |src: &[u8]| {
-                let declared = |f: &[u8]| {
-                    let d = std::fs::read(u.places.resolve(std::str::from_utf8(f).ok()?, &dir, is_root)).ok()?;
-                    sugar::declared_language(&d).filter(|_| sugar::is_declaration(&d)).map(<[u8]>::to_vec)
-                };
-                sugar::loads(src).filter(|f| f.ends_with(b".haro")).filter_map(declared).collect()
-            };
-            let h = std::fs::read(&path).map(|t| read(&path, t, choices, &mut langs));
+            let h = std::fs::read(text).map(|t| u.places.read(&path, is_root, t, choices));
             let h = match h {
                 Ok(Some(h)) => h,
                 failed => {
@@ -283,6 +375,7 @@ impl<'t> Unit<'t> {
                 haro: lift::is_haro(path),
                 root: h.tree.root(),
                 written: &h.written,
+                forged: h.forged,
                 inserts: &h.inserts,
                 marks: h.marks.as_ref(),
                 fault: h.fault.as_ref(),
@@ -320,7 +413,7 @@ impl<'t> Compiler<'t> {
     /// The file a load of file `from` names, among the program's.
     fn load_target(&self, from: usize, load: Node<'t>) -> Option<usize> {
         let lit = path_of(load)?;
-        for c in self.places.candidates(lit, folder(self.files[from].path), from == 0) {
+        for c in self.places.candidates(lit, folder(self.files[from].path), from == self.base.files) {
             if let Some(&i) = self.file_keys.get(&key(&c)) {
                 return Some(i);
             }
@@ -418,7 +511,10 @@ impl<'t> Compiler<'t> {
     pub fn index_files(&mut self) {
         for (i, f) in self.files.iter().enumerate() {
             self.file_keys.entry(key(f.path)).or_insert(i);
-            self.file_slots.entry(slot_of(f.root.src())).or_insert(i as u16);
+            // a library's files have no text here
+            if i >= self.base.files {
+                self.file_slots.entry(slot_of(f.root.src())).or_insert(i as u16);
+            }
         }
     }
 }

@@ -41,6 +41,16 @@ pub fn declared_language(src: &[u8]) -> Option<&[u8]> {
     (n > 0).then(|| &rest[..n])
 }
 
+/// the text after the first VERSION, empty when there is none
+pub fn declared_version(src: &[u8]) -> &[u8] {
+    let of = || {
+        let at = src.windows(7).position(|w| w == b"VERSION")?;
+        let from = find(src, at, b'"')? + 1;
+        Some(&src[from..find(src, from, b'"')?])
+    };
+    of().unwrap_or_default()
+}
+
 /// Every file a text loads by a line that begins with `load`, as the line writes it.
 pub fn loads(src: &[u8]) -> impl Iterator<Item = &[u8]> {
     src.split(|&b| b == b'\n').filter_map(|line| {

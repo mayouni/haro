@@ -1,6 +1,7 @@
 //! One form for each construct of a `.haro` file, and one spelling for each name. A statement's words are looked over before it is compiled
 //! (`one_form`, `absence_form`), its names while it is (`spell_at`, where each is found); the first fault refuses the statement, in the words
 //! it is given here and at the line where it was written.
+use super::onto::Want;
 use super::{Compiler, R, Refusal, Stop, slot_of};
 use crate::plant::planted;
 use crate::hash::Map;
@@ -183,11 +184,13 @@ impl<'t> Compiler<'t> {
                 }
             }
         }
-        if let Some(all) = self.uses.members.get(&used.to_ascii_lowercase())
-            && !all.iter().any(|o| o.0 == used)
-        {
-            let (name, src) = all[0];
-            self.spell_at(used, name, src);
+        match self.uses.members.get(&used.to_ascii_lowercase()) {
+            Some(all) if !all.iter().any(|o| o.0 == used) => {
+                let (name, src) = all[0];
+                self.spell_at(used, name, src);
+            }
+            Some(_) => {}
+            None => self.looked(Want::Spelled, used),
         }
     }
 

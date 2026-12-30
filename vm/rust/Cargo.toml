@@ -37,14 +37,15 @@ inherits = "release"
 overflow-checks = true
 debug-assertions = true
 
+# haro with the plants of U3 and U4
+[[example]]
+name = "planted"
+required-features = ["plants"]
+
 [[example]]
 name = "u1p"
 required-features = ["plants"]
 
 [[example]]
 name = "u2p"
-required-features = ["plants"]
-
-[[example]]
-name = "u3p"
 required-features = ["plants"]

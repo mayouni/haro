@@ -78,7 +78,7 @@ pub fn compile<'t>(src: &[u8], ev: Eval<'t>, locals: &[Known<'t>], mut keep: Kee
     let root = keep.tree(tree).root();
     ev.marks = marks.map(|m| keep.marks(m));
     let (frame, owner, is_main) = (ev.frame, ev.owner, ev.is_main);
-    let mut c = Compiler::of(Unit { files: vec![], places: Places::default(), missing: 0 }, keep);
+    let mut c = Compiler::of(Unit { files: vec![], top: 0, places: Places::default(), missing: 0 }, keep);
     c.lenient = false;
     c.eval = Some(ev);
     let mut f = Func::new(b"@@eval", root);

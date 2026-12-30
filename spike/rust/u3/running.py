@@ -44,13 +44,13 @@ grid = beside('grid', os.path.join(HERE, 'grid.py'))
 serving = beside('serving', os.path.join(HERE, 'serving.py'))
 ROOT, OUT, sha = u1.ROOT, u1.OUT, u1.sha
 # v0.103 with the repair of 2026-12-29 (HF-217): U1 and U2 read v0.103 as it was, whose reading and compiling are the same
-ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103k', 'inst-fast', 'bin', 'haro.exe'))
-ZIG_CHECKED = os.environ.get('HARO_ZIG_CHECKED', os.path.join(ROOT, 'runtime', 'v103k', 'inst-safe', 'bin', 'haro.exe'))
+ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103s', 'inst-fast', 'bin', 'haro.exe'))
+ZIG_CHECKED = os.environ.get('HARO_ZIG_CHECKED', os.path.join(ROOT, 'runtime', 'v103s', 'inst-safe', 'bin', 'haro.exe'))
 WORK = os.path.join(ROOT, 'runtime', 'rust', 'u3')
 AT = os.path.join(WORK, 'at')
 LEFT = os.path.join(HERE, 'left.json')
 FIX = json.load(open(os.path.join(HERE, 'fixtures.json'), encoding='utf-8'))
-BUILDS = {'fast': os.path.join(OUT, 'release', 'examples', 'u3.exe'), 'checked': os.path.join(OUT, 'checked', 'examples', 'u3.exe')}
+BUILDS = {'fast': os.path.join(OUT, 'release', 'haro.exe'), 'checked': os.path.join(OUT, 'checked', 'haro.exe')}
 ENGINE = os.environ.get('STZ_ENGINE_DIR', 'C:\\haro-engine')
 ENV = {k: v for k, v in os.environ.items() if not k.upper().startswith('HARO_')}
 ENV.update(HARO_NOIMAGE='1', HARO_HOME=os.path.join(ROOT, 'spike'), STZ_ENGINE_DIR=ENGINE)
@@ -560,7 +560,7 @@ def main():
     if '--zig' in args:
         return ask_zig(ps)
     if off:
-        bad = compare(ps, [('planted', os.path.join(OUT, 'release', 'examples', 'u3p.exe'))], HARO_PLANT=off, **{k: v for k, v in os.environ.items() if k == 'HARO_SEEN'})
+        bad = compare(ps, [('planted', os.path.join(OUT, 'release', 'examples', 'planted.exe'))], HARO_PLANT=off, **{k: v for k, v in os.environ.items() if k == 'HARO_SEEN'})
         return 1 if any(bad.values()) else 0
     builds = [(b, os.environ.get('HARO_RUST_' + b.upper(), BUILDS[b])) for b in ([build] if build else ['fast', 'checked'])]
     t = time.time()

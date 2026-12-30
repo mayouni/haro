@@ -3,6 +3,7 @@ use super::words::{BADPARAM, BADRANGE, NULLPTR};
 use super::{Got, Machine};
 use crate::builtin::Builtin as B;
 use crate::c::{self, File};
+use crate::memory;
 use crate::number::EXACT;
 use crate::value::Value;
 
@@ -173,10 +174,7 @@ impl Machine {
             return self.fail("Buffer size must be >= 1");
         }
         let n = n as usize;
-        let mut room = Vec::<u8>::new();
-        if room.try_reserve_exact(n + 1).is_err() {
-            return self.fail(BADRANGE);
-        }
+        let Some(mut room) = memory::room::<u8>(n + 1) else { return self.fail(BADRANGE) };
         if b == B::fread {
             // SAFETY: the room is larger than what is asked for, and as much of it as was written is read
             unsafe {

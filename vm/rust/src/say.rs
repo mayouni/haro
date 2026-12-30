@@ -16,6 +16,18 @@ impl Say for str {
     }
 }
 
+impl Say for String {
+    fn say(&self, out: &mut Vec<u8>) {
+        self.as_str().say(out);
+    }
+}
+
+impl<T: Say + ToOwned + ?Sized> Say for std::borrow::Cow<'_, T> {
+    fn say(&self, out: &mut Vec<u8>) {
+        (**self).say(out);
+    }
+}
+
 impl Say for [u8] {
     fn say(&self, out: &mut Vec<u8>) {
         out.extend_from_slice(self);
@@ -44,7 +56,7 @@ macro_rules! by_display {
     };
 }
 
-by_display!(char i32 i64 u32 usize);
+by_display!(char i32 i64 u8 u32 usize);
 
 #[macro_export]
 macro_rules! words {

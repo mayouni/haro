@@ -1,6 +1,7 @@
 //! Objects and names: `new`, a method's call, an object's braces and its attributes by name; and which function, class, method, attribute or
 //! global a name names.
 use super::reread::misread_eq;
+use super::onto::Want;
 use super::{ACC_BRACE, ACC_CHECK, ACC_NOT_THIS, Brace, Compiler, Fixup, NewEarly, R, Refusal, Stop, compound, in_place, low, op_of};
 use crate::kind::K;
 use crate::op::Op;
@@ -101,7 +102,11 @@ impl<'t> Compiler<'t> {
     }
 
     fn any_class_declares(&self, name: &[u8]) -> bool {
-        name.is_empty() || name[0] == b'@' || self.eval.is_some() || (0..self.classes.len()).any(|i| self.attr_slot_of(i as u16, name).is_some())
+        let known = name.is_empty() || name[0] == b'@' || self.eval.is_some() || (0..self.classes.len()).any(|i| self.attr_slot_of(i as u16, name).is_some());
+        if !known {
+            self.looked(Want::Attribute, name);
+        }
+        known
     }
 
     fn brace_attr_slot(&self, cid: u16, name: &[u8]) -> Option<u32> {
@@ -404,7 +409,11 @@ impl<'t> Compiler<'t> {
 
     /// the function of a name, its spelling not looked at
     pub fn find_func_quiet(&mut self, name: &[u8]) -> Option<usize> {
-        self.func_names.find(name, self.funcs.len(), |i| Some(self.funcs[i].name).filter(|_| self.funcs[i].owner.is_none()))
+        let f = self.func_names.find(name, self.funcs.len(), |i| Some(self.funcs[i].name).filter(|_| self.funcs[i].owner.is_none()));
+        if f.is_none() {
+            self.looked(Want::Named, name);
+        }
+        f
     }
 
     pub fn find_class(&mut self, name: &'t [u8]) -> Option<u16> {
@@ -415,7 +424,11 @@ impl<'t> Compiler<'t> {
     }
 
     pub fn find_class_quiet(&mut self, name: &[u8]) -> Option<u16> {
-        self.class_names.find(name, self.classes.len(), |i| Some(self.classes[i].name)).map(|c| c as u16)
+        let c = self.class_names.find(name, self.classes.len(), |i| Some(self.classes[i].name)).map(|c| c as u16);
+        if c.is_none() {
+            self.looked(Want::Named, name);
+        }
+        c
     }
 
     pub fn attr_slot_of(&self, cid: u16, name: &[u8]) -> Option<u32> {

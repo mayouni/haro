@@ -15,10 +15,13 @@ const DEEP: usize = 16;
 pub fn stream(error: bool) -> ManuallyDrop<std::fs::File> {
     #[cfg(windows)]
     {
-        use std::os::windows::io::{AsRawHandle, FromRawHandle};
-        let h = if error { std::io::stderr().as_raw_handle() } else { std::io::stdout().as_raw_handle() };
+        use std::os::windows::io::{FromRawHandle, RawHandle};
+        // `std::io::stdout()` makes a list of its own before it says its handle, and this is also how the last words go out when no memory is left
+        unsafe extern "system" {
+            fn GetStdHandle(which: u32) -> RawHandle;
+        }
         // SAFETY: the process holds this handle until it ends, and `ManuallyDrop` never closes it
-        ManuallyDrop::new(unsafe { std::fs::File::from_raw_handle(h) })
+        ManuallyDrop::new(unsafe { std::fs::File::from_raw_handle(GetStdHandle(if error { -12i32 } else { -11 } as u32)) })
     }
     #[cfg(not(windows))]
     {
@@ -68,6 +71,17 @@ impl Machine {
         if self.out.len() > PRINTED || self.out.len() - from > PRINTED / 2 {
             self.flush();
         }
+    }
+
+    pub(super) fn told(&self, v: Value, pc: u32) -> Vec<u8> {
+        let mut t = vec![];
+        match v {
+            Value::Nil(_) => t.extend_from_slice(b"<nil>"),
+            Value::Obj(_) => t.extend_from_slice(b"<object>"),
+            Value::Vec(l) => t.extend(words!["<list of ", l.items.len(), ">"]),
+            v => self.write(v, if self.strict_at(pc) { How::Haro } else { How::Ring }, &mut t),
+        }
+        t
     }
 
     fn write(&self, v: Value, how: How, t: &mut Vec<u8>) {

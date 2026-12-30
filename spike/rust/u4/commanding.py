@@ -33,6 +33,10 @@ def beside(name, path):
     return m
 
 
+# haro v0.103 with the repair of a kept library (HF-219): what u3 asks holds no kept library, and keeps its own answers
+AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103s')
+os.environ.setdefault('HARO_ZIG', os.path.join(AS_REPAIRED, 'inst-fast', 'bin', 'haro.exe'))
+os.environ.setdefault('HARO_ZIG_CHECKED', os.path.join(AS_REPAIRED, 'inst-safe', 'bin', 'haro.exe'))
 u3 = beside('running', os.path.join(os.path.dirname(HERE), 'u3', 'running.py'))
 sequences = beside('sequences', os.path.join(HERE, 'sequences.py'))
 ROOT, OUT, ZIG, sha, bytes_of = u3.ROOT, u3.OUT, u3.ZIG, u3.sha, u3.bytes_of
@@ -203,7 +207,9 @@ def run(exe, s, **more):
         elif step[0] == 'damage':
             for f in glob.glob(os.path.join(images, '*' + step[1])):
                 b = bytearray(bytes_of(f))
-                b = b[:len(b) // 2] if step[2] == 'half' else b'' if step[2] == 'empty' else b[:step[2]] + bytes([b[step[2]] ^ 1]) + b[step[2] + 1:]
+                # a place, or the first letter of a text the file holds
+                at = b.index(step[2]) if isinstance(step[2], bytes) else step[2]
+                b = b[:len(b) // 2] if step[2] == 'half' else b'' if step[2] == 'empty' else b[:at] + bytes([b[at] ^ 1]) + b[at + 1:]
                 with open(f, 'wb') as h:
                     h.write(b)
         elif step[0] == 'put':
@@ -212,6 +218,14 @@ def run(exe, s, **more):
                 h.write(bytes(step[2]))
             when = time.time() - 3600 * step[3]
             os.utime(os.path.join(images, step[1]), (when, when))
+        elif step[0] == 'courts':
+            forged = os.path.join(d, KEPT, 'forged')
+            said.append((b'%d' % len(os.listdir(forged) if os.path.isdir(forged) else []), b'', 0))
+        elif step[0] == 'another':
+            own = os.path.join(d, KEPT, 'haro.exe')
+            with open(own, 'ab') as h:
+                h.write((b'' if os.path.exists(own) and h.tell() else bytes_of(exe)) + b'.')
+            exe = own
         elif step[0] == 'count':
             there = os.listdir(images) if os.path.isdir(images) else []
             said.append((repr((sorted(collections.Counter(os.path.splitext(f)[1] for f in there).items()), sorted(f for f in there if not re.match(r'(lib)?[0-9a-f]{16}\.', f)))).encode(), b'', 0))
@@ -219,8 +233,16 @@ def run(exe, s, **more):
     if not far:
         after = u3.snapshot(d)
         for n in sorted(set(before) | set(after)):
-            if before.get(n) != after.get(n) and not n.startswith(KEPT + '/images/'):
-                files[same(n.encode(), exe).decode()] = None if n not in after else same(bytes_of(os.path.join(d, n)), exe) if after[n][0] < 1 << 20 else after[n][0]
+            if before.get(n) != after.get(n) and not n.startswith((KEPT + '/images/', KEPT + '/haro.exe')):
+                # the folder a court is forged into, by its language and its court: a sequence may hold several
+                m = re.match(r'(.*[\\/]forged[\\/])([0-9a-f]{16})([\\/].*)', n)
+                lang = m and os.path.join(d, m[1] + m[2], 'LANGUAGE')
+                if m and os.path.exists(lang):
+                    lang = bytes_of(lang).decode()
+                    called = '%sH-%s-%s%s' % (m[1], lang, sha(bytes_of(os.path.join(d, m[1] + m[2], lang + '_court.haro')))[:8], m[3])
+                else:
+                    called = n
+                files[same(called.encode(), exe).decode()] = None if n not in after else same(bytes_of(os.path.join(d, n)), exe) if after[n][0] < 1 << 20 else after[n][0]
     for _ in range(20):
         shutil.rmtree(d, ignore_errors=True)
         if not os.path.exists(d):
@@ -257,7 +279,7 @@ def ask_zig(ss, only_name):
 
 
 def part(s, a, b):
-    runs = [x for x in s.steps if x[0] in ('run', 'count')]
+    runs = [x for x in s.steps if x[0] in ('run', 'count', 'courts')]
     for i, (x, y) in enumerate(zip(a[0], b[0])):
         if x != y:
             return 'run %d, %s: %s' % (i + 1, ' '.join(runs[i][1]) if runs[i][0] == 'run' else 'what is kept', u3.part(x + ({},), y + ({},)))
@@ -266,6 +288,29 @@ def part(s, a, b):
     for n in sorted(set(a[1]) | set(b[1])):
         if a[1].get(n, 0) != b[1].get(n, 0):
             return 'the file %s: zig %.200r, rust %.200r' % (n, a[1].get(n, 'untouched'), b[1].get(n, 'untouched'))
+
+
+def by_hand_answer(kind, name):
+    here = os.path.join(AT, kind, name)
+    return [(out.replace('<folder>', here).encode(), err.encode(), code) for out, err, code in FIX['differs'][kind][name]['answers']], {}
+
+
+OF_HARO = re.compile(rb'Error \((NO_COERCION|TYPE_MISMATCH|INTEGER_OVERFLOW|TEXT_IN_PLACE|NUMBER_MIX|TYPE_LETTER)\)')
+
+
+def agrees(s, a, b):
+    """The same answers. Of `haro call` the Zig program loses what the function prints and the place of an error, and it says <nil> for a decimal, a
+    boolean and an object, runs no Eval and applies no rule of a .haro file's values (HF-220): there the answer it does say is compared, and the
+    words of its error."""
+    if s.kind != 'call' or len(a[0]) != len(b[0]):
+        return a == b
+    for (out, err, code), (out_, err_, code_) in zip(*(x[0] for x in (a, b))):
+        failed = re.match(rb'Error: (.*)\n$', out, re.S)
+        if failed and failed[1].endswith(b'definition: eval') or OF_HARO.search(out + out_):
+            continue
+        if failed and failed[1].strip() not in out_ or not failed and not err.endswith(b' <nil>\n') and err != err_ or code != code_:
+            return False
+    return a[1] == b[1]
 
 
 def compare(ss, builds, plant=False, show=3, count=True, **more):
@@ -278,21 +323,26 @@ def compare(ss, builds, plant=False, show=3, count=True, **more):
             if lost:
                 sys.exit('no answer of the Zig program for %d sequences of %s (%s): run with --zig first' % (len(lost), kind, ', '.join(lost[:4])))
             out_ = [s.name for s in its if have[s.name][2] != 'the same']
-            its = [s for s in its if s.name not in out_ and s.name not in FIX['differs'].get(kind, {})]
+            its = [s for s in its if s.name not in out_ and s.name not in FIX['left_out'].get(kind, {})]
+            # what the Zig program answers wrongly, and the answer written by hand
+            for n in FIX['differs'].get(kind, {}):
+                right = by_hand_answer(kind, n)
+                assert have.get(n, (0, ([], {})))[1] != right, 'the Zig program answers this now: ' + n
+                have[n] = (have[n][0] if n in have else None, right, 'the same')
             if show is not None and out_:
                 print('  left out of %s, since the Zig program answers another thing each time, dies or does not end: %s' % (kind, ', '.join(out_[:12])))
             if plant and its:
                 n = its[len(its) // 2].name
                 k, (runs, files), how = have[n]
-                have[n] = (k, ([(runs[0][0] + b'planted',) + runs[0][1:]] + runs[1:], files), how)
+                have[n] = (k, ([(b'Error: planted\n', b'', runs[0][2])] + runs[1:], files), how)
             for tag, exe in builds:
                 t = time.time()
 
                 def one(s):
                     a, b = have[s.name][1], run(exe, s, **more)
-                    if a != b and not plant:
+                    if not agrees(s, a, b) and not plant and s.name not in FIX['differs'].get(s.kind, {}):
                         a = run(ZIG, s)
-                    return None if a == b else (s, a, b)
+                    return None if agrees(s, a, b) else (s, a, b)
                 out = [x for x in u3.each(one, its, 1 if kind == 'library' else 4) if x]
                 bad[kind] += [(tag, x[0].name) for x in out]
                 if show is not None:

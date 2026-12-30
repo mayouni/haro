@@ -20,7 +20,7 @@ mod numbers;
 mod object;
 pub mod program;
 mod reflect;
-mod say;
+pub(crate) mod say;
 mod server;
 mod sort;
 mod texts;
@@ -150,7 +150,10 @@ pub struct Machine {
     lines: Box<[Line; CALLS + 1]>,
     /// the clock the watchdog stops the program at, 0 for none
     watchdog: u64,
-    ticks: u32,
+    /// the steps so far, a turn of a loop or a call, counted when something looks at them; and how many the run was given, 0 for no limit
+    ticks: u64,
+    limit: u64,
+    watched: bool,
 
     // ---- what the program is made of, asked by the rarer instructions
     rows: Vec<u32>,
@@ -176,6 +179,8 @@ pub struct Machine {
     bare: bool,
     native_failed: bool,
     eval_refused: bool,
+    /// the function that runs was asked for by `haro call`
+    alone: bool,
     asked: Operator,
     tries: Vec<Try>,
     /// the `try`s that belong to the text an `Eval` stands in: an error goes no further inside the `Eval`
@@ -234,12 +239,14 @@ impl Machine {
     /// `args`: what the program was started with, its own path among them
     pub fn new(p: Program, args: Vec<String>) -> Machine {
         assert!(!p.code.is_empty(), "a program has at least one instruction");
+        crate::memory::now(crate::memory::Doing::Running);
         let mut masks = [0; 64];
         for (m, f) in masks.iter_mut().zip(&p.functions) {
             *m = f.mask;
         }
         let strict = p.file_names.iter().map(|f| f.ends_with(b".haro")).collect();
         let registers = vec![NIL; REGISTERS + MARGIN].into_boxed_slice();
+        let watchdog = ends_at();
         let judged = program::JUDGED.map(|n| p.classes.iter().rposition(|c| c.name.eq_ignore_ascii_case(n)).map(|i| i as u16));
         Machine {
             code: p.code,
@@ -255,8 +262,10 @@ impl Machine {
             files: p.files,
             strict,
             lines: vec![Line::default(); CALLS + 1].into_boxed_slice().try_into().expect("as the registers"),
-            watchdog: ends_at(),
+            watchdog,
             ticks: 0,
+            limit: 0,
+            watched: watchdog != 0,
             rows: p.rows,
             of: p.of,
             file_names: p.file_names,
@@ -275,6 +284,7 @@ impl Machine {
             bare: false,
             native_failed: false,
             eval_refused: false,
+            alone: false,
             asked: Operator::default(),
             tries: Vec::new(),
             floor: 0,
@@ -307,8 +317,22 @@ impl Machine {
 
     /// Run the program from an instruction on, until it stops.
     pub fn start(&mut self, entry: u32) {
+        crate::memory::printed(&self.out);
         self.run(At { pc: entry, base: 0, depth: 0 });
         self.flush();
+    }
+
+    /// What a function answers that is given these values, after what ran before: as its file would print it, a list by its length
+    pub fn call(&mut self, entry: u32, given: &[Value]) -> Vec<u8> {
+        self.alone = true;
+        let at = At { pc: entry, base: 0, depth: 0 };
+        for (r, v) in (0..).zip(given) {
+            self.set(at, r, *v);
+        }
+        crate::memory::printed(&self.out);
+        self.run(at);
+        self.flush();
+        self.told(self.get(at, 0), entry)
     }
 
     // ---- the only places that read or write memory by a number the program gives. The compiler writes the program, so each number is
@@ -407,22 +431,32 @@ impl Machine {
 
     #[inline(always)]
     fn tick(&mut self, at: At) {
-        if self.watchdog != 0 {
-            self.look_at_the_clock(at.pc, at.depth);
+        if self.watched {
+            self.count(at.pc, at.depth);
         }
     }
 
     #[cold]
     #[inline(never)]
-    fn look_at_the_clock(&mut self, pc: u32, depth: u32) {
-        self.ticks = self.ticks.wrapping_add(1);
-        if self.ticks & 0xff != 0 {
+    fn count(&mut self, pc: u32, depth: u32) {
+        // the call that starts the program is no step of it
+        self.ticks += u64::from(depth > 0 || self.alone);
+        let said = if self.limit != 0 && self.ticks > self.limit << u32::from(planted("steps")) {
+            format!("Error (STEP_LIMIT) : the run was given {} steps, and they are spent", self.limit)
+        } else if self.watchdog != 0 && self.ticks & 0xff == 0 && now() >= self.watchdog {
+            "Haro diagnostic: watchdog -- still running here".into()
+        } else {
             return;
-        }
-        if now() >= self.watchdog {
-            self.report(b"Haro diagnostic: watchdog -- still running here", pc, depth, false);
-            std::process::exit(1);
-        }
+        };
+        // no `catch` and no `finally` of the program sees it
+        self.report(said.as_bytes(), pc, depth, false);
+        std::process::exit(1);
+    }
+
+    /// The run ends when it has made this many steps, a turn of a loop or a call each.
+    pub fn allow(&mut self, steps: u64) {
+        self.limit = steps;
+        self.watched = self.watchdog != 0 || steps != 0;
     }
 
     #[inline(always)]

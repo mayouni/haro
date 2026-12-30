@@ -6,6 +6,7 @@ use super::stmt::for_is_in;
 use super::{Class, Compiler, op_of};
 use crate::builtin;
 use crate::kind::K;
+use crate::plant::planted;
 use crate::tree::Node;
 
 /// the built-ins that answer a text, and those that answer a whole number or yes and no
@@ -239,10 +240,10 @@ impl<'t> Compiler<'t> {
 
     // ---- to a fixpoint
 
-    /// the parameters of a function nothing here calls may be of any class
+    /// The parameters of a function nothing here calls may be of any class; so may every parameter of a library, which any program calls.
     pub fn widen_entry_params(&mut self, from: usize) -> bool {
         let mut changed = false;
-        for f in self.funcs[from..].iter_mut().filter(|f| !f.called || self.resident) {
+        for f in self.funcs[from..].iter_mut().filter(|f| !f.called || self.resident || self.wants.is_some() && !planted("widen")) {
             for l in f.locals.iter_mut().filter(|l| !l.declared && l.class != Class::Ref) {
                 if f.params.iter().any(|p| p.eq_ignore_ascii_case(l.name)) {
                     l.class = Class::Ref;

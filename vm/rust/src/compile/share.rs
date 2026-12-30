@@ -3,7 +3,7 @@
 use super::konst::choice_head;
 use super::reread::Reread;
 use super::spell::{EntryFault, basename};
-use super::{Compiler, Da, Fixup, MAXREG, PROLOGUE, R, Refusal, Regs, SHARE_PROV, SHARE_TEMPS, SeqRec, Stop};
+use super::{Compiler, Da, Fixup, MAXREG, PROLOGUE, R, Refusal, Regs, SHARE_PROV, SHARE_TEMPS, SeqRec, Stop, Trapped};
 use crate::hash::{Map, Set};
 use crate::kind::K;
 use crate::op::{Instr, Op};
@@ -310,6 +310,10 @@ impl<'t> Compiler<'t> {
         });
         said.extend_from_slice(b") and did not compile it -- running past it would give a wrong answer");
         let k = self.konst_made(said);
+        if self.census {
+            let file = named.and_then(|_| self.file_of(src));
+            self.trapped.push(Trapped { kind, text, row, src, file, konst: k });
+        }
         let t = self.temp;
         if let Ok(r) = self.tmp() {
             self.emit(Op::loadk, r, 0, 0, k);
@@ -417,6 +421,8 @@ impl<'t> Compiler<'t> {
         f.reg_top = top as u16;
         f.share = Some(Rc::new(table));
         f.window_full = false;
+        self.shared.0 += 1;
+        self.shared.1 += f.locals.len().saturating_sub(top);
         true
     }
 

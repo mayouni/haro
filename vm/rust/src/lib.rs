@@ -5,14 +5,18 @@
 
 pub mod builtin;
 pub mod c;
+pub mod cli;
 pub mod compile;
 pub mod decimal;
 pub mod dump;
-pub mod exec;
 pub mod fmt;
+pub mod forge;
 pub mod grammar;
+pub mod graph;
 pub mod hash;
+pub mod json;
 pub mod keep;
+pub mod kept;
 pub mod kind;
 pub mod layout;
 pub mod lift;

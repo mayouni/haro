@@ -3,6 +3,7 @@ use super::list::find_bytes;
 use super::words::{BADRANGE, BADVALUE, vector};
 use super::{Got, Machine};
 use crate::builtin::Builtin as B;
+use crate::memory;
 use crate::value::{Value, truncated};
 
 /// `t` with every `from` in it written as `to`, from its beginning on; `fold` when a letter is found in either case
@@ -122,10 +123,7 @@ impl Machine {
 
     fn repeated(&mut self, t: &[u8], n: usize) -> Got<Value> {
         let len = t.len().checked_mul(n).filter(|n| *n <= u32::MAX as usize);
-        let mut out = Vec::new();
-        if len.is_none_or(|n| out.try_reserve_exact(n).is_err()) {
-            return self.fail(BADRANGE);
-        }
+        let Some(mut out) = len.and_then(memory::room) else { return self.fail(BADRANGE) };
         if !t.is_empty() {
             (0..n).for_each(|_| out.extend_from_slice(t));
         }

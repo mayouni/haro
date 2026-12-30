@@ -2,7 +2,7 @@
 
 What is timed is a whole process, less the time of one that has nothing to run, the best of the runs, the programs taken in turn. Since U3 the
 Rust program reads and compiles the file itself. (Before, it was given the instructions that `haro dis` prints, and three things that a limit
-of steps can count were timed; doc/RUST.md, section 8, keeps those times, and the machine counts none of them unless HARO_WATCHDOG asks.)
+of steps can count were timed; doc/RUST.md, section 8, keeps those times, and the machine counts a step only when HARO_WATCHDOG or --steps asks.)
 
   python -I spike/rust/u0/loop.py                    the answers, on both builds, then the times
   python -I spike/rust/u0/loop.py --answers          the answers alone
@@ -20,12 +20,12 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 WORK = os.path.join(ROOT, 'runtime', 'rust', 'u0')
-ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103', 'inst-fast', 'bin', 'haro.exe'))
+ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103s', 'inst-fast', 'bin', 'haro.exe'))
 OUT = os.path.join(ROOT, 'runtime', 'rust', 'target', 'x86_64-pc-windows-gnullvm')
-RUST = os.environ.get('HARO_RUST', os.path.join(OUT, 'release', 'examples', 'u3.exe'))
-SAFE = os.environ.get('HARO_RUST_SAFE', os.path.join(OUT, 'checked', 'examples', 'u3.exe'))
+RUST = os.environ.get('HARO_RUST', os.path.join(OUT, 'release', 'haro.exe'))
+SAFE = os.environ.get('HARO_RUST_SAFE', os.path.join(OUT, 'checked', 'haro.exe'))
 PROGRAMS = ('sum', 'fib', 'sieve', 'orbit', 'money', 'walk')
-# a kept image is one more thing that the Zig program does and the Rust one does not yet (U4)
+# each run compiles its program: one run from what an earlier one kept would leave that out
 ENV = dict({k: v for k, v in os.environ.items() if not k.upper().startswith('HARO_')}, HARO_NOIMAGE='1')
 
 

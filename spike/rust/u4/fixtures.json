@@ -1,5 +1,5 @@
 {
- "what": "U4 of doc/RUST.md: haro's commands, its kept libraries and programs, and the programs that load a declaration. Haro v0.103 (Zig, runtime/v103k/inst-fast) answers first; the Rust program must write the same bytes on the standard output and on the standard error, end with the same number and leave the same files, on the build and on the checked build.",
+ "what": "U4 of doc/RUST.md: haro's commands, its kept libraries and programs, and the programs that load a declaration. Haro v0.103 (Zig, runtime/v103s/inst-fast) answers first; the Rust program must write the same bytes on the standard output and on the standard error, end with the same number and leave the same files, on the build and on the checked build.",
  "kinds": {
   "kept": "sequences.py: a library kept and a program compiled on it, a program kept and run again, and what happens when a file changes, goes, or a kept file is damaged",
   "command": "sequences.py: each command, on a file, on none, and on what it cannot read",
@@ -11,8 +11,8 @@
   "library": "Softanza's library kept once, and the two programs of U3's tests on it, each run twice"
  },
  "at_least": {
-  "kept": 110,
-  "command": 33,
+  "kept": 150,
+  "command": 35,
   "judged": 105,
   "again": 1130,
   "onto": 96,
@@ -20,6 +20,253 @@
   "call": 420,
   "library": 1
  },
- "differs": {},
- "not_compared": "the size of a kept file, the name of the folder a court is forged into and the program's own path, which are each program's own; the commit a build says it was made from"
+ "differs": {
+  "command": {
+   "call-prints": {
+    "why": "haro call: what the function prints is written, and what it answers is written as its file prints it; the Zig program ends before it writes the first, and says <nil> for a decimal, a boolean and an object (HF-220)",
+    "answers": [
+     [
+      "8\n",
+      "CHECK Halves 4\n",
+      0
+     ],
+     [
+      "9\n",
+      "CHECK Halves 4.5\n",
+      0
+     ],
+     [
+      "",
+      "CHECK T true\n",
+      0
+     ],
+     [
+      "",
+      "CHECK F 0.5\n",
+      0
+     ],
+     [
+      "",
+      "CHECK K <object>\n",
+      0
+     ],
+     [
+      "z\n",
+      "CHECK z \n",
+      0
+     ]
+    ]
+   },
+   "call-fails": {
+    "why": "haro call: an error says its line and its function, as in a run, and a .haro file keeps its rules; the Zig program says `Error:` and the words alone, and reads the file by Ring's rules (HF-220)",
+    "answers": [
+     [
+      "\nLine 18 Error (R1) : Can't divide by zero \nIn function over() in file p.haro\n",
+      "",
+      1
+     ],
+     [
+      "\nLine 21 Error (R24) : Using uninitialized variable \nIn function two() in file p.haro\n",
+      "",
+      1
+     ],
+     [
+      "\nLine 27 Error (NO_COERCION) : integer + text -- a value changes type only when asked: string(x) or number(x) \nIn function joined() in file p.haro\n\nCalled from line 24 In function mixed() in file p.haro\n",
+      "",
+      1
+     ]
+    ]
+   },
+   "steps-loop": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "go\n\nLine 3 Error (STEP_LIMIT) : the run was given 1000 steps, and they are spent \nin file p.haro ",
+      "",
+      1
+     ]
+    ]
+   },
+   "steps-calls": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "\nLine 2 Error (STEP_LIMIT) : the run was given 3 steps, and they are spent \nIn function deep() in file p.haro\n\nCalled from line 2 In function deep() in file p.haro\n\nCalled from line 2 In function deep() in file p.haro\n\nCalled from line 4 in file p.haro ",
+      "",
+      1
+     ]
+    ]
+   },
+   "steps-caught": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "\nLine 3 Error (STEP_LIMIT) : the run was given 50 steps, and they are spent \nin file p.haro ",
+      "",
+      1
+     ]
+    ]
+   },
+   "steps-counted": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "\nLine 2 Error (STEP_LIMIT) : the run was given 4 steps, and they are spent \nin file p.haro ",
+      "",
+      1
+     ],
+     [
+      "5\n",
+      "",
+      0
+     ],
+     [
+      "5\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "steps-kept": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "5\n",
+      "path: whole\n",
+      0
+     ],
+     [
+      "\nLine 2 Error (STEP_LIMIT) : the run was given 4 steps, and they are spent \nin file p.haro ",
+      "path: kept image\n",
+      1
+     ],
+     [
+      "5\n",
+      "path: kept image\n",
+      0
+     ]
+    ]
+   },
+   "steps-late": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "\nLine 1 Error (STEP_LIMIT) : the run was given 50 steps, and they are spent \nin file p.haro ",
+      "",
+      1
+     ]
+    ]
+   },
+   "steps-given": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "4\n--steps\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "steps-wrong": {
+    "why": "a limit of steps, --steps N, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "",
+      "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n",
+      2
+     ],
+     [
+      "",
+      "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n",
+      2
+     ],
+     [
+      "",
+      "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n",
+      2
+     ],
+     [
+      "",
+      "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n",
+      2
+     ],
+     [
+      "",
+      "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n",
+      2
+     ]
+    ]
+   }
+  },
+  "kept": {
+   "image-damaged-text": {
+    "why": "a kept file whose text was damaged is not used: the program is compiled again; the Zig program sums no kept file and says the damaged text (HF-219)",
+    "answers": [
+     [
+      "kept words\n",
+      "path: whole\n",
+      0
+     ],
+     [
+      "kept words\n",
+      "path: whole\n",
+      0
+     ],
+     [
+      "kept words\n",
+      "path: kept image\n",
+      0
+     ]
+    ]
+   },
+   "library-damaged-text": {
+    "why": "a kept file whose text was damaged is not used: the program is compiled again; the Zig program sums no kept file and says the damaged text (HF-219)",
+    "answers": [
+     [
+      "prefix: 1 file(s), 1 function(s), 0 class(es), N MB\n   <folder>\\.kept\\images\\K.harop\n",
+      "",
+      0
+     ],
+     [
+      "kept words\n",
+      "path: whole, the kept library is stale\n",
+      0
+     ],
+     [
+      "kept words\n",
+      "path: whole, the kept library is stale\n",
+      0
+     ]
+    ]
+   }
+  }
+ },
+ "left_out": {
+  "call": {
+   "v51/cases/X09/c.ring": "its function answers the clock",
+   "v77/cases/f09.haro": "its function is found by a name made when it runs, which the Zig program's haro call does not hold (HF-220)",
+   "hand/objects.haro": "its top prints a boolean and an object's methods, which the Zig program's haro call does not hold (HF-220)"
+  }
+ },
+ "not_compared": "the size of a kept file, the name of the folder a court is forged into and the program's own path, which are each program's own; the commit a build says it was made from",
+ "plants": {
+  "applies": "a program that changes what its kept library is, is compiled whole",
+  "named-by-library": "a function, a class or a choice the library looked for by its name",
+  "attribute-of-library": "an attribute the library sets on an object it was given",
+  "maybe-of-library": "a member the library reads, which the program declares maybe",
+  "spelled-by-library": "a member the library writes in another case than the program declares it",
+  "choice": "a choice of the library, declared again with other values",
+  "widen": "a function of a kept library is compiled for what any program may give it",
+  "librarytop": "the library's top is no function in a report",
+  "stamp": "a file that changed and kept its length",
+  "build": "what another build of haro wrote",
+  "sum": "a kept file that is damaged",
+  "prune": "the folder's size",
+  "refused": "a library with a file that is refused is not kept",
+  "unread": "the files another runtime would read first",
+  "unfinished": "the graph names a function that did not compile",
+  "unusable": "haro call runs no function that did not compile",
+  "forged": "a court is forged again for another declaration and for another haro",
+  "steps": "a limit of steps counts each turn and each call"
+ }
 }

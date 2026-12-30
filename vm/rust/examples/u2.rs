@@ -12,33 +12,12 @@ use haro::keep::Keep;
 use haro::plan::Choices;
 use haro::sha256;
 use std::io::Write;
-use std::path::Path;
-
-fn places() -> Places {
-    let exe = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default();
-    Places { exe: exe.to_string_lossy().into_owned(), home: std::env::var("HARO_HOME").ok() }
-}
 
 fn dis(root: &str) -> Option<Vec<u8>> {
     let (held, keep) = (Shelf::default(), Keep::default());
-    let unit = Unit::load(root, places(), &held, &mut keep.keeper(), &mut Choices::new());
+    let unit = Unit::load(root, &[], Places::here(), &held, &mut keep.keeper(), &mut Choices::new());
     let (c, _) = Compiler::program(unit, keep.keeper()).ok()?;
-    let mut w = vec![];
-    for f in &c.funcs {
-        w.push(b'\n');
-        w.extend_from_slice(f.name);
-        write!(w, "  entry={} frame={} id={} mask=0x{:x} ret={}\n", f.entry, f.frame, f.id, f.mask, f.ret.name()).ok()?;
-        for l in &f.locals {
-            write!(w, "    ; r{} = ", l.reg).ok()?;
-            w.extend_from_slice(l.name);
-            write!(w, " ({})\n", l.class.name()).ok()?;
-        }
-    }
-    w.extend_from_slice(b"\n---- code ----\n");
-    for (i, x) in c.code.iter().enumerate() {
-        write!(w, "{:>4}  {:<10} a={:<3} b={:<3} c={:<3} d={}\n", i, x.op.name(), x.a, x.b, x.c, x.d).ok()?;
-    }
-    Some(w)
+    Some(haro::cli::listing(&c))
 }
 
 /// the sections of a kept library, each beginning at a multiple of 16 bytes
@@ -95,7 +74,7 @@ const NONE: u32 = u32::MAX;
 
 fn state(root: &str) -> Option<Vec<u8>> {
     let (held, keep) = (Shelf::default(), Keep::default());
-    let unit = Unit::load(root, places(), &held, &mut keep.keeper(), &mut Choices::new());
+    let unit = Unit::load(root, &[], Places::here(), &held, &mut keep.keeper(), &mut Choices::new());
     let bad = |f: &haro::compile::load::File| f.fault.is_some() || f.marks.is_none() && unclosed(f.written).is_some();
     if unit.missing > 0 || unit.files.iter().any(bad) {
         return None;
@@ -137,7 +116,7 @@ fn state(root: &str) -> Option<Vec<u8>> {
         c.konst.iter().enumerate().map(|(i, k)| matches!(k, Konst::Text(t, _) if c.konst_map.get(t) == Some(&(i as i32))) as u8).collect();
     w.u8s(&indexed);
     w.list(&c.funcs, |w, f| {
-        let flags = [f.poisoned, f.poisoned_own, f.is_main, f.called, f.emitted, f.owner.is_some()];
+        let flags = [f.poisoned, f.poisoned_own, f.is_main, f.called, f.emitted, f.owner.is_some(), f.maybe];
         let flags = flags.iter().enumerate().fold(0u8, |a, (i, &on)| a | u8::from(on) << i);
         w.extend_from_slice(&f.entry.to_le_bytes());
         w.extend_from_slice(&f.id.to_le_bytes());
@@ -163,16 +142,17 @@ fn state(root: &str) -> Option<Vec<u8>> {
         }
         w.extend_from_slice(&x.parent.unwrap_or(0).to_le_bytes());
         w.extend_from_slice(&x.id.to_le_bytes());
-        w.extend_from_slice(&[u8::from(x.parent.is_some()) | u8::from(x.attrs_done) << 1 | u8::from(x.attrs_fn.is_some()) << 2, 0, 0, 0]);
+        w.extend_from_slice(&[u8::from(x.parent.is_some()) | u8::from(x.attrs_done) << 1 | u8::from(x.attrs_fn.is_some()) << 2 | u8::from(x.is_record) << 3, 0, 0, 0]);
     });
     w.texts(&c.classes.iter().map(|x| x.name).collect::<Vec<_>>());
     w.texts(&c.classes.iter().map(|x| x.parent_name).collect::<Vec<_>>());
     w.texts(&c.classes.iter().flat_map(|x| x.attrs.iter().map(|a| a.name)).collect::<Vec<_>>());
-    w.u32s(&c.classes.iter().flat_map(|x| x.attrs.iter().map(|a| a.slot)).collect::<Vec<_>>());
+    w.u32s(&c.classes.iter().flat_map(|x| x.attrs.iter().map(|a| a.slot | u32::from(c.maybe_attrs.contains(a.name)) << 31)).collect::<Vec<_>>());
     w.u32s(&c.classes.iter().flat_map(|x| x.methods.iter().copied()).collect::<Vec<_>>());
     let held: Vec<_> = c.global_cls.iter().collect();
     w.texts(&held.iter().map(|h| h.0.as_slice()).collect::<Vec<_>>());
     w.list(&held, |w, h| w.extend_from_slice(&h.1.map_or(-1, i32::from).to_le_bytes()));
+    w.texts(&c.wants.iter().flat_map(|w| w.borrow().iter().cloned().collect::<Vec<_>>()).collect::<Vec<_>>().iter().map(Vec::as_slice).collect::<Vec<_>>());
     Some(w.0)
 }
 
@@ -180,7 +160,7 @@ fn time(files: &[String]) {
     for f in files {
         let (held, keep) = (Shelf::default(), Keep::default());
         let t = std::time::Instant::now();
-        let unit = Unit::load(f, places(), &held, &mut keep.keeper(), &mut Choices::new());
+        let unit = Unit::load(f, &[], Places::here(), &held, &mut keep.keeper(), &mut Choices::new());
         let read = t.elapsed();
         let texts: std::collections::HashSet<_> = unit.files.iter().map(|f| slot_of(f.root.src())).collect();
         let c = Compiler::library(unit, keep.keeper()).expect("a program");

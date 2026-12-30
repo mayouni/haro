@@ -2,8 +2,10 @@
 //! each class for each name, where each attribute stands, which function each instruction belongs to.
 use crate::compile::konst::{CHOICE, HEAD, Konst};
 use crate::compile::{ClassInfo, Compiler, link};
+use crate::decimal::Dec;
+use crate::kept::{In, Pack, pack, put_runs, take_runs};
 use crate::op::Instr;
-use crate::value::{Mark, Value};
+use crate::value::{Mark, NIL, Value};
 
 pub const NO_FN: u32 = u32::MAX;
 /// a method that may be given any number of arguments: the compiler does not say how many it takes
@@ -86,8 +88,121 @@ pub struct Program {
     /// where the program begins; None for one that has nothing to run
     pub start: Option<u32>,
     pub whole: Whole,
+    /// the place of its root among the files: a library's stand before it
+    pub root: usize,
     /// its root is a `.haro` file
     pub haro: bool,
+}
+
+// ---- a program as a kept file holds it
+
+pack!(Local, Local { name, reg, boxed });
+pack!(Function, Function { name, entry, frame, mask, owner, locals });
+pack!(Method, Method { entry, frame, mask, params, shift });
+pack!(Class, Class { name, lower, parent, slots, attributes, prologue });
+
+impl<'t> Pack<'t> for Whole {
+    fn put(&self, out: &mut Vec<u8>) {
+        out.push(*self as u8);
+    }
+
+    fn take(from: &mut In<'t>) -> Option<Whole> {
+        [Whole::Yes, Whole::Stops, Whole::Calls].get(usize::from(u8::take(from)?)).copied()
+    }
+}
+
+/// a constant, which is a number, a yes or no, or a text
+impl<'t> Pack<'t> for Value {
+    fn put(&self, out: &mut Vec<u8>) {
+        match *self {
+            Value::Int(i) => (1u8, i).put(out),
+            Value::Num(f) => (2u8, f).put(out),
+            Value::Bool(b) => (3u8, b).put(out),
+            Value::Dec { s, c } => (4u8, Dec { c, s }).put(out),
+            Value::Str(t) => {
+                let (how, id) = match t.mark {
+                    Mark::Choice(id) => (6u8, id),
+                    Mark::Head(id) => (7, id),
+                    _ => (5, 0),
+                };
+                (how, id).put(out);
+                (&t.bytes[..]).put(out);
+            }
+            _ => out.push(0),
+        }
+    }
+
+    fn take(from: &mut In<'t>) -> Option<Value> {
+        Some(match u8::take(from)? {
+            0 => NIL,
+            1 => Value::Int(Pack::take(from)?),
+            2 => Value::Num(Pack::take(from)?),
+            3 => Value::Bool(Pack::take(from)?),
+            4 => Dec::take(from)?.into(),
+            how @ 5..=7 => {
+                let id = u32::take(from)?;
+                let mark = [Mark::Plain, Mark::Choice(id), Mark::Head(id)].into_iter().nth(usize::from(how - 5))?;
+                Value::pinned(<&[u8]>::take(from)?, mark)
+            }
+            _ => return None,
+        })
+    }
+}
+
+impl<'t> Pack<'t> for Program {
+    fn put(&self, out: &mut Vec<u8>) {
+        put_runs(&self.files, out);
+        put_runs(&self.of, out);
+        // a class answers a few of the names of a program
+        self.dispatch.len().put(out);
+        self.dispatch.iter().zip(0u32..).filter(|x| *x.0 != 0).map(|(m, at)| (at, *m)).collect::<Vec<_>>().put(out);
+        self.code.put(out);
+        self.rows.put(out);
+        self.file_names.put(out);
+        self.consts.put(out);
+        self.names.put(out);
+        self.global_names.put(out);
+        self.functions.put(out);
+        self.classes.put(out);
+        self.methods.put(out);
+        self.getters.put(out);
+        self.setters.put(out);
+        self.main.put(out);
+        self.start.put(out);
+        self.whole.put(out);
+        self.root.put(out);
+        self.haro.put(out);
+    }
+
+    fn take(from: &mut In<'t>) -> Option<Program> {
+        Some(Program {
+            files: take_runs(from)?,
+            of: take_runs(from)?,
+            dispatch: {
+                let mut all = vec![0; usize::take(from)?];
+                for (at, m) in Vec::<(u32, u32)>::take(from)? {
+                    *all.get_mut(at as usize)? = m;
+                }
+                all
+            },
+            code: Pack::take(from)?,
+            rows: Pack::take(from)?,
+            file_names: Pack::take(from)?,
+            consts: Pack::take(from)?,
+            names: Pack::take(from)?,
+            global_names: Pack::take(from)?,
+            functions: Pack::take(from)?,
+            classes: Pack::take(from)?,
+            methods: Pack::take(from)?,
+            getters: Pack::take(from)?,
+            setters: Pack::take(from)?,
+            main: Pack::take(from)?,
+            start: Pack::take(from)?,
+            whole: Pack::take(from)?,
+            root: Pack::take(from)?,
+            haro: Pack::take(from)?,
+        })
+    }
 }
 
 /// the number of a value's type, as `istag` asks it
@@ -148,7 +263,7 @@ impl Program {
         };
         let main = c.main_fn.map(|m| m as usize);
         // without a statement at the top, a program starts with its function Main
-        let begins: &[u8] = if main.is_some() { b"@@main" } else { b"main" };
+        let begins: &[u8] = if c.funcs.iter().any(|f| f.is_main) { b"@@main" } else { b"main" };
         let of = |test: fn(&crate::compile::Func) -> bool| c.funcs.iter().any(|f| f.name.eq_ignore_ascii_case(begins) && test(f));
         Program {
             code: c.code.clone(),
@@ -171,7 +286,8 @@ impl Program {
             } else {
                 Whole::Yes
             },
-            haro: c.files.first().is_some_and(|f| f.haro),
+            root: c.base.files,
+            haro: c.files.get(c.base.files).is_some_and(|f| f.haro),
             names,
             consts,
             functions,

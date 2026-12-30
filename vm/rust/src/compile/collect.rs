@@ -3,6 +3,7 @@
 use super::reread::{braced_def_end, is_braced_def, misread_target, ret_value};
 use super::spell::EntryFault;
 use super::stmt::for_is_in;
+use super::onto::Want;
 use super::{Attr, Class, ClassInfo, Compiler, Func, MAIN, PROLOGUE, R, Stop, place};
 use crate::kind::K;
 use crate::plant::planted;
@@ -309,7 +310,12 @@ impl<'t> Compiler<'t> {
     // ---- where attributes stand
     fn resolve_parent(&mut self, c: usize) {
         let name = self.classes[c].parent_name;
-        if !name.is_empty() && let Some(p) = self.classes.iter().rposition(|p| p.name.eq_ignore_ascii_case(name)) { self.classes[c].parent = Some(p as u16); }
+        if name.is_empty() { return; }
+        match self.classes.iter().rposition(|p| p.name.eq_ignore_ascii_case(name)) {
+            Some(p) => self.classes[c].parent = Some(p as u16),
+            None if self.classes[c].parent.is_none() => self.looked(Want::Named, name),
+            None => {}
+        }
     }
     pub fn resolve_all_slots(&mut self) -> R {
         for c in 0..self.classes.len() { self.resolve_parent(c); }

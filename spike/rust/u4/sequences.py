@@ -4,10 +4,16 @@ A sequence is (its files, its steps). A step is
   run(args...)              haro with these arguments; cwd, env and stdin may be given
   write(name, text)         a file is written, or written again
   gone(name)                a file is removed
-  damage(ending, how)       every kept file of this ending is cut in half, emptied, or has a byte changed at a place
+  damage(ending, how)       every kept file of this ending is cut in half, emptied, or has a byte changed at a place or in a text
+  courts()                  how many courts stand forged
+  another()                 the runs after this are of a copy of haro, whose file is one byte longer each time
   put(name, size, hours)    a file of this size stands among the kept ones, last written these hours ago
   count()                   the kept files there are: how many of each ending, and by name those that were put
 """
+import json
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def run(*args, cwd='', env=None, stdin=b''):
@@ -34,14 +40,22 @@ def count():
     return ('count',)
 
 
+def courts():
+    return ('courts',)
+
+
+def another():
+    return ('another',)
+
+
 SAY = {'HARO_PATH': '1'}
 WHOLE = {'HARO_PATH': '1', 'HARO_NOIMAGE': '1'}
 SHOWN = {'HARO_PATH': '1', 'HARO_IMAGE': '1'}
 
 LIB = '''iMade = 0
-tGreeting = "hello"
+$tGreeting = "hello"
 vList = [1, 2, 3]
-let oShared = new Counter
+oShared = new Counter
 print "lib starts"
 
 choice Side
@@ -68,7 +82,7 @@ end
 class Louder from Counter
     tMark = "!"
     def Shout
-        return Text(Value()) + tMark
+        return String(Value()) + tMark
     end
 end
 
@@ -79,7 +93,7 @@ end
 func Greet(ptWho, piTimes = 1)
     tAll = ""
     for i = 1 to piTimes
-        tAll = tAll + tGreeting + " " + ptWho + ";"
+        tAll = tAll + $tGreeting + " " + ptWho + ";"
     end
     return tAll
 end
@@ -100,6 +114,23 @@ func Turned(pkSide of Side)
         return Side.Right
     end
     return Side.Left
+end
+
+class Finder
+    iAt = none maybe
+    def Look(iN)
+        if iN > 2
+            iAt = iN
+        end
+        return iN
+    end
+    def Place maybe
+        return iAt
+    end
+end
+
+func Side2Text(pkSide of Side = Side.Right)
+    return String(pkSide)
 end
 
 func Say(tText)
@@ -153,13 +184,29 @@ class Sub from Box
 # a program on the library, each asking another part of what a kept library must remember
 ON_HARO = {
     'calls': 'print Twice(21)\nprint Greet("Ada")\nprint Greet("Ada", 2)\nprint Greet("Ada", Times: 3)\n',
-    'globals': 'print iMade\niMade = iMade + 4\nprint iMade\nprint tGreeting\ntGreeting = "bye"\nprint Greet("Ada")\nprint Len(vList)\n',
-    'classes': 'let oC = new Louder\nprint oC.Up(2)\nprint oC.Shout()\nprint oShared.Up(1)\nprint oShared.Value()\n',
-    'child': 'class Mine from Louder\n    iMore = 1\n    def Both\n        return Shout() + Text(iMore)\n    end\nend\nlet oM = new Mine\nprint oM.Both()\nprint oM.Up(3)\n',
-    'choice': 'print Turned(Side.Left)\nprint Side.Values()\nlet kS = Side.Named("Right") else Side.Left\nprint kS = Side.Right\n',
-    'record': 'let rP = Person("Ada", 36)\nprint rP.tName\nprint rP.iAge\n',
+    'globals': 'print iMade\niMade = iMade + 4\nprint iMade\nprint $tGreeting\n$tGreeting = "bye"\nprint Greet("Ada")\nprint Len(vList)\n',
+    'classes': 'oC = new Louder\nprint oC.Up(2)\nprint oC.Shout()\nprint oShared.Up(1)\nprint oShared.Value()\n',
+    'child': 'class Mine from Louder\n    iMore = 1\n    def Both\n        return Shout() + String(iMore)\n    end\nend\noM = new Mine\nprint oM.Both()\nprint oM.Up(3)\n',
+    'choice': 'print Turned(Side.Left)\nprint Side.Values()\nkS = Side.Named("Right") else Side.Left\nprint kS = Side.Right\n',
+    'record': 'rP = Person("Ada", 36)\nprint rP.tName\nprint rP.iAge\n',
     'maybe': 'print FindIt("here") else "nothing"\nprint FindIt("gone") else "nothing"\n',
-    'maybe_refused': 'let tF = FindIt("here")\nprint tF\n',
+    'maybe_refused': 'tF = FindIt("here")\nprint tF\n',
+    'method_maybe': 'oF = new Finder\nprint oF.Place() else "nowhere"\noF.Look(4)\nprint oF.Place() else "nowhere"\n',
+    'attribute_maybe': 'class Mine from Finder\n    def Where\n        return iAt else -1\n    end\nend\noM = new Mine\nprint oM.Where()\noM.Look(5)\nprint oM.Where()\n',
+    'attribute_bare': 'class Mine from Finder\n    def Where\n        return iAt + 1\n    end\nend\noM = new Mine\noM.Look(5)\nprint oM.Where()\n',
+    'default_choice': 'print Side2Text()\nprint Side2Text(Side.Left)\nprint Side2Text(pkSide: Side.Left)\n',
+    'default_choice_named': 'print Side2Text(Side: Side.Left)\n',
+    'record_field': 'rP = Person("Ada", 36)\nprint rP.tNames\n',
+    'record_named': 'rP = Person(Age: 3, Name: "Eve")\nprint rP.tName + String(rP.iAge)\n',
+    'record_few': 'rP = Person("Ada")\nprint rP.tName\n',
+    'record_type': 'rP = Person(3, 36)\nprint rP.tName\n',
+    'record_new': 'rP = new Person\nprint "x"\n',
+    'record_print': 'print Person("Ada", 36)\nprint Person("Ada", 36) = Person("Ada", 36)\n',
+    'type_letter': 'print Twice("a")\n',
+    'method_wrong': 'oC = new Counter\nprint oC.Down()\n',
+    'function_wrong': 'print Twise(1)\n',
+    'count_wrong': 'print Twice(1, 2)\n',
+    'class_wrong': 'oC = new Counters\nprint 1\n',
     'evals': 'print Say("said")\nprint Eval("return Greet(\'Eve\', 2)")\n',
     'later': 'print Later("Twice", 8)\nfunc Thrice(iN)\n    return iN * 3\nend\nprint Later("Thrice", 8)\n',
     'main': 'print "top"\nfunc Main\n    print Twice(3)\nend\n',
@@ -173,8 +220,8 @@ ON_HARO = {
     'named_wrong': 'print Greet("Ada", Often: 3)\n',
     'nothing': '',
     'only_comment': '# nothing runs here\n',
-    'lambda': 'let fF = func(iX)\n    return Twice(iX) + 1\nend\nprint call fF(4)\n',
-    'attribute': 'let oC = new Counter\noC.iValue = 12\nprint oC.iValue\noC {\n    iValue = 13\n}\nprint oC.Value()\n',
+    'lambda': 'fF = func(iX)\n    return Twice(iX) + 1\nend\nprint call fF(4)\n',
+    'attribute': 'oC = new Counter\noC.iValue = 12\nprint oC.iValue\noC {\n    iValue = 13\n}\nprint oC.Value()\n',
     'many': ''.join('func F%d(iN)\n    return iN + %d\nend\n' % (i, i) for i in range(80)) + 'print F0(1) + F63(1) + F64(1) + F79(1)\nprint Twice(F70(1))\n',
     'names': 'mAges = ["ada": 36]\nprint mAges["ada"] else 0\nprint Keys(mAges)\nprint :Counter\n',
 }
@@ -219,9 +266,13 @@ def on_a_library():
         'twice': ({'lib.haro': LIB, 'main.haro': 'load "lib.haro"\nload "lib.haro"\nprint Twice(3)\n'}, 'lib.haro', 'main.haro'),
         'inside-a-block': ({'lib.haro': LIB, 'main.haro': 'if true\n    load "lib.haro"\nend\nprint Twice(3)\n'}, 'lib.haro', 'main.haro'),
         'a-folder': ({'libs/lib.haro': 'load "part.haro"\n' + LIB, 'libs/part.haro': 'print "part"\nfunc Part\n    return Later("Twice", 1)\nend\n', 'main.haro': 'load "libs/lib.haro"\nprint Part()\nprint Divide100(0)\n'}, 'libs/lib.haro', 'main.haro'),
+        'extra-fails': ({'lib.haro': LIB, 'extra.haro': 'func Extra(iN)\n    return 100 / iN\nend\n', 'main.haro': 'load "lib.haro"\nload "extra.haro"\nprint Extra(4)\nprint Extra(0)\n'}, 'lib.haro', 'main.haro'),
+        'collides-and-fails': ({'lib.haro': LIB, 'main.haro': 'load "lib.haro"\nfunc Twice(iN)\n    return 1\nend\nprint Divide100(0)\n'}, 'lib.haro', 'main.haro'),
+        'library-top-fails': ({'lib.haro': 'print "one"\nprint 1 / 0\n', 'main.haro': 'load "lib.haro"\nprint "main"\n'}, 'lib.haro', 'main.haro'),
+        'library-top-calls': ({'lib.haro': 'print "one"\nprint Bad(0)\nfunc Bad(iN)\n    return 1 / iN\nend\n', 'main.haro': 'load "lib.haro"\nprint "main"\n'}, 'lib.haro', 'main.haro'),
         'two-parts': ({'lib.haro': 'load "part.haro"\n' + LIB, 'part.haro': 'print "part"\nfunc Part\n    return Later("Twice", 1)\nend\n', 'main.haro': 'load "lib.haro"\nprint Part()\nprint Divide100(0)\n'}, 'lib.haro', 'main.haro'),
         'a-ring-program': ({'lib.haro': LIB, 'main.ring': 'load "lib.haro"\n? twice(4)\no = new louder\n? o.shout()\n? greet("Ada")\neval("? Twice(5)")\n'}, 'lib.haro', 'main.ring'),
-        'a-ring-library': ({'lib.ring': RING_LIB, 'main.haro': 'load "lib.ring"\nprint AddOne(4)\nlet oB = new Box\nprint oB.Area()\nprint Evals("3")\n'}, 'lib.ring', 'main.haro'),
+        'a-ring-library': ({'lib.ring': RING_LIB, 'main.haro': 'load "lib.ring"\nprint AddOne(4)\noB = new Box\nprint oB.Area()\nprint Evals("3")\n'}, 'lib.ring', 'main.haro'),
         'a-large-library': ({'lib.haro': BIG, 'main.haro': 'load "lib.haro"\nprint Big3(2) + Big69(1)\nfunc Own(iN)\n    return Big64(iN)\nend\nprint Own(2)\n'}, 'lib.haro', 'main.haro'),
         'its-main': ({'lib.haro': MAIN_LIB, 'main.haro': 'load "lib.haro"\nprint "program top"\n'}, 'lib.haro', 'main.haro'),
         'both-main': ({'lib.haro': MAIN_LIB, 'main.haro': 'load "lib.haro"\nprint "program top"\nfunc Main\n    print "program main"\nend\n'}, 'lib.haro', 'main.haro'),
@@ -236,7 +287,29 @@ def on_a_library():
     }
     for name, (files, lib, main) in more.items():
         out['onto-' + name] = (files, [run(main, env=WHOLE), run('prefix', lib), run(main, env=WHOLE), run(main, env=SAY), run(main, env=SAY), count()])
+    # the programs of the court of what a kept library forgets (HF-219), compared as the others are
+    for c in json.load(open(os.path.join(HERE, '..', '..', 'v103', 'kept', 'cases.json'), encoding='utf-8'))['cases']:
+        out['onto-court-' + c['id']] = (c['files'], [run('main.haro', env=WHOLE), run('prefix', 'lib.haro'), run('main.haro', env=WHOLE), run('main.haro', env=SAY), run('main.haro', env=SAY), count()])
     return out
+
+
+LIGHTS = '''DEFINE LANGUAGE lights AS (
+  VERSION "1.0", GRAMMAR "1.0",
+  COURT "fixtures.json",
+  EXTENSION ".lights"
+) RATIONALE "What a lamp may show"
+
+DEFINE MENU colours AS (
+  WORDS [red, amber, green],
+  MESSAGE "A lamp shows a colour of the menu",
+  CODE "UNKNOWN_COLOUR"
+) RATIONALE "The colours a lamp may show"
+
+DEFINE DECLARATION lamp AS (
+  VERB "LAMP",
+  SEATS [shows: colours]
+) RATIONALE "A lamp and the colour it shows"
+'''
 
 
 def kept_and_changed():
@@ -259,7 +332,7 @@ def kept_and_changed():
         'image-refused': ({'main.haro': 'print "a"\nlet x = 1 + "a"\n'}, [run('main.haro', env=SAY), run('main.haro', env=SAY)]),
         'image-refused-call': ({'main.haro': 'func F\n    return 1 + "a"\nend\nprint "a"\nprint F()\n'}, [run('main.haro', env=SAY), run('main.haro', env=SAY)]),
         'image-refused-file': ({'main.haro': 'print "a"\nif true\n    print "b"\n'}, [run('main.haro', env=SAY), run('main.haro', env=SAY), count()]),
-        'image-eval-haro': ({'main.haro': 'let iX = 4\nprint Eval("return iX + 1")\nEval("see 3")\n'}, [run('main.haro', env=SAY), run('main.haro', env=SAY)]),
+        'image-eval-haro': ({'main.haro': 'iX = 4\nprint Eval("return iX + 1")\nEval("see 3")\n'}, [run('main.haro', env=SAY), run('main.haro', env=SAY)]),
         'image-eval-ring': ({'main.ring': 'x = 4\neval("see x + 1")\neval("y = 5")\n? y\n'}, [run('main.ring', env=SAY), run('main.ring', env=SAY)]),
         'image-values': ({'main.haro': 'print 12.50\nprint 0.5f\nprint 9007199254740993\nprint true\nprint :Sym\nprint "é"\nprint [1, [2, "x"]]\nprint 1e300f\nprint -3\nprint ""\n'}, [run('main.haro', env=SAY), run('main.haro', env=SAY)]),
         'image-choice': ({'main.haro': 'choice Side\n    Left\n    Right\nend\nprint Side.Left\nprint Side.Values()\nprint Text(Side.Right) = "Right"\n'}, [run('main.haro', env=SAY), run('main.haro', env=SAY)]),
@@ -277,6 +350,11 @@ def kept_and_changed():
         'image-implicit': (dict(alone, **{'x.txt': ''}), [run('main.haro', 'a', env=SAY), write('ringsyntax.ring', ''), run('main.haro', 'a', env=SAY), gone('ringsyntax.ring'), write('startup.ring', ''), run('main.haro', 'a', env=SAY)]),
         'library-changed': (base, [run('prefix', 'lib.haro'), run('main.haro', env=WHOLE), write('lib.haro', LIB.replace('* 2', '* 5')), run('main.haro', env=WHOLE), run('prefix', 'lib.haro'), run('main.haro', env=WHOLE), count()]),
         'library-gone': (base, [run('prefix', 'lib.haro'), gone('lib.haro'), run('main.haro', env=WHOLE)]),
+        'court-forged-again': ({'lights.haro': LIGHTS, 'fixtures.json': '{}', 'main.haro': 'load "lights.haro"\nprint lights.Judge(\'DEFINE LAMP north AS (SHOWS green) RATIONALE "open"\')\n'}, [
+            run('main.haro'), courts(), run('main.haro'), courts(), write('lights.haro', LIGHTS.replace('green', 'white')), run('main.haro'), courts(), write('lights.haro', LIGHTS), run('main.haro'), courts(),
+            another(), run('main.haro'), courts(), another(), run('main.haro'), courts()]),
+        'image-damaged-text': ({'main.haro': 'print "kept words"\n'}, [run('main.haro', env=SAY), damage('.haroi', b'kept words'), run('main.haro', env=SAY), run('main.haro', env=SAY)]),
+        'library-damaged-text': ({'lib.haro': 'func Kept\n    return "kept words"\nend\n', 'main.haro': 'load "lib.haro"\nprint Kept()\n'}, [run('prefix', 'lib.haro'), damage('.harop', b'kept words'), run('main.haro', env=WHOLE), run('main.haro', env=WHOLE)]),
         'library-damaged': (base, [run('prefix', 'lib.haro'), damage('.harop', 'half'), run('main.haro', env=WHOLE), run('prefix', 'lib.haro'), run('main.haro', env=WHOLE), damage('.harop', 'empty'), run('main.haro', env=WHOLE)]),
         'library-shown': (base, [run('prefix', 'lib.haro', env=SHOWN), run('main.haro', env=SHOWN), run('main.haro', env=SHOWN)]),
         'library-other-folder': ({'a/lib.haro': LIB, 'a/main.haro': 'load "lib.haro"\nprint Twice(3)\nprint Divide100(0)\n', 'b/x.txt': ''}, [run('prefix', '../a/lib.haro', cwd='b'), run('main.haro', cwd='a', env=WHOLE), run('../a/main.haro', cwd='b', env=WHOLE), run('a/main.haro', env=WHOLE), count()]),
@@ -325,11 +403,25 @@ def commands():
     out['graph'] = ({'p.haro': prog, 'q.haro': 'load "p.haro"\nprint Twice(1)\nfunc Bad\n    return 1 + "a"\nend\nprint :x\n'}, [run('graph', 'p.haro'), run('graph', 'q.haro'), run('graph', 'q.haro', 'more')])
     out['graph-ring'] = ({'p.ring': RING_LIB + '\nfunc lates c\n    f = c\n    call f()\n    eval(c)\n    o = new Box { area() }\n    o.area()\n    super.x()\n'}, [run('graph', 'p.ring')])
     out['graph-missing'] = ({'p.haro': 'load "none.haro"\nprint F(1)\nfunc G\n    return F(2)\nend\n'}, [run('graph', 'p.haro')])
-    out['call'] = ({'p.haro': prog}, [run('call', 'p.haro', 'Twice', '21'), run('call', 'p.haro', 'twice', '21'), run('call', 'p.haro', 'Two', '5', '3'), run('call', 'p.haro', 'Two', '5'), run('call', 'p.haro', 'None', '1'),
-                                      run('call', 'p.haro', 'Twice', 'x'), run('call', 'p.haro', 'Twice', '-4'), run('call', 'p.haro', 'Go'), run('call', 'p.haro'), run('call', 'p.haro', 'Twice', '1', '2', '3'), run('call', 'p.haro', 'Main')])
-    out['call-answers'] = ({'p.haro': 'iG = 4\nfunc T\n    return "text"\nend\nfunc D\n    return 1.5\nend\nfunc F\n    return 0.5f\nend\nfunc W\n    return 4.0f\nend\nfunc B\n    return true\nend\nfunc V\n    return [1, 2, 3]\nend\nfunc N\n    return iG\nend\nfunc Z\n    x = 1\nend\nfunc M\n    return ["a": 1]\nend\nfunc O\n    return new K\nend\nclass K\n    iA = 1\nend\nfunc E\n    return 1 / 0\nend\nfunc S\n    return :sym\nend\nfunc Bad\n    return 1 + "a"\nend\nfunc UsesBad\n    return Bad()\nend\n'},
-                          [run('call', 'p.haro', n) for n in 'T D F W B V N Z M O E S Bad UsesBad'.split()])
-    out['call-ring'] = ({'p.ring': 'g = 5\nfunc f n\n    return n / 2\nfunc h\n    return g + 1\nfunc s\n    return "a" + 1\nfunc l\n    return [1,2]\nfunc z\n    ? "z"\n'}, [run('call', 'p.ring', n, '7') for n in 'f F h s l z'.split()])
+    out['call'] = ({'p.haro': prog}, [run('call', 'p.haro', 'Twice', '21'), run('call', 'p.haro', 'twice', '21'), run('call', 'p.haro', 'Two', '5', '3'), run('call', 'p.haro', 'None', '1'),
+                                      run('call', 'p.haro', 'Twice', 'x'), run('call', 'p.haro', 'Twice', '-4'), run('call', 'p.haro'), run('call', 'p.haro', 'Twice', '1', '2', '3'), run('call', 'p.haro', 'Main')])
+    out['call-answers'] = ({'p.haro': 'iG = 4\nfunc T\n    return "text"\nend\nfunc D\n    return 1.5\nend\nfunc F\n    return 0.5f\nend\nfunc W\n    return 4.0f\nend\nfunc B\n    return true\nend\nfunc V\n    return [1, 2, 3]\nend\nfunc N\n    return iG\nend\nfunc Z\n    x = 1\nend\nfunc M\n    return ["a": 1]\nend\nfunc O\n    return new K\nend\nclass K\n    iA = 1\nend\nfunc S\n    return :sym\nend\nfunc Bad\n    return 1 + "a"\nend\nfunc UsesBad\n    return Bad()\nend\n'},
+                          [run('call', 'p.haro', n) for n in 'T V N Z M S'.split()])
+    out['call-ring'] = ({'p.ring': 'g = 5\nfunc f n\n    return n / 2\nfunc h\n    return g + 1\nfunc s\n    return "a" + 1\nfunc l\n    return [1,2]\nfunc z\n    ? "z"\n'}, [run('call', 'p.ring', n, '7') for n in 'f F h s l'.split()])
+    # what the Zig program loses here, and the Rust one says (fixtures.json, `differs`)
+    says = 'func T\n    return true\nend\nfunc F\n    return 0.5f\nend\nfunc K\n    return new Kind\nend\nclass Kind\n    iA = 1\nend\nfunc Halves(iN)\n    print iN\n    return iN / 2\nend\nfunc Over(iN)\n    return 1 / iN\nend\nfunc Two(iA, iB)\n    return iA - iB\nend\nfunc Mixed(iN)\n    return Joined(iN)\nend\nfunc Joined(iN)\n    return iN + "a"\nend\n'
+    out['call-prints'] = ({'p.haro': says, 'p.ring': 'func z\n    ? "z"\n'}, [run('call', 'p.haro', 'Halves', '8'), run('call', 'p.haro', 'Halves', '9'), run('call', 'p.haro', 'T'), run('call', 'p.haro', 'F'), run('call', 'p.haro', 'K'), run('call', 'p.ring', 'z')])
+    # a limit of steps, which only the Rust program has (RADAR-STEPLIMIT-01): a turn of a loop is a step, and a call is one
+    five = 'for i = 1 to 5\n    iLast = i\nend\nprint iLast\n'
+    out['steps-loop'] = ({'p.haro': 'print "go"\nwhile true\n    iN = 1\nend\nprint "never"\n'}, [run('--steps', '1000', 'p.haro')])
+    out['steps-calls'] = ({'p.haro': 'func Deep(iN)\n    return Deep(iN + 1)\nend\nprint Deep(1)\n'}, [run('--steps', '3', 'p.haro')])
+    out['steps-caught'] = ({'p.haro': 'try\n    while true\n        iN = 1\n    end\ncatch e\n    print "caught"\nfinally\n    print "finally"\nend\nprint "after"\n'}, [run('--steps', '50', 'p.haro')])
+    out['steps-counted'] = ({'p.haro': five}, [run('--steps', '4', 'p.haro'), run('--steps', '5', 'p.haro'), run('p.haro')])
+    out['steps-kept'] = ({'p.haro': five}, [run('p.haro', env=SAY), run('--steps', '4', 'p.haro', env=SAY), run('--steps', '9', 'p.haro', env=SAY)])
+    out['steps-late'] = ({'p.haro': 'Eval("while true" + nl + "iN = 1" + nl + "end")\n'}, [run('--steps', '50', 'p.haro')])
+    out['steps-given'] = ({'p.haro': 'print Len(SysArgv)\nprint SysArgv[4]\n'}, [run('--steps', '9', 'p.haro', 'a', '--steps')])
+    out['steps-wrong'] = ({'p.haro': five}, [run('--steps'), run('--steps', '9'), run('--steps', '0', 'p.haro'), run('--steps', 'many', 'p.haro'), run('--steps', '9', 'version')])
+    out['call-fails'] = ({'p.haro': says}, [run('call', 'p.haro', 'Over', '0'), run('call', 'p.haro', 'Two', '5'), run('call', 'p.haro', 'Mixed', '5')])
     out['call-top-refused'] = ({'p.haro': 'print "top"\nlet x = 1 + "a"\nfunc F\n    return 3\nend\n'}, [run('call', 'p.haro', 'F')])
     out['fmt'] = ({'p.haro': odd, 'q.haro': odd.replace('  else', 'else'), 'r.ring': 'if x\n? 1\nok\n', 'bad.haro': 'if true\n'}, [
         run('fmt', 'p.haro'), run('fmt', '--check', 'p.haro'), run('fmt', '--check', 'p.haro', 'q.haro', 'r.ring'), run('fmt', 'p.haro', 'q.haro'), run('fmt', '--write', '--check', 'p.haro'),
@@ -340,7 +432,7 @@ def commands():
         run('dump', 'p.haro'), run('dump', '--json', 'p.haro'), run('dump', 'p.haro', '--json'), run('dump', 'r.ring'), run('dump', '--json', 'r.ring'), run('dump', 'long.haro'), run('dump', 'bad.haro'), run('dump', '--json', 'none.haro')])
     out['dis'] = ({'p.haro': prog, 'r.ring': RING_LIB}, [run('dis', 'p.haro'), run('dis', 'r.ring')])
     out['names'] = ({'a b.haro': 'print SysArgv\n', 'UP.HARO': 'print 1\n', 'no-ending': 'print 2\n', 'é.haro': 'print "é"\n', 'txt.txt': 'print 3\n'}, [run('a b.haro', 'c d', ''), run('UP.HARO'), run('exec', 'no-ending'), run('é.haro', 'à'), run('exec', 'txt.txt')])
-    out['stdin'] = ({'p.haro': 'let tL = FGets(stdin, 100)\nprint "read " + tL\n'}, [run('p.haro', stdin=b'one\ntwo\n'), run('p.haro', stdin=b'three\n'), run('p.haro')])
+    out['stdin'] = ({'p.haro': 'tL = FGets(stdin, 100)\nprint "read " + tL\n'}, [run('p.haro', stdin=b'one\ntwo\n'), run('p.haro', stdin=b'three\n'), run('p.haro')])
     out['declaration-itself'] = ({'lamp.haro': FORGED}, [run('lamp.haro')])
     return out
 

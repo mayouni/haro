@@ -1,6 +1,6 @@
 //! What a run refuses before a program's first statement: a load that names no file, a text or a comment that nothing closes in a `.ring` file,
 //! and a file that no line of the program names and that another runtime would read.
-use crate::compile::load::{Unit, folder, join, loads, path_of, same_file, unclosed};
+use crate::compile::load::{File, Unit, folder, join, loads, path_of, same_file, unclosed};
 use crate::kind::K;
 use crate::plant::planted;
 use crate::tree::Node;
@@ -12,16 +12,33 @@ fn beside(dir: &str, name: &str) -> Option<String> {
     Some(join(&[dir, name])).filter(|p| Path::new(p).exists())
 }
 
+/// a file that would change how another runtime reads every file of this one's folder
+fn respelling_of(path: &str) -> Option<String> {
+    let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
+    beside(folder(path), "ringsyntax.ring").filter(|_| !name.eq_ignore_ascii_case("ringsyntax.ring"))
+}
+
+/// the first of those beside a file that was read, and that file
+pub fn respelling<'t>(u: &Unit<'t>) -> Option<(String, &'t str)> {
+    u.files[u.top..].iter().find_map(|f| Some((respelling_of(f.path)?, f.path)))
+}
+
+/// how many `.ring` files hold a text or a comment that nothing closes
+pub fn never_ending(u: &Unit) -> usize {
+    u.files.iter().filter(|f| never_ends(f)).count()
+}
+
+fn never_ends(f: &File) -> bool {
+    !f.haro && unclosed(f.written).is_some()
+}
+
 fn implicit(path: &str, how: &str) -> Vec<u8> {
     let first = words!["\nHaro refused this program (C-28): Ring would read ", path, ", a file the program does not name, ", how];
     words![first, " -- Haro reads none of Ring's implicit files, so the program would run here as a different one\n"]
 }
 
-/// the file of a folder that would change how another runtime reads every file in it
-fn respelled(path: &str) -> Option<Vec<u8>> {
-    let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
-    let p = beside(folder(path), "ringsyntax.ring").filter(|_| !name.eq_ignore_ascii_case("ringsyntax.ring"))?;
-    Some(implicit(&p, &format!("before {path}, and it may rename Ring's keywords and operators")))
+fn respelled(by: &str, path: &str) -> Vec<u8> {
+    implicit(by, &format!("before {path}, and it may rename Ring's keywords and operators"))
 }
 
 /// what is refused before the program is read
@@ -33,7 +50,7 @@ pub fn at_start(root: &str) -> Option<Vec<u8>> {
         return Some(implicit(&p, &format!("and run it INSTEAD of {root}")));
     }
     let startup = beside(folder(root), "startup.ring").map(|p| implicit(&p, &format!("before {root}")));
-    startup.or_else(|| respelled(root))
+    startup.or_else(|| Some(respelled(&respelling_of(root)?, root)))
 }
 
 /// what is refused once it is read: the words of the standard output, then those of the standard error
@@ -41,18 +58,18 @@ pub fn once_read(u: &Unit) -> Option<(Vec<u8>, &'static str)> {
     if planted("unread") {
         return None;
     }
-    let open = |f: &&crate::compile::load::File| !f.haro && unclosed(f.written).is_some();
-    if u.missing == 0 && !u.files.iter().any(|f| open(&f)) {
-        return u.files.iter().find_map(|f| respelled(f.path)).map(|t| (t, ""));
+    if u.missing == 0 && never_ending(u) == 0 {
+        return respelling(u).map(|(by, path)| (respelled(&by, path), ""));
     }
+    let root = u.files.get(u.top);
     let mut out = vec![];
-    if let Some(f) = u.files.first().filter(open) {
+    if let Some(f) = root.filter(|f| never_ends(f)) {
         never_closed(&mut out, f.written, f.path, false);
         return Some((out, "refused: the file does not scan (an unclosed literal or comment), and Ring runs nothing then either\n"));
     }
-    if let Some(f) = u.files.first() {
+    if let Some(f) = root {
         let mut seen = HashSet::from([same_file(f.path)]);
-        report(u, 0, f.path, &mut seen, &mut out);
+        report(u, u.top, f.path, &mut seen, &mut out);
     }
     Some((out, "refused: a load names a file that cannot be opened or does not scan, and Ring runs nothing then either\n"))
 }
@@ -83,7 +100,7 @@ fn block(load: Node) -> Option<(&'static str, &'static str)> {
 /// the loads of a file that fail, and those of the files it loads; whether there are any
 fn report(u: &Unit, file: usize, name: &str, seen: &mut HashSet<String>, out: &mut Vec<u8>) -> bool {
     let f = &u.files[file];
-    if file != 0 && !f.haro && unclosed(f.written).is_some() {
+    if file != u.top && never_ends(f) {
         never_closed(out, f.written, name, true);
         return true;
     }
@@ -94,7 +111,7 @@ fn report(u: &Unit, file: usize, name: &str, seen: &mut HashSet<String>, out: &m
         let Some(lit) = path_of(load) else { continue };
         let line = load.row() + 1;
         let syntax = |out: &mut Vec<u8>| out.extend(words!["\n", name, " Line (", line, ") Error (C27) : Syntax Error!\n"]);
-        let (dir, is_root) = (folder(f.path), file == 0);
+        let (dir, is_root) = (folder(f.path), file == u.top);
         let path = u.places.resolve(lit, dir, is_root);
         if !Path::new(&path).exists() {
             out.extend(words!["\n\nError (E9) : Can't open file ", lit, " \n"]);

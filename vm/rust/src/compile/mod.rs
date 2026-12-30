@@ -12,9 +12,10 @@ pub mod link;
 pub mod load;
 mod named;
 mod object;
+pub mod onto;
 mod reread;
 mod share;
-mod spell;
+pub(crate) mod spell;
 mod stmt;
 
 use crate::plant::planted;
@@ -138,6 +139,15 @@ impl<'t> ClassInfo<'t> {
 #[derive(Clone, Copy)] pub struct FinRegion<'t> { pub node: Node<'t>, pub try_level: u32, pub catch_len: u32, pub site: Option<BlockSite<'t>> }
 #[derive(Clone, Copy)] pub struct Origin<'t> { pub src: &'t [u8], pub shift: i64 }
 #[derive(Clone, Copy)] pub struct Refusal<'t> { pub kind: &'t [u8], pub row: u32, pub text: &'t [u8], pub func: &'t [u8], pub byte: u32, pub src: &'t [u8] }
+/// A statement the compiler refused, as the run names it: for `haro check`.
+#[derive(Clone, Copy)]
+pub struct Trapped<'t> {
+    pub kind: &'t [u8], pub text: &'t [u8], pub row: u32, pub src: &'t [u8],
+    /// the file it stands in, when the run says the text
+    pub file: Option<u16>,
+    /// the constant that holds what the raise says
+    pub konst: i32,
+}
 pub struct SeqRec { pub depth: u32, pub keys: Vec<(u32, u32)>, pub spans: Vec<(u32, u32)> }
 
 pub struct Compiler<'t> {
@@ -157,7 +167,9 @@ pub struct Compiler<'t> {
     pub retired: Map<u32, Vec<&'t [u8]>>, pub active_loops: Vec<&'t [u8]>, pub breaks: Vec<Vec<u32>>, pub continues: Vec<Vec<u32>>,
     pub try_open: u32, pub loop_try: Vec<u32>, pub try_borrows: Vec<Regs>, pub fin_regions: Vec<FinRegion<'t>>, pub loop_fin: Vec<u32>,
     pub catch_regs: Vec<u8>, pub new_early: Option<NewEarly>, pub bool_call: Option<(usize, u32)>,
-    pub fail: Option<Refusal<'t>>, pub last: Option<Refusal<'t>>, pub census: bool, pub refusals: Vec<Refusal<'t>>, pub absent_classes: Vec<Refusal<'t>>,
+    pub fail: Option<Refusal<'t>>, pub last: Option<Refusal<'t>>, pub census: bool, pub refusals: Vec<Refusal<'t>>, pub absent_classes: Vec<Refusal<'t>>, pub trapped: Vec<Trapped<'t>>,
+    /// the functions whose names share registers, and how many registers that saves
+    pub shared: (usize, usize),
     pub spell: spell::Spelling<'t>, pub uses: spell::Uses<'t>, pub entry_fault: Option<spell::EntryFault<'t>>, pub file_fault: Option<spell::EntryFault<'t>>,
     pub da_on: bool, pub da: Da, pub da_flag: Regs, pub share_rec: Option<Vec<SeqRec>>, pub share_loop_base: usize,
     pub stmts_native: u32, pub stmts_ok: u32, pub stmts_bad: u32, pub spread_direct: usize, pub spread_dyn: usize, pub emit_failed: u32,
@@ -170,6 +182,10 @@ pub struct Compiler<'t> {
     pub try_depth: u32,
     /// a `return` whose value the grammar read as the definition after it, and where that value ends
     pub ret_ext: Map<(usize, u32), u32>, pub absorbed: Vec<collect::Absorbed<'t>>,
+    /// how much of each list the library under this program filled, and what a library that is being compiled looks for
+    pub base: onto::Base, pub wants: Option<onto::Wants>,
+    /// what that library looked for, in order, and the name for which it does not apply
+    pub under: Vec<&'t [u8]>, pub blocked: &'t [u8],
 }
 
 impl<'t> Compiler<'t> {
@@ -183,12 +199,12 @@ impl<'t> Compiler<'t> {
             konst_map: Map::default(), konst_first: Map::default(), konst_read: 0, choice_files: 0, fixups: vec![], temp: 0, floor: 0, high: 0, depth: 0, stmt_level: 0, braces: vec![],
             brace_walk: false, retired: Map::default(), active_loops: vec![], breaks: vec![], continues: vec![], try_open: 0, loop_try: vec![],
             try_borrows: vec![], fin_regions: vec![], loop_fin: vec![], catch_regs: vec![], new_early: None, bool_call: None, fail: None, last: None,
-            census: false, refusals: vec![], absent_classes: vec![], spell: Default::default(), uses: Default::default(), entry_fault: None, file_fault: None, da_on: false,
+            census: false, refusals: vec![], absent_classes: vec![], trapped: vec![], shared: (0, 0), spell: Default::default(), uses: Default::default(), entry_fault: None, file_fault: None, da_on: false,
             da: Da::default(), da_flag: Regs::default(), share_rec: None, share_loop_base: 0, stmts_native: 0, stmts_ok: 0, stmts_bad: 0,
             spread_direct: 0, spread_dyn: 0, emit_failed: 0, reread: None, reread_at: (0, 0), reread_own: false, reread_origin: Map::default(),
             line_starts: Map::default(), ln_pend: None, ln_open: None, ln_has_next: false, ln_block_quirk: false, tail: None,
             maybe_attrs: Set::default(), maybe_funcs: Map::default(), lenient: true, resident: false, try_depth: 0, ret_ext: Map::default(),
-            absorbed: vec![],
+            absorbed: vec![], base: onto::Base { files: unit.top, ..Default::default() }, wants: None, under: vec![], blocked: b"",
         };
         c.index_files();
         c
@@ -415,7 +431,7 @@ impl<'t> Compiler<'t> {
     pub fn haro_node(&self, n: Node<'t>) -> bool {
         if let Some(ev) = &self.eval { return ev.haro; }
         // a text of no file is read as the program's root is
-        self.file_of(self.reread_src(n)).map_or(self.files.first().is_some_and(|f| f.haro), |f| self.files[f as usize].haro)
+        self.file_of(self.reread_src(n)).map_or(self.files.get(self.base.files).is_some_and(|f| f.haro), |f| self.files[f as usize].haro)
     }
     /// A statement is refused: the first refusal and the last are kept, a long text cut.
     pub fn refused(&mut self, r: Refusal<'t>, cut: bool) -> Stop {

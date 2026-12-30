@@ -2,6 +2,7 @@
 use super::words::R24;
 use super::{At, Frame, Got, Line, Machine, NIL, Next, Raise};
 use crate::builtin::Builtin;
+use crate::compile::MAIN;
 use crate::op::{Instr, Op};
 use crate::plant::planted;
 use crate::value::{Mark, Origin, P, Text, Value, keep, release};
@@ -186,7 +187,8 @@ impl Machine {
             out.extend(words!["in file ", self.file_name(self.file(pc)), " "]);
         } else {
             self.name_function(f, self.file(pc), &mut out);
-            for k in (0..depth).rev() {
+            // `haro call` asked for the function, and no line of the program
+            for k in (u32::from(self.alone)..depth).rev() {
                 let call = self.site(self.frames[k as usize].back.saturating_sub(1), k);
                 out.extend(words!["\nCalled from line ", self.row(call, k), " "]);
                 f = self.function_at(call);
@@ -202,7 +204,7 @@ impl Machine {
     }
 
     fn is_top(&self, f: u32) -> bool {
-        f == self.main || f as usize >= self.functions.len()
+        f == self.main || self.functions.get(f as usize).is_none_or(|f| f.name == MAIN && !planted("librarytop"))
     }
 
     fn name_function(&self, f: u32, file: u16, out: &mut Vec<u8>) {

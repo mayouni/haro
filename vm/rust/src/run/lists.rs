@@ -4,6 +4,7 @@ use super::sort::sort;
 use super::words::{BADRANGE, type_article, vector};
 use super::{Got, Machine};
 use crate::builtin::Builtin as B;
+use crate::memory;
 use crate::value::{List, Mark, P, Value};
 use crate::words;
 
@@ -166,10 +167,7 @@ impl Machine {
         if !(1.0..=1e9).contains(&r) || !(1.0..=1e9).contains(&c) || r * c > 1e9 {
             return self.fail(BADRANGE);
         }
-        let mut items = Vec::new();
-        if items.try_reserve_exact(r as usize).is_err() {
-            return self.fail(BADRANGE);
-        }
+        let Some(mut items) = memory::room(r as usize) else { return self.fail(BADRANGE) };
         items.resize(r as usize, Value::Int(0));
         if columns.is_some() {
             for v in &mut items {

@@ -2,6 +2,7 @@
 //! `.ring` files. A browser build holds no grammar (doc/PARSER.md, P3), so it compiles mimalloc alone.
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::SystemTime;
 use std::{env, fs};
 
 const GRAMMAR: [&str; 6] =
@@ -50,12 +51,20 @@ fn main() {
     println!("cargo:rerun-if-changed=src");
 }
 
-/// One C file into one object, unless the object is newer than the file: the grammar's parser is 21 MB of C and never changes alone.
+/// when the newest file of a folder was written, those of its folders with it
+fn newest(folder: &Path) -> Option<SystemTime> {
+    let of = |e: fs::DirEntry| if e.path().is_dir() { newest(&e.path()) } else { e.metadata().ok()?.modified().ok() };
+    fs::read_dir(folder).ok()?.flatten().filter_map(of).max()
+}
+
+/// One C file into one object, unless the object is newer than all that stands beside the file, which it may include: the grammar's parser is
+/// 21 MB of C and never changes alone.
 fn compile(zig: &str, triple: &str, out: &Path, name: &str, src: &Path, inc: &[&Path], flags: &[&str]) -> PathBuf {
-    println!("cargo:rerun-if-changed={}", src.display());
+    let beside = src.parent().expect("a file stands in a folder");
+    println!("cargo:rerun-if-changed={}", beside.display());
     let obj = out.join(format!("{name}.o"));
-    let age = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
-    if age(&obj).is_some() && age(&obj) > age(src) {
+    let made = fs::metadata(&obj).and_then(|m| m.modified()).ok();
+    if made.is_some() && made > newest(beside) {
         return obj;
     }
     let mut c = Command::new(zig);
