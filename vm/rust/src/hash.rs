@@ -32,6 +32,17 @@ impl First {
         };
         at.map(|&i| i as usize)
     }
+
+    /// The list ends at `to` again: what stood there and after, up to `count`, is forgotten.
+    pub fn cut<'a>(&mut self, to: usize, count: usize, of: impl Fn(usize) -> &'a [u8]) {
+        for i in to..count.min(self.read) {
+            let name = of(i).to_ascii_lowercase();
+            if self.at.get(&name) == Some(&(i as u32)) {
+                self.at.remove(&name);
+            }
+        }
+        self.read = self.read.min(to);
+    }
 }
 
 /// One multiplication for each eight bytes.

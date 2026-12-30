@@ -241,4 +241,21 @@ def in_the_background():
     }
 
 
-GROUPS = {'admitted': admitted, 'replaced': replaced, 'released': released, 'inside': from_inside, 'app': apps, 'background': in_the_background}
+def steps():
+    """A limit of steps (RADAR-STEPLIMIT-01), which only the Rust program has: `--steps N` gives each file after it N steps, and N to each code that a
+    program admits itself. The answers are written by hand (fixtures.json, `differs`)."""
+    return {
+        'a-file-stops': ({'a.haro': 'func One\n\treturn 1\nend\nprint "a"\nwhile true\n\tiN = 1\nend\nprint "never"\n', 'b.haro': 'print One()\n'}, [['--steps', '1000', 'a.haro', 'b.haro']]),
+        'nothing-catches-it': ({'a.haro': 'try\n\twhile true\n\t\tiN = 1\n\tend\ncatch e\n\tprint "caught"\nfinally\n\tprint "finally"\nend\nprint "after"\n', 'b.haro': 'print "b"\n'}, [['--steps', '50', 'a.haro', 'b.haro']]),
+        'each-has-its-own': ({'a.haro': 'for i = 1 to 6\nend\nprint "a"\n', 'b.haro': 'for i = 1 to 6\nend\nprint "b"\n'}, [['--steps', '8', 'a.haro', 'b.haro'], ['--steps', '3', 'a.haro', '--steps', '8', 'b.haro'], ['a.haro', '--steps', '3', 'b.haro']]),
+        'code-a-program-asks-for': ({'host.haro': 'func Asks(tName, tCode)\n\ttry\n\t\tAdmitCode(tName, tCode)\n\t\tprint "ran"\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\nfor i = 1 to 200\nend\nAsks("one.haro", "func Agent" + Char(10) + "return 7" + Char(10) + "end" + Char(10) + "while true" + Char(10) + "end")\nprint Agent()\nAsks("two.haro", "print 2")\nfor i = 1 to 200\nend\nprint "host ends"\n'}, [['host.haro', '--steps', '50']]),
+        'its-own-try': ({'host.haro': 'func Asks(tName, tCode)\n\ttry\n\t\tAdmitCode(tName, tCode)\n\t\tprint "ran"\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\nAsks("one", "try" + Char(10) + "while true" + Char(10) + "end" + Char(10) + "catch" + Char(10) + "see 1" + Char(10) + "done" + Char(10) + "see 2")\nprint "host"\n'}, [['host.haro', '--steps', '50']]),
+        'inside-an-eval': ({'a.haro': 'try\n\tEval("while true" + Char(10) + "end")\ncatch e\n\tprint "caught"\nend\nprint "after"\n', 'b.haro': 'print "b"\n'}, [['--steps', '50', 'a.haro', 'b.haro']]),
+        'a-method-of-an-operator': ({'a.haro': 'class Odd\n\tdef operator(tOp, xOther)\n\t\twhile true\n\t\tend\n\tend\nend\noOdd = new Odd()\ntry\n\tprint oOdd + 1\ncatch e\n\tprint "caught"\nend\n', 'b.haro': 'print "b"\n'}, [['--steps', '50', 'a.haro', 'b.haro']]),
+        'the-held-one-stays': ({'host.haro': 'func Asks(tName, tCode)\n\ttry\n\t\tAdmitCode(tName, tCode)\n\t\tprint "ran"\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\nAsks("one.haro", "func Agent" + Char(10) + "return 7" + Char(10) + "end")\ntry\n\tReplaceCode("two.haro", "func Agent" + Char(10) + "return (" + Char(10) + "end")\ncatch e\n\tprint "refused"\nend\nprint Agent()\n'}, [['host.haro', '--steps', '50']]),
+        'beside-the-program': ({'host.haro': 'AdmitStart("admitcode", "one", "while true" + Char(10) + "end")\nprint AdmitState(20000)\ntry\n\tAdmitFinish()\ncatch e\n\tprint e.Message()\nend\nfor i = 1 to 200\nend\nprint "host"\n'}, [['host.haro', '--steps', '50']]),
+        'a-wrong-number': ({'a.haro': 'print 1\n'}, [['--steps'], ['--steps', '0', 'a.haro'], ['a.haro', '--steps', 'many']]),
+    }
+
+
+GROUPS = {'admitted': admitted, 'replaced': replaced, 'released': released, 'inside': from_inside, 'app': apps, 'background': in_the_background, 'steps': steps}

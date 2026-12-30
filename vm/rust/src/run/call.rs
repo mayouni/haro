@@ -16,15 +16,6 @@ const R32: &str = "Error (R32) : The CALL command expect a variable contains str
 /// the longest name that is looked for
 const LONG: usize = 250;
 
-/// a function the compiler made, which no program names
-pub(super) fn internal(name: &[u8]) -> bool {
-    match name.strip_prefix(b"@@") {
-        Some(b"main" | b"attrs" | b"eval") => true,
-        Some(rest) => rest.strip_prefix(b"lambda").is_some_and(|n| !n.is_empty() && n.iter().all(u8::is_ascii_digit)),
-        None => false,
-    }
-}
-
 /// the first place of each name, whatever its case
 pub(super) fn places<'a>(names: impl Iterator<Item = Option<&'a [u8]>>) -> HashMap<Vec<u8>, u32> {
     let mut at = HashMap::new();
@@ -53,6 +44,25 @@ impl Machine {
         all.get(&name.to_ascii_lowercase()).copied()
     }
 
+    /// a call by its name of a function that joined the program after the call was compiled
+    #[inline(never)]
+    pub(super) fn enter_late(&mut self, at: &mut At, i: Instr, f: u32) -> Next {
+        let (params, own) = (self.late.params[f as usize], &self.functions[f as usize]);
+        let (entry, size) = (own.entry, own.frame);
+        if params != UNCHECKED && params != i.c && !planted("late-arity") {
+            return self.raise(if i.c < params { R19 } else { R20 });
+        }
+        let f = Frame { kind: 1, ..self.frame(size, u8::try_from(f).ok().filter(|f| *f < 64).unwrap_or(NO_MASK)) };
+        self.enter(at, at.base + u32::from(i.b), entry, f)
+    }
+
+    /// a name that is called and that the program does not declare: another file's, or a library's
+    #[inline(never)]
+    pub(super) fn answered_name(&mut self, name: i32) -> Got<()> {
+        let (f, name) = self.late_function(name);
+        if f.is_some() { Ok(()) } else { self.native_named(name) }
+    }
+
     /// a call of a function by its number
     pub(super) fn enter_function(&mut self, at: &mut At, a: u8, f: u32) -> Next {
         let (entry, frame) = (self.functions[f as usize].entry, self.functions[f as usize].frame);
@@ -66,7 +76,7 @@ impl Machine {
         let window = at.base + u32::from(i.a);
         let (f, first) = match v {
             Value::Str(t) => {
-                let Some(f) = self.function_named(&t.bytes) else {
+                let Some(f) = self.function_seen(&t.bytes, at.pc) else {
                     let name = low(&t.bytes);
                     return self.r3(&name);
                 };

@@ -49,4 +49,13 @@ impl Op {
     pub fn named(name: &str) -> Option<Op> {
         Op::ALL.iter().copied().find(|o| o.name() == name)
     }
+
+    /// whether an instruction's number is a place in the code
+    pub fn jumps(self) -> bool {
+        use Op::*;
+        matches!(
+            self,
+            jmp | jlt | jle | jgt | jge | jeq | jne | jeqi | jnei | jgti | jfalsy | jtruthy | jnone | forloop | forloops | ptry | jmpl | lnhi
+        )
+    }
 }

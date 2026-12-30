@@ -31,7 +31,7 @@ pub fn args_of(n: Node) -> Option<Node> {
     n.named_kids().rev().find(|k| k.is(K::Arguments))
 }
 
-fn new_args(n: Node) -> Option<Node> {
+pub(super) fn new_args(n: Node) -> Option<Node> {
     n.named_kids().rev().find_map(|k| match k.kind() {
         K::Arguments => Some(k),
         K::CallExpression => args_of(k),
@@ -59,7 +59,7 @@ impl<'t> Compiler<'t> {
     }
 
     /// The statements of `holder` from its named child `from`, run in the object of register `obj`.
-    fn brace_block(&mut self, obj: u8, cid: Option<u16>, late: bool, holder: Node<'t>, from: u32) -> R {
+    pub(super) fn brace_block(&mut self, obj: u8, cid: Option<u16>, late: bool, holder: Node<'t>, from: u32) -> R {
         let floor = self.floor;
         self.floor = floor.max(obj + 1);
         self.braces.push(Brace { reg: obj, cid, late });
@@ -202,7 +202,9 @@ impl<'t> Compiler<'t> {
             return self.new_obj_eval(n, dst);
         }
         let named = new_name(n);
-        let Some(cid) = self.find_class(named.text()) else { return self.absent_class(named) };
+        let Some(cid) = self.find_class(named.text()) else {
+            return if self.resident { self.new_late(n, named, early, dst) } else { self.absent_class(named) };
+        };
         let class = &self.classes[cid as usize];
         let (name, prologue) = (class.name, class.attrs_fn);
         let mut why = class.is_record.then(|| words!["a record is built by its name, with its values: ", name, "(...); written"]);
@@ -282,6 +284,9 @@ impl<'t> Compiler<'t> {
         let of = callee.nth(0);
         if let Some(head) = self.choice_at(of) {
             return self.choice_call(callee, args, head, dst);
+        }
+        if self.app_ref(of) {
+            return self.app_call(callee, args, dst);
         }
         let name = callee.nth(1).text();
         self.spell_member(name);
@@ -409,6 +414,11 @@ impl<'t> Compiler<'t> {
 
     /// the function of a name, its spelling not looked at
     pub fn find_func_quiet(&mut self, name: &[u8]) -> Option<usize> {
+        let own = self.app_name(name);
+        own.and_then(|n| self.find_func_plain(&n)).or_else(|| self.find_func_plain(name))
+    }
+
+    pub fn find_func_plain(&mut self, name: &[u8]) -> Option<usize> {
         let f = self.func_names.find(name, self.funcs.len(), |i| Some(self.funcs[i].name).filter(|_| self.funcs[i].owner.is_none()));
         if f.is_none() {
             self.looked(Want::Named, name);
@@ -424,6 +434,11 @@ impl<'t> Compiler<'t> {
     }
 
     pub fn find_class_quiet(&mut self, name: &[u8]) -> Option<u16> {
+        let own = self.app_name(name);
+        own.and_then(|n| self.find_class_plain(&n)).or_else(|| self.find_class_plain(name))
+    }
+
+    pub fn find_class_plain(&mut self, name: &[u8]) -> Option<u16> {
         let c = self.class_names.find(name, self.classes.len(), |i| Some(self.classes[i].name)).map(|c| c as u16);
         if c.is_none() {
             self.looked(Want::Named, name);
@@ -472,7 +487,8 @@ impl<'t> Compiler<'t> {
     }
 
     pub fn known_global(&mut self, name: &'t [u8]) -> Option<i32> {
-        let i = self.find_global(name)?;
+        let own = self.app_name(name).filter(|_| self.eval.is_none());
+        let i = own.and_then(|n| self.find_global(&n)).or_else(|| self.find_global(name))?;
         let declared = match &self.eval {
             Some(ev) => ev.running.global(name)?.1,
             None => self.globals[i],
@@ -489,6 +505,15 @@ impl<'t> Compiler<'t> {
     }
 
     pub fn global_slot(&mut self, name: &'t [u8]) -> R<i32> {
+        // an app gives a value to its own names alone
+        if let Some(own) = self.app_name(name).filter(|_| self.eval.is_none()) {
+            if let Some(i) = self.find_global(&own) {
+                return Ok(i as i32);
+            }
+            let own = self.keep.text(own);
+            self.globals.push(own);
+            return Ok(self.globals.len() as i32 - 1);
+        }
         if let Some(i) = self.known_global(name) {
             return Ok(i);
         }

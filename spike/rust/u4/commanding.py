@@ -242,7 +242,10 @@ def run(exe, s, **more):
                     called = '%sH-%s-%s%s' % (m[1], lang, sha(bytes_of(os.path.join(d, m[1] + m[2], lang + '_court.haro')))[:8], m[3])
                 else:
                     called = n
-                files[same(called.encode(), exe).decode()] = None if n not in after else same(bytes_of(os.path.join(d, n)), exe) if after[n][0] < 1 << 20 else after[n][0]
+                called = same(called.encode(), exe).decode()
+                holds = None if n not in after else same(bytes_of(os.path.join(d, n)), exe) if after[n][0] < 1 << 20 else after[n][0]
+                # two files whose names are the same without their numbers stand as one, whichever is listed first
+                files[called] = b'\n'.join(sorted([files[called], holds])) if isinstance(files.get(called), bytes) and isinstance(holds, bytes) else holds
     for _ in range(20):
         shutil.rmtree(d, ignore_errors=True)
         if not os.path.exists(d):
@@ -322,13 +325,13 @@ def compare(ss, builds, plant=False, show=3, count=True, **more):
             lost = [s.name for s in its if have.get(s.name, (None,))[0] != key(s)]
             if lost:
                 sys.exit('no answer of the Zig program for %d sequences of %s (%s): run with --zig first' % (len(lost), kind, ', '.join(lost[:4])))
-            out_ = [s.name for s in its if have[s.name][2] != 'the same']
-            its = [s for s in its if s.name not in out_ and s.name not in FIX['left_out'].get(kind, {})]
             # what the Zig program answers wrongly, and the answer written by hand
             for n in FIX['differs'].get(kind, {}):
                 right = by_hand_answer(kind, n)
                 assert have.get(n, (0, ([], {})))[1] != right, 'the Zig program answers this now: ' + n
                 have[n] = (have[n][0] if n in have else None, right, 'the same')
+            out_ = [s.name for s in its if have[s.name][2] != 'the same']
+            its = [s for s in its if s.name not in out_ and s.name not in FIX['left_out'].get(kind, {})]
             if show is not None and out_:
                 print('  left out of %s, since the Zig program answers another thing each time, dies or does not end: %s' % (kind, ', '.join(out_[:12])))
             if plant and its:

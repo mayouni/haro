@@ -213,12 +213,10 @@ impl Machine {
             B::giveline => Value::text(self.give_line()),
             B::tui_init | B::tui_done | B::tui_size | B::tui_key => self.console_builtin(b),
             B::web_serve | B::web_wait | B::web_done | B::web_bye => return self.web_builtin(b, x).map(Some),
-            B::admitstart2 | B::admitstart3 | B::admitstart4 | B::admitfinish => return self.fail(RESIDENT),
-            B::admitstate0 => return self.fail(RESIDENT),
-            B::admitstate1 => return if matches!(x, Value::Int(_) | Value::Num(_)) { self.fail(RESIDENT) } else { self.bad() },
-            B::admitfile | B::admitcode | B::replacefile | B::replacecode | B::releasefile | B::releasecode | B::admitapp | B::replaceapp => {
-                return self.admit(b, [x, y, z]).map(Some);
-            }
+            B::admitstate0 => return self.admit_state(None).map(Some),
+            B::admitstate1 => return self.admit_state(Some(x)).map(Some),
+            B::admitstart2 | B::admitstart3 | B::admitstart4 | B::admitfinish | B::admitfile | B::admitcode | B::replacefile | B::replacecode
+            | B::releasefile | B::releasecode | B::admitapp | B::replaceapp => return self.admit(at, b, [x, y, z, w]).map(Some),
         }))
     }
 
@@ -279,5 +277,3 @@ impl Machine {
         if holds { Ok(Value::text("")) } else { self.fail("Error (R48) : Assertion Failed!") }
     }
 }
-
-const RESIDENT: &str = "Error : admitstart(), admitstate() and admitfinish() need a resident program (haro resident)";

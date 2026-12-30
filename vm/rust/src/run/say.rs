@@ -129,6 +129,7 @@ impl Machine {
     }
 
     fn write_attributes(&self, o: P<Obj>, how: How, t: &mut Vec<u8>) {
+        self.grown(o);
         for (s, v) in o.slots.iter().enumerate() {
             t.extend(words![low(&self.attribute_name(o.class, s as u32)), ": "]);
             self.write_attribute(*v, how, t);

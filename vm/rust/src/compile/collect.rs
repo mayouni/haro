@@ -77,7 +77,7 @@ fn word_alone<'t>(n: Node<'t>) -> &'t [u8] {
 fn inert_closer(n: Node) -> bool {
     ["end", "endfunc", "endfunction", "endclass", "endpackage"].iter().any(|w| word_alone(n).eq_ignore_ascii_case(w.as_bytes()))
 }
-fn is_private_marker(n: Node) -> bool { n.is(K::PrivateSection) || word_alone(n).eq_ignore_ascii_case(b"private") }
+pub(super) fn is_private_marker(n: Node) -> bool { n.is(K::PrivateSection) || word_alone(n).eq_ignore_ascii_case(b"private") }
 
 impl<'t> Compiler<'t> {
     pub fn collect(&mut self, root: Node<'t>) -> R {
@@ -104,7 +104,7 @@ impl<'t> Compiler<'t> {
             pieces.push(p);
         }
         for p in pieces.iter().filter(|p| p.is == Is::Class) { self.class_of_piece(root, p.node); }
-        for c in 0..self.classes.len() { self.resolve_parent(c); }
+        for c in 0..self.classes.len() { if !self.frozen(c) { self.resolve_parent(c); } }
         let main_from = self.main_fn.map_or(0, |m| self.funcs[m as usize].stmts.len());
         let (mut func, mut class): (Option<usize>, Option<u16>) = (None, None);
         for p in &pieces {
@@ -172,7 +172,7 @@ impl<'t> Compiler<'t> {
                 _ => region_names(&mut ci.attrs, ch),
             }
         }
-        self.classes.push(ci);
+        self.class_joins(ci);
     }
 
     /// a statement of a class's region: its attributes, and the prologue that runs it when an object is made
@@ -181,7 +181,7 @@ impl<'t> Compiler<'t> {
         let e = if st.is(K::ExpressionStatement) { st.nth(0) } else { Node { id: u32::MAX, ..st } }; // u32::MAX: tree.rs's NONE
         let e = if e.is(K::AssignmentExpression) { e.nth(0) } else { e };
         if e.is(K::Identifier) && !e.text().is_empty() {
-            if self.haro_node(st) && self.maybe_row(st) { self.maybe_attrs.insert(e.text()); }
+            if self.haro_node(st) && self.maybe_row(st) && self.maybe_attrs.insert(e.text()) { self.maybe_new.push(e.text()); }
             declare(&mut self.classes[cid as usize].attrs, e.text());
         }
         let f = self.prologue(cid)?;
@@ -197,7 +197,8 @@ impl<'t> Compiler<'t> {
     }
 
     fn start_func(&mut self, n: Node<'t>, owner: Option<u16>) -> R {
-        let mut f = Func { owner, body_from: 1, ..Func::new(n.nth(0).text(), n) };
+        let name = if owner.is_none() { self.named_in_app(n.nth(0).text()) } else { n.nth(0).text() };
+        let mut f = Func { owner, body_from: 1, ..Func::new(name, n) };
         if owner.is_some() { f.params.push(b"this"); f.hints.push(Class::Ref); }
         if n.nth(1).is(K::ParamList) {
             for p in n.nth(1).named_kids() {
@@ -206,7 +207,7 @@ impl<'t> Compiler<'t> {
                 f.hints.push(if typed { type_class(p.nth(0).text()) } else { Class::Unknown });
             }
             f.body_from = 2;
-            self.sign(&mut f, n.nth(1), n.nth(0).text());
+            self.sign(&mut f, n.nth(1), name);
         }
         f.maybe = self.haro_node(n) && self.maybe_row(n);
         if f.maybe { *self.maybe_funcs.entry(f.name).or_default() |= if owner.is_some() { 2 } else { 1 }; }
@@ -316,9 +317,12 @@ impl<'t> Compiler<'t> {
             None if self.classes[c].parent.is_none() => self.looked(Want::Named, name),
             None => {}
         }
+        self.parent_in_app(c);
+        // a class that is its own ancestor has no parent, so every walk from parent to parent ends
+        if self.lineage(c as u16).skip(1).any(|p| p == c as u16) && !planted("own-ancestor") { self.classes[c].parent = None; }
     }
     pub fn resolve_all_slots(&mut self) -> R {
-        for c in 0..self.classes.len() { self.resolve_parent(c); }
+        for c in 0..self.classes.len() { if !self.frozen(c) { self.resolve_parent(c); } }
         self.resolve_pass += 1;
         for c in 0..self.classes.len() { self.resolve_slots(c); }
         for c in 0..self.classes.len() { self.graft(c as u16)?; }
@@ -326,6 +330,7 @@ impl<'t> Compiler<'t> {
     }
     /// a class's attributes: those of its parent, then its own
     fn resolve_slots(&mut self, c: usize) {
+        if self.frozen(c) { return; }
         let ci = &mut self.classes[c];
         if ci.pass == self.resolve_pass || ci.resolving { return; }
         (ci.resolving, ci.pass) = (true, self.resolve_pass);
@@ -343,6 +348,7 @@ impl<'t> Compiler<'t> {
     }
     /// a class's prologue begins with its parent's: the statements themselves, or a call when the parent's is compiled already
     fn graft(&mut self, cid: u16) -> R {
+        if self.frozen(usize::from(cid)) { return Ok(()); }
         let ci = &mut self.classes[cid as usize];
         if ci.graft_pass == self.resolve_pass || ci.grafting || planted("graft") { return Ok(()); }
         (ci.grafting, ci.graft_pass, ci.parent_prologue) = (true, self.resolve_pass, None);

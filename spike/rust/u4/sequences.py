@@ -421,6 +421,11 @@ def commands():
     out['steps-late'] = ({'p.haro': 'Eval("while true" + nl + "iN = 1" + nl + "end")\n'}, [run('--steps', '50', 'p.haro')])
     out['steps-given'] = ({'p.haro': 'print Len(SysArgv)\nprint SysArgv[4]\n'}, [run('--steps', '9', 'p.haro', 'a', '--steps')])
     out['steps-wrong'] = ({'p.haro': five}, [run('--steps'), run('--steps', '9'), run('--steps', '0', 'p.haro'), run('--steps', 'many', 'p.haro'), run('--steps', '9', 'version')])
+    # the list that a call holds to write into, when an error leaves the call and an Eval (HF-228): the Zig program asked here gives it back
+    lent = ('oHeld = new Holder()\nfor i = 1 to 300\n    try\n        Eval("oHeld.Lay([1, [2, [3, [4, [5, 6]]]]], 9)")\n    catch e\n        tSaid = e.Message()\n    end\n'
+            '    vOther = [[7], [8], [9], [10]]\nend\nprint oHeld.Says() + " " + String(Len(vOther)) + " " + tSaid\n'
+            'class Holder\n    vItems = [[1], [2], [3]]\n    def Lay(xNew, iAt)\n        vItems[iAt][1] = xNew\n    end\n    def Says\n        return String(Len(vItems)) + String(vItems[3][1])\n    end\nend\n')
+    out['lent-in-an-eval'] = ({'p.haro': lent}, [run('p.haro')])
     out['call-fails'] = ({'p.haro': says}, [run('call', 'p.haro', 'Over', '0'), run('call', 'p.haro', 'Two', '5'), run('call', 'p.haro', 'Mixed', '5')])
     out['call-top-refused'] = ({'p.haro': 'print "top"\nlet x = 1 + "a"\nfunc F\n    return 3\nend\n'}, [run('call', 'p.haro', 'F')])
     out['fmt'] = ({'p.haro': odd, 'q.haro': odd.replace('  else', 'else'), 'r.ring': 'if x\n? 1\nok\n', 'bad.haro': 'if true\n'}, [

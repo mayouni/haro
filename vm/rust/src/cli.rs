@@ -10,6 +10,7 @@ use crate::kept::{self, In, Kind, Pack, Stamp};
 use crate::plan::Choices;
 use crate::plant::planted;
 use crate::run::program::{Program, Whole};
+use crate::run::resident::resident;
 use crate::run::{Machine, seed};
 use crate::tree::Node;
 use crate::value::Value;
@@ -37,7 +38,7 @@ usage: haro <file.haro>            run it
                                        a report that counts an error is its answer, in JSON, for the assistant's model
 ";
 /// commands of the Zig program that this one does not hold (doc/RUST.md, U4)
-const ELSEWHERE: [&str; 9] = ["time", "poison", "usable", "migrate", "shadows", "attrs", "bench", "run", "resident"];
+const ELSEWHERE: [&str; 8] = ["time", "poison", "usable", "migrate", "shadows", "attrs", "bench", "run"];
 
 pub fn main() {
     let args: Vec<String> = std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect();
@@ -69,6 +70,11 @@ fn asked(mut args: Vec<String>) -> i32 {
         ["dump", file, ..] => tree(file),
         ["twin", "--own", ref files @ ..] if !files.is_empty() => files.iter().map(|f| own_tree(f)).max().unwrap_or(0),
         ["dis", file, ..] => dis(file),
+        ["resident", _, ..] => {
+            args.remove(1);
+            let files: Vec<String> = args[1..].to_vec();
+            resident(args, &files.iter().map(String::as_str).collect::<Vec<_>>())
+        }
         ["graph", file, ..] => graph(file),
         ["prefix", file, ..] => prefix(file),
         ["check", _, ..] => report::check(&words[1..]),

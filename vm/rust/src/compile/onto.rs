@@ -87,7 +87,7 @@ pack!(Source<'t>, Source { path, name, key });
 pack!(Library<'t>, Library { sources, code, rows, file_ids, names, globals, konst, funcs, classes, maybe, wants });
 pack!(Attr<'t>, Attr { name, slot });
 pack!(Local<'t>, Local { name, reg, class } .. Local { name, reg, class, declared: true, cls: None, cls_bad: false, elem: Class::Ref });
-pack!(Func<'t>, Func { name, params, locals, entry, id, mask, frame, name_idx, owner, ret, ret_elem, poisoned, poisoned_own, is_main, called, emitted, maybe }
+pack!(Func<'t>, Func { name, params, locals, entry, id, mask, frame, name_idx, owner, ret, ret_elem, poisoned, poisoned_own, is_main, called, emitted, maybe, sig }
     .. Func::new(name, nowhere()));
 pack!(ClassInfo<'t>, ClassInfo { name, parent_name, parent, attrs_fn, attrs_done, attrs, methods, id, is_record, inherited }
     .. ClassInfo::new(name, nowhere(), id));

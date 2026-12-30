@@ -488,7 +488,7 @@ impl<'t> Compiler<'t> {
             self.fail = None;
             return self.eval_named_call(n, callee, args.node, dst);
         }
-        let k = self.name_index(callee)?;
+        let k = self.late_name(callee)?;
         if low == b"systemrun" && self.spells(n.text()) {
             let own = self.file_of(n.src()).is_some_and(|f| basename(&self.files[f as usize].path).eq_ignore_ascii_case("judge_lib.haro"));
             if !own {

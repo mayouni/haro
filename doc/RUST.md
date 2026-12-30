@@ -110,6 +110,7 @@ other three repositories.
 | measured, U2 | the compiler: 16,160 lines of Zig, its comparison and its planted faults included | 2 hours and 20 minutes |
 | measured, U3 | the machine: 13,100 lines of Zig, its comparison, its planted faults and the repair of two faults of the Zig program included | 3 hours and 20 minutes |
 | measured, U4 and U5 | the command line, kept images and libraries, the forge, the checker: 13,000 lines of Zig, two comparisons, U4's planted faults, and the repair of four faults of the Zig program included | about 5 hours |
+| measured, `haro resident` | one running program given files: about 1,800 lines of Zig, its comparison, its planted faults, a limit of steps, and the repair of five faults of the Zig program included | about 2 hours |
 | to do, U6 and U7 | the other targets, the sweep of stzlib's guards | not measured |
 
 - **Half of U1's rate is counted on, not U1's rate.** A tree is compared file by file in seconds; a compiler and a machine hold far more that
@@ -357,7 +358,7 @@ outputs, the number each run ends with, and the files that are left.
 
 `haro check` in each of its forms, the hook that an assistant runs after an edit, the facts of a program for a recorder, and `haro census`. The code is in
 `vm/rust/src/check/`, one file for each thing: the rules that look at the shape of the code, those that look at types and names, what the files of a program
-declare together, the words of each rule, the facts, the hook, the report, the census. The program asked first is haro v0.103 as repaired, `runtime/v103t`.
+declare together, the words of each rule, the facts, the hook, the report, the census. The program asked first is haro v0.103 as repaired, `runtime/v103v`.
 
 | what is asked | programs | the same, on the build and on the checked build |
 |---|---:|---:|
@@ -368,6 +369,7 @@ declare together, the words of each rule, the facts, the hook, the report, the c
 | a program checked on its library kept, and after | 96 | 96 |
 | every program of the rungs, the port, the site and U3 with all it loads: four forms, and its census | 1,134 | 1,134 |
 | one in three of U1's corpus, each file alone, every rule on | 3,569 | 3,569 |
+| Softanza's library checked whole, in two forms | 2 | 2 |
 
 - **Every rule and every closing line of a report is in an answer**, but three, each with its reason (`fixtures.json`, `not_reached`): two that the
   program can no longer say, and the one that is said when the memory runs out, which v0.83's court asks.
@@ -379,14 +381,57 @@ declare together, the words of each rule, the facts, the hook, the report, the c
   on them within the limit.
 - **Every protection is asked for**: 22 plants (`plants.py`), each of which switches one off, and each makes the comparison fail. At the first run one did not, that `Del` of a map takes any
   key where `Del` of a list takes a place, and a program was written for it (`written.py`, `a-key-of-a-map`).
-- **Still to be asked**: Softanza's library checked whole (`--kind library`), the stages of the guard that ask `haro check`, on the Rust program, and the whole guard on the repairs of
-  b29af4e. A run of it on 2026-12-30 was stopped after 12 stages, of which 10 had passed and two, 23 and 24, had met their own time limits: the machine ran on its battery, its processor
-  held at a fifth of its speed.
+- **Asked again whole on 2026-12-30**, of a Zig program with the repairs of HF-221 to HF-227: 5,532 sequences, the same on both builds. One answer of the Zig program had
+  changed, for the better: a file that could not be read past a `()` has one error now, where it had three (HF-226).
+- **Still to be asked**: the stages of the guard that ask `haro check`, on the Rust program.
 - **A fault of the Zig program was found by it**: the explanation under a name alone on its line was printed from memory already given back (HF-222). It is
   repaired there in one word.
 - **Changed in the comparison after the code had spoken**: natives that are called as often as each other are compared in the order of their letters, since the
   Zig program lists them in the order of a table; the declarations are left out; and the list of protections was written with the code.
-- **The program compared for `haro resident` is `runtime/v103u`**, built from 594288b: reading the resident mode for its move showed that a class admitted after a class that
-  names it as its parent was taken in, against the program's own rule (HF-223). It is repaired there in one condition, and the 90 sequences of `spike/rust/u5b` were asked of
-  the Zig program again with it.
-- **What this unit leaves**: `resident`, with its limit for each file admitted, and the page's program.
+- **What this unit leaves**: `resident`, with its limit for each file admitted, which is section 14, and the page's program, which is U6's.
+
+## 14. `haro resident`, written 2026-12-30: files given to a program while it runs
+
+One program, and each file admitted into it: `haro resident a.haro b.haro --replace c.haro --release Name`, and the same asked by a program itself (`AdmitCode`,
+`ReplaceFile`, `AdmitApp`, `AdmitStart` and the seven others). `doc/FROM-RINGPP.md` says what it does. The code is three files: `compile/admit.rs` compiles a file onto the
+program that runs, `run/addition.rs` puts what was compiled into it, or takes it out, and `run/resident.rs` is the command, the built-ins, and the thread on which a
+file compiles beside the program. The program asked first is haro v0.103 as repaired, `runtime/v103v`, built from 37ddf61.
+
+| what is asked | sequences | the same, on the build and on the checked build |
+|---|---:|---:|
+| files admitted: what they declare, what they see, each refusal | 25 | 25 |
+| files replaced: functions, classes, the objects that stand | 24 | 24 |
+| files released | 12 | 12 |
+| code that a program admits itself, inside a function, a method, a loop, a `try` | 14 | 14 |
+| apps, which show a program the names they export and no other | 7 | 7 |
+| an admission compiled beside the program | 8 | 8 |
+| harder ones: records, choices, maps, errors, packages, doors, files that are odd as files | 68 | 68 |
+| a limit of steps for each file, which the Rust program alone has | 10 | 10 |
+
+- **Every protection is asked for**: 20 plants (`spike/rust/u5b/plants.py`), each of which switches one off, and each makes the comparison fail. At the first run one did
+  not, that a class is no ancestor of itself, and a sequence was written for it. After each admission of the harder sequences the program checks itself
+  (`HARO_RESIDENT_CHECK=1`).
+- **A program held whole**: one running program is given Softanza's library, then 1,033 of the library's own tests, one after the other, and each refused one again as a
+  replacement (`spike/rust/u5b/softanza.py`). The two programs print the same 13,732 lines. 104 tests of seventeen other folders print the same too, but for the times
+  that a test measures.
+- **The time.** The library is admitted in 4.0 s against 44 s. With the 1,033 tests after it, the whole takes 12.6 s against 57.6 s. At its peak the program that holds the library takes 1.4 GB against 3.0 GB. A small file is admitted in 2 to
+  30 ms, as before. These were taken while other programs ran, so they are a measure of one program against the other and of nothing else.
+- **A limit of steps for each file** (RADAR-STEPLIMIT-01, its second half): `haro resident --steps 100000 prog.haro`. Each file named after the option has that many steps
+  of its own, and so has each code that a program admits itself. What a program asks for is no part of its own count. At the limit the top of that file ends, and no `catch` and no
+  `finally` of it sees it. On the command line the program carries on with the next file. Where a program asked, its `AdmitCode` raises `Error (STEP_LIMIT)`, which it can
+  catch, and it goes on. A host that is named before the option has no limit of its own, and what it admits has one: `haro resident host.haro --steps 50000`. A file that is
+  stopped had joined the program already, so what it declared stays; one that is refused changes nothing. The words of `haro` alone name neither limit until
+  the switch, since they are compared with the Zig program's.
+- **Five faults of the Zig program were found by it**, each by asking the Rust program the same question, and each is repaired there in the fewest lines, with its court (`spike/v103/late`,
+  `spike/v103/held`): a class taken in after one that names it as its parent (HF-223); what one file declared, a record, or an answer that may be none, unknown to the
+  next (HF-224); a class that is its own ancestor, on which the compiler did not end (HF-225); an empty pair of parentheses as a statement, on which it crashed (HF-226); and names kept in
+  memory already given back (HF-227).
+- **A sixth fault was in both programs**, and no comparison could see it, since the Rust program was written from the Zig one: an error that left an `Eval` gave back a list
+  that a call only held to write into (HF-228). stzlib-haroport found it with a program of 300 failing calls. Both are repaired by the rule that an admitted file followed already,
+  with a court (`spike/v103/lent`), a sequence with its answer by hand and a plant (U4's comparison, `lent-in-an-eval`, `lent`).
+- **One thing is not the same, and stays so.** When no memory is left while a file compiles, the Rust program says so and ends; the Zig program refuses that file and
+  carries on.
+- **The code of an app is read by the rules of a `.ring` file**, in both programs. An app written by a `.haro` file's rules is for after the move.
+- **Changed in the comparison after it was committed** (62cc97a, 90 sequences): the harder sequences and the limit were added; the program asked first is the one with the five repairs; the
+  list of protections was written with the code; and two kept files whose names differ in numbers alone are compared as one, since they were taken for each other.
+- **What this unit leaves**: nothing of its own. The page's program comes with U6.

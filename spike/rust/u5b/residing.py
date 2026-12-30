@@ -3,7 +3,7 @@ answers when it is admitted, refused, put in the place of what stands there, or 
 
   python -I spike/rust/u5b/residing.py --zig        what the Zig program answers, asked twice, kept once for its build
   python -I spike/rust/u5b/residing.py              the Rust program on both builds against those answers
-        --kind admitted,app,...     these kinds alone (sequences.py GROUPS)
+        --kind admitted,app,...     these kinds alone (sequences.py GROUPS, and `harder`, harder.py)
         --name <words>              the sequences whose name matches, with the first place where the two part
         --build fast | checked      one build alone
         --plant                     one answer of each kind is changed: each kind must fail
@@ -29,11 +29,13 @@ def beside(name, path):
     return m
 
 
-AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103u')
+AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103v')
 os.environ.setdefault('HARO_ZIG', os.path.join(AS_REPAIRED, 'inst-fast', 'bin', 'haro.exe'))
 os.environ.setdefault('HARO_ZIG_CHECKED', os.path.join(AS_REPAIRED, 'inst-safe', 'bin', 'haro.exe'))
 u4 = beside('commanding', os.path.join(os.path.dirname(HERE), 'u4', 'commanding.py'))
 given = beside('given', os.path.join(HERE, 'sequences.py'))
+harder = beside('harder', os.path.join(HERE, 'harder.py'))
+given.GROUPS['harder'] = lambda: {n: (files, [(run, {'HARO_RESIDENT_CHECK': '1'})]) for n, (files, run) in harder.CASES.items()}
 u3, S, Sequence, ROOT = u4.u3, u4.S, u4.Sequence, u4.ROOT
 u4.FIX = FIX = json.load(open(os.path.join(HERE, 'fixtures.json'), encoding='utf-8'))
 u4.WORK = u3.WORK = os.path.join(ROOT, 'runtime', 'rust', 'u5b')
@@ -45,7 +47,7 @@ def group(kind):
         out = []
         for name, (files, runs) in given.GROUPS[kind]().items():
             steps = [S.run(r) if isinstance(r, str) else S.run('resident', *r[0], env=r[1]) if isinstance(r, tuple) else S.run('resident', *r) for r in runs]
-            out.append(Sequence(kind, name, {f: t.encode('utf-8') for f, t in files.items()}, steps, 30))
+            out.append(Sequence(kind, name, {f: t.encode('utf-8') for f, t in files.items()}, steps, 3 if kind == 'steps' else 30))
         return out
     return of
 

@@ -62,6 +62,18 @@ impl<'t> Compiler<'t> {
         self.resolve_all_slots()?;
         self.splice_main(self.base.files);
         self.applies()?;
+        self.passes()?;
+        for f in &mut self.funcs[from..] {
+            f.poisoned_own = f.poisoned;
+        }
+        self.spread_direct += self.funcs[from..].iter().filter(|f| f.poisoned).count();
+        self.spread_dyn = self.spread_poison();
+        Ok(())
+    }
+
+    /// the code of every function that was collected
+    pub(super) fn passes(&mut self) -> R {
+        let from = self.base.funcs;
         // a first pass, whose code is dropped: it finds every name
         self.emit_all(from)?;
         self.hinted();
@@ -76,13 +88,7 @@ impl<'t> Compiler<'t> {
             }
         }
         self.forget_pass();
-        self.emit_all(from)?;
-        for f in &mut self.funcs[from..] {
-            f.poisoned_own = f.poisoned;
-        }
-        self.spread_direct += self.funcs[from..].iter().filter(|f| f.poisoned).count();
-        self.spread_dyn = self.spread_poison();
-        Ok(())
+        self.emit_all(from)
     }
 
     /// a parameter written with its type holds that type
@@ -155,14 +161,27 @@ impl<'t> Compiler<'t> {
     }
 
     /// the frame, the mask and the place of a function, as a call of it holds them
-    fn way_in(&self, f: usize) -> (u8, u8, i32) {
+    pub(super) fn way_in(&self, f: usize) -> (u8, u8, i32) {
         let f = &self.funcs[f];
         (f.frame, if f.id < MASKS { f.id as u8 } else { NO_MASK }, f.entry as i32)
     }
 
-    fn enter(&mut self, f: usize) -> u32 {
+    pub(super) fn enter(&mut self, f: usize) -> u32 {
         let (frame, mask, entry) = self.way_in(f);
         self.emit(Op::call, 0, frame, mask, entry)
+    }
+
+    /// the call of a program's `Main`, which takes nothing
+    pub(super) fn enter_main(&mut self, main: usize) {
+        let (node, params) = (self.funcs[main].node, self.funcs[main].params.len());
+        (self.row, self.file) = (node.row() + 1, self.file_of(node.src()).unwrap_or(0));
+        if params == 0 {
+            self.enter(main);
+        } else {
+            let k = self.konst_text(b"\"Error (R19) : Calling function with less number of parameters\"");
+            self.emit(Op::loadk, 0, 0, 0, k);
+            self.emit(Op::trap, 0, 0, 0, 0);
+        }
     }
 
     /// every call is told where its function begins
@@ -194,15 +213,7 @@ impl<'t> Compiler<'t> {
             }
         }
         if let Some(main) = main {
-            let (node, params) = (self.funcs[main].node, self.funcs[main].params.len());
-            (self.row, self.file) = (node.row() + 1, self.file_of(node.src()).unwrap_or(0));
-            if params == 0 {
-                self.enter(main);
-            } else {
-                let k = self.konst_text(b"\"Error (R19) : Calling function with less number of parameters\"");
-                self.emit(Op::loadk, 0, 0, 0, k);
-                self.emit(Op::trap, 0, 0, 0, 0);
-            }
+            self.enter_main(main);
         }
         if entry.is_some() {
             self.emit(Op::halt, 0, 0, 0, 0);

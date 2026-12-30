@@ -109,6 +109,9 @@ impl Machine {
             let item = if col > 1 { column(*item, col) } else { Some(*item) };
             let Some(Value::Obj(o)) = item else { continue };
             let slot = self.name_place(name).and_then(|n| self.slot(o.class, n));
+            if slot.is_some_and(|s| s as usize >= o.slots.len()) {
+                self.grown(o);
+            }
             let v = match (slot, extra_at(o, name), o.extra) {
                 (Some(s), ..) => o.slots.get(s as usize).copied(),
                 (None, Some(x), Some(e)) => e.items.get(x).copied(),

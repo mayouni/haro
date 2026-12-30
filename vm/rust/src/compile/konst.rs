@@ -29,7 +29,7 @@ impl<'t> Konst<'t> {
     }
 
     /// Two constants of one key are one. 0.0 and -0.0 are, and a float that is no number is like no other.
-    fn key(&self) -> Option<Key<'t>> {
+    pub fn key(&self) -> Option<Key<'t>> {
         Some(match *self {
             Konst::Int(v) => Key::Number(1, v as u64, 0),
             Konst::Num(d) => Key::Number(2, (!d.is_nan()).then(|| (d + 0.0).to_bits())?, 0),

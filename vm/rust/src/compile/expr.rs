@@ -247,6 +247,8 @@ impl<'t> Compiler<'t> {
             K::BraceExpression => return self.brace_expr(n, dst),
             _ if is_new(n) => return self.new_obj(n, dst),
             K::MemberExpression => return self.member(n, dst),
+            // `Bye()` in a `.ring` file is `Bye`, then `()`
+            K::ParenthesizedExpression if n.named_count() == 0 => return Err(self.nope(n)),
             K::ParenthesizedExpression => return self.expr(n.nth(0), dst),
             K::PostfixExpression => return self.stepped(n, dst),
             K::AnonymousFunction => return self.lambda(n, dst),

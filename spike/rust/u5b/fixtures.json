@@ -1,12 +1,139 @@
 {
- "what": "U5b of doc/RUST.md: haro resident. Haro v0.103 (Zig, runtime/v103t/inst-fast) answers first; the Rust program must write the same words and end the same way, on its fast build and on its checked one. Written before the code of U5b.",
+ "left_out": {},
+ "differs": {
+  "steps": {
+   "a-file-stops": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted a.haro: 1 function(s), 4 statement(s), N ms -- program: 2 function(s), 21 instruction(s), 1 global(s)\na\n\nLine 6 Error (STEP_LIMIT) : the run was given 1000 steps, and they are spent \nin file a.haro \n         its top level stopped on that error; the program carries on\nadmitted b.haro: 0 function(s), 1 statement(s), N ms -- program: 3 function(s), 28 instruction(s), 1 global(s)\n1\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 3 function(s), 28 instruction(s), 1 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "nothing-catches-it": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted a.haro: 0 function(s), 2 statement(s), N ms -- program: 1 function(s), 31 instruction(s), 1 global(s)\n\nLine 3 Error (STEP_LIMIT) : the run was given 50 steps, and they are spent \nin file a.haro \n         its top level stopped on that error; the program carries on\nadmitted b.haro: 0 function(s), 1 statement(s), N ms -- program: 2 function(s), 37 instruction(s), 1 global(s)\nb\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 2 function(s), 37 instruction(s), 1 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "each-has-its-own": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted a.haro: 0 function(s), 2 statement(s), N ms -- program: 1 function(s), 11 instruction(s), 0 global(s)\na\nadmitted b.haro: 0 function(s), 2 statement(s), N ms -- program: 2 function(s), 22 instruction(s), 0 global(s)\nb\nresident: 2 admitted, 0 refused, 0 top level(s) stopped on an error; 2 function(s), 22 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ],
+     [
+      "admitted a.haro: 0 function(s), 2 statement(s), N ms -- program: 1 function(s), 11 instruction(s), 0 global(s)\n\nLine 1 Error (STEP_LIMIT) : the run was given 3 steps, and they are spent \nin file a.haro \n         its top level stopped on that error; the program carries on\nadmitted b.haro: 0 function(s), 2 statement(s), N ms -- program: 2 function(s), 22 instruction(s), 0 global(s)\nb\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 2 function(s), 22 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ],
+     [
+      "admitted a.haro: 0 function(s), 2 statement(s), N ms -- program: 1 function(s), 11 instruction(s), 0 global(s)\na\nadmitted b.haro: 0 function(s), 2 statement(s), N ms -- program: 2 function(s), 22 instruction(s), 0 global(s)\n\nLine 1 Error (STEP_LIMIT) : the run was given 3 steps, and they are spent \nin file b.haro \n         its top level stopped on that error; the program carries on\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 2 function(s), 22 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "code-a-program-asks-for": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted host.haro: 1 function(s), 7 statement(s), N ms -- program: 2 function(s), 68 instruction(s), 0 global(s)\nError (STEP_LIMIT) : the run was given 50 steps, and they are spent\n7\n2\nran\nhost ends\nresident: 3 admitted, 0 refused, 1 top level(s) stopped on an error; 5 function(s), 89 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "its-own-try": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted host.haro: 1 function(s), 3 statement(s), N ms -- program: 2 function(s), 61 instruction(s), 0 global(s)\nError (STEP_LIMIT) : the run was given 50 steps, and they are spent\nhost\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 3 function(s), 75 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "inside-an-eval": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted a.haro: 0 function(s), 2 statement(s), N ms -- program: 1 function(s), 19 instruction(s), 0 global(s)\n\nLine 2 Error (STEP_LIMIT) : the run was given 50 steps, and they are spent \nin file a.haro \n         its top level stopped on that error; the program carries on\nadmitted b.haro: 0 function(s), 1 statement(s), N ms -- program: 2 function(s), 25 instruction(s), 0 global(s)\nb\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 2 function(s), 25 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "a-method-of-an-operator": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted a.haro: 1 function(s), 3 statement(s), N ms -- program: 2 function(s), 30 instruction(s), 1 global(s)\n\nLine 3 Error (STEP_LIMIT) : the run was given 50 steps, and they are spent \nIn method operator() in file a.haro\n\nCalled from line 9 in file a.haro \n         its top level stopped on that error; the program carries on\nadmitted b.haro: 0 function(s), 1 statement(s), N ms -- program: 3 function(s), 36 instruction(s), 1 global(s)\nb\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 3 function(s), 36 instruction(s), 1 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "the-held-one-stays": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted host.haro: 1 function(s), 4 statement(s), N ms -- program: 2 function(s), 61 instruction(s), 0 global(s)\nran\nrefused\n7\nresident: 2 admitted, 1 refused, 0 top level(s) stopped on an error; 3 function(s), 68 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "beside-the-program": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "admitted host.haro: 0 function(s), 5 statement(s), N ms -- program: 1 function(s), 32 instruction(s), 0 global(s)\ncompiled\nError (STEP_LIMIT) : the run was given 50 steps, and they are spent\nhost\nresident: 2 admitted, 0 refused, 1 top level(s) stopped on an error; 2 function(s), 39 instruction(s), 0 global(s)\n",
+      "",
+      0
+     ]
+    ]
+   },
+   "a-wrong-number": {
+    "why": "a limit of steps for each file given to a running program, which the Zig program does not have (RADAR-STEPLIMIT-01; no new Zig)",
+    "answers": [
+     [
+      "",
+      "haro resident: a number of steps, 1 or more, then the files: haro resident --steps 1000000 prog.haro\n",
+      2
+     ],
+     [
+      "",
+      "haro resident: a number of steps, 1 or more, then the files: haro resident --steps 1000000 prog.haro\n",
+      2
+     ],
+     [
+      "",
+      "haro resident: a number of steps, 1 or more, then the files: haro resident --steps 1000000 prog.haro\n",
+      2
+     ]
+    ]
+   }
+  }
+ },
+ "what": "U5b of doc/RUST.md: haro resident. Haro v0.103 (Zig, runtime/v103v/inst-fast) answers first; the Rust program must write the same words and end the same way, on its fast build and on its checked one. Written before the code of U5b.",
  "kinds": {
   "admitted": "files taken in one after another, and what refuses one",
   "replaced": "a file that replaces what the program holds, and what refuses it",
   "released": "the last file taken back, and what refuses it",
   "inside": "a program that takes in code itself",
   "app": "an app's own names, and what it exports",
-  "background": "a compile on a thread of its own"
+  "background": "a compile on a thread of its own",
+  "harder": "what goes from one file to the next, and code taken in while a call, a loop or a try is under way",
+  "steps": "a limit of steps for each file, and for each code a program admits"
  },
  "at_least": {
   "admitted": 24,
@@ -14,7 +141,9 @@
   "released": 12,
   "inside": 13,
   "app": 7,
-  "background": 8
+  "background": 8,
+  "harder": 60,
+  "steps": 10
  },
  "said": [
   "is already defined (Ring: C22)",
@@ -57,5 +186,27 @@
   "top level(s) stopped on an error",
   "-- program unchanged"
  ],
- "not_reached": {}
+ "not_reached": {},
+ "plants": {
+  "already-defined": "a function or a class that the program holds is not defined twice",
+  "replaces-nothing": "a replacement that replaces nothing is refused",
+  "refused-statement": "a file with a statement that does not compile is refused whole",
+  "replaced-parameters": "a replacement takes as many arguments as what it replaces",
+  "late-parent": "a class that comes after one that names it as its parent is refused",
+  "layout": "a class that is replaced keeps its attributes, their order and its parent",
+  "prologue": "a class that is replaced gains no code at `new`",
+  "init": "a class that is replaced gains no init that the program's calls do not make",
+  "gained-by-parent": "a parent whose child the program holds gains no attribute",
+  "gained-used": "an attribute that is gained is read by nothing in the class's own region",
+  "rule-a": "a name read before it was a global stays what it was",
+  "releasable": "a class, a lambda and a replacement cannot be taken back",
+  "redirects": "a direct call reaches the function that replaced its own",
+  "below": "a class that inherits a method has the new one",
+  "grown": "an object made before its class gained an attribute has it",
+  "late-arity": "a call that was compiled before its function counts its arguments when it runs",
+  "running": "code that is running is not taken back",
+  "attached": "a function that is a method of a class is not taken back",
+  "own-ancestor": "a class that is its own ancestor has no parent",
+  "spent": "no `try` of an admission catches the end of its steps"
+ }
 }

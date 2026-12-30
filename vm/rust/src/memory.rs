@@ -4,7 +4,7 @@ use crate::run::say::stream;
 use std::alloc::{GlobalAlloc, Layout};
 use std::cell::Cell;
 use std::io::Write;
-use std::sync::atomic::{AtomicPtr, AtomicU8, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU8, Ordering::Relaxed};
 
 /// what haro was doing, for its words when no memory is left
 #[derive(Clone, Copy)]
@@ -18,7 +18,12 @@ static NOW: AtomicU8 = AtomicU8::new(Doing::Compiling as u8);
 /// what the program that runs printed, and what is not written yet
 static PRINTED: AtomicPtr<Vec<u8>> = AtomicPtr::new(std::ptr::null_mut());
 
+/// a file that joins the program compiles while it runs
+static BESIDE: AtomicBool = AtomicBool::new(false);
+
 thread_local! {
+    /// whether the program runs on this thread
+    static RUNS: Cell<bool> = const { Cell::new(false) };
     /// whether the caller can go on without the memory it asks for
     static ASKED: Cell<bool> = const { Cell::new(false) };
 }
@@ -30,6 +35,12 @@ pub fn now(doing: Doing) {
 /// Where a run holds what it printed. The place is read when no memory is left, so it stands there until haro ends.
 pub fn printed(out: &Vec<u8>) {
     PRINTED.store(std::ptr::from_ref(out).cast_mut(), Relaxed);
+    RUNS.set(true);
+}
+
+/// The compiler works on its thread while the program runs on its own, or has ended.
+pub fn beside(yes: bool) {
+    BESIDE.store(yes, Relaxed);
 }
 
 /// A list with room for `n`, or None when the machine does not give it: for a size that a program names.
@@ -53,8 +64,10 @@ fn given(p: *mut u8, bytes: usize) -> *mut u8 {
 fn none_left(bytes: usize) -> ! {
     // nothing here asks for memory
     ASKED.set(true);
-    // SAFETY: the run's own thread asks for memory, so nothing is writing the list now
-    if let Some(out) = unsafe { PRINTED.load(Relaxed).as_ref() } {
+    // SAFETY: the program's own thread asks for memory, or waits for the one that does, so nothing is writing the list now
+    if let Some(out) = unsafe { PRINTED.load(Relaxed).as_ref() }
+        && (RUNS.get() || !BESIDE.load(Relaxed))
+    {
         let _ = stream(false).write_all(out);
     }
     let mut to = std::io::stderr();

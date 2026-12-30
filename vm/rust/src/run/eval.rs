@@ -3,11 +3,9 @@ use super::call::places;
 use super::program::{NO_FN, constant};
 use super::words::R4;
 use super::{At, Got, Machine, NIL, NO_MASK, Raised, Span};
-use crate::builtin::Builtin as B;
 use crate::compile::eval::{Eval, Known, Refused, Running, compile};
 use crate::compile::konst::{CHOICE, HEAD, Konst};
 use crate::keep::Keep;
-use crate::op::Op;
 use crate::plant::planted;
 use crate::value::{Mark, Value, keep, release};
 use crate::words;
@@ -41,6 +39,25 @@ pub(super) struct Evals {
     classes: HashMap<Vec<u8>, u32>,
     globals: HashMap<Vec<u8>, u32>,
     ready: bool,
+    /// how many of the machine's constants are the program's own, in a program that files join
+    own: usize,
+}
+
+impl Evals {
+    /// The program is another one from here on: no text is kept, and what the tables were made from is read again. The constants that texts
+    /// brought, which nothing holds any more
+    pub(super) fn forget(&mut self, consts: &mut Vec<Value>) -> Vec<Value> {
+        self.kept.clear();
+        self.instructions = 0;
+        self.ready = false;
+        self.consts.clear();
+        consts.split_off(self.own.min(consts.len()))
+    }
+
+    /// how many constants are the program's own
+    pub(super) fn after(&mut self, own: usize) {
+        self.own = own;
+    }
 }
 
 impl Running for Machine {
@@ -176,7 +193,7 @@ impl Machine {
         self.consts.extend(consts);
         let n = code.len();
         self.code.extend(code.into_iter().map(|mut i| {
-            if jumps(i.op) {
+            if i.op.jumps() {
                 i.d += from as i32;
             }
             i
@@ -211,37 +228,25 @@ impl Machine {
             self.frames[c].size = size.max(high.saturating_add(1));
         }
         let v = self.run(At { pc: entry, ..at });
+        let escaped = self.escaped;
+        let own = (at.base + u32::from(frame)) as usize..=(at.base + u32::from(high)) as usize;
+        if escaped && !planted("lent") {
+            // a call that the error left may have borrowed a place, and its registers stand among the text's own (HF-228)
+            self.forget(at.base, at.depth, self.left);
+            self.regs[own.clone()].fill(NIL);
+        }
         if let Some(c) = call {
             self.frames[c].size = size;
         }
         self.floor = floor;
         self.texts.open.pop();
-        let escaped = self.escaped;
         if !escaped {
             // the answer stands in a register that is cleared below, and its count is given back when it has another place
             keep(v);
         }
-        for r in at.base + u32::from(frame)..=at.base + u32::from(high) {
-            release(std::mem::replace(&mut self.regs[r as usize], NIL));
+        for r in own {
+            release(std::mem::replace(&mut self.regs[r], NIL));
         }
         if escaped { Err(Raised) } else { Ok(v) }
     }
-
-    /// what only a program that others join while it runs can do
-    pub(super) fn admit(&mut self, b: B, [x, y, z]: [Value; 3]) -> Got<Value> {
-        let two = matches!(b, B::admitcode | B::replacecode | B::admitapp | B::replaceapp);
-        if x.bytes().is_none() || two && y.bytes().is_none() || b == B::admitapp && !matches!(z, Value::Vec(_)) {
-            return self.bad();
-        }
-        self.fail("Error : admitfile(), admitcode(), replacefile(), replacecode(), releasefile() and releasecode() need a resident program (haro resident)")
-    }
-}
-
-/// whether an instruction's number is a place in the code
-fn jumps(op: Op) -> bool {
-    matches!(
-        op,
-        Op::jmp | Op::jlt | Op::jle | Op::jgt | Op::jge | Op::jeq | Op::jne | Op::jeqi | Op::jnei | Op::jgti | Op::jfalsy | Op::jtruthy | Op::jnone
-            | Op::forloop | Op::forloops | Op::ptry | Op::jmpl | Op::lnhi
-    )
 }

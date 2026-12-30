@@ -1,6 +1,7 @@
 //! The compiler: a program's trees to the instructions the machine runs. The Rust of vm/src/compile.zig, one file for each of its parts.
 //! This one holds what every part shares: the compiler's state, an instruction written with its line, which locals are set, what a jump out
 //! of a `try` owes, a function's locals, and a refusal.
+pub mod admit;
 pub mod assign;
 mod call;
 mod classify;
@@ -176,8 +177,10 @@ pub struct Compiler<'t> {
     pub reread: Option<&'t [u8]>, pub reread_at: (u32, u32), pub reread_own: bool, pub reread_origin: Map<usize, Origin<'t>>, pub line_starts: Map<usize, Rc<[u32]>>,
     pub ln_pend: Option<LnRegion>, pub ln_open: Option<LnRegion>, pub ln_has_next: bool, pub ln_block_quirk: bool, pub tail: Option<Tail>,
     pub maybe_attrs: Set<&'t [u8]>, pub maybe_funcs: Map<&'t [u8], u8>, pub lenient: bool,
-    /// U4: the program is one the machine keeps running while others join it
+    /// the program is running already, and these files join it
     pub resident: bool,
+    /// they take the place of what it holds, the app whose names they declare, the classes they defined again, and the attributes they said may be none
+    pub replacing: bool, pub app: Option<&'t [u8]>, pub replaced: Vec<admit::Replaced<'t>>, pub maybe_new: Vec<&'t [u8]>,
     /// how many tries a call may still be made in
     pub try_depth: u32,
     /// a `return` whose value the grammar read as the definition after it, and where that value ends
@@ -203,7 +206,7 @@ impl<'t> Compiler<'t> {
             da: Da::default(), da_flag: Regs::default(), share_rec: None, share_loop_base: 0, stmts_native: 0, stmts_ok: 0, stmts_bad: 0,
             spread_direct: 0, spread_dyn: 0, emit_failed: 0, reread: None, reread_at: (0, 0), reread_own: false, reread_origin: Map::default(),
             line_starts: Map::default(), ln_pend: None, ln_open: None, ln_has_next: false, ln_block_quirk: false, tail: None,
-            maybe_attrs: Set::default(), maybe_funcs: Map::default(), lenient: true, resident: false, try_depth: 0, ret_ext: Map::default(),
+            maybe_attrs: Set::default(), maybe_funcs: Map::default(), lenient: true, resident: false, replacing: false, app: None, replaced: vec![], maybe_new: vec![], try_depth: 0, ret_ext: Map::default(),
             absorbed: vec![], base: onto::Base { files: unit.top, ..Default::default() }, wants: None, under: vec![], blocked: b"",
         };
         c.index_files();

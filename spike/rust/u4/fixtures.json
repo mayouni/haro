@@ -196,6 +196,16 @@
       2
      ]
     ]
+   },
+   "lent-in-an-eval": {
+    "why": "the list that a call held to write into, given back by an error that left an Eval (HF-228), after the program asked first was built",
+    "answers": [
+     [
+      "33 4 Error (R2) : Array Access (Index out of range)\n",
+      "",
+      0
+     ]
+    ]
    }
   },
   "kept": {
@@ -267,6 +277,7 @@
   "unfinished": "the graph names a function that did not compile",
   "unusable": "haro call runs no function that did not compile",
   "forged": "a court is forged again for another declaration and for another haro",
-  "steps": "a limit of steps counts each turn and each call"
+  "steps": "a limit of steps counts each turn and each call",
+  "lent": "the registers that an error leaves in an Eval are forgotten, since one may be lent"
  }
 }

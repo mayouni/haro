@@ -3,6 +3,7 @@
 //! This file holds what every part shares -- the registers, the calls that are open, what the program is made of -- and the loop, which is
 //! one `match` inside a `loop`. What keeps the loop quick is that nothing in the `match` has an address: an instruction's rare part is a
 //! function of its own, never inlined, which takes its place as plain numbers and writes its answer itself (doc/RUST.md, section 8).
+pub(crate) mod addition;
 mod arith;
 mod builtin;
 mod call;
@@ -20,6 +21,7 @@ mod numbers;
 mod object;
 pub mod program;
 mod reflect;
+pub(crate) mod resident;
 pub(crate) mod say;
 mod server;
 mod sort;
@@ -154,6 +156,8 @@ pub struct Machine {
     ticks: u64,
     limit: u64,
     watched: bool,
+    /// the steps that an admission was given are spent: its error passes every `try` of it
+    spent: bool,
 
     // ---- what the program is made of, asked by the rarer instructions
     rows: Vec<u32>,
@@ -186,6 +190,8 @@ pub struct Machine {
     /// the `try`s that belong to the text an `Eval` stands in: an error goes no further inside the `Eval`
     floor: usize,
     escaped: bool,
+    /// where it stood
+    left: At,
     last_caught: Value,
     loose: Vec<Loose>,
     spans: Vec<Span>,
@@ -212,6 +218,9 @@ pub struct Machine {
     natives: HashMap<i32, host::Found>,
     libraries: i64,
     added: Vec<reflect::Added>,
+    /// what files that joined later give the names of the program, and what files join by, in a program that they can join
+    late: addition::Late,
+    resident: Option<Box<resident::Resident>>,
     served: Option<std::net::TcpListener>,
     server: server::Server,
     /// see `Machine::log_whole`
@@ -238,7 +247,6 @@ pub fn seed() {
 impl Machine {
     /// `args`: what the program was started with, its own path among them
     pub fn new(p: Program, args: Vec<String>) -> Machine {
-        assert!(!p.code.is_empty(), "a program has at least one instruction");
         crate::memory::now(crate::memory::Doing::Running);
         let mut masks = [0; 64];
         for (m, f) in masks.iter_mut().zip(&p.functions) {
@@ -266,6 +274,7 @@ impl Machine {
             ticks: 0,
             limit: 0,
             watched: watchdog != 0,
+            spent: false,
             rows: p.rows,
             of: p.of,
             file_names: p.file_names,
@@ -289,6 +298,7 @@ impl Machine {
             tries: Vec::new(),
             floor: 0,
             escaped: false,
+            left: At { pc: 0, base: 0, depth: 0 },
             last_caught: NIL,
             loose: Vec::new(),
             spans: Vec::new(),
@@ -308,6 +318,8 @@ impl Machine {
             natives: HashMap::new(),
             libraries: 0,
             added: Vec::new(),
+            late: addition::Late::default(),
+            resident: None,
             served: None,
             server: server::Server::default(),
             whole_log: std::env::var_os("HARO_WHOLE_LOG").filter(|p| !p.is_empty()),
@@ -317,6 +329,7 @@ impl Machine {
 
     /// Run the program from an instruction on, until it stops.
     pub fn start(&mut self, entry: u32) {
+        assert!(!self.code.is_empty(), "a program has at least one instruction");
         crate::memory::printed(&self.out);
         self.run(At { pc: entry, base: 0, depth: 0 });
         self.flush();
@@ -429,24 +442,28 @@ impl Machine {
 
     // ---- where a program can go back
 
+    /// One step more. Whether it is one too many for the admission that is running; a program run alone ends there.
     #[inline(always)]
-    fn tick(&mut self, at: At) {
-        if self.watched {
-            self.count(at.pc, at.depth);
-        }
+    fn tick(&mut self, at: At) -> bool {
+        self.watched && self.count(at.pc, at.depth)
     }
 
     #[cold]
     #[inline(never)]
-    fn count(&mut self, pc: u32, depth: u32) {
+    fn count(&mut self, pc: u32, depth: u32) -> bool {
         // the call that starts the program is no step of it
         self.ticks += u64::from(depth > 0 || self.alone);
         let said = if self.limit != 0 && self.ticks > self.limit << u32::from(planted("steps")) {
-            format!("Error (STEP_LIMIT) : the run was given {} steps, and they are spent", self.limit)
+            let said = format!("Error (STEP_LIMIT) : the run was given {} steps, and they are spent", self.limit);
+            if self.resident.is_some() {
+                (self.said, self.spent) = (said.into_bytes(), true);
+                return true;
+            }
+            said
         } else if self.watchdog != 0 && self.ticks & 0xff == 0 && now() >= self.watchdog {
             "Haro diagnostic: watchdog -- still running here".into()
         } else {
-            return;
+            return false;
         };
         // no `catch` and no `finally` of the program sees it
         self.report(said.as_bytes(), pc, depth, false);
@@ -462,8 +479,8 @@ impl Machine {
     #[inline(always)]
     fn jump(&mut self, at: &mut At, to: i32) -> Next {
         let to = to.cast_unsigned();
-        if to <= at.pc {
-            self.tick(*at);
+        if to <= at.pc && self.tick(*at) {
+            return Raise;
         }
         at.pc = to;
         Go
@@ -950,7 +967,15 @@ impl Machine {
                 self.set(*at, i.a, Value::Obj(P::new(o)));
                 go!()
             }
-            Op::newn => self.no_class(i.d),
+            Op::newn => {
+                let class = match self.late_class(i.d) {
+                    Ok(c) => c,
+                    Err(name) => return self.no_class(name),
+                };
+                let o = Obj { slots: vec![NIL; self.classes[usize::from(class)].slots as usize], class, ..Obj::default() };
+                self.set(*at, i.a, Value::Obj(P::new(o)));
+                go!()
+            }
             Op::gattr => {
                 let Value::Obj(o) = self.get(*at, i.b) else { return self.raise(BADPARAM) };
                 let Some(&v) = o.slots.get(i.d as usize) else { return self.no_slot(o, i.d) };
@@ -992,13 +1017,17 @@ impl Machine {
 
             // ---- calls
             Op::call => {
-                self.tick(*at);
+                if self.tick(*at) {
+                    return Raise;
+                }
                 let f = self.frame(i.b, i.c);
                 self.enter(at, at.base + u32::from(i.a), i.d.cast_unsigned(), f)
             }
             Op::ret => self.leave(at, i),
             Op::callm | Op::callmq | Op::callmf => {
-                self.tick(*at);
+                if self.tick(*at) {
+                    return Raise;
+                }
                 let Value::Obj(o) = self.get(*at, i.a) else {
                     if i.op != Op::callm {
                         // `callmf` is followed by the call of a function of the same name, for a value that is no object
@@ -1035,16 +1064,28 @@ impl Machine {
                 self.enter_function(at, i.a, f)
             }
             Op::calli => {
-                self.tick(*at);
+                if self.tick(*at) {
+                    return Raise;
+                }
                 let f = got!(self.function_value(*at, i));
                 self.enter_function(at, i.a, f)
             }
             Op::nchk => {
-                got!(self.native_named(i.d));
+                got!(self.answered_name(i.d));
                 go!()
             }
             Op::ncall => {
-                self.tick(*at);
+                if self.tick(*at) {
+                    return Raise;
+                }
+                let mut i = i;
+                if !self.late.functions.is_empty() {
+                    let (f, name) = self.late_function(i.d);
+                    if let Some(f) = f {
+                        return self.enter_late(at, i, f);
+                    }
+                    i.d = name;
+                }
                 let next = self.call_native(at.pc, at.base, i);
                 Machine::after(at, next)
             }

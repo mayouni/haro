@@ -32,8 +32,9 @@ def beside(name, path):
     return m
 
 
-# haro v0.103 as repaired, with the words of haro/bare-name in memory that outlives them (HF-222) and the memory library's repair (HF-221)
-AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103t')
+# haro v0.103 as repaired: the words of haro/bare-name in memory that outlives them (HF-222), the memory library's repair (HF-221), and one error, not
+# three, for a file that could not be read past a `()` (HF-226)
+AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103v')
 os.environ.setdefault('HARO_ZIG', os.path.join(AS_REPAIRED, 'inst-fast', 'bin', 'haro.exe'))
 os.environ.setdefault('HARO_ZIG_CHECKED', os.path.join(AS_REPAIRED, 'inst-safe', 'bin', 'haro.exe'))
 u4 = beside('commanding', os.path.join(os.path.dirname(HERE), 'u4', 'commanding.py'))

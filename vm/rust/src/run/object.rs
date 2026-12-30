@@ -63,6 +63,10 @@ impl Machine {
     #[cold]
     #[inline(never)]
     pub(super) fn no_slot(&mut self, o: P<Obj>, slot: i32) -> Next {
+        // the instruction is run again on an object that has it now
+        if self.grown(o) {
+            return Next::Go;
+        }
         self.said = words!["Haro internal: attribute slot ", slot, " of ", o.slots.len(), " on class ", u32::from(o.class)];
         Raise
     }
@@ -98,6 +102,9 @@ impl Machine {
         {
             let kind = if write { 4 } else { 1 };
             return self.ask_operator(Operator { of: v, with: new, name: "", kind, method: Some((m, write)) });
+        }
+        if slot.is_some_and(|s| s as usize >= o.slots.len()) {
+            self.grown(o);
         }
         let mut held;
         let place = match (slot, extra, o.extra) {

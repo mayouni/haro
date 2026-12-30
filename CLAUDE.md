@@ -589,10 +589,11 @@ decisions, D1 to D143; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 **No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
 and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
 with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
-U3 (the machine and what it opens), U4 (the command line, what is kept, the forge) and U5 (`haro check`, its hook, its facts, `census`) are done**; `haro resident`, U6 (the other
+U3 (the machine and what it opens), U4 (the command line, what is kept, the forge), U5 (`haro check`, its hook, its facts, `census`) and U5b (`haro resident`) are done**; U6 (the other
 targets) and U7 (the sweep, the switch) are left. U5's comparison is `python -I spike/rust/u5/checking.py` (`--zig` first after a program changes; `--kind rules,hook,case` in seconds;
-its Zig program is `runtime/v103t`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`.
-`haro resident` is compared by `python -I spike/rust/u5b/residing.py` (90 sequences, in seconds; `--zig` first; its Zig program is `runtime/v103u`, with HF-223's repair). The Zig program asked first
+its Zig program is `runtime/v103v`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`.
+`haro resident` is compared by `python -I spike/rust/u5b/residing.py` (168 sequences, in seconds; `--zig` first; its Zig program is `runtime/v103v`, with the repairs of HF-223 to HF-227, in no shared program and no release),
+its plants by `plants.py` beside it, and on Softanza whole by `softanza.py`; `haro resident --steps N <files>` gives each file, and each code a program admits, N steps. The Zig program asked first
 is haro v0.103 as repaired, `runtime/v103s` (its builds: `inst-fast`, `inst-safe`). U4's comparison is `python -I spike/rust/u4/commanding.py` (`--zig` first after a program changes,
 `--kind kept,command` in ten seconds; every kind but `library` in five minutes), its plants `spike/rust/u4/plants.py`, from `--example planted --release --features plants`. The program is
 `bash runtime/rust/cargo.sh build --release --bin haro` (and `--profile checked`), in `runtime/rust/target/x86_64-pc-windows-gnullvm/`; `haro --steps N prog.haro` stops a run at N steps
@@ -604,6 +605,8 @@ answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the
 **A kept library could change what a program says** (D142, HF-219; repaired in main, in Zig and in Rust, and in the shared program since v0.97.4, D143; **the release v0.102 has the fault**): a program compiled on a library kept by
 `haro prefix` can crash or answer another thing when it gives a library's function another kind of value than the library does, or declares a name the library looked for. Before believing
 a failure met on a kept library, run the program with `HARO_NOCACHE=1`, which compiles it whole. Its court: `spike/v103/kept/court.py`, in stage 109.
+**A call that fails inside an `Eval` can free a list that the program still holds** (HF-228, HARO-EVALFAULT-01): the program ends later with a memory fault, or says another
+thing. It is in the shared program v0.97.4 and in every release; repaired in main, in Zig and in Rust. Its court: `spike/v103/lent/court.py`, in stage 109.
 **Haro without glibc** (the Maqeen box, a Raspberry Pi 4; D139, HF-215): a static build, `-Dtarget=aarch64-linux-musl`, holds its own `Sin`, `Exp`,
 `Log` and their family since 2026-12-29. `python -I spike/v103/musl/court.py arm:<haro>` starts it on an emulated Raspberry Pi 4 in seconds, and
 `--rung spike/vNN/fixtures.json` runs a rung's cases there; `wsl:` and `here:` do the same for a Linux and a Windows build.

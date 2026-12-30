@@ -195,19 +195,10 @@ impl<'t> Compiler<'t> {
         Ok(Some(self.konst_text(t)))
     }
 
-    /// what a function says of its parameters: the text its declaration gave, or the one its compiled code carries
+    /// what a function says of its parameters
     fn sig_of(&self, fi: usize) -> Option<&'t [u8]> {
-        let f = &self.funcs[fi];
-        if f.sig.is_some() {
-            return f.sig;
-        }
-        if self.eval.is_some() || !f.emitted {
-            return None;
-        }
-        match self.konst.get(sig_word(&self.code, f.entry)? as usize)? {
-            Konst::Text(t, _) => Some(t),
-            _ => None,
-        }
+        // a library may hold a function that it could not compile
+        self.funcs[fi].sig.filter(|_| fi >= self.base.funcs || self.funcs[fi].emitted)
     }
 
     fn place_fault(&mut self, n: Node<'t>, f: sig::Fault) -> Stop {
@@ -523,18 +514,6 @@ fn default_fits(l: u8, k: u8) -> bool {
         (b'k', _) => true,
         (b't', b'0') => true,
         _ => Compiler::letter_takes(l, if k == b'0' { b't' } else { k }),
-    }
-}
-
-/// The place of the constant a function's `sig` word names. The word stands before the function's code; when the function clears no local its
-/// entry has moved one past the jump that begins it.
-pub fn sig_word(code: &[crate::op::Instr], entry: u32) -> Option<u32> {
-    let e = entry as usize;
-    let at = |back: usize| e.checked_sub(back).and_then(|i| code.get(i)).filter(|_| e <= code.len());
-    match at(1)? {
-        i if i.op == Op::sig => Some(i.d as u32),
-        i if i.op == Op::jmp => at(2).filter(|i| i.op == Op::sig).map(|i| i.d as u32),
-        _ => None,
     }
 }
 

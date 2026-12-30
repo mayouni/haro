@@ -120,7 +120,10 @@ impl Machine {
                 let free = to.as_ref().filter(|t| fs::metadata(t).is_err());
                 done(there.zip(free).map(|(from, to)| fs::rename(from, to)))
             }
-            B::chdir => done(there.map(std::env::set_current_dir)),
+            B::chdir => {
+                self.before_it_moves();
+                done(there.map(std::env::set_current_dir))
+            }
             B::makedir1 => match there.filter(|p| !p.as_os_str().is_empty()).map(fs::create_dir_all) {
                 Some(Ok(())) => Ok(Value::text("")),
                 _ => self.fail(words!["Error (FOLDER_NOT_MADE) : the folder `", t, "` could not be made"]),

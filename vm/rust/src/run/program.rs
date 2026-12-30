@@ -1,7 +1,7 @@
 //! What a compiled program is to the machine: its code, its constants as values, and the tables an instruction looks in -- the method of
 //! each class for each name, where each attribute stands, which function each instruction belongs to.
 use crate::compile::konst::{CHOICE, HEAD, Konst};
-use crate::compile::{ClassInfo, Compiler, link};
+use crate::compile::{ClassInfo, Compiler, Func, link};
 use crate::decimal::Dec;
 use crate::kept::{In, Pack, pack, put_runs, take_runs};
 use crate::op::Instr;
@@ -59,8 +59,9 @@ pub struct Class {
 }
 
 /// How the top of the program came out of the compiler
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Whole {
+    #[default]
     Yes,
     /// a statement of it was refused
     Stops,
@@ -68,6 +69,7 @@ pub enum Whole {
     Calls,
 }
 
+#[derive(Default)]
 pub struct Program {
     pub code: Vec<Instr>,
     pub rows: Vec<u32>,
@@ -243,18 +245,7 @@ impl Program {
     pub fn of(c: &Compiler, p: &link::Program) -> Program {
         let names: Vec<Vec<u8>> = c.names.iter().map(|n| n.to_vec()).collect();
         let consts: Vec<Value> = c.konst.iter().map(constant).collect();
-        let functions: Vec<Function> = c
-            .funcs
-            .iter()
-            .map(|f| Function {
-                name: f.name.to_vec(),
-                entry: f.entry,
-                frame: f.frame,
-                mask: f.mask,
-                owner: f.owner,
-                locals: f.locals.iter().map(|l| Local { name: l.name.to_vec(), reg: l.reg, boxed: l.class.boxed() }).collect(),
-            })
-            .collect();
+        let functions: Vec<Function> = c.funcs.iter().map(Program::function).collect();
         let (dispatch, methods) = Program::methods(c);
         let classes = c.classes.iter().zip(&p.class_names).map(|(x, name)| Program::class(c, x, consts[*name as usize])).collect();
         let by = |prefix: &[u8]| {
@@ -294,6 +285,24 @@ impl Program {
         }
     }
 
+    pub(super) fn function(f: &Func) -> Function {
+        Function {
+            name: f.name.to_vec(),
+            entry: f.entry,
+            frame: f.frame,
+            mask: f.mask,
+            owner: f.owner,
+            locals: f.locals.iter().map(|l| Local { name: l.name.to_vec(), reg: l.reg, boxed: l.class.boxed() }).collect(),
+        }
+    }
+
+    pub(super) fn method(g: &Func) -> Method {
+        let this = g.params.first().is_some_and(|p| p.eq_ignore_ascii_case(b"this"));
+        let params = u8::try_from(g.params.len() - usize::from(this)).unwrap_or(UNCHECKED);
+        let mask = if g.id < link::MASKS { g.id as u8 } else { link::NO_MASK };
+        Method { entry: g.entry, frame: g.frame, mask, params, shift: false }
+    }
+
     /// the function of each instruction: from where one begins to where the next one does
     fn of_instructions(c: &Compiler, end: u32) -> Vec<u32> {
         let mut of = vec![NO_FN; c.code.len()];
@@ -318,12 +327,8 @@ impl Program {
         let mut methods = vec![];
         let mut place = vec![0; c.funcs.len()];
         for f in c.classes.iter().flat_map(|x| &x.methods) {
-            let g = &c.funcs[*f as usize];
             if place[*f as usize] == 0 {
-                let this = g.params.first().is_some_and(|p| p.eq_ignore_ascii_case(b"this"));
-                let params = u8::try_from(g.params.len() - usize::from(this)).unwrap_or(UNCHECKED);
-                let mask = if g.id < link::MASKS { g.id as u8 } else { link::NO_MASK };
-                methods.push(Method { entry: g.entry, frame: g.frame, mask, params, shift: false });
+                methods.push(Program::method(&c.funcs[*f as usize]));
                 place[*f as usize] = methods.len() as u32;
             }
         }
@@ -340,7 +345,8 @@ impl Program {
         (dispatch, methods)
     }
 
-    fn class(c: &Compiler, x: &ClassInfo, lower: Value) -> Class {
+    /// the number of each attribute's name, and its slot: those the class declares, then its parents'
+    pub(super) fn attributes(c: &Compiler, x: &ClassInfo) -> Vec<(u32, u32)> {
         let number = |a: &crate::compile::Attr| c.name_map.get(&a.name.to_ascii_lowercase()).map(|n| (u32::from(*n), a.slot));
         let mut attributes: Vec<(u32, u32)> = x.attrs.iter().filter_map(number).collect();
         for a in Program::parents(c, x).skip(1).flat_map(|p| &p.attrs).filter_map(number) {
@@ -348,12 +354,16 @@ impl Program {
                 attributes.push(a);
             }
         }
+        attributes
+    }
+
+    fn class(c: &Compiler, x: &ClassInfo, lower: Value) -> Class {
         Class {
             name: x.name.to_vec(),
             lower,
             parent: x.parent,
             slots: x.attrs.len() as u32,
-            attributes,
+            attributes: Program::attributes(c, x),
             prologue: x.attrs_fn.unwrap_or(NO_FN),
         }
     }

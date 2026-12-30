@@ -85,6 +85,17 @@ pub struct Unit<'t> {
     pub missing: u32,
 }
 
+/// Where the reading of a program begins.
+pub struct Root<'a> {
+    pub path: &'a str,
+    /// how a report names it
+    pub name: &'a str,
+    /// its text, when it stands in no file
+    pub text: Option<&'a [u8]>,
+    /// it is read though the program holds it already
+    pub again: bool,
+}
+
 /// Files read from another's text: `same_file` of each, and the file whose text stands for it.
 pub type InPlace = [(String, String)];
 
@@ -344,9 +355,25 @@ impl<'t> Unit<'t> {
         choices: &mut Choices,
         in_place: &InPlace,
     ) -> Unit<'t> {
+        Unit::load_root(&Root { path: root, name: root, text: None, again: false }, on, places, held, keep, choices, in_place)
+    }
+
+    /// `load_with`, from a root that may be no file, or one that is read again
+    pub fn load_root(
+        root: &Root,
+        on: &[Source<'t>],
+        places: Places,
+        held: &'t Shelf,
+        keep: &mut Keeper<'t>,
+        choices: &mut Choices,
+        in_place: &InPlace,
+    ) -> Unit<'t> {
         let mut u = Unit { files: on.iter().map(Source::file).collect(), top: on.len(), places, missing: 0 };
-        let mut queue = vec![(root.to_string(), root.to_string())];
+        let mut queue = vec![(root.path.to_string(), root.name.to_string())];
         let mut seen: Map<String, ()> = on.iter().map(|s| (s.key.to_string(), ())).collect();
+        if root.again {
+            seen.remove(&same_file(root.path));
+        }
         let mut next = 0;
         while let Some((path, name)) = queue.get(next).cloned() {
             let is_root = next == 0;
@@ -357,7 +384,8 @@ impl<'t> Unit<'t> {
                 continue;
             }
             let dir = folder(&path).to_string();
-            let h = std::fs::read(text).map(|t| u.places.read(&path, is_root, t, choices));
+            let text = root.text.filter(|_| is_root).map_or_else(|| std::fs::read(text), |t| Ok(t.to_vec()));
+            let h = text.map(|t| u.places.read(&path, is_root, t, choices));
             let h = match h {
                 Ok(Some(h)) => h,
                 failed => {

@@ -19,9 +19,13 @@ impl Machine {
             said.trim_start().strip_prefix("Error (").and_then(|t| t.split(')').next()).unwrap_or("without a code").to_string()
         });
         let bare = std::mem::take(&mut self.bare);
+        if self.spent && !planted("spent") {
+            self.tries.truncate(self.floor);
+        }
         if self.tries.len() == self.floor {
-            if self.floor != 0 {
-                self.escaped = true;
+            let further = self.raised_further();
+            if further.unwrap_or(self.floor != 0) {
+                (self.escaped, self.left) = (true, at);
                 return None;
             }
             let said = std::mem::take(&mut self.said);
@@ -30,6 +34,10 @@ impl Machine {
                 self.flush();
             } else {
                 self.report(&said, at.pc, at.depth, false);
+            }
+            if further.is_some() {
+                (self.escaped, self.left) = (true, at);
+                return None;
             }
             std::process::exit(1);
         }
@@ -54,11 +62,16 @@ impl Machine {
         };
         if self.tries.len() == self.floor {
             let said = e.bytes().unwrap_or(b"raised").to_vec();
-            if self.floor != 0 {
-                (self.said, self.escaped) = (said, true);
+            let further = self.raised_further();
+            if further.unwrap_or(self.floor != 0) {
+                (self.said, self.escaped, self.left) = (said, true, at);
                 return None;
             }
             self.report(&said, at.pc, at.depth, raised);
+            if further.is_some() {
+                (self.escaped, self.left) = (true, at);
+                return None;
+            }
             std::process::exit(1);
         }
         let e = self.with_origin(e, at, i.b == 1);
@@ -68,7 +81,7 @@ impl Machine {
     fn land(&mut self, at: At, e: Value) -> At {
         // `raised` and `trap` asked that one is open
         let Some(t) = self.tries.pop() else { return at };
-        self.forget(&t, at);
+        self.forget(t.base, t.depth, at);
         let to = At { pc: t.catch, base: t.base, depth: t.depth };
         self.set(to, t.reg, e);
         keep(e);
@@ -77,12 +90,12 @@ impl Machine {
     }
 
     /// The registers of the calls that the error leaves are empty again. What they held is not given back: one of them may be a borrow.
-    fn forget(&mut self, t: &super::Try, at: At) {
+    pub(super) fn forget(&mut self, base: u32, depth: u32, at: At) {
         let of = |k: u32| self.frames[k as usize];
         let own = |k: u32| if k + 1 < at.depth { of(k + 1).base } else { at.base };
-        let top = t.base + if t.depth > 0 { u32::from(of(t.depth - 1).size) } else { 0 };
-        let high = (t.depth..at.depth).map(|k| own(k) + u32::from(of(k).size)).fold(top, u32::max);
-        let low = if t.depth < at.depth { top.min(own(t.depth)) } else { top };
+        let top = base + if depth > 0 { u32::from(of(depth - 1).size) } else { 0 };
+        let high = (depth..at.depth).map(|k| own(k) + u32::from(of(k).size)).fold(top, u32::max);
+        let low = if depth < at.depth { top.min(own(depth)) } else { top };
         if planted("forget") {
             return;
         }

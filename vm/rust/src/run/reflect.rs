@@ -1,10 +1,10 @@
 //! The built-ins a program asks about itself: its functions, its classes and what an object has, and references.
-use super::call::internal;
 use super::object::extra_at;
 use super::program::{Method, UNCHECKED};
 use super::words::{low, vector};
 use super::{At, Got, Machine, NO_MASK};
 use crate::builtin::{Builtin as B, NAMES};
+use crate::compile::admit::internal;
 use crate::value::{Obj, P, Value, keep, release};
 use std::collections::HashSet;
 
@@ -13,8 +13,10 @@ const OBJECT: &str = "OBJECTPOINTER";
 
 /// a method given to a class while the program ran
 pub(super) struct Added {
-    class: u16,
-    name: Vec<u8>,
+    pub class: u16,
+    pub name: Vec<u8>,
+    /// one more than its place among the methods
+    pub method: u32,
 }
 
 /// a function's name as a program is told it; None for one the compiler made
@@ -59,7 +61,7 @@ impl Machine {
             B::isfunction => match x {
                 Value::Vec(l) if l.closure => yes(true),
                 Value::Str(t) => {
-                    let f = self.function_named(&t.bytes);
+                    let f = self.function_seen(&t.bytes, at.pc);
                     yes(f.is_some_and(|f| !internal(&self.functions[f as usize].name)))
                 }
                 _ => return self.bad(),
@@ -87,13 +89,14 @@ impl Machine {
                 let (Value::Ptr(p), Value::Ptr(q)) = (x, y) else { return self.bad() };
                 yes(self.pointer(p) == self.pointer(q))
             }
-            _ => return self.of_object(b, x, y, z),
+            _ => return self.of_object(at, b, x, y, z),
         })
     }
 
     /// what is asked of an object
-    fn of_object(&mut self, b: B, x: Value, y: Value, z: Value) -> Got<Value> {
+    fn of_object(&mut self, at: At, b: B, x: Value, y: Value, z: Value) -> Got<Value> {
         let Value::Obj(mut o) = x else { return self.bad() };
+        self.grown(o);
         let name = y.bytes();
         Ok(match b {
             B::object2pointer | B::obj2ptr => {
@@ -134,7 +137,7 @@ impl Machine {
             B::addmethod => {
                 let Some(name) = name else { return self.bad() };
                 let found = match z {
-                    Value::Str(t) => self.function_named(&t.bytes).map(|f| (f, true)),
+                    Value::Str(t) => self.function_seen(&t.bytes, at.pc).map(|f| (f, true)),
                     Value::Vec(l) => match l.items.first() {
                         Some(Value::Int(n)) => {
                             let f = u32::try_from(n - super::call::BIAS).ok().filter(|f| (*f as usize) < self.functions.len());
@@ -147,11 +150,12 @@ impl Machine {
                 if let Some((f, shift)) = found {
                     let f = &self.functions[f as usize];
                     self.methods.push(Method { entry: f.entry, frame: f.frame, mask: NO_MASK, params: UNCHECKED, shift });
+                    let method = self.methods.len() as u32;
                     if let Some(n) = self.name_place(name) {
                         let at = u32::from(o.class) * self.width + n;
-                        self.dispatch[at as usize] = self.methods.len() as u32;
+                        self.dispatch[at as usize] = method;
                     }
-                    self.added.push(Added { class: o.class, name: name[..name.len().min(256)].to_ascii_lowercase() });
+                    self.added.push(Added { class: o.class, name: name[..name.len().min(256)].to_ascii_lowercase(), method });
                 }
                 Value::text("")
             }
