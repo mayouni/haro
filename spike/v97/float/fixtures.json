@@ -25,6 +25,6 @@
   {"id": "F13", "what": "small decimals of eighteen places, where the rest of the division decides", "program": "print Float(Decimal(\"0.009979358695931158\"))\nprint Float(Decimal(\"0.014492085298756713\"))\nprint Float(Decimal(\"-0.010812306913136849\"))\nprint Float(Decimal(\"0.024655800466869356\"))\nprint Float(Decimal(\"0.012205747348230136\"))\n", "prints": "0.009979358695931159\n0.014492085298756714\n-0.01081230691313685\n0.024655800466869358\n0.012205747348230137\n", "exit": 0},
   {"id": "G08", "what": "a .ring file reads a decimal as its own number, the float nearest it, and floors that one", "program": "load \"two.haro\"\nload \"old.ring\"\nprint Old()\n", "prints": "1 20000000000002 0\n", "files": {"two.haro": "func Near1\n\treturn 0.999999999999999999\nend\nfunc Large\n\treturn 9007199254740993.5\nend\n", "old.ring": "func Old\n\treturn \"\" + floor(Near1()) + \" \" + hex(Large()) + \" \" + (Large() & 1)\n"}, "exit": 0},
   {"id": "G09", "what": "a bit operator takes the whole number the decimal holds", "program": "print 9007199254740993.0 & 1\nprint -9007199254740993.0 | 0\n", "prints": "1\n-9007199254740993\n", "exit": 0},
-  {"id": "W01", "what": "the version is this build's", "program": "print 1\n", "args": ["version"], "has": ["haro 0.97.4, built from "], "exit": 0}
+  {"id": "W01", "what": "the version is this build's", "program": "print 1\n", "args": ["version"], "has": ["haro 0.97.5, built from "], "exit": 0}
  ]
 }
