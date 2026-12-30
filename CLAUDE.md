@@ -850,12 +850,14 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   stz_string, stk_string, stz_number, stz_stats, stz_matrix), and six from Rust at 6a6e00b0a (2026-12-28 16:43:03, WAVE4-SHARE-01, the
   Principal's "Yes, copy them": stz_gpu, stz_image, stz_testoor, stz_ws, stz_reactor, and stz_agentslots, new beside stz_softanzuter), and
   five of 5a6884771 (2026-12-28 19:26:36, NEXT5-SHARE-01, "Yes, copy the five": stz_crypto, stz_stats, stz_http and stz_reactor from Rust,
-  stz_voice by Zig), and stz_neural from Rust at cdf2e3225 (2026-12-29 04:25:22, NEURAL-SHARE-01, "Yes, copy it"): 91 of 98 are Rust there. Thirteen are of d442766c2 since
+  stz_voice by Zig), and stz_neural from Rust at cdf2e3225 (2026-12-29 04:25:22, NEURAL-SHARE-01, "Yes, copy it"): 97 of 98 are Rust there, all but the old name of stz_agentslots. Thirteen are of d442766c2 since
   2026-12-29 13:57:45 (THIRTEEN-SHARE-01, the first copy on D138's terms): string, stk_string, list, yielder, html, stats, stringart, display, bytes,
   polyglot, csv, testsrv and neural; a request too large for the memory is an error a `try` catches there. The staging copy, `runtime/engine`, says each
   library's commit in SUMS.txt; `runtime/share13/check13.py <folder> <tag>` runs the guards of these thirteen on a folder, in seconds without neural.
   Seven are of 9fb2cd3de since 2026-12-30 17:07:38 (SEVEN-SHARE-01, on the same terms): neural, matrix, http, locale, resilience, timeline, and camera, new there;
-  `runtime/share7/check7.py` runs their guards. The six others of wave 5 (sound, audiodev, voice, window, gui, a11y) wait for a run with a person at the machine.
+  `runtime/share7/check7.py` runs their guards. The six others of wave 5 (sound, audiodev, voice, window,
+  gui, a11y) are there since 2026-12-30 19:11:37 (SIX-SHARE-01, on the same terms, the Principal having seen and heard the prepared files): every group of the shared
+  engine is Rust now. `runtime/share6/check6.py` runs the guards of three of them, which open no window and play nothing.
   A shared change is made by `rename, then copy`, never by writing into a file: files of before are also the live files of other desks' folders.
   **A checked library is copied there without a new question, on five terms** (D138, the Principal's "Yes, on those terms", 2026-12-29; LEDGER 585):
   a named stzlib commit and the sum its desk published; that desk's guards green on the staging folder, before; a notice first and a line in
