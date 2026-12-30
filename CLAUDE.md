@@ -583,7 +583,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
 decisions, D1 to D143; section 15 the v0.3 amendments), `PRINCIPLES.md`,
-`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-222, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
+`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-223, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
@@ -591,7 +591,8 @@ and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what
 with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
 U3 (the machine and what it opens), U4 (the command line, what is kept, the forge) and U5 (`haro check`, its hook, its facts, `census`) are done**; `haro resident`, U6 (the other
 targets) and U7 (the sweep, the switch) are left. U5's comparison is `python -I spike/rust/u5/checking.py` (`--zig` first after a program changes; `--kind rules,hook,case` in seconds;
-its Zig program is `runtime/v103t`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`. The Zig program asked first
+its Zig program is `runtime/v103t`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`.
+`haro resident` is compared by `python -I spike/rust/u5b/residing.py` (90 sequences, in seconds; `--zig` first; its Zig program is `runtime/v103u`, with HF-223's repair). The Zig program asked first
 is haro v0.103 as repaired, `runtime/v103s` (its builds: `inst-fast`, `inst-safe`). U4's comparison is `python -I spike/rust/u4/commanding.py` (`--zig` first after a program changes,
 `--kind kept,command` in ten seconds; every kind but `library` in five minutes), its plants `spike/rust/u4/plants.py`, from `--example planted --release --features plants`. The program is
 `bash runtime/rust/cargo.sh build --release --bin haro` (and `--profile checked`), in `runtime/rust/target/x86_64-pc-windows-gnullvm/`; `haro --steps N prog.haro` stops a run at N steps

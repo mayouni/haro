@@ -386,4 +386,7 @@ declare together, the words of each rule, the facts, the hook, the report, the c
   repaired there in one word.
 - **Changed in the comparison after the code had spoken**: natives that are called as often as each other are compared in the order of their letters, since the
   Zig program lists them in the order of a table; the declarations are left out; and the list of protections was written with the code.
+- **The program compared for `haro resident` is `runtime/v103u`**, built from 594288b: reading the resident mode for its move showed that a class admitted after a class that
+  names it as its parent was taken in, against the program's own rule (HF-223). It is repaired there in one condition, and the 90 sequences of `spike/rust/u5b` were asked of
+  the Zig program again with it.
 - **What this unit leaves**: `resident`, with its limit for each file admitted, and the page's program.
