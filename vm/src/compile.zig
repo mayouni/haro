@@ -12166,7 +12166,7 @@ fn collectAll(c: *Compiler, root: ts.Node, alloc: std.mem.Allocator) Error!void 
 
     collect_ns[2] += ctm.lap();
     for (c.classes.items) |*ci| {
-        if (ci.parent_name.len == 0) continue;
+        if (ci.parent_name.len == 0 or residentFrozen(c, ci.id)) continue; // an earlier admission laid it out (HF-223)
         resolveParent(c, ci);
     }
     // (slots are resolved after collectAll's Rule A pre-pass, below)
