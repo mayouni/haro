@@ -2181,13 +2181,27 @@ fn runEval(m: *vm.VM, fid: u32, base: u32, fsp: u32, hsp: u32, frame: u8, entry:
 
     // the value survives the sweep held once; the eval opcode drops the hold
     if (!m.eval_escaped) vm.VM.holdValue(v);
-    m.clearRegs(base + frame, base + high);
+    // an error that nothing inside caught: a call it left may hold a borrow in these registers (HF-228)
+    if (m.eval_escaped) forgetEscaped(m, base + frame, base + high + 1, fsp) else m.clearRegs(base + frame, base + high);
     if (release) |r| {
         m.truncateCode(r.code);
         m.truncateKonst(r.konst);
     }
     if (m.eval_escaped) return vm.Value.nil();
     return v;
+}
+
+/// An error left a run that stood at frame `fsp`: its registers from `win`, to `end` or to the last that a call it left reached, are forgotten,
+/// not released, since a borrow among them was never counted (VM.forgetUnwound's rule).
+fn forgetEscaped(m: *vm.VM, win: u32, end: u32, fsp: u32) void {
+    var hw: u32 = end;
+    var k: u32 = fsp;
+    while (k < m.esc_fsp) : (k += 1) {
+        const own: u32 = if (k + 1 < m.esc_fsp) m.frames[k + 1].base else m.esc_base;
+        hw = @max(hw, own + m.frames[k].size);
+    }
+    var r: u32 = win;
+    while (r < hw and r < m.regs.len) : (r += 1) m.regs[r] = vm.Value.nil();
 }
 
 /// Copy a list of strings, and the bytes each one points at, out of the
@@ -4387,16 +4401,7 @@ fn admitInstall(job: *AdmitJob, at: RunAt) !?[]const u8 {
         m.hsp_floor = saved_floor;
         if (!at.nested) vm.outFlush();
         if (m.eval_escaped) {
-            // its frames' registers are forgotten, not released: a borrow
-            // among them was never counted (VM.forgetUnwound's rule)
-            var hw: u32 = win;
-            var k: u32 = at.fsp;
-            while (k < m.esc_fsp) : (k += 1) {
-                const own: u32 = if (k + 1 < m.esc_fsp) m.frames[k + 1].base else m.esc_base;
-                hw = @max(hw, own + m.frames[k].size);
-            }
-            var r: u32 = win;
-            while (r < hw and r < m.regs.len) : (r += 1) m.regs[r] = vm.Value.nil();
+            forgetEscaped(m, win, win, at.fsp);
             rs.stopped += 1;
             // nested, the error is left pending: the call raises it
             if (!at.nested) {
