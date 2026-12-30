@@ -369,7 +369,7 @@
   "session:fmt": "$ haro fmt --check loose.haro\nharo fmt: loose.haro is not canonical\n$ haro fmt --write loose.haro\n$ haro fmt --check loose.haro\n$ echo $?\n0",
   "session:graph": "$ haro graph tax.haro\nFILE|tax.haro\nFUNC|Tax|1\nFUNC|Keep|5\nCALL|Keep|Tax|static\ngraph: 1 file(s), 0 class(es), 0 method(s), 2 function(s); 1 static and 0 dynamic call edge(s); 0 function(s) the compiler could not finish",
   "session:call": "$ haro call twice.haro Twice 21\nCHECK Twice 42",
-  "session:prefix": "$ haro prefix tax.haro\nprefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB\n   ...\\cache\\lib18e117c9b90a9381.harop\n$ HARO_PATH=1 haro bill.haro\npath: kept library\n45.00\n$ HARO_PATH=1 haro bill.haro\npath: kept image\n45.00"
+  "session:prefix": "$ haro prefix tax.haro\nprefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB\n   ...\\cache\\lib5c5f26c241a21643.harop\n$ HARO_PATH=1 haro bill.haro\npath: kept library\n45.00\n$ HARO_PATH=1 haro bill.haro\npath: kept image\n45.00"
  },
  "text_learn-first-program": {
   "code:first": "Hello, Ada"

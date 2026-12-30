@@ -159,7 +159,7 @@
 <span class="ln" style="--i:0">print Tax(250.00)</span></pre></figure>
 <figure class="listing session"><figcaption class="cap"><b>In a terminal</b></figcaption><pre><span class="ln" style="--i:0"><b>$ haro prefix tax.haro</b></span>
 <span class="ln" style="--i:0">prefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB</span>
-<span class="ln" style="--i:3">   ...\cache\lib18e117c9b90a9381.harop</span>
+<span class="ln" style="--i:3">   ...\cache\lib5c5f26c241a21643.harop</span>
 <span class="ln" style="--i:0"><b>$ HARO_PATH=1 haro bill.haro</b></span>
 <span class="ln" style="--i:0">path: kept library</span>
 <span class="ln" style="--i:0">45.00</span>
@@ -173,11 +173,11 @@
 <p>A project's own checks run Haro as they run any tool. This step of GitHub Actions downloads Haro, checks the program and runs its tests.</p>
 <figure class="listing"><pre><span class="ln" style="--i:0">- name: Check and test with Haro</span>
 <span class="ln" style="--i:2">  run: |</span>
-<span class="ln" style="--i:4">    F=haro-v0.102-fa877c1-linux-x86_64.tar.gz</span>
+<span class="ln" style="--i:4">    F=haro-v0.103-47d896e-linux-x86_64.tar.gz</span>
 <span class="ln" style="--i:4">    U=https://github.com/mayouni/haro/releases/download</span>
-<span class="ln" style="--i:4">    curl -LO $U/v0.102-fa877c1/$F</span>
+<span class="ln" style="--i:4">    curl -LO $U/v0.103-47d896e/$F</span>
 <span class="ln" style="--i:4">    tar xzf $F</span>
-<span class="ln" style="--i:4">    export PATH="$PWD/haro-v0.102-fa877c1-linux-x86_64:$PATH"</span>
+<span class="ln" style="--i:4">    export PATH="$PWD/haro-v0.103-47d896e-linux-x86_64:$PATH"</span>
 <span class="ln" style="--i:4">    haro check main.haro</span>
 <span class="ln" style="--i:4">    haro tests.haro</span></pre></figure>
 <div class="table"><table><thead><tr><th scope="col">Ending</th><th scope="col">It says |</th></tr></thead><tbody><tr><td><code>0</code></td><td>the program reached its end, or the check counted no error |</td></tr><tr><td><code>1</code></td><td>a refusal stopped the program, or the check counted an error |</td></tr><tr><td>the code of <code>Shutdown</code></td><td>what the program itself decided |</td></tr></tbody></table></div>

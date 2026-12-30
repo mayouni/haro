@@ -9,7 +9,7 @@ Haro is a programming language made for AI agents to write and for people to gov
 3. Correct each finding and check again, until the report says `0 error`.
 4. Run it: `haro prog.haro`. A refusal during the run gives its line, a code in capitals such as `NO_COERCION`, and what to write instead.
 
-`haro version` says which Haro is installed. Haro 0.102 for Windows and Linux is at https://github.com/mayouni/haro/releases/tag/v0.102-fa877c1
+`haro version` says which Haro is installed. Haro 0.103 for Windows and Linux is at https://github.com/mayouni/haro/releases/tag/v0.103-47d896e
 
 ## One finished program
 

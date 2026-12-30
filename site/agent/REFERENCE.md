@@ -951,7 +951,7 @@ print Tax(250.00)
 ```text
 $ haro prefix tax.haro
 prefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB
-   ...\cache\lib18e117c9b90a9381.harop
+   ...\cache\lib5c5f26c241a21643.harop
 $ HARO_PATH=1 haro bill.haro
 path: kept library
 45.00
@@ -969,11 +969,11 @@ A project's own checks run Haro as they run any tool. This step of GitHub Action
 ```text
 - name: Check and test with Haro
   run: |
-    F=haro-v0.102-fa877c1-linux-x86_64.tar.gz
+    F=haro-v0.103-47d896e-linux-x86_64.tar.gz
     U={{repo}}/releases/download
-    curl -LO $U/v0.102-fa877c1/$F
+    curl -LO $U/v0.103-47d896e/$F
     tar xzf $F
-    export PATH="$PWD/haro-v0.102-fa877c1-linux-x86_64:$PATH"
+    export PATH="$PWD/haro-v0.103-47d896e-linux-x86_64:$PATH"
     haro check main.haro
     haro tests.haro
 ```

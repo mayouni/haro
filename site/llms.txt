@@ -2,8 +2,8 @@
 
 > Haro is the language of languages of the Softanza project, made for agentic programming: a team declares the language of its domain, AI agents write in it, and a court judges every sentence. Its purpose is governed AI: AI agents do the work inside rules that people declared, and a program keeps those rules. Haro is the first programming language built on refinement-oriented programming.
 
-Haro 0.102 for Windows and Linux: https://github.com/mayouni/haro/releases/tag/v0.102-fa877c1 (MIT licence).
-Haro runs in a web page too, as WebAssembly: the workbench page holds Haro 0.102.
+Haro 0.103 for Windows and Linux: https://github.com/mayouni/haro/releases/tag/v0.103-47d896e (MIT licence).
+Haro runs in a web page too, as WebAssembly: the workbench page holds Haro 0.103.
 
 ## Pages
 
@@ -17,11 +17,11 @@ Haro runs in a web page too, as WebAssembly: the workbench page holds Haro 0.102
 - [The command line of Haro: run, check, lay out and read a program](cli.html): One program, haro, runs your programs, checks them before they run, sets their layout and describes them as data. Each command is shown in a real session.
 - [A language of languages: Haro makes the domain-specific language of your field](languages.html): Haro makes domain-specific languages. A team declares the small language of its field in a short text, Haro makes its court, and AI agents write inside it.
 - [Refinement-oriented programming in Haro: every change is a refinement](refinement.html): Refinement-oriented programming governs the change itself: a bounded proposal, judged before it lands, signed and reversible. It is the paradigm of agentic programming, and Haro is built on it.
-- [The Haro workbench: write Haro and run it in this page](workbench.html): Write a Haro program in your browser and run it here. The workbench runs Haro 0.102 itself, compiled to WebAssembly, with Softanza's engine. Nothing is installed.
+- [The Haro workbench: write Haro and run it in this page](workbench.html): Write a Haro program in your browser and run it here. The workbench runs Haro 0.103 itself, compiled to WebAssembly, with Softanza's engine. Nothing is installed.
 - [The mission of Haro: software that AI agents write and people govern](mission.html): Haro's mission is to make software written by AI agents governable by the people it serves, from the machine to the application, on foundations the project owns.
 - [The story of Haro: from a library written by hand to a language of its own](story.html): Softanza was written by hand, on Ring, to make programming read like natural language. Rebuilt to be native to AI, it needed its own language. This is how Haro came.
 - [The book of Haro, in writing for AYOUNI Press](book.html): The book of Haro is in writing. It is the long form of this site: the language from its first program, the declaring of a language, refinement, and the story in full.
-- [Start with Haro: download Haro 0.102 and run a first program](start.html): Download Haro 0.102 for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.
+- [Start with Haro: download Haro 0.103 and run a first program](start.html): Download Haro 0.103 for Windows or Linux, run a first program, check it before it runs, and find the documents of the language. Haro is free under the MIT licence.
 - [Write, check and run a first program: a Haro tutorial](learn-first-program.html): In five minutes you write a Haro program, ask Haro what it thinks of it, and run it. A short tutorial of the Haro language, with programs that run in your browser.
 - [A refusal is a guide: a Haro tutorial](learn-refusals.html): You meet Haro's refusals, and learn to read one as advice: what is wrong, where, and what to write. A short tutorial of the Haro language, with programs that run in your browser.
 - [A name says what it holds: a Haro tutorial](learn-names.html): You learn the letters that begin a name, and why they serve the reader, the writer and the machine. A short tutorial of the Haro language, with programs that run in your browser.

@@ -79,13 +79,13 @@ TEXTS = ("reference", "cli")
 
 # The release the site offers. A new release changes these lines and nothing else.
 RELEASE = {
-    "version": "0.102",
-    "tag": "v0.102-fa877c1",
-    "date": "28 December 2026",
-    "windows": "haro-v0.102-fa877c1-windows-x86_64.zip",
-    "linux": "haro-v0.102-fa877c1-linux-x86_64.tar.gz",
-    "windows_sha": "de45bf07123166832e0ab1355cdea1047c98b11d3b1d9d103193e77f04f7f34d",
-    "linux_sha": "715545ee1b527db3703dd698f5ad95035ca3a85e98ce1a5be5c478cc8a47a29b",
+    "version": "0.103",
+    "tag": "v0.103-47d896e",
+    "date": "30 December 2026",
+    "windows": "haro-v0.103-47d896e-windows-x86_64.zip",
+    "linux": "haro-v0.103-47d896e-linux-x86_64.tar.gz",
+    "windows_sha": "9d3143d138d729b6a3cc7fa8d350a4cd141fec9093b7e0f18ddd36ae987b21ed",
+    "linux_sha": "d17ab930eacf47877fdfb6762a4c41d490a31ed4d60b6d1252a00e656291ab02",
 }
 REPO_URL = "https://github.com/mayouni/haro"
 SITE_URL = "https://mayouni.github.io/haro"
