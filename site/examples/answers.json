@@ -101,6 +101,22 @@
   "exit": 1,
   "out": "refused.haro\n  2:7  error  haro/no-coercion\n          text + integer — Error (NO_COERCION) the moment this line runs\n          In a .haro file a value changes type only when asked: String(x) makes text\n          of a number, Number(t) a number of a text. Both sides of this expression\n          show their type -- a literal, a type letter, or a call that answers one\n          type -- so the run's refusal is certain here."
  },
+ "home_invoices": {
+  "exit": 0,
+  "out": "To pay: 19.75"
+ },
+ "home_price": {
+  "exit": 0,
+  "out": "23.59\n20.99\n0.3"
+ },
+ "home_guests": {
+  "exit": 1,
+  "out": "guests.haro\n  6:11  error  haro/no-coercion\n          text + integer — Error (NO_COERCION) the moment this line runs\n          In a .haro file a value changes type only when asked: String(x) makes text\n          of a number, Number(t) a number of a text. Both sides of this expression\n          show their type -- a literal, a type letter, or a call that answers one\n          type -- so the run's refusal is certain here."
+ },
+ "home_refund": {
+  "exit": 0,
+  "out": "Error (UNKNOWN_APPROVER) : A refund is approved by a manager or a director, not 'intern'"
+ },
  "cmp_money_py": {
   "exit": 0,
   "out": "0.9999999999999999\nFalse"
@@ -369,7 +385,7 @@
   "session:fmt": "$ haro fmt --check loose.haro\nharo fmt: loose.haro is not canonical\n$ haro fmt --write loose.haro\n$ haro fmt --check loose.haro\n$ echo $?\n0",
   "session:graph": "$ haro graph tax.haro\nFILE|tax.haro\nFUNC|Tax|1\nFUNC|Keep|5\nCALL|Keep|Tax|static\ngraph: 1 file(s), 0 class(es), 0 method(s), 2 function(s); 1 static and 0 dynamic call edge(s); 0 function(s) the compiler could not finish",
   "session:call": "$ haro call twice.haro Twice 21\nCHECK Twice 42",
-  "session:prefix": "$ haro prefix tax.haro\nprefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB\n   ...\\cache\\lib5c5f26c241a21643.harop\n$ HARO_PATH=1 haro bill.haro\npath: kept library\n45.00\n$ HARO_PATH=1 haro bill.haro\npath: kept image\n45.00"
+  "session:prefix": "$ haro prefix tax.haro\nprefix: 1 file(s), 2 function(s), 0 class(es), 0.0 MB\n   ...\\cache\\lib18e117c9b90a9381.harop\n$ HARO_PATH=1 haro bill.haro\npath: kept library\n45.00\n$ HARO_PATH=1 haro bill.haro\npath: kept image\n45.00"
  },
  "text_learn-first-program": {
   "code:first": "Hello, Ada"

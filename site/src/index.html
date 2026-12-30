@@ -1,5 +1,5 @@
-title: Haro: the language of languages, made for governed AI
-description: Haro is Softanza's programming language for governed AI. AI agents write it, people declare the rules, and a court keeps them, in the small language of each domain.
+title: Haro: a programming language made to govern AI agents
+description: Haro is a complete programming language, easy to read, made for AI agents to write and for people to govern. Try it in your browser, or download it for Windows and Linux.
 hero: yes
 ---
 <div class="hero">
@@ -7,166 +7,74 @@ hero: yes
 <div class="hero-panel">
 <span class="kicker">The language of languages</span>
 <h1><span>Agents write.</span> <span>A court judges.</span> <span>People govern.</span></h1>
-<p class="second">Haro is Softanza's programming language for governed AI: made for AI agents to write and for people to govern.</p>
-<div class="row"><a class="btn light" href="start.html">Download Haro {{version}}</a><a class="btn clear" href="workbench.html">Try it in this browser</a><a class="btn clear" href="agents.html">Use it with your AI assistant</a></div>
+<p class="second">Haro is a complete programming language, easy to read, and made to govern AI agents.</p>
+<div class="row"><a class="btn light" href="workbench.html">Try it in this browser</a><a class="btn clear" href="start.html">Download Haro {{version}}</a></div>
 </div>
 </div>
+
+<section id="language"><div class="wrap prose">
+<span class="kicker">A complete language</span>
+<h2>A program reads like what it does</h2>
+<p>Plain words, and one way to write each thing. Haro has all that a real program needs, from classes and records to files and web pages.</p>
+<div class="shows">
+<div class="show" id="show-program">
+<h3>A program</h3>
+<figure class="listing hl"><figcaption class="cap">A name says what it holds: d a decimal, t a text, r a record, v a list.<a class="open" href="workbench.html#home/invoices">Run it</a></figcaption>
+<pre>{{show:home/invoices.haro}}</pre>
+<div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>{{out:home_invoices}}</pre></div></figure>
+</div>
+<div class="show" id="show-numbers">
+<h3>Exact numbers</h3>
+<figure class="listing hl"><figcaption class="cap">Decimals are exact, so money adds up. An argument can be given by its name.<a class="open" href="workbench.html#home/price">Run it</a></figcaption>
+<pre>{{show:home/price.haro}}</pre>
+<div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>{{out:home_price}}</pre></div></figure>
+</div>
+<div class="show" id="show-mistake">
+<h3>A mistake</h3>
+<figure class="listing hl"><figcaption class="cap">Before the program runs, Haro names the line, the reason and what to write.<a class="open" href="workbench.html#home/guests">Run it</a></figcaption>
+<pre>{{show:home/guests.haro}}</pre>
+<div class="answer"><div class="cap"><b>Haro answers</b></div>
+<pre>{{out:home_guests}}</pre></div></figure>
+</div>
+</div>
+</div></section>
 
 <section id="governed"><div class="wrap prose">
-<span class="kicker">What Haro is for</span>
-<h2>Governed AI: agents do the work, and people keep the rule</h2>
-<p class="lede">Softanza is the governed software platform of the AI age, and Haro is its language. Governed AI is AI that works inside rules which people declared. The rules are written in a text a person can read, and a program holds every agent to them before its work takes effect.</p>
-<p>In Haro each of those rules has its place in the language.</p>
+<span class="kicker">Made for AI agents</span>
+<h2>You set the rule. The agent works inside it.</h2>
+<p>From your rules Haro makes a court: a program that judges every sentence an agent writes.</p>
+<ol class="dates">
+<li style="--c:var(--gold)"><span class="when">You</span>
+<h3>Declare a rule, and why it exists</h3>
+<figure class="listing hl"><pre>{{block:refunds.haro:approvers}}</pre></figure></li>
+<li style="--c:var(--teal)"><span class="when">The agent</span>
+<h3>Writes in the language you declared</h3>
+<figure class="listing hl"><pre>{{show:home/large.refund}}</pre></figure></li>
+<li style="--c:var(--orange)"><span class="when">The court</span>
+<h3>Judges it before it takes effect</h3>
+<figure class="listing hl"><div class="answer"><pre>{{out:home_refund}}</pre></div></figure>
+<p>The agent reads the reason and corrects its sentence. Each change is judged this way before it lands, and it can be undone.</p></li>
+</ol>
+<div class="row"><a class="btn" href="languages.html">Declare your own language</a><a class="btn ghost" href="refinement.html">How a change is judged</a></div>
+</div></section>
+
+<section id="next"><div class="wrap prose">
+<span class="kicker">Go further</span>
+<h2>Where would you like to start?</h2>
 <dl class="facts">
-<div><dt>What an agent may say</dt><dd>A team declares the language of its domain, and the court of that language refuses every sentence the domain forbids. <a href="languages.html">Declare a language</a></dd></div>
-<div><dt>What may change</dt><dd>Every change is a refinement. A gate judges it before it lands, and the proposal of an AI model waits for an actor with the trust that the changed point asks for. <a href="refinement.html">Refinement in Haro</a></dd></div>
-<div><dt>What a program may reach</dt><dd>A program declares the folders, the network peers and the commands it uses, and Haro refuses every other one. <a href="why.html#rules">The rules of the language</a></dd></div>
-<div><dt>Why each rule exists</dt><dd>Every declaration ends with its reason, so a person reads the rule and its reason together.</dd></div>
-<div><dt>Who keeps the rule</dt><dd>A court: the program that Haro makes from a declaration. On Harobanda, Softanza's operating system, the system itself keeps the bounds of every program. <a href="mission.html">The mission</a></dd></div>
+<div><dt><a href="learn.html">Learn Haro</a></dt><dd>{{tutorials_count}} short tutorials, whose programs run in your browser.</dd></div>
+<div><dt><a href="agents.html">Use it with your AI</a></dt><dd>Claude Code, VS Code and others learn Haro from one page.</dd></div>
+<div><dt><a href="compare.html">Compare it</a></dt><dd>The same tasks in Haro and in other languages, with their times.</dd></div>
+<div><dt><a href="runs.html">See where it runs</a></dt><dd>On a computer, in a web page, on a machine of its own.</dd></div>
+<div><dt><a href="mission.html">Know its mission</a></dt><dd>Softanza, Harobanda and the projects built with Haro.</dd></div>
+<div><dt><a href="story.html">Read its story</a></dt><dd>From a library written by hand to a language of its own.</dd></div>
 </dl>
-</div></section>
-
-<section id="what"><div class="wrap prose">
-<span class="kicker">What Haro is</span>
-<h2>Three purposes in one language</h2>
-<p class="lede">Haro is made for AI agents to write, it makes the small language of each domain, and it is built on refinement. Each of the three serves governed AI: the agent writes well, it writes inside the bounds of a domain, and each of its changes is judged before it lands.</p>
-
-<div class="patches">
-<article class="patch c-plum"><div>
-<p class="tag">Its first writer</p>
-<h3>Made for AI agents to write</h3>
-<p>An AI agent is a program, driven by an AI model, that writes and changes code on its own for many steps. Haro is designed for that writer first: one form for each construct, a name that says what it holds, and a refusal that says what to write instead.</p>
-<p>Your own assistant learns Haro from one page, in Claude Code, in VS Code or in any other tool.</p>
-<p class="more"><a href="agents.html">Haro with your AI assistant</a></p>
-</div></article>
-<article class="patch c-river"><div>
-<p class="tag">Its reach</p>
-<h3>A language of languages</h3>
-<p>A domain-specific language, or DSL, is a small language made for one field of work. Haro makes them: a team declares the language of its field in a short text, and Haro produces the court that judges every sentence written in it.</p>
-<p>An agent that writes in such a language can say only what the field allows.</p>
-<p class="more"><a href="languages.html">Declare a language</a></p>
-</div></article>
-<article class="patch c-orange"><div>
-<p class="tag">Its paradigm</p>
-<h3>Built on refinement</h3>
-<p>In refinement-oriented programming, every change to a system is a refinement: a bounded proposal, judged against declared rules before it lands, signed by its author and reversible.</p>
-<p>Softanza holds it to be the one paradigm in which agentic programming is feasible, and Haro is the first programming language built on it.</p>
-<p class="more"><a href="refinement.html">Refinement in Haro</a></p>
-</div></article>
-</div>
-<p>The three work as one. A team declares the language of its domain. From that declaration Haro produces a court, the program that judges every sentence written in the new language. An AI agent writes inside the bounds that people declared, each change it proposes is judged before it lands, and people read what the agent wrote in a language they already speak.</p>
-<div class="row"><a class="btn ghost" href="why.html">Why Haro</a></div>
-</div></section>
-
-<section id="see"><div class="wrap prose">
-<span class="kicker">See it judge</span>
-<h2>A language, a sentence, a verdict</h2>
-<p>This file declares a small language for one decision of a business: who may approve a refund. Each part of it ends with its reason, because Haro asks every declaration to say why it exists.</p>
-<figure class="listing"><figcaption class="cap"><b>The declaration</b> refunds.haro</figcaption>
-<pre>{{code:refunds.haro}}</pre></figure>
-<p>A program loads the declaration and gives the court two sentences. The second names a role the language does not have.</p>
-<div class="pair">
-<figure class="listing"><figcaption class="cap"><b>The program</b> judge.haro</figcaption>
-<pre>{{code:judge.haro}}</pre></figure>
-<figure class="listing"><div class="answer"><div class="cap"><b>Haro answers</b></div>
-<pre>{{out:judge}}</pre></div></figure>
-</div>
-<p class="note">Run on Haro {{version}}. Every program on this site is run by the site's build, and its answer is copied from that run.</p>
-</div></section>
-
-<section id="assistant"><div class="wrap prose">
-<span class="kicker">With your AI assistant</span>
-<h2>Your assistant learns Haro from one page</h2>
-<p>Haro comes with a guide written for an AI assistant: the loop to follow, one finished program, and the rules of the language, in {{lines:guide}} lines. Three steps bring Haro into the tool you already use.</p>
-<dl class="facts">
-<div><dt>1. Install Haro</dt><dd>One program, in an archive of under two megabytes, for Windows and Linux.</dd></div>
-<div><dt>2. Give your assistant the guide</dt><dd>One file in your project: a skill for Claude Code, a file of instructions for VS Code, or a page named in <code>AGENTS.md</code> for Codex, Cursor and other assistants.</dd></div>
-<div><dt>3. Ask for a program</dt><dd>The assistant writes it, checks it with <code>haro check</code>, corrects what the check names, and runs it.</dd></div>
-</dl>
-<p>Claude Code, given the guide alone in an empty folder, wrote a program of five invoices whose first check counted 0 errors. The page shows the file as it was written.</p>
-<div class="row"><a class="btn" href="agents.html">Haro with your AI assistant</a><a class="btn ghost" href="agent/HARO.md">Read the guide</a></div>
-</div></section>
-
-<section id="learn"><div class="wrap prose">
-<span class="kicker">Learn it</span>
-<h2>From the first line to the whole language</h2>
-<div class="patches">
-<article class="patch c-gold"><div>
-<p class="tag">Step by step</p>
-<h3>{{tutorials_count}} short tutorials</h3>
-<p>The idea of Haro, its opinionated design, its forms, what it gives to governed AI, and five programs put to work. Each program opens in your browser.</p>
-<p class="more"><a href="learn.html">The tutorials</a></p>
-</div></article>
-<article class="patch c-indigo"><div>
-<p class="tag">The exact answer</p>
-<h3>The reference</h3>
-<p>Every form, every built-in function and every refusal, with an example and its measured answer. Your AI assistant reads the same text as one file.</p>
-<p class="more"><a href="reference.html">The reference</a></p>
-</div></article>
-<article class="patch c-teal"><div>
-<p class="tag">In a terminal</p>
-<h3>The command line</h3>
-<p>One program, <code>haro</code>, runs yours, checks it before it runs, sets its layout, and describes it as data for your tools.</p>
-<p class="more"><a href="cli.html">The command line</a></p>
-</div></article>
-</div>
-</div></section>
-
-<section id="beside"><div class="wrap prose">
-<span class="kicker">By example</span>
-<h2>The same task, in Haro and in the languages you know</h2>
-<p>Money that adds up, a form that says what it holds, a slip that is named before the program runs, a path that stays in its folder. Eight everyday situations are written in Haro and in Python or JavaScript, with what each one answers, and eight tasks are timed in the three.</p>
-<div class="row"><a class="btn" href="compare.html">Haro and other languages</a><a class="btn ghost" href="compare.html#speed">The measured times</a></div>
 </div></section>
 
 <div class="band"><div class="wrap">
-<span class="kicker">Haro and Harobanda</span>
-<h2>An AI agent governed by the machine it runs on</h2>
-<p>Harobanda is Softanza's operating system, built on Linux. Each machine is a short text file that says what the machine holds and what each program on it may do. The kernel, which is the core of an operating system, holds every program to that file.</p>
-<p>The language of that file is declared in Haro, and Haro's court judges a change to a machine as a refinement, before the change lands. With Harobanda, the bounds of an AI agent are kept by the system, beneath every application. Haro takes its name from Harobanda.</p>
-<div class="row"><a class="btn light" href="mission.html">Read the mission</a></div>
-</div></div>
-
-<section id="places"><div class="wrap prose">
-<span class="kicker">Where it runs</span>
-<h2>On a desk, in a web page, on a Harobanda machine</h2>
-<p>One Haro program runs in three places. On a desk or a server it is the program you download. In a web page it is the same Haro, compiled to WebAssembly, with Softanza's engine inside it. On a machine of Harobanda, Softanza's operating system, it is a service the machine's declaration names.</p>
-<div class="row"><a class="btn" href="workbench.html">Write Haro in this browser</a><a class="btn ghost" href="runs.html">The three places</a></div>
-</div></section>
-
-<section id="family"><div class="wrap prose">
-<span class="kicker">Built with Haro</span>
-<h2>One language under a family of projects</h2>
-<p>Haro is the runtime of every Softanza project, and the language several of them are declared in.</p>
-<dl class="facts">
-<div><dt><a href="https://mayouni.github.io/stzsite/">Softanza</a></dt><dd>The governed software platform of the AI age: one library and one engine that cover twenty-eight areas, from text and numbers to data, graphics and local AI models. It runs on Haro.</dd></div>
-<div><dt><a href="https://mayouni.github.io/harobanda/">Harobanda</a></dt><dd>The sovereign operating system. A machine is a declared text file, and its language is declared in Haro.</dd></div>
-<div><dt><a href="https://mayouni.github.io/zayn/">Zayn</a></dt><dd>The compilable language for user interfaces, governed by 123 rules kept as data. It is declared in Haro, and a court made from that declaration judges its conformance suite.</dd></div>
-<div><dt>Vizzy</dt><dd>The language that governs figures. A declaration says what a chart or a diagram shows and what each mark means, and a court refuses the picture that breaks it.</dd></div>
-<div><dt><a href="https://mayouni.github.io/prosa/">Prosa</a></dt><dd>The language that governs written text: a writing style is declared, and a court refuses, by name, every sentence the declaration forbids. It is declared in Haro.</dd></div>
-<div><dt><a href="https://mayouni.github.io/aicha-site/">Aicha</a></dt><dd>Softanza's governed AI agent: one small program and one folder of text, run by Haro.</dd></div>
-<div><dt><a href="https://mayouni.github.io/testoor-site/">Testoor</a></dt><dd>The testing framework for software that people and AI agents write together. It reads a Haro program itself.</dd></div>
-</dl>
-</div></section>
-
-<section id="story"><div class="wrap prose">
-<span class="kicker">The story</span>
-<h2>From a library written by hand to a language of its own</h2>
-<p>Haro's story begins with Softanza, a library designed from its first day for programming that reads like natural language and rests on declared knowledge. By the end of 2024 that library held 348,000 lines of code, written by hand by one author.</p>
-<p>Softanza was then rebuilt to be native to AI: agents write its code at every level, under its author's governance. That choice reached the programming language itself, and Haro is the result.</p>
-<div class="row"><a class="btn ghost" href="story.html">Read the story</a></div>
-</div></section>
-
-<section id="book"><div class="wrap prose">
-<span class="kicker">The book</span>
-<h2>The book of Haro is in writing</h2>
-<p>The book is the long form of this site: the language taught from its first program, the declaring of a language, refinement, and the story told in full. It is written for AYOUNI Press, beside the books of Softanza, Refinement, Zayn, Aicha and Testoor.</p>
-<div class="row"><a class="btn ghost" href="book.html">About the book</a></div>
-</div></section>
-
-<div class="band"><div class="wrap">
-<span class="kicker">Start</span>
 <h2>Haro {{version}} for Windows and Linux</h2>
-<p>One program, <code>haro</code>, in one archive of under two megabytes, with its SHA-256 sum. Haro is free software under the MIT licence.</p>
-<div class="row"><a class="btn light" href="start.html">Download and first program</a><a class="btn clear" href="{{repo}}">The source on GitHub</a></div>
+<p>One program, under two megabytes. Free and open source, under the MIT licence.</p>
+<div class="row"><a class="btn light" href="start.html">Download Haro</a><a class="btn clear" href="{{repo}}">The source on GitHub</a></div>
 </div></div>

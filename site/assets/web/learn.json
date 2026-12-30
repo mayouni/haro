@@ -446,5 +446,26 @@
   "files": {
    "main.haro": "xGraphs = LoadLib(\"stz_graph\")\nxRoads = StzEngineGraphCreate(1)\nfor tPlace in [\"home\", \"shop\", \"port\", \"hill\"]\n    StzEngineGraphAddNode(xRoads, tPlace)\nend\nStzEngineGraphAddEdge(xRoads, \"home\", \"shop\", 1)\nStzEngineGraphAddEdge(xRoads, \"shop\", \"port\", 1)\nStzEngineGraphAddEdge(xRoads, \"home\", \"hill\", 1)\nprint StzEngineGraphShortestPath(xRoads, \"home\", \"port\")\nStzEngineGraphFree(xRoads)\n"
   }
+ },
+ "home/invoices": {
+  "title": "A program",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "record Invoice\n    tClient\n    dAmount\nend\n\nvInvoices = [Invoice(\"Ada\", 12.50), Invoice(\"Amina\", 7.25)]\n\ndTotal = 0.00\nfor rInvoice in vInvoices\n    dTotal += rInvoice.dAmount\nend\nprint \"To pay: \" + String(dTotal)\n"
+  }
+ },
+ "home/price": {
+  "title": "Exact numbers",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "func Price(pdAmount, pdTax = 0.18)\n    return Round(pdAmount * (1 + pdTax), 2)\nend\n\nprint Price(19.99)\nprint Price(19.99, Tax: 0.05)\n\nprint 0.1 + 0.2\n"
+  }
+ },
+ "home/guests": {
+  "title": "A mistake",
+  "main": "main.haro",
+  "files": {
+   "main.haro": "vGuests = [\"Ada\", \"Amina\", \"Moussa\"]\niSeat = 0\n\nfor tGuest in vGuests\n    iSeat += 1\n    print \"Seat \" + iSeat + \": \" + tGuest\nend\n"
+  }
  }
 }

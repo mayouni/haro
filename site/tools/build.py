@@ -137,6 +137,9 @@ EXAMPLES = [
     ("facts", "facts", "facts.haro"),
     ("invoices", "haro", "invoices.haro"),
     ("check", "check", "refused.haro"),
+    # the first page: short programs, each a visitor reads in one look, in examples/home/
+    ("home_invoices", "haro", "home/invoices.haro"), ("home_price", "haro", "home/price.haro"),
+    ("home_guests", "check", "home/guests.haro"), ("home_refund", "haro", "home/refund.haro"),
     # the comparison page: each program where it stands, in examples/compare/
     ("cmp_money_py", "python", "compare/money.py"), ("cmp_money", "haro", "compare/money.haro"),
     ("cmp_types_js", "node", "compare/types.js"), ("cmp_types", "haro", "compare/types.haro"),
@@ -282,6 +285,8 @@ def learn_json():
         held = lite.files(blocks)
         for program, text in lite.shown_programs(blocks).items():
             out[name + "/" + program] = {"title": meta["title"], "main": "main.haro", "files": dict({"main.haro": text}, **held)}
+    for program, title in (("invoices", "A program"), ("price", "Exact numbers"), ("guests", "A mistake")):
+        out["home/" + program] = {"title": title, "main": "main.haro", "files": {"main.haro": read(os.path.join(EX, "home", program + ".haro"))}}
     return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
 
 
@@ -414,13 +419,56 @@ def esc(text):
     return html.escape(text, quote=False)
 
 
+HARO_WORDS = set(("func def class record choice end if elseif else for in to step while switch case try catch finally return exit loop "
+                  "load print give new and or not true false none maybe of from this").split())
+HARO_TOKEN = re.compile(r"""(#[^\n]*)|("[^"\n]*"|'[^'\n]*')|\b(\d+(?:\.\d+)?f?)\b|([A-Za-z_][A-Za-z0-9_]*)""")
+
+
+def coloured(text):
+    """A Haro text as HTML, coloured as the workbench colours it (vm/wasm/workbench.js, `coloured`): comments, texts, numbers, Haro's words,
+    a declaration's words, and in a name the letter of its type."""
+    out, at = "", 0
+    for m in HARO_TOKEN.finditer(text):
+        out += esc(text[at:m.start()])
+        at = m.end()
+        word = m.group(4)
+        if word is None:
+            out += '<span class="%s">%s</span>' % ("c" if m.group(1) else "s" if m.group(2) else "n", esc(m.group(0)))
+            continue
+        name = re.match(r"(p?[bidfntxkvmroehs])([A-Z][A-Za-z0-9_]*)$", word)
+        if word in HARO_WORDS:
+            out += '<span class="k">%s</span>' % word
+        elif re.match(r"[A-Z][A-Z_]+$", word):
+            out += '<span class="w">%s</span>' % word
+        else:
+            out += '<span class="l">%s</span>%s' % name.groups() if name else word
+    return out + esc(text[at:])
+
+
 def fill(body, answers, problems, page):
+    def show(m):
+        # a program of the first page, in colour
+        path = os.path.join(EX, m.group(1))
+        if not os.path.exists(path):
+            problems.append("%s: no example file %s" % (page, m.group(1)))
+            return ""
+        return coloured(read(path).strip("\n"))
+
     def code(m):
         path = os.path.join(EX, m.group(1))
         if not os.path.exists(path):
             problems.append("%s: no example file %s" % (page, m.group(1)))
             return ""
         return esc(read(path).strip("\n"))
+
+    def block(m):
+        # one declaration of a file: the DEFINE of that name, whole
+        path = os.path.join(EX, m.group(1))
+        found = [b for b in read(path).strip("\n").split("\n\n") if re.match(r"DEFINE \w+ %s AS" % re.escape(m.group(2)), b)] if os.path.exists(path) else []
+        if len(found) != 1:
+            problems.append("%s: %d declarations named %s in %s" % (page, len(found), m.group(2), m.group(1)))
+            return ""
+        return coloured(found[0])
 
     def out(m):
         name, field = m.group(1), m.group(2) or "out"
@@ -449,6 +497,8 @@ def fill(body, answers, problems, page):
         return str(len(read(path).strip("\n").split("\n")))
 
     body = re.sub(r"\{\{code:([\w./]+)\}\}", code, body)
+    body = re.sub(r"\{\{show:([\w./]+)\}\}", show, body)
+    body = re.sub(r"\{\{block:([\w./]+):(\w+)\}\}", block, body)
     body = re.sub(r"\{\{lines:([\w./]+)\}\}", lines, body)
     body = re.sub(r"\{\{record:(\w+)\}\}", record, body)
     body = re.sub(r"\{\{out:(\w+)(?:\.(\w+))?\}\}", out, body)

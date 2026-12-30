@@ -1,0 +1,7 @@
+vGuests = ["Ada", "Amina", "Moussa"]
+iSeat = 0
+
+for tGuest in vGuests
+    iSeat += 1
+    print "Seat " + iSeat + ": " + tGuest
+end

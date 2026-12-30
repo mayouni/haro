@@ -1,0 +1,12 @@
+record Invoice
+    tClient
+    dAmount
+end
+
+vInvoices = [Invoice("Ada", 12.50), Invoice("Amina", 7.25)]
+
+dTotal = 0.00
+for rInvoice in vInvoices
+    dTotal += rInvoice.dAmount
+end
+print "To pay: " + String(dTotal)

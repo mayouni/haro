@@ -1,0 +1,7 @@
+load "../refunds.haro"
+
+try
+    sRefund = refunds.Judge(Read("large.refund"))
+catch e
+    print e.Message()
+end

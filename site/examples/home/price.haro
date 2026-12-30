@@ -1,0 +1,8 @@
+func Price(pdAmount, pdTax = 0.18)
+    return Round(pdAmount * (1 + pdTax), 2)
+end
+
+print Price(19.99)
+print Price(19.99, Tax: 0.05)
+
+print 0.1 + 0.2
