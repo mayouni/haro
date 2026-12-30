@@ -1928,6 +1928,16 @@ HARO-FLOATDECIMAL-SHARE-01 (D135), on the Principal's "Yes, repair it". Not a ru
 - **The library.** stzlib's own number tests, 410 files of thirteen folders at main 2b7931fa5, on v0.97.1 and on v0.97.2: no difference that comes from the version. 395 give the same output; the others are random draws, timings, a 40-second limit and two tests that write one file at once, each run again. One demo ended once with a crash code: it leaks 7 to 8 KB for each frame it draws, on both versions (8.6 GB in eleven minutes), and waits for a person to close its window; a sweep of the library leaves the `play_` files out.
 - **Installed** 2026-12-28 14:56:24: haro.exe, its checked build and haro.wasm; the notice stood in fifteen mailboxes first.
 
+## Haro v0.97.5 -- the shared runtime takes the repair of a list held to be written into -- 2026-12-30, built and installed
+
+HARO-EVALFAULT-SHARE-01 (D144), on the Principal's "Repair, then push". Not a rung: v0.97.4 with HF-228's repair, for the haro.exe every desk of this machine runs.
+
+    v97/lent/court.py          7 programs, each with an error 300 times inside an `Eval`, but one without; the answers by hand
+
+- **Results.** On the shared v0.97.4, 1 of 7 is right; on v0.97.5, 7 of 7 on both Windows builds and on Linux, and the 6 that are `.haro` files in the browser build. The cases of v0.97.1 to v0.97.4 still pass. The whole guard from the branch's own folder: 103 stages, 0 failed, 838 s.
+- **Its pace**, the least of nine runs, v0.97.4 and v0.97.5: an `Eval` that fails 60,000 times 23 and 22 ms, one that fails under 40 calls 15 and 15 ms, one that does not fail 21 and 20 ms, a program without one 67 and 67 ms.
+- **Installed** 2026-12-30 20:54:59: haro.exe, its checked build and haro.wasm; the notice stood in the desks' mailboxes first.
+
 ## Haro v0.97.4 -- the shared runtime takes the repair of kept libraries -- 2026-12-30, built and installed
 
 HARO-KEPTLIB-SHARE-01 (D143), on the Principal's "Yes, repair it". Not a rung: v0.97.3 with D142's repair and HF-221's, for the haro.exe every desk of this machine runs.
