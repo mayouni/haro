@@ -40,9 +40,10 @@ const image = @import("image.zig");
 /// (F-111); the path alone cannot say where the folder ends.
 /// 4: each function's `replaced_by` -- the resident VM's rung 3, a function
 /// whose body a later admission replaced (always none in a library prefix).
-pub const VERSION: u32 = 8; // 8: as image.zig's 12 (v0.102); 7: Haro's own parser (v0.93, image.zig); 6: a choice's constants (v0.91, image.zig); 5: a decimal constant (v0.52, image.zig)
+pub const VERSION: u32 = 9; // 9: the names a library wants, a maybe, a record (HF-219); 8: as image.zig's 12 (v0.102); 7: Haro's own parser (v0.93, image.zig); 6: a choice's constants (v0.91, image.zig); 5: a decimal constant (v0.52, image.zig)
 const MAGIC: [8]u8 = "RNXPFX\x00\x00".*;
 const NONE: u32 = 0xFFFFFFFF;
+const MAYBE: u32 = 1 << 31;
 
 const Header = extern struct {
     magic: [8]u8,
@@ -77,7 +78,7 @@ const PFunc = extern struct {
     frame: u8,
     ret: u8,
     ret_elem: u8,
-    /// 1 poisoned, 2 poisoned_own, 4 is_main, 8 called, 16 emitted, 32 owned
+    /// 1 poisoned, 2 poisoned_own, 4 is_main, 8 called, 16 emitted, 32 owned, 64 declared maybe
     flags: u8,
     /// written as zeroes: `replaced_by` (rung 3) left four bytes of padding,
     /// and padding is whatever the stack held -- two saves of one program
@@ -95,7 +96,7 @@ const PClass = extern struct {
     inherited: u32,
     parent: u16,
     id: u16,
-    /// 1 has parent, 2 attrs_done, 4 has attrs_fn
+    /// 1 has parent, 2 attrs_done, 4 has attrs_fn, 8 a record
     flags: u8,
     _pad: [3]u8 = .{ 0, 0, 0 },
 };
@@ -211,6 +212,7 @@ fn encodeInto(
             if (f.called) fl |= 8;
             if (f.emitted) fl |= 16;
             if (f.owner != null) fl |= 32;
+            if (f.maybe) fl |= 64;
             fx[i] = .{
                 .entry = f.entry,
                 .id = f.id,
@@ -282,6 +284,7 @@ fn encodeInto(
             if (ci.parent != null) fl |= 1;
             if (ci.attrs_done) fl |= 2;
             if (ci.attrs_fn != null) fl |= 4;
+            if (ci.is_record) fl |= 8;
             cx[i] = .{
                 .attrs_fn = ci.attrs_fn orelse 0,
                 .nattrs = @intCast(ci.attrs.items.len),
@@ -295,7 +298,8 @@ fn encodeInto(
             try pnames.append(alloc, ci.parent_name);
             for (ci.attrs.items) |a| {
                 try anames.append(alloc, a.name);
-                try aslots.append(alloc, a.slot);
+                // the top bit: the attribute was declared maybe
+                try aslots.append(alloc, a.slot | if (c.maybe_attrs.contains(a.name)) MAYBE else 0);
             }
             for (ci.methods.items) |m| try methods.append(alloc, m);
         }
@@ -323,6 +327,11 @@ fn encodeInto(
         try w.strings(keys.items);
         try w.slice(i32, vals.items);
     }
+    var wants = std.ArrayListUnmanaged([]const u8){};
+    defer wants.deinit(alloc);
+    var wi = c.wants.keyIterator();
+    while (wi.next()) |k| try wants.append(alloc, k.*);
+    try w.strings(wants.items);
 }
 
 // ------------------------------------------------------------- reading
@@ -563,8 +572,13 @@ fn loadFrom(
                 .poisoned_own = (x.flags & 2) != 0,
                 .emitted = (x.flags & 16) != 0,
                 .is_main = (x.flags & 4) != 0,
+                .maybe = (x.flags & 64) != 0,
                 .replaced_by = if (x.replaced_by == NONE) null else x.replaced_by,
             });
+            if ((x.flags & 64) != 0) {
+                const prev = c.maybe_funcs.get(names[ix]) orelse 0;
+                try c.maybe_funcs.put(alloc, names[ix], prev | (if ((x.flags & 32) != 0) @as(u8, 2) else 1));
+            }
             pi += x.nparams;
             hi += x.nhints;
         }
@@ -624,11 +638,15 @@ fn loadFrom(
                 .parent = if ((x.flags & 1) != 0) x.parent else null,
                 .attrs_fn = if ((x.flags & 4) != 0) x.attrs_fn else null,
                 .attrs_done = (x.flags & 2) != 0,
+                .is_record = (x.flags & 8) != 0,
                 .id = x.id,
                 .inherited = x.inherited,
             };
             try ci.attrs.ensureTotalCapacity(alloc, x.nattrs);
-            for (0..x.nattrs) |k| ci.attrs.appendAssumeCapacity(.{ .name = anames[ai + k], .slot = aslots[ai + k] });
+            for (0..x.nattrs) |k| {
+                ci.attrs.appendAssumeCapacity(.{ .name = anames[ai + k], .slot = aslots[ai + k] & ~MAYBE });
+                if (aslots[ai + k] & MAYBE != 0) try c.maybe_attrs.put(alloc, anames[ai + k], {});
+            }
             try ci.methods.ensureTotalCapacity(alloc, x.nmethods);
             for (0..x.nmethods) |k| ci.methods.appendAssumeCapacity(methods[mi + k]);
             c.classes.appendAssumeCapacity(ci);
@@ -645,6 +663,7 @@ fn loadFrom(
         for (keys, 0..) |k, ix| {
             try c.global_cls.put(alloc, k, if (vals[ix] < 0) null else @intCast(vals[ix]));
         }
+        for (try r.strings(alloc)) |k| try c.wants.put(alloc, k, {});
     }
 
     // The two map-backed lookups, rebuilt from the tables just restored.
@@ -663,6 +682,7 @@ fn loadFrom(
     c.prefix_classes = c.classes.items.len;
     c.prefix_code = c.code.items.len;
     c.prefix_fixups = c.fixups.items.len;
+    c.prefix_konst = c.konst.items.len;
     // a prefix FILE sets the dispatch rows' width; the resident VM's own bytes
     // do not -- its rows are wider than its names, and the compaction that
     // reads them may run on the compiling thread while the VM dispatches

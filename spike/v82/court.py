@@ -50,22 +50,43 @@ def write_tree(d, tree):
         open(p, 'w', encoding='utf-8', newline='\n').write(text)
 
 
+def stamps(raw):
+    """The path of each file a kept image was made from. The other tables of the file (the names an error message shows) are no stamps and
+    are not read here. The two programs lay their files out apart, and a count past what the file holds is no count: None."""
+    got = []
+    if raw[:8] == b'HAROKEPT':
+        # vm/rust/src/kept.rs: 24 bytes say which haro wrote it; the stamps' length and sum (u64 each); how many they are (u32);
+        # then for each its path (a u32 count, the bytes), its file's length and its hash (u64 each)
+        n, off, end = int.from_bytes(raw[40:44], 'little'), 44, 40 + int.from_bytes(raw[24:32], 'little')
+        for _ in range(n):
+            k = int.from_bytes(raw[off:off + 4], 'little')
+            if off + 20 + k > min(end, len(raw)):
+                return None
+            got.append(raw[off + 4:off + 4 + k].decode('utf-8', 'replace'))
+            off += 20 + k
+        return got
+    # vm/src/image.zig: a 64-byte header (how many stamps, a u32 at byte 48), then for each its file's length (u64), its hash (u64) and
+    # its path (a u64 count, the bytes, zeros to the next 16)
+    n, off = int.from_bytes(raw[48:52], 'little'), 64
+    for _ in range(n):
+        k = int.from_bytes(raw[off + 16:off + 24], 'little')
+        if off + 24 + k > len(raw):
+            return None
+        got.append(raw[off + 24:off + 24 + k].decode('utf-8', 'replace'))
+        off += 24 + k
+        off += (16 - off % 16) % 16
+    return got
+
+
 def stamps_absolute(d, cache):
     """(ok, why): the one .haroi of the case names every file by the case folder's absolute path, and holds no `..` part"""
     hs = [f for f in os.listdir(cache) if f.endswith('.haroi')]
     if len(hs) != 1:
         return False, f'{len(hs)} .haroi files'
     raw = open(os.path.join(cache, hs[0]), 'rb').read()
-    # the stamps, read as image.zig writes them: a 64-byte header (nstamps a u32 at byte 48), then per stamp the file's
-    # length (u64), its hash (u64) and its path (a u64 count, the bytes, zeros to the next 16). The file's other tables
-    # (the names an error message shows) are not stamps and are not read here
-    n = int.from_bytes(raw[48:52], 'little')
-    off, got = 64, []
-    for _ in range(n):
-        k = int.from_bytes(raw[off + 16:off + 24], 'little')
-        got.append(raw[off + 24:off + 24 + k].decode('utf-8', 'replace'))
-        off = off + 24 + k
-        off += (16 - off % 16) % 16
+    got = stamps(raw)
+    if got is None:
+        return False, 'its stamps cannot be read'
     folder = d.replace('\\', '/').lower()
     for p in got:
         if re.search(r'[\\/]\.\.([\\/]|$)', p):

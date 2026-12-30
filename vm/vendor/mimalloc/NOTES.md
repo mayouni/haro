@@ -34,3 +34,9 @@ hardening, not speed, and its behaviour here is by design. If a future musl
 grows large-block caching, or if Ring's pool manager starts covering large
 strings, re-run `tests\android_campaign.ps1` with a stub built without this
 override; if the string rows stay flat, delete this directory.
+
+**One change of Haro's own, 2026-12-30 (HF-221).** `src/segment.c`, `mi_segment_os_alloc`: when the system refuses to commit a huge segment
+(a block above 16 MB), the segment is given back and the answer is NULL. As upstream wrote it, the segment was kept with a commit mask that
+says nothing of a huge one, the block was handed to the caller, and the first write to it ended the program with an access violation. The
+sum of this file in `SHA256SUMS` is that of the changed file; upstream 2.1.7's is
+`a6d6318587f3e967fbe025e3368b32b5fb0be15955dfa1dac5b39f8120e86b3c`.

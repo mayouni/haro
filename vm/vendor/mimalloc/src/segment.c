@@ -841,6 +841,12 @@ static mi_segment_t* mi_segment_os_alloc( size_t required, size_t page_alignment
   if (memid.initially_committed) {
     mi_commit_mask_create_full(&commit_mask);
   }
+  else if (required > 0) {
+    // Haro (HF-221): a huge segment is committed whole or not at all, since its commit mask cannot say which part is (mi_segment_commit_mask).
+    // The OS refused the commit, so there is no segment: going on would give the caller a block that is not there.
+    _mi_arena_free(segment,segment_size,0,memid,tld->stats);
+    return NULL;
+  }
   else {
     // at least commit the info slices
     const size_t commit_needed = _mi_divide_up((*pinfo_slices)*MI_SEGMENT_SLICE_SIZE, MI_COMMIT_SIZE);

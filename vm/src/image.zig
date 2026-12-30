@@ -91,6 +91,8 @@ pub const Parts = struct {
     main_tramp: u32,
     nglobals: u32,
     main_fn: u32,
+    /// which of file_names is the root: a program compiled on a kept library names the library's files first (HF-219)
+    root: u32,
     n_names: u32,
     /// The two notes rnxc prints when the top level did not fully compile.
     /// Carried so a warm run says exactly what a cold run says.
@@ -111,7 +113,7 @@ const Header = extern struct {
     nstamps: u32,
     poisoned_own: u32,
     poisoned: u32,
-    _pad2: u32 = 0,
+    root: u32,
 };
 
 /// Size and mtime of the running executable. Any rebuild changes one of
@@ -293,6 +295,7 @@ pub fn save(
         .nstamps = @intCast(stamps.len),
         .poisoned_own = @intFromBool(p.poisoned_own),
         .poisoned = @intFromBool(p.poisoned),
+        .root = p.root,
     };
     try w.b.appendSlice(alloc, std.mem.asBytes(&h));
     try w.pad();
@@ -678,6 +681,7 @@ fn loadBody(alloc: std.mem.Allocator, r: *R, h: Header) !Parts {
     p.main_tramp = h.main_tramp;
     p.nglobals = h.nglobals;
     p.main_fn = h.main_fn;
+    p.root = h.root;
     p.n_names = h.n_names;
     p.poisoned_own = h.poisoned_own != 0;
     p.poisoned = h.poisoned != 0;

@@ -1943,7 +1943,7 @@ fn runImage(p: image.Parts, root_as_typed: []const u8) !void {
     // other entry is an absolute path already.
     const file_names = try H.alloc([]const u8, p.file_names.len);
     @memcpy(file_names, p.file_names);
-    if (file_names.len > 0) file_names[0] = root_as_typed;
+    if (p.root < file_names.len) file_names[p.root] = root_as_typed;
 
     status("files {d}   functions+methods {d}   (compiled image)\n", .{ p.file_names.len, p.fn_names.len });
     if (p.poisoned_own) {
@@ -5134,6 +5134,7 @@ pub fn main() !void {
                     status("onto: the prefix does not apply here ({s}); compiling whole\n", .{co.prefix_blocked_by});
                     blocked = alloc.dupe(u8, if (co.prefix_blocked_by.len > 0) co.prefix_blocked_by else "its own reason") catch "";
                     unit = Unit{};
+                    pre_start = 0;
                     try loadUnit(alloc, parser, argv[2], &unit, false, &.{});
                     if (unit.missing > 0) refuseMissingLoads(alloc, parser, argv[2]);
                     co.load_paths = unit.paths.items;
@@ -5299,8 +5300,8 @@ pub fn main() !void {
         const main_tramp = prog.entry_tramp orelse mf.tramp;
         const nglobals = prog.nglobals;
         const main_fn = prog.main_fn;
-        const poisoned_own = mf.poisoned_own;
-        const poisoned = mf.poisoned;
+        const poisoned_own = tl_own;
+        const poisoned = tl_poisoned;
 
         const f_code = try H.dupe(vm.Instr, prog.code);
         const f_rows = try H.dupe(u32, prog.rows);
@@ -5431,6 +5432,7 @@ pub fn main() !void {
                 .main_tramp = main_tramp,
                 .nglobals = @intCast(nglobals),
                 .main_fn = main_fn,
+                .root = pre_start,
                 .n_names = vm.n_names,
                 .poisoned_own = poisoned_own,
                 .poisoned = poisoned,

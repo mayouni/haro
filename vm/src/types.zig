@@ -991,7 +991,7 @@ const Walker = struct {
                 try self.report.add(self.gpa, self.file, id, .err, "haro/bare-name", "`{s}` is no word of Haro, and is read as a name that holds nothing — Error (R24) the moment this line runs", .{nm}, "A name needs no word before it: write vNames = [...] and the name is there. Its first letter says what it holds.");
                 return;
             }
-            try self.report.add(self.gpa, self.file, id, .err, "haro/bare-name", "`{s}` alone on its line is a name that holds nothing — Error (R24) the moment this line runs", .{nm}, std.fmt.allocPrint(self.arena, "A call takes its parentheses, with nothing between them when the function takes nothing: {s}().", .{nm}) catch "A call takes its parentheses.");
+            try self.report.add(self.gpa, self.file, id, .err, "haro/bare-name", "`{s}` alone on its line is a name that holds nothing — Error (R24) the moment this line runs", .{nm}, std.fmt.allocPrint(self.report.arena.allocator(), "A call takes its parentheses, with nothing between them when the function takes nothing: {s}().", .{nm}) catch "A call takes its parentheses.");
             return;
         }
         // v0.98 (D125; LEDGER 559): a built-in that takes a whole number takes an integer, and the run refuses a decimal or a

@@ -1,0 +1,329 @@
+{
+ "what": "HARO-KEPTLIB-01 (HF-219): a program on a kept library, and from its own image, says what it says compiled whole",
+ "cases": [
+  {
+   "id": "K01",
+   "what": "a record of the library is built by its name",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nrP = Person(\"Ada\", 36)\nprint rP.tName\nprint rP.iAge\n"
+   },
+   "stdout": "library\nAda\n36\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K02",
+   "what": "and its fields are given by their names",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nrP = Person(Age: 3, Name: \"Eve\")\nprint rP.tName\n"
+   },
+   "stdout": "library\nEve\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K03",
+   "what": "a field it has not is refused, with the nearest one",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nrP = Person(\"Ada\", 36)\nprint rP.tNames\n"
+   },
+   "stdout": "library\n\nLine 3 Error (NO_FIELD) : `Person` has no field `tNames` -- did you mean tName \nin file main.haro ",
+   "stderr": "",
+   "exit": 1,
+   "path": "kept library"
+  },
+  {
+   "id": "K04",
+   "what": "a function of the library that may answer none is resolved with else",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nprint FindIt(\"here\") else \"nothing\"\nprint FindIt(\"gone\") else \"nothing\"\n"
+   },
+   "stdout": "library\nfound\nnothing\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K05",
+   "what": "and refused without it",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\ntF = FindIt(\"here\")\nprint tF\n"
+   },
+   "stdout": "library\n\nLine 2 Haro refused this statement (a maybe is resolved where it lands -- x = E else D; written `FindIt`, line 2 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+   "stderr": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+   "exit": 1,
+   "path": "kept library"
+  },
+  {
+   "id": "K06",
+   "what": "a method of the library that may answer none",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\noF = new Finder\nprint oF.Place() else \"nowhere\"\noF.Look(4)\nprint oF.Place() else \"nowhere\"\n"
+   },
+   "stdout": "library\nnowhere\n4\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K07",
+   "what": "an attribute of the library that may hold none, read in a class of the program",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nclass Mine from Finder\n    def Where\n        return iAt else -1\n    end\nend\noM = new Mine\nprint oM.Where()\noM.Look(5)\nprint oM.Where()\n"
+   },
+   "stdout": "library\n-1\n5\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K08",
+   "what": "an error in the library names the library's file, from the image too",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nprint Share(0)\n"
+   },
+   "stdout": "library\n\nLine 23 Error (R1) : Can't divide by zero \nIn function share() in file <case>\\lib.haro\n\nCalled from line 2 in file main.haro ",
+   "stderr": "",
+   "exit": 1,
+   "path": "kept library"
+  },
+  {
+   "id": "K09",
+   "what": "the note that a statement was refused is said from the image too",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nprint 1\nprint Twice(Often: 3)\n"
+   },
+   "stdout": "library\n1\n\nLine 3 Haro refused this statement (UNKNOWN_NAMED_ARGUMENT -- `Twice` has no parameter Often -- its parameters are N; written `Twice(Often: 3)`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+   "stderr": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+   "exit": 1,
+   "path": "kept library"
+  },
+  {
+   "id": "K10",
+   "what": "an error at the library's own top is at the top of a file, in no function",
+   "files": {
+    "lib.haro": "print \"one\"\nprint 1 / 0\n",
+    "main.haro": "load \"lib.haro\"\nprint 2\n"
+   },
+   "stdout": "one\n\nLine 2 Error (R1) : Can't divide by zero \nin file <case>\\lib.haro ",
+   "stderr": "",
+   "exit": 1,
+   "path": "kept library"
+  },
+  {
+   "id": "K11",
+   "what": "and is where a function it calls was called from",
+   "files": {
+    "lib.haro": "print Bad(0)\nfunc Bad(iN)\n    return 1 / iN\nend\n",
+    "main.haro": "load \"lib.haro\"\nprint 2\n"
+   },
+   "stdout": "\nLine 3 Error (R1) : Can't divide by zero \nIn function bad() in file <case>\\lib.haro\n\nCalled from line 1 in file <case>\\lib.haro ",
+   "stderr": "",
+   "exit": 1,
+   "path": "kept library"
+  },
+  {
+   "id": "K12",
+   "what": "a program that cannot be read runs nothing, the library either",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nprint 1\nend\n"
+   },
+   "stdout": "\nLine 3 Haro refused this statement (an `end` closes nothing here; written `end`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+   "stderr": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+   "exit": 1,
+   "path": "kept library"
+  },
+  {
+   "id": "K13",
+   "what": "a program the library does not serve is compiled whole, and an error names the library's file as it does",
+   "files": {
+    "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
+    "main.haro": "load \"lib.haro\"\nfunc Twice(iN)\n    return 1\nend\nprint Share(0)\n"
+   },
+   "stdout": "library\n\nLine 23 Error (R1) : Can't divide by zero \nIn function share() in file <case>\\lib.haro\n\nCalled from line 5 in file main.haro ",
+   "stderr": "",
+   "exit": 1,
+   "path": "whole, the kept library does not apply (Twice)"
+  },
+  {
+   "id": "K14",
+   "what": "the parent of a library's class",
+   "files": {
+    "lib.haro": "class Dog from Animal\n    tTag = \"dog\"\n    def Tag\n        return tTag\n    end\nend\n",
+    "main.haro": "load \"lib.haro\"\nclass Animal\n    tKind = \"animal\"\n    iLegs = 4\nend\noD = new Dog\nprint oD.Tag()\nprint oD.tKind\n"
+   },
+   "stdout": "dog\nanimal\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "whole, the kept library does not apply (Animal)"
+  },
+  {
+   "id": "K15",
+   "what": "a class the library makes an object of",
+   "files": {
+    "lib.haro": "func Make\n    return new Thing\nend\n",
+    "main.haro": "load \"lib.haro\"\nclass Thing\n    iX = 7\nend\noT = Make()\nprint oT.iX\n"
+   },
+   "stdout": "7\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "whole, the kept library does not apply (Thing)"
+  },
+  {
+   "id": "K16",
+   "what": "a record the library builds",
+   "files": {
+    "lib.haro": "func Make\n    return Point(1, 2)\nend\n",
+    "main.haro": "load \"lib.haro\"\nrecord Point\n    iX\n    iY\nend\nrP = Make()\nprint rP.iY\n"
+   },
+   "stdout": "2\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "whole, the kept library does not apply (Point)"
+  },
+  {
+   "id": "K17",
+   "what": "a choice the library names",
+   "files": {
+    "lib.haro": "func Which\n    return Text(Direction.Up)\nend\n",
+    "main.haro": "load \"lib.haro\"\nchoice Direction\n    Up\n    Down\nend\nprint Which()\n"
+   },
+   "stdout": "Up\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "whole, the kept library does not apply (Direction)"
+  },
+  {
+   "id": "K18",
+   "what": "a method the library calls, which may answer none",
+   "files": {
+    "lib.haro": "func Ask(oX)\n    return oX.Place() else \"nowhere\"\nend\n",
+    "main.haro": "load \"lib.haro\"\nclass Spot\n    def Place maybe\n        return none\n    end\nend\nprint Ask(new Spot)\n"
+   },
+   "stdout": "nowhere\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "whole, the kept library does not apply (Place)"
+  },
+  {
+   "id": "K19",
+   "what": "an attribute the library sets between braces",
+   "files": {
+    "lib.haro": "func Fill(oX)\n    oX {\n        tName = \"b\"\n    }\n    return oX\nend\n",
+    "main.haro": "load \"lib.haro\"\nclass Spot\n    tName = \"a\"\nend\noS = Fill(new Spot)\nprint oS.tName\n"
+   },
+   "stdout": "b\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "whole, the kept library does not apply (tName)"
+  },
+  {
+   "id": "K20",
+   "what": "a built-in the library calls and the program replaces",
+   "files": {
+    "lib.haro": "func Size(vL)\n    return Len(vL)\nend\n",
+    "main.haro": "load \"lib.haro\"\nfunc Len(xV)\n    return 99\nend\nprint Size([1, 2])\n"
+   },
+   "stdout": "99\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "whole, the kept library does not apply (Len)"
+  },
+  {
+   "id": "K21",
+   "what": "a method the library spells otherwise",
+   "files": {
+    "lib.haro": "func Ask(oX)\n    return oX.place()\nend\n",
+    "main.haro": "load \"lib.haro\"\nclass Spot\n    def Place\n        return \"x\"\n    end\nend\nprint Ask(new Spot)\n"
+   },
+   "stdout": "\nLine 2 Haro refused this statement (one spelling per name -- declared `Place` in main.haro; written `place`, line 2 of lib.haro) and did not compile it -- running past it would give a wrong answer \nIn function ask() in file <case>\\lib.haro\n\nCalled from line 7 in file main.haro ",
+   "stderr": "note: the top level's own body compiled, but it calls functions\n      that did not. Running it measures how far it gets, and a\n      result it produces is NOT certified correct.\n",
+   "exit": 1,
+   "path": "whole, the kept library does not apply (Place)"
+  },
+  {
+   "id": "K22",
+   "what": "a function its library gives integers alone takes a list",
+   "files": {
+    "lib.haro": "func Keep(xV)\n    xW = xV\n    return xW\nend\nfunc Four\n    return Keep(2)\nend\n",
+    "main.haro": "load \"lib.haro\"\nvA = [1, \"z\"]\nvB = Keep(vA)\nvA[1] = 9\nprint vB[1]\nfor i = 1 to 1000\n    xC = Keep([\"\" + String(i), i])\nend\nprint xC[1]\nprint Keep(\"text\")\n"
+   },
+   "stdout": "1\n1000\ntext\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K23",
+   "what": "and one it gives lists alone takes a text",
+   "files": {
+    "lib.haro": "func First(xA)\n    return xA[1]\nend\nfunc Four\n    return First([4, 5])\nend\n",
+    "main.haro": "load \"lib.haro\"\nprint First([\"x\", \"y\"])\nprint First(\"hello\")\n"
+   },
+   "stdout": "x\nh\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K24",
+   "what": "through two of them",
+   "files": {
+    "lib.haro": "func Keep(xV)\n    xW = xV\n    return xW\nend\nfunc Four\n    return Keep(2)\nend\nfunc Outer(xV)\n    return Keep(xV)\nend\nfunc Five\n    return Outer(5)\nend\n",
+    "main.haro": "load \"lib.haro\"\nxA = Outer([\"x\", 1])\nprint xA[1]\nprint Outer(\"t\")\n"
+   },
+   "stdout": "x\nt\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K25",
+   "what": "a global the library gave an object holds one of another class",
+   "files": {
+    "lib.haro": "class Dog\n    iA = 1\n    tName = \"dog\"\nend\noX = new Dog\nprint oX.tName\n",
+    "main.haro": "load \"lib.haro\"\nclass Cat\n    tName = \"cat\"\nend\noX = new Cat\nprint oX.tName\n"
+   },
+   "stdout": "dog\ncat\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K26",
+   "what": "and still holds the library's when the program gives none",
+   "files": {
+    "lib.haro": "class Dog\n    iA = 1\n    tName = \"dog\"\nend\noX = new Dog\n",
+    "main.haro": "load \"lib.haro\"\nclass Cat\n    tName = \"cat\"\nend\nif Len(\"a\") = 2\n    oX = new Cat\nend\nprint oX.tName\n"
+   },
+   "stdout": "dog\n",
+   "stderr": "",
+   "exit": 0,
+   "path": "kept library"
+  },
+  {
+   "id": "K27",
+   "what": "a choice of the library, declared again with other values",
+   "files": {
+    "lib.haro": "choice Side\n    Left\n    Right\nend\nfunc A\n    return Side.Left\nend\n",
+    "main.haro": "load \"lib.haro\"\nchoice Side\n    Left\n    Up\nend\nprint Side.Left\n"
+   },
+   "stdout": "\nLine 1 Haro refused this statement (a choice of this name is declared already, with other values; written `Side`, line 1 of lib.haro) and did not compile it -- running past it would give a wrong answer \nin file <case>\\lib.haro ",
+   "stderr": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+   "exit": 1,
+   "path": "whole, the kept library does not apply (Side)"
+  }
+ ]
+}

@@ -15,6 +15,7 @@ attribute is unenforceable).
   python spike/guard_lanes.py                  the whole guard
   python spike/guard_lanes.py --from=84        the stages from 84 on
   python spike/guard_lanes.py --only=100,107   those stages
+  python spike/guard_lanes.py --plant          a fault planted in each stage that holds one: each must then fail (runtime/guard/plant<N>.txt)
 
 HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE name the builds judged, as for haro_forge.py. A build outside vm/ finds the forge by
 HARO_HOME; this script names spike/ there when nothing else is said (stage 20 failed for its absence, 2026-12-28). What each stage said is in
@@ -33,6 +34,7 @@ GUARD = os.path.join(HERE, 'haro_forge.py')
 OUT = os.path.join(ROOT, 'runtime', 'guard')
 FORGES = [n for n in range(1, 20) if n != 6]
 ALONE = [90, 6]
+PLANT = '--plant' in sys.argv
 
 
 def stages():
@@ -45,17 +47,34 @@ def stages():
     return sorted(found)
 
 
+def planted():
+    """The stages that plant a fault under --plant: the function a stage calls reads PLANT, or one it calls does."""
+    text = open(GUARD, encoding='utf-8').read()
+    top, main = text.split("if __name__ == '__main__':")
+    body = {re.match(r'\w+', part)[0]: part for part in re.split(r'\ndef ', top)[1:]}
+    calls = {f: set(re.findall(r'\b(\w+)\(', part)) & set(body) - {f} for f, part in body.items()}
+    plants = {f for f, part in body.items() if re.search(r'\bPLANT\b', part)}
+    while more := {f for f in body if f not in plants and calls[f] & plants}:
+        plants |= more
+    found = set()
+    for m in re.finditer(r'stage in \(([^)]*)\)(.*?)(?=\n    if stage in|\Z)', main, re.S):
+        if set(re.findall(r'\b(\w+)\(', m[2])) & plants:
+            found.update(int(x) for x in re.findall(r'\d+', m[1]))
+    return found
+
+
 def run(n, results, say):
     t0 = time.perf_counter()
-    r = subprocess.run([sys.executable, GUARD, f'--stage={n}'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=ROOT)
+    r = subprocess.run([sys.executable, GUARD, f'--stage={n}'] + ['--plant'] * PLANT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=ROOT)
     took = time.perf_counter() - t0
     out = r.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
-    open(os.path.join(OUT, f'stage{n}.txt'), 'w', encoding='utf-8', newline='\n').write(out)
+    open(os.path.join(OUT, f'{"plant" if PLANT else "stage"}{n}.txt'), 'w', encoding='utf-8', newline='\n').write(out)
     ended = [x for x in out.split('\n') if x.startswith('haro_forge:')]
-    ok = r.returncode == 0 and bool(ended) and 'PASS' in ended[-1] and '\nstage ' in '\n' + out
+    # a stage that fell over has judged nothing, planted or not
+    ok = bool(ended) and '\nstage ' in '\n' + out and (r.returncode != 0 and 'FAIL' in ended[-1] if PLANT else r.returncode == 0 and 'PASS' in ended[-1])
     results[n] = (ok, took)
     with say:
-        print(f'stage {n:3d} {"pass" if ok else "FAIL"} {took:7.1f} s', flush=True)
+        print(f'stage {n:3d} {("notices it" if ok else "DOES NOT NOTICE IT") if PLANT else "pass" if ok else "FAIL"} {took:7.1f} s', flush=True)
         if not ok:
             for line in [x for x in out.split('\n') if 'FAIL' in x][:6] or out.split('\n')[-6:]:
                 print('    ' + line[:300], flush=True)
@@ -66,7 +85,7 @@ def main():
     os.environ.setdefault('HARO_HOME', HERE)
     owned = stages()
     want = owned
-    for a in sys.argv[1:]:
+    for a in [a for a in sys.argv[1:] if a != '--plant']:
         if a.startswith('--from='):
             want = [n for n in owned if n >= int(a.split('=')[1])]
         elif a.startswith('--only='):
@@ -76,6 +95,8 @@ def main():
     unknown = [n for n in want if n not in owned]
     if unknown:
         sys.exit(f'the guard has no stage {unknown}')
+    if PLANT:
+        want = [n for n in want if n in planted()]
     t0 = time.perf_counter()
     results, say = {}, threading.Lock()
     rest = [n for n in want if n not in FORGES and n not in ALONE and n != 24]

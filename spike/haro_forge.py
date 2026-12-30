@@ -4788,10 +4788,14 @@ def stage109():
     if p.returncode != 0:
         print(f'  FAIL the v0.103 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
         return 1
-    # HARO-KEYINDEX-01 (HF-217): a list read by key sees every pair and every key, whatever way they came
-    p = subprocess.run([sys.executable, os.path.join(HERE, 'v103', 'keys', 'court.py')] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=600)
-    print((p.stdout + p.stderr).decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10)).rstrip()[:2000])
-    return 1 if p.returncode else 0
+    # HARO-KEYINDEX-01 (HF-217): a list read by key sees every pair and every key, whatever way they came;
+    # HARO-KEPTLIB-01 (HF-219): a program says on a kept library, and from its own image, what it says compiled whole
+    bad = 0
+    for court in ('keys', 'kept'):
+        p = subprocess.run([sys.executable, os.path.join(HERE, 'v103', court, 'court.py')] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=600)
+        print((p.stdout + p.stderr).decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10)).rstrip()[:2000])
+        bad = bad or p.returncode
+    return 1 if bad else 0
 
 
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
