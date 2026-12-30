@@ -1,5 +1,5 @@
 {
- "rung": "v0.97.3",
+ "rung": "v0.97.4",
  "rows": ["HARO-KEYINDEX-SHARE-01", "HARO-KEYINDEX-01"],
  "about": "HARO-KEYINDEX-SHARE-01: the shared haro.exe takes one repair of v0.103 and nothing else, on the Principal's \"Yes, repair it\" (2026-12-29), answering \"Put the list repair into the shared haro.exe that every desk runs?\". A list of eight [key, value] pairs or more that was read by a key sees a pair added later, and a key written over in its pair. K07 to K09 and K14 pin what stays, its pace too.",
  "cases": [
@@ -18,6 +18,6 @@
   {"id": "K13", "what": "a list of pairs in a .haro file and a map whose keys .ring code writes over: v0.103's own program", "program": "# HARO-KEYINDEX-01 in a .haro file: a list of pairs that grows after it was read by key, and a map whose keys .ring code writes over\nload \"rename.ring\"\n\nfunc Main\n\tvP = []\n\tfor i = 1 to 12\n\t\tvP + [\"k\" + String(i), i]\n\tend\n\tprint vP[\"k3\"]\n\tvP + [\"new\", 99]\n\tprint vP[\"new\"]\n\tAdd(vP, [\"two\", 98])\n\tprint vP[\"two\"]\n\tmAges = [:]\n\tfor i = 1 to 12\n\t\tmAges[\"a\" + String(i)] = i\n\tend\n\tprint mAges[\"a7\"] else 0\n\tRenameKey(mAges, 7, \"seven\")\n\tprint mAges[\"seven\"] else 0\n\tprint mAges[\"a7\"] else 0\n\tmAges[\"a13\"] = 13\n\tRenameKey(mAges, 13, \"last\")\n\tprint mAges[\"last\"] else 0\nend\n", "files": {"rename.ring": "func RenameKey aMap, n, cKey\n\taMap[n][1] = cKey\n"}, "prints": "3\n99\n98\n7\n7\n0\n13\n", "exit": 0},
   {"id": "K14", "what": "40,000 values written by their place between reads by key: the index stays", "program": "print 0\n", "files": {"pace.ring": "# HARO-KEYINDEX-01: a value written by its place changes no key, so the index stays; made again at each read, this takes many seconds\nnMany = 40000\naP = []\nfor i = 1 to nMany aP + [\"k\" + i, 0] next\nnSum = 0\nfor i = 1 to nMany\n\taP[i][2] = i\n\tnSum = nSum + aP[\"k\" + i]\nnext\nsee nSum + nl\n"}, "args": ["pace.ring"], "prints": "800020000\n", "exit": 0, "under": 3},
   {"id": "K15", "what": "a map .ring code reads by its key, after .haro code deleted one and added one", "program": "load \"read.ring\"\n\nfunc Main\n\tmAges = [:]\n\tfor i = 1 to 12\n\t\tmAges[\"a\" + String(i)] = i\n\tend\n\tprint ReadKey(mAges, \"a7\")\n\tDel(mAges, \"a3\")\n\tprint ReadKey(mAges, \"a7\")\n\tmAges[\"new\"] = 99\n\tprint ReadKey(mAges, \"new\")\n\tprint ReadKey(mAges, \"a12\")\nend\n", "files": {"read.ring": "func ReadKey aMap, cKey\n\treturn aMap[cKey]\n"}, "prints": "7\n7\n99\n12\n", "exit": 0},
-  {"id": "K16", "what": "the version", "program": "print 0\n", "args": ["version"], "has": ["0.97.3"], "exit": 0}
+  {"id": "K16", "what": "the version", "program": "print 0\n", "args": ["version"], "has": ["0.97.4"], "exit": 0}
  ]
 }
