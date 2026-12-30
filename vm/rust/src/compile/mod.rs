@@ -1,7 +1,7 @@
 //! The compiler: a program's trees to the instructions the machine runs. The Rust of vm/src/compile.zig, one file for each of its parts.
 //! This one holds what every part shares: the compiler's state, an instruction written with its line, which locals are set, what a jump out
 //! of a `try` owes, a function's locals, and a refusal.
-mod assign;
+pub mod assign;
 mod call;
 mod classify;
 mod collect;
@@ -445,7 +445,9 @@ impl<'t> Compiler<'t> {
     pub fn nope_kind(&mut self, n: Node<'t>, why: impl Into<Vec<u8>>) -> Stop {
         let kind = self.keep.text(why);
         let (byte, row) = if self.reread.is_some() { self.reread_at } else { (n.start(), n.row() + 1) };
-        self.refused(Refusal { kind, row, text: n.text(), func: self.cur().name, byte, src: self.reread_src(n) }, true)
+        // where a part is not there, the refusal is of no file
+        let src = if self.reread.is_none() && n.kind().name().is_empty() { b"" } else { self.reread_src(n) };
+        self.refused(Refusal { kind, row, text: n.text(), func: self.cur().name, byte, src }, true)
     }
     pub fn nope(&mut self, n: Node<'t>) -> Stop { self.nope_kind(n, n.kind().name()) }
     pub fn nope_name(&mut self, n: Node<'t>) -> Stop {

@@ -87,7 +87,7 @@ Each unit starts with its comparison, committed before its code, and ends when e
 | U3 | the machine, and what it opens: libraries, commands, the web | every court's program answers the same |
 | U4 | the command line, kept images and libraries, the page's program | the forge, whole, on both builds, with its planted faults still caught |
 | U5 | the checker | its words and its facts on every file of the corpus |
-| U6 | the other targets: Linux on x86-64 and on 64-bit ARM (`aarch64-unknown-linux-musl`, static, for the Maqeen box: MAQEEN-FIRSTBOX-HARO-01), macOS, the browser | each target's own court; on Linux without glibc, `Sin` and its family answer from the C library the program holds, as the Zig program does since D139 (`spike/v103/musl/court.py`, which starts an ARM build on an emulated Raspberry Pi 4) |
+| U6 | the other targets: Linux on x86-64 and on 64-bit ARM (`aarch64-unknown-linux-musl`, static, for the Maqeen box: MAQEEN-FIRSTBOX-HARO-01), macOS, the browser | each target's own court; on Linux without glibc, `Sin` and its family answer from the C library the program holds, as the Zig program does since D139 (`spike/v103/musl/court.py`, which starts an ARM build on an emulated Raspberry Pi 4). That haro opens no library that holds pointers of its own yet: it crashes (harobase fe8746a, AICHA-BOXDATA-01), and U6 answers it |
 | U7 | a sweep of stzlib's guards, then the switch | the Principal's word, after the other three repositories have moved |
 
 - **The interface with the engine does not change**: `rpp_init`, `rpp_abi_version` 3. Every library loads as it is.
@@ -109,7 +109,7 @@ other three repositories.
 | measured, U1 | reading and layout: 6,730 lines of Zig, its comparison and its planted faults included | 98 minutes |
 | measured, U2 | the compiler: 16,160 lines of Zig, its comparison and its planted faults included | 2 hours and 20 minutes |
 | measured, U3 | the machine: 13,100 lines of Zig, its comparison, its planted faults and the repair of two faults of the Zig program included | 3 hours and 20 minutes |
-| to do, U4 and U5 | the command line, kept images and libraries, the forge, the checker: 13,000 lines | 3 hours at U1's rate, 6 at half of it |
+| measured, U4 and U5 | the command line, kept images and libraries, the forge, the checker: 13,000 lines of Zig, two comparisons, U4's planted faults, and the repair of four faults of the Zig program included | about 5 hours |
 | to do, U6 and U7 | the other targets, the sweep of stzlib's guards | not measured |
 
 - **Half of U1's rate is counted on, not U1's rate.** A tree is compared file by file in seconds; a compiler and a machine hold far more that
@@ -120,6 +120,8 @@ other three repositories.
   half is safe. The machine is the next hard one, and what it gives a program is asked by the courts, which are slower to run than a listing.
 - **Looked at again after U3, 2026-12-29: the date stays.** The machine was the last of the two hard ones. What is left before the browser is the
   command line and the checker, then the other targets.
+- **Looked at again after U5, 2026-12-30: the date stays.** The units went at about the rate counted on. What is left is `haro resident`, the other targets and the sweep; the
+  browser still waits for the engine's forty modules in Rust.
 
 ## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
@@ -302,3 +304,82 @@ changed: 16 of their 1,472 checks fail, the same 16 on both programs. U7 asks th
 - **The programs that ran before U3 on the first loop** (U0) are run by this machine now, and that loop is deleted.
 - **A limit of steps** (RADAR-STEPLIMIT-01) comes with U4, since it is asked on the command line; the place where it counts is in the loop already, where
   `HARO_WATCHDOG` looks at the clock.
+
+## 12. U4, done 2026-12-30: the command line, and what it keeps
+
+`vm/rust` is a program of its own now, `haro.exe`: it runs a file, keeps it, compiles it on a kept library, forges the court a program loads, and
+prints a tree, a listing, a layout and a graph. Its comparison (`spike/rust/u4/commanding.py`) was committed before its code (7dc3008). A sequence is
+one or more runs of haro in one folder, with files written, changed, damaged or removed between them; what is compared is every byte of both
+outputs, the number each run ends with, and the files that are left.
+
+| what is asked | sequences | the same, on the build and on the checked build |
+|---|---:|---:|
+| a program or a library kept and used again: a file changed, gone, damaged, another build of haro, a full folder | 160 | 160 |
+| each command: on a file, on none, on what it cannot read; the limit of steps | 43 | 43 |
+| every program of U3 whose first statement is a load, compiled on its kept library | 96 | 96 |
+| every program that loads a declaration: the court forged by the program itself, then found forged | 105 | 105 |
+| every program of U3 run twice, the second time from what the first run kept | 1,131 | 1,131 |
+| `haro call` on the functions of the program files | 424 | 424 |
+| `haro graph` on every program of U3 and a tenth of U1's corpus | 2,225 | 2,225 |
+| Softanza's library kept, and its tests run on it, each twice, in one sequence | 1 | 1 |
+| tests of Softanza's library, one by one, on the kept library | 454 | 432 the same, 14 that answer another thing at each run, 8 that pass the time limit |
+
+- **Left out, by name**: the programs that do not end, or that crash the Zig program (`left out` in each run's own words), and three programs whose
+  functions `haro call` cannot run in Zig (`fixtures.json`, `left_out`).
+- **Twelve sequences hold answers written by hand**, since the Zig program answers them wrongly or not at all (`fixtures.json`, `differs`): what
+  `haro call` prints and how it fails (HF-220), a kept file with a damaged letter in a text, and the limit of steps. Two of these answers were corrected after
+  the program had spoken, each a slip of the hand: the empty text that `haro call` says, and which argument stands fourth.
+- **Every protection is asked for.** 18 plants, each of which switches one protection off, and each makes the comparison fail; with none switched
+  off it is the same (`plants.py`).
+- **What a kept library forgets was found by it** (HF-219): 27 programs said another thing on a kept library than compiled whole, in the shared
+  haro.exe too. The repair is in both programs (D142), so the program asked first is haro v0.103 with it, `runtime/v103s`.
+- **A kept file is summed now.** The Zig program looks at the length and the head of what it kept; a letter changed inside was run as it stood. The Rust
+  program compiles again. The two programs keep their files apart, since each names the build that wrote it.
+- **A limit of steps** (RADAR-STEPLIMIT-01): `haro --steps 1000000 prog.haro`. A turn of a loop is a step, and a call of a function is one; at the limit the run ends with 1
+  and says the line it had reached, `Error (STEP_LIMIT)`. No `catch` and no `finally` of the program sees it. The count is exact, so the same program
+  stops at the same place each time. A built-in is no step however long it works, and a program that the program starts has no limit of its own.
+- **A program that is given no more memory says so** (HF-221). Three programs are run under sixteen limits of memory, from 16 to 232 MB, and each run does all it was
+  asked, or prints what it had to print, says that no memory is left, and ends with 1 (`spike/rust/u4/memory.py`). Before that both programs could die of an access
+  violation: the memory library handed out a block that Windows had refused. It is repaired there, for both. The Zig program still ends such a run
+  with a panic and 3.
+- **A court was changed after it had spoken**: v0.82's reads the files that a kept image names, and it knew one program's way of writing them. It reads both now.
+- **`haro twin <file>` is not in the Rust program**: it compares two parsers, and the Rust program has one. `haro twin --own` prints that one's tree. Four
+  stages of the guard ask the first form (90, 95, 97, 98), so they go on asking the Zig program.
+- **What this unit leaves**: `check`, `census` and the hook come with U5. `resident`, with its limit for each file admitted, and the page's program come after it.
+  Eight tools of the Zig program's own building (`time`, `poison`, `usable`, `migrate`, `shadows`, `attrs`, `bench`, `run`) are not written; the
+  Rust program says so when it is asked for one. Whether they are wanted is the Principal's to say (HARO-RUSTTOOLS-01).
+- **The guard was run on these builds**, before U5: 81 stages of 109 passed. The 28 others: 24, 44, 50, 55, 74 to 84, 87, 90, 91, 94, 95, 97 to 99 and 104 to 108. Nearly all of them ask
+  `haro check`, which this unit did not hold; four ask `haro twin` of both parsers. The court of 87 now reads what each program keeps, and passes on both. The 28 are to be
+  run again on the program of U5.
+- **The time is still to be measured.** The machine ran at about a thirtieth of its speed when this unit ended, and no timing taken then is a measurement.
+
+## 13. U5, written 2026-12-30: the checker
+
+`haro check` in each of its forms, the hook that an assistant runs after an edit, the facts of a program for a recorder, and `haro census`. The code is in
+`vm/rust/src/check/`, one file for each thing: the rules that look at the shape of the code, those that look at types and names, what the files of a program
+declare together, the words of each rule, the facts, the hook, the report, the census. The program asked first is haro v0.103 as repaired, `runtime/v103t`.
+
+| what is asked | programs | the same, on the build and on the checked build |
+|---|---:|---:|
+| the programs of the checker's own tests, each as a `.ring` and as a `.haro` file, and those written by hand | 128 | 128 |
+| what an assistant's hook gives on the standard input | 42 | 42 |
+| every code file of every rung's fixtures, checked in four forms | 452 | 452 |
+| every program that loads a declaration | 106 | 106 |
+| a program checked on its library kept, and after | 96 | 96 |
+| every program of the rungs, the port, the site and U3 with all it loads: four forms, and its census | 1,134 | 1,134 |
+| one in three of U1's corpus, each file alone, every rule on | 3,569 | 3,569 |
+
+- **Every rule and every closing line of a report is in an answer**, but three, each with its reason (`fixtures.json`, `not_reached`): two that the
+  program can no longer say, and the one that is said when the memory runs out, which v0.83's court asks.
+- **Left out, by name**: the declarations of the corpus, 51 in that third. A declaration is no program. The Zig program reads one that is named to it through the
+  grammar and the lift, which go (D116), and what it then says of it has no use. The Rust program reads it as a `.ring` file. That `haro check` should judge a
+  declaration by its court is for after the move (HARO-CHECKDECL-01). And 23 files of the corpus that load another by a full path of this
+  machine, since that file changes under the comparison, and 5 that load
+  `../../../engine`, a folder that stands beside one build and not the other.
+- **Still to be asked, and why**: the 22 plants of `plants.py`, each of which switches one protection off; Softanza's library checked whole (`--kind library`); and the stages of the
+  guard that ask `haro check`, on the Rust program. The machine ran at about a thirtieth of its speed that morning, and a run of the guard failed two stages on their time limits.
+- **A fault of the Zig program was found by it**: the explanation under a name alone on its line was printed from memory already given back (HF-222). It is
+  repaired there in one word.
+- **Changed in the comparison after the code had spoken**: natives that are called as often as each other are compared in the order of their letters, since the
+  Zig program lists them in the order of a table; the declarations are left out; and the list of protections was written with the code.
+- **What this unit leaves**: `resident`, with its limit for each file admitted, and the page's program.

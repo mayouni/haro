@@ -72,7 +72,7 @@ pub struct Library<'t> {
     rows: Vec<u32>,
     file_ids: Runs<u16>,
     names: Vec<&'t [u8]>,
-    globals: Vec<&'t [u8]>,
+    pub globals: Vec<&'t [u8]>,
     /// each constant, and whether a text of its letters is looked for by them
     konst: Vec<(Konst<'t>, bool)>,
     pub funcs: Vec<Func<'t>>,

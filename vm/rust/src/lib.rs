@@ -5,6 +5,7 @@
 
 pub mod builtin;
 pub mod c;
+pub mod check;
 pub mod cli;
 pub mod compile;
 pub mod decimal;

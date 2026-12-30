@@ -243,11 +243,16 @@ pub fn spelled(low: &[u8]) -> Option<&'static str> {
     SPELLINGS.get(low).copied()
 }
 
+/// whether a name in lowercase is one of those that start a program, or serve pages, and have no row of their own
+pub fn serves(low: &[u8]) -> bool {
+    let pages = |w: &[u8]| matches!(w, b"listen" | b"next" | b"method" | b"path" | b"query" | b"header" | b"body" | b"reply");
+    matches!(low, b"systemcmd" | b"systemrun" | b"shutdown") || low.strip_prefix(b"rpp_http_").is_some_and(pages)
+}
+
 /// whether a name is a built-in's
 pub fn known(name: &[u8]) -> bool {
     let low = name.to_ascii_lowercase();
-    let serves = low.strip_prefix(b"rpp_http_").is_some_and(|w| matches!(w, b"listen" | b"next" | b"method" | b"path" | b"query" | b"header" | b"body" | b"reply"));
-    !rows(name).is_empty() || serves || low == b"systemrun" || underscored(name).is_some() || (name.len() <= 64 && spelled(&low).is_some())
+    !rows(name).is_empty() || serves(&low) || underscored(name).is_some() || (name.len() <= 64 && spelled(&low).is_some())
 }
 
 /// the name of the built-in that holds an underscore and is written without one: `TUISize` is `tui_size`

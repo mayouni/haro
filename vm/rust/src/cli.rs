@@ -1,7 +1,8 @@
 //! `haro`: what it does with the words after its name. A program is run from what was kept of it, on its library when that is kept, or compiled
 //! whole, and the three ways run it alike.
 use crate::compile::link;
-use crate::compile::load::{Places, Shelf, Unit, first_load, folder, why};
+use crate::check::report;
+use crate::compile::load::{InPlace, Places, Shelf, Unit, first_load, folder, why};
 use crate::compile::onto::Library;
 use crate::compile::{Compiler, Stop};
 use crate::keep::Keep;
@@ -36,7 +37,7 @@ usage: haro <file.haro>            run it
                                        a report that counts an error is its answer, in JSON, for the assistant's model
 ";
 /// commands of the Zig program that this one does not hold (doc/RUST.md, U4)
-const ELSEWHERE: [&str; 11] = ["census", "check", "time", "poison", "usable", "migrate", "shadows", "attrs", "bench", "run", "resident"];
+const ELSEWHERE: [&str; 9] = ["time", "poison", "usable", "migrate", "shadows", "attrs", "bench", "run", "resident"];
 
 pub fn main() {
     let args: Vec<String> = std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect();
@@ -70,6 +71,8 @@ fn asked(mut args: Vec<String>) -> i32 {
         ["dis", file, ..] => dis(file),
         ["graph", file, ..] => graph(file),
         ["prefix", file, ..] => prefix(file),
+        ["check", _, ..] => report::check(&words[1..]),
+        ["census", file, ref flags @ ..] => report::census(file, flags),
         ["call", _] => ended(0, "usage: haro call <file.haro> <Func> [int args...]\n"),
         ["call", file, name, ref given @ ..] => call(file, name, given, &args),
         [command, _, ..] if ELSEWHERE.contains(&command) => ended(2, &format!("haro {command}: this haro holds no such command yet\n")),
@@ -83,12 +86,12 @@ fn a_program(file: &str) -> bool {
 }
 
 /// the standard output takes it all, or the run ends with 1
-fn tell(words: &[u8]) -> i32 {
+pub fn tell(words: &[u8]) -> i32 {
     let mut out = std::io::stdout();
     i32::from(out.write_all(words).and_then(|()| out.flush()).is_err())
 }
 
-fn ended(code: i32, why: &str) -> i32 {
+pub fn ended(code: i32, why: &str) -> i32 {
     eprint!("{why}");
     code
 }
@@ -117,8 +120,13 @@ fn refused((said, note): (Vec<u8>, &str)) -> i32 {
 }
 
 /// the files of a program, read; a load that finds none is said
-fn read<'t>(root: &str, on: &Library<'t>, held: &'t Shelf, keep: &'t Keep) -> Unit<'t> {
-    let unit = Unit::load(root, &on.sources, Places::here(), held, &mut keep.keeper(), &mut Choices::new());
+pub fn read<'t>(root: &str, on: &Library<'t>, held: &'t Shelf, keep: &'t Keep) -> Unit<'t> {
+    read_with(root, on, held, keep, &mut Choices::new(), &[])
+}
+
+/// `read`, for who asks for the choices the files declare, or reads some of them from another's text
+pub fn read_with<'t>(root: &str, on: &Library<'t>, held: &'t Shelf, keep: &'t Keep, choices: &mut Choices, in_place: &InPlace) -> Unit<'t> {
+    let unit = Unit::load_with(root, &on.sources, Places::here(), held, &mut keep.keeper(), choices, in_place);
     if unit.missing > 0 {
         eprintln!("note: {} loaded file(s) could not be read", unit.missing);
     }
@@ -144,28 +152,44 @@ fn compiled(root: &str) -> Result<Ready, i32> {
     Ok(Ready { way, program: Program::of(&c, &p), from })
 }
 
-/// A program on the library its first statement loads, when that is kept; or why it is compiled whole.
-fn on_library(root: &str) -> Result<Result<Ready, String>, i32> {
-    let whole = |why: &str| Ok(Err(why.into()));
+/// The files of a program after those of the library it stands on.
+pub struct Kept<'t> {
+    from: Vec<Stamp>,
+    pub lib: Library<'t>,
+    pub unit: Unit<'t>,
+}
+
+/// The library that a program's first statement loads, when it is kept, and the program's files read on it; or why it is compiled whole.
+pub fn library_of<'t>(root: &str, held: &'t Shelf, keep: &'t Keep, choices: &mut Choices) -> Result<Kept<'t>, &'static str> {
     let (places, dir) = (Places::here(), folder(root));
-    let Some(lit) = first_load(root) else { return whole("whole") };
+    let lit = first_load(root).ok_or("whole")?;
     let library = places.resolve(&lit, dir, true);
-    let Some(at) = kept::path_for(&library, "harop") else { return whole("whole") };
-    let (held, keep) = (Shelf::default(), Keep::default());
+    let at = kept::path_for(&library, "harop").ok_or("whole")?;
     let was = kept::read(&at, &Kind::Library);
-    let Some((mut from, mut lib)) = was.and_then(|(from, b)| Some((from, Library::take(&mut In(keep.keeper().text(b)))?))) else {
-        return whole(if at.exists() { "whole, the kept library is stale" } else { "whole" });
+    let Some((from, mut lib)) = was.and_then(|(from, b)| Some((from, Library::take(&mut In(keep.keeper().text(b)))?))) else {
+        return Err(if at.exists() { "whole, the kept library is stale" } else { "whole" });
     };
     kept::say(|| format!("prefix used: {} file(s), {} function(s), {} class(es)", from.len(), lib.funcs.len(), lib.classes.len()));
     // the library's own file is named by this program's load of it
     if let Some(first) = lib.sources.first_mut() {
         first.name = std::str::from_utf8(keep.keeper().text(places.name(&lit, dir, true, &library))).unwrap_or_default();
     }
-    let unit = read(root, &lib, &held, &keep);
+    let unit = read_with(root, &lib, held, keep, choices, &[]);
     if unit.files.len() == unit.top {
-        return whole("whole");
+        return Err("whole");
     }
     kept::say(|| format!("on top of the prefix: {} file(s)", unit.files.len() - unit.top));
+    Ok(Kept { from, lib, unit })
+}
+
+/// A program on the library its first statement loads, when that is kept; or why it is compiled whole.
+fn on_library(root: &str) -> Result<Result<Ready, String>, i32> {
+    let whole = |why: &str| Ok(Err(why.into()));
+    let (held, keep) = (Shelf::default(), Keep::default());
+    let Kept { mut from, lib, unit } = match library_of(root, &held, &keep, &mut Choices::new()) {
+        Ok(kept) => kept,
+        Err(why) => return whole(why),
+    };
     if let Some(why) = refuse::once_read(&unit) {
         return Err(refused(why));
     }
@@ -187,21 +211,16 @@ fn exec(args: Vec<String>, steps: u64) -> i32 {
     if let Some(said) = refuse::at_start(root) {
         return refused((said, ""));
     }
-    let say = |way: &str| {
-        if kept::on("HARO_PATH") {
-            eprintln!("path: {way}");
-        }
-    };
     let image = kept::path_for(root, "haroi").filter(|_| kept::enabled() && !kept::on("HARO_NOIMAGE"));
     if let Some(p) = image.as_deref().and_then(|at| from_image(at, root)) {
-        say("kept image");
+        kept::path_taken("kept image");
         return start(p, args, steps);
     }
     let Ready { way, program, from } = match compiled(root) {
         Ok(ready) => ready,
         Err(code) => return code,
     };
-    say(&way);
+    kept::path_taken(&way);
     if let (Some(at), Some(_)) = (image, program.start) {
         let mut b = vec![];
         program.put(&mut b);

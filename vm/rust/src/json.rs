@@ -20,10 +20,10 @@ impl Json {
         r.left.is_empty().then_some(v)
     }
 
-    /// what an object holds under a name, the last when it is written twice
+    /// what an object holds under a name
     pub fn get(&self, name: &str) -> Option<&Json> {
         match self {
-            Json::Object(all) => all.iter().rev().find(|x| x.0 == name).map(|x| &x.1),
+            Json::Object(all) => all.iter().find(|x| x.0 == name).map(|x| &x.1),
             _ => None,
         }
     }
@@ -82,7 +82,7 @@ impl Reader<'_> {
                     return None;
                 }
                 let name = self.text()?;
-                if !self.next(":") {
+                if !self.next(":") || all.iter().any(|x: &(String, Json)| x.0 == name) {
                     return None;
                 }
                 all.push((name, self.value(deep + 1)?));
@@ -91,7 +91,12 @@ impl Reader<'_> {
         }
         let n = self.left.find(|c: char| !c.is_ascii_alphanumeric() && !matches!(c, '+' | '-' | '.')).unwrap_or(self.left.len());
         let (number, left) = self.left.split_at(n);
-        number.parse::<f64>().ok().filter(|_| number.starts_with(|c: char| c == '-' || c.is_ascii_digit()))?;
+        // JSON's numbers are fewer than Rust's: a digit begins and ends each part, and no 0 stands before another digit
+        let whole = number.strip_prefix('-').unwrap_or(number);
+        let parts = |c: char| matches!(c, '.' | 'e' | 'E');
+        let digits = whole.split(parts).enumerate().all(|(i, p)| p.trim_start_matches(if i > 0 { &['+', '-'][..] } else { &[] }).starts_with(|c: char| c.is_ascii_digit()));
+        let zero = whole.len() > 1 && whole.starts_with('0') && whole.as_bytes()[1].is_ascii_digit();
+        number.parse::<f64>().ok().filter(|_| digits && !zero)?;
         self.left = left;
         Some(Json::Number(number.into()))
     }
@@ -150,7 +155,7 @@ mod tests {
         assert_eq!(v.get("a"), Some(&Json::List(vec![Json::Number("1".into()), Json::Number("-2.5e3".into()), Json::Bool(true), Json::Null])));
         assert_eq!(v.get("b").and_then(Json::text), Some("x\né😀\""));
         assert_eq!(v.get("c"), Some(&Json::Object(vec![])));
-        for no in [&b""[..], b"{", b"[1 2]", b"[1,]", b"{\"a\" 1}", b"\"\\x\"", b"\"a\nb\"", b"1 1", b"nan", b"\"\\ud83d\"", b"{\"a\":1,}"] {
+        for no in [&b""[..], b"{", b"[1 2]", b"[1,]", b"{\"a\" 1}", b"\"\\x\"", b"\"a\nb\"", b"1 1", b"nan", b"\"\\ud83d\"", b"{\"a\":1,}", b"{\"a\":1,\"a\":2}", b"01", b"-01", b"1.", b".5", b"1e", b"+1", b"-"] {
             assert_eq!(Json::read(no), None, "{}", String::from_utf8_lossy(no));
         }
     }

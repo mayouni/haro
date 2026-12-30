@@ -21,6 +21,13 @@ pub fn on(name: &str) -> bool {
 }
 
 /// HARO_IMAGE: every use and every miss of a kept file says why
+/// the way a program was made, for who asks (HARO_PATH)
+pub fn path_taken(way: &str) {
+    if on("HARO_PATH") {
+        eprintln!("path: {way}");
+    }
+}
+
 pub fn say(what: impl FnOnce() -> String) {
     static ON: OnceLock<bool> = OnceLock::new();
     if *ON.get_or_init(|| on("HARO_IMAGE")) {

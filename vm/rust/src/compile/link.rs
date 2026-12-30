@@ -50,7 +50,7 @@ impl<'t> Compiler<'t> {
     pub fn standing(&self) -> Vec<Trapped<'t>> {
         let raise = |w: &[Instr]| w[1].op == Op::trap && w[0].op == Op::loadk;
         let said: HashSet<i32> = self.code.windows(2).filter(|w| raise(w)).map(|w| w[0].d).collect();
-        self.trapped.iter().filter(|t| said.contains(&t.konst)).copied().collect()
+        self.trapped.iter().filter(|t| said.contains(&t.konst) || planted("standing")).copied().collect()
     }
 
     /// Everything but the joining: what the files after the library's declare, and their code after the library's.
