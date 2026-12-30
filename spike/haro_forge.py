@@ -4792,9 +4792,10 @@ def stage109():
     # HARO-KEPTLIB-01 (HF-219): a program says on a kept library, and from its own image, what it says compiled whole;
     # HF-223: a class that joins a running program after a class that names it as its parent is refused;
     # HF-224 to HF-227: a file that joins a running program knows what the earlier ones declared; a class that is its own ancestor has no
-    # parent; empty parentheses as a statement are refused
+    # parent; empty parentheses as a statement are refused;
+    # HF-228: an error that leaves an Eval gives back no list that a call only held to write into
     bad = 0
-    for court in ('keys', 'kept', 'late', 'held'):
+    for court in ('keys', 'kept', 'late', 'held', 'lent'):
         p = subprocess.run([sys.executable, os.path.join(HERE, 'v103', court, 'court.py')] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=600)
         print((p.stdout + p.stderr).decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10)).rstrip()[:2000])
         bad = bad or p.returncode
