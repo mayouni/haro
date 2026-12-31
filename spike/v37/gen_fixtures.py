@@ -156,7 +156,7 @@ CASES = [
      ['Bad parameter type!']),
     ('G30', 'E4', 'a VM error a finally raises again, uncaught, is reported as the VM error it is -- not as a raise()', [
         'h()', 'func h', T + 'xL = []', T + 'try', T * 2 + '? xL[2]', T + 'finally', T * 2 + '? "cleanup"', T + 'done'],
-     ['cleanup', '', 'Line 7 Error (R2) : Array Access (Index out of range) ', 'In function h() in file G30.haro', '',
+     ['cleanup', '', 'Line 5 Error (R2) : Array Access (Index out of range) ', 'In function h() in file G30.haro', '',
       'Called from line 1 in file G30.haro '], 1),
 ]
 

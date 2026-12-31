@@ -249,7 +249,7 @@
    "line": "E4",
    "why": "a VM error a finally raises again, uncaught, is reported as the VM error it is -- not as a raise()",
    "file": "cases/G30.haro",
-   "stdout": "cleanup\n\nLine 7 Error (R2) : Array Access (Index out of range) \nIn function h() in file G30.haro\n\nCalled from line 1 in file G30.haro ",
+   "stdout": "cleanup\n\nLine 5 Error (R2) : Array Access (Index out of range) \nIn function h() in file G30.haro\n\nCalled from line 1 in file G30.haro ",
    "exit": 1
   },
   {
