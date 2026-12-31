@@ -145,6 +145,9 @@ def of_rungs(tell):
     return out
 
 
+ELSEWHERE = False  # the programs are gathered for another system too (u6/away.py)
+
+
 def of_cases(tell):
     """every run of a program written in a rung's fixtures"""
     out, later, other = [], [], collections.Counter()
@@ -159,7 +162,7 @@ def of_cases(tell):
             if 'program' in c:
                 files.setdefault('main.haro', c['program'].encode('utf-8'))
             runs = c.get('runs') or [c.get('args') or ['main.haro']]
-            if c.get('on', 'windows') not in ('windows', None):
+            if c.get('on', 'windows') not in ('windows', None) and not (ELSEWHERE and c['on'] == 'linux'):
                 other['on ' + str(c['on'])] += 1
                 continue
             for i, r in enumerate(runs):

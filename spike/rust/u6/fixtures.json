@@ -1,0 +1,21 @@
+{
+  "by_the_clock": {
+    "hand/dates.ring": "it asks whether two readings of the clock are the same: the answer is another one each time, and may be the same twice"
+  },
+  "not_on_board": {
+    "u0.loop.|/speed/|/bench/": "they measure a program's speed, which an emulated processor does not have; Linux runs them",
+    "^v50/cases/D0[34]|^hand/goeson": "they wait for a reader who answers them, until they are stopped",
+    "^v96[-/].*C0[38]": "they wait for a second of the program's clock, and the board's kernel is built without one: Clock() is -1 on both (HF-231)",
+    "^b-copy-2": "it writes texts of many megabytes, a letter at a time for this processor; Linux runs it"
+  },
+  "at_least": {},
+  "plants": {
+    "evalwait": [["P07"], "a wait inside the text of an Eval is taken as a wait of the program's own code"],
+    "formleft": [["P02"], "a form that was read is left where it was: the next wait finds it at once"],
+    "anypage": [["P06", "L05"], "haro takes every host for a page, whatever the host says"],
+    "unshown": [["P01"], "a page the program shows is kept from its host"],
+    "restlost": [["I04"], "a short read drops the rest of its line"],
+    "goeson": [["I02"], "the input is said to go on once its last line is read"],
+    "wholepath": [["E01"], "a module is looked for by the whole path a program names"]
+  }
+}

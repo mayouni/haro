@@ -225,6 +225,7 @@ def run(exe, s, **more):
             own = os.path.join(d, KEPT, 'haro.exe')
             with open(own, 'ab') as h:
                 h.write((b'' if os.path.exists(own) and h.tell() else bytes_of(exe)) + b'.')
+            os.chmod(own, 0o755)
             exe = own
         elif step[0] == 'count':
             there = os.listdir(images) if os.path.isdir(images) else []
