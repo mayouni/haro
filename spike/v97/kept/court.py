@@ -61,5 +61,5 @@ for i, exe in enumerate(exes):
 if any(a != said[0] for a in said[1:]):
     bad += 1
     print('  FAIL the builds answer different things')
-print(f'v0.97.5 kept: {len(cases) * len(exes) - bad} of {len(cases) * len(exes)} programs say on a kept library what they say whole')
+print(f'v0.97.6 kept: {len(cases) * len(exes) - bad} of {len(cases) * len(exes)} programs say on a kept library what they say whole')
 sys.exit(1 if bad else 0)

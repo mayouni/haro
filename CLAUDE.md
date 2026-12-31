@@ -582,7 +582,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D146; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+decisions, D1 to D147; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-230, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
@@ -607,9 +607,9 @@ answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the
 a failure met on a kept library, run the program with `HARO_NOCACHE=1`, which compiles it whole. Its court: `spike/v103/kept/court.py`, in stage 109.
 **A call that fails inside an `Eval` could free a list that the program still holds** (HF-228, HARO-EVALFAULT-01): the program ended later with a memory fault, or said another
 thing. Repaired in main, in Zig and in Rust, and in the shared program since v0.97.5 (D144); **the release v0.103 has the repair, v0.102 the fault**. Its court: `spike/v103/lent/court.py`, in stage 109.
-**A run names the line of its own statement** (HF-229, D146, 2026-12-31; repaired in main, in Zig and in Rust): in v0.97.5, v0.103 and every haro before, a `.haro` statement
-that ends with a call, an index or a bracket is reported at the NEXT statement's line, the statement after an `if ... else ... end` at the `else`, and an error that passes a `finally`
-at that block's end, or a `using` at its first line. Until the shared program has the repair, believe `haro check`'s line, or look one statement up. Its court: `spike/v103/line/court.py`, in stage 109.
+**A run names the line of its own statement** (HF-229, D146, 2026-12-31; repaired in main, in Zig and in Rust, and in the shared program since v0.97.6, D147): **in the
+release v0.103** and every haro before, a `.haro` statement that ends with a call, an index or a bracket is reported at the NEXT statement's line, the statement after an `if ... else ... end` at the `else`, and an error that passes a `finally`
+at that block's end, or a `using` at its first line. On the release, believe `haro check`'s line, or look one statement up. Its court: `spike/v103/line/court.py`, in stage 109.
 **Haro without glibc** (the Maqeen box, a Raspberry Pi 4; D139, HF-215): a static build, `-Dtarget=aarch64-linux-musl`, holds its own `Sin`, `Exp`,
 `Log` and their family since 2026-12-29. `python -I spike/v103/musl/court.py arm:<haro>` starts it on an emulated Raspberry Pi 4 in seconds, and
 `--rung spike/vNN/fixtures.json` runs a rung's cases there; `wsl:` and `here:` do the same for a Linux and a Windows build.
@@ -895,7 +895,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.99 is built and NOT installed** (D127, HF-208, stage 105; HARNESS-NEAR-SHADOW-01): `haro check` names, as a warning
   (`haro/builtin-replaced`), a function of a `.haro` file that carries a built-in's name -- it takes the built-in's place in every file
   of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
-  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.5** (D133, D135, D141, D143, D144) until
+  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.6** (D133, D135, D141, D143, D144, D147) until
   the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
   `runtime/v103/`**: on the shared runtime stages 100 and 102 to 109 fail by design.
@@ -933,8 +933,10 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   nothing else, its court `spike/v97/keys/`; the file of before is haro.exe.v0972 beside it.
   It was v0.97.4 from 2026-12-30 16:49:13 (haro 986a5bf; D143, the Principal's "Yes, repair it"): v0.97.3 with the repair of kept libraries (D142) and of a program given no more memory (HF-221), and
   nothing else, its court `spike/v97/kept/`; the file of before is haro.exe.v0973 beside it.
-  **It is v0.97.5 since 2026-12-30 20:54:59** (haro 41ec632; D144, the Principal's "Repair, then push"): v0.97.4 with HF-228's repair and nothing else, its court
-  `spike/v97/lent/`; the file of before is haro.exe.v0974 beside it. A library kept before it is kept again by `haro prefix`. **Before an install, look for a sweep of another desk on
+  It was v0.97.5 from 2026-12-30 20:54:59 (haro 41ec632; D144, the Principal's "Repair, then push"): v0.97.4 with HF-228's repair and nothing else, its court
+  `spike/v97/lent/`; the file of before is haro.exe.v0974 beside it.
+  **It is v0.97.6 since 2026-12-31 11:35:01** (haro 10f0371; D147, the Principal's "Share, then push"): v0.97.5 with HF-229's repair and nothing else, its court
+  `spike/v97/line/`; the file of before is haro.exe.v0975 beside it. A library kept before it is kept again by `haro prefix`. **Before an install, look for a sweep of another desk on
   the shared program and ask that desk**; a guard run from a worktree under `runtime/` needs `STZLIB` naming the stzlib folder.
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood

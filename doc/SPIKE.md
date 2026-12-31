@@ -1928,6 +1928,19 @@ HARO-FLOATDECIMAL-SHARE-01 (D135), on the Principal's "Yes, repair it". Not a ru
 - **The library.** stzlib's own number tests, 410 files of thirteen folders at main 2b7931fa5, on v0.97.1 and on v0.97.2: no difference that comes from the version. 395 give the same output; the others are random draws, timings, a 40-second limit and two tests that write one file at once, each run again. One demo ended once with a crash code: it leaks 7 to 8 KB for each frame it draws, on both versions (8.6 GB in eleven minutes), and waits for a person to close its window; a sweep of the library leaves the `play_` files out.
 - **Installed** 2026-12-28 14:56:24: haro.exe, its checked build and haro.wasm; the notice stood in fifteen mailboxes first.
 
+## Haro v0.97.6 -- the shared runtime names the line of the statement that failed -- 2026-12-31, built and installed
+
+HARO-WRONGLINE-SHARE-01 (D147), on the Principal's "Share, then push". Not a rung: v0.97.5 with HF-229's repair, for the haro.exe every desk of this machine runs.
+
+    v97/line/cases.py          563 programs that stop at a known statement: 19 ways a statement ends, 28 places it stands in, and 8 programs with and without a `finally`
+    v97/line/court.py          the line each report names, against the statement's own
+
+- **Results.** On the shared v0.97.5, 162 of 563 name the right line and 1 of 8 reports is the same with a `finally` as without; on v0.97.6, 563 and 8 on both Windows builds and on Linux, and 558 and 8 in the browser build, which reads no `.ring` file. The cases of v0.97.1 to v0.97.5 still pass. The whole guard from the branch's own folder: 103 stages, 0 failed, 929 s.
+- **Softanza's library.** 367 of its tests on v0.97.5 and v0.97.6: 355 the same, 10 that differ from themselves too, one not compared (40 s on both), and one that differs by this repair alone: `stzTablex.haro` line 1251, where a text is joined to a boolean, was named 1252.
+- **Its pace**, the least of nine runs in turns: 300,000 errors through a `finally` 34 and 35 ms, 30,000 of them 40 calls down 35 and 36 ms, 500,000 errors caught 36 and 38 ms, 3,000,000 turns of a `finally` that no error passes 95 and 99 ms, 8,000,000 of an `if` with its `else` 317 and 309 ms, on v0.97.5 and v0.97.6.
+- **A case changed.** G30 of v0.37 expected the clean-up's line, 7, and expects the mistake's, 5, as on main (D146).
+- **Installed** 2026-12-31 11:35:01: haro.exe, its checked build and haro.wasm; the notice stood in the desks' mailboxes first.
+
 ## Haro v0.97.5 -- the shared runtime takes the repair of a list held to be written into -- 2026-12-30, built and installed
 
 HARO-EVALFAULT-SHARE-01 (D144), on the Principal's "Repair, then push". Not a rung: v0.97.4 with HF-228's repair, for the haro.exe every desk of this machine runs.

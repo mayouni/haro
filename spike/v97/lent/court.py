@@ -97,5 +97,5 @@ for exe in exes:
             bad += 1
             print(f'  FAIL {name}, on {exe}: it says {got[0][-160:]!r} and ends with {got[1]}, not {says!r} and 0')
 n = len(CASES) * len(exes)
-print(f'v0.97.5 lent: {n - bad} of {n} programs keep the list that a call held to write into')
+print(f'v0.97.6 lent: {n - bad} of {n} programs keep the list that a call held to write into')
 sys.exit(1 if bad else 0)
