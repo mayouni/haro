@@ -112,7 +112,7 @@ other three repositories.
 | measured, U4 and U5 | the command line, kept images and libraries, the forge, the checker: 13,000 lines of Zig, two comparisons, U4's planted faults, and the repair of four faults of the Zig program included | about 5 hours |
 | measured, `haro resident` | one running program given files: about 1,800 lines of Zig, its comparison, its planted faults, a limit of steps, and the repair of five faults of the Zig program included | about 2 hours |
 | measured, U6 | Linux, 64-bit ARM and the browser: about 400 lines of Zig that are the page's and the platforms', their comparison on three machines, their planted faults, and the repair of one fault of the Zig program included | about 5 hours, much of it waiting for the machine, which other desks' programs shared |
-| to do, U7 | the sweep of stzlib's guards | not measured |
+| measured, U7 | the sweep of stzlib's tests, twice for those that parted, the repair of three things the Rust program did slowly or held, and the guard whole on it | about 6 hours, most of it the machine's |
 
 - **Half of U1's rate is counted on, not U1's rate.** A tree is compared file by file in seconds; a compiler and a machine hold far more that
   hangs together, and the whole forge takes 23 minutes a run.
@@ -126,6 +126,7 @@ other three repositories.
   browser still waits for the engine's forty modules in Rust.
 - **Looked at again after U6, 2026-12-31: the date stays.** The Rust program is whole and compared on four of its five places, ten days before the date; the fifth is a
   Mac. The browser does not wait for the forty modules: it takes the ones Zig compiles until stzlib's are there.
+- **Looked at again after U7, 2026-12-31: the Rust program is ready, ten days before the date.** What is left is a Mac, and the word for the switch.
 
 ## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
@@ -514,3 +515,48 @@ scripts are the linkers, `build.rs` names what each target is linked with, and t
 
 - **What this unit leaves**: macOS, for the first Mac; and the forty modules in Rust, which stzlib's move gives. `vm/rust/tools/web_engine.py` compiles them from the same Zig sources
   as the Zig program's page until then, and a page does not see the difference.
+
+## 16. U7, written 2026-12-31: Softanza's own tests on both programs
+
+Softanza's library brings 5,821 test files, and its desks run them on the shared `haro.exe` every day. Each was run on that program (v0.97.6) and on the Rust one, at stzlib
+1586e3dd5, and what the two printed was compared (`spike/rust/u7/sweeping.py`). A test runs in its own folder of a copy of the library that belongs to the program, on the library kept
+once, with nothing of the person's screen, speakers or camera in its engine. 151 files are left out, each with its reason (`spike/rust/u7/fixtures.json`).
+
+| 5,670 tests asked | tests |
+|---|---:|
+| the two print the same, the first time | 5,317 |
+| the same, asked again with the time and the memory it needs | 41 |
+| the same but for what changes at each run: a time, a random value, the speed of the graphics card | 303 |
+| only the Rust program has time or memory enough | 3 |
+| another verdict on v0.103, in Zig and in Rust: the decimal named below | 1 |
+| the graphics library stops all three programs at the same place, and prints their addresses | 1 |
+| neither ends in four minutes: not compared | 4 |
+
+- **No wrong answer of the Rust program was found.** Of the 353 tests that parted or did not end the first time, each was read or asked again until its reason was known; 4 end on neither program in four minutes, and are not compared.
+- **The checks the tests count themselves**: 1,672 of them do, 41,781 checks in all, and the two programs give each the same verdict but where a line above says why.
+- **The time of all of them**: 11,060 s on the shared program and 5,671 s on the Rust one, each test a process of its own. The most memory one test held: 3,857 and 3,618 MB.
+- **How a difference is settled.** The test is asked again, of both programs at once, and of the Zig program of main too, which is the version the Rust one is: that tells a difference
+  between v0.97.6 and v0.103 from a fault of the move. Then each is asked twice, which tells a number that changes each time (a time, a random value, the speed of the graphics card) from
+  one that a program holds to. A plant changes one number in one answer of each of eight kinds, and all eight are seen.
+- **Three things the Rust program did slowly or held were found by it, and are repaired** (HF-233): a call into an engine library took 6 microseconds, a program that loads an absent file was
+  refused after 34 s on the whole library, and 726 MB stayed with a program after it had compiled the library. Now a fifth of a microsecond, 5 s and 212 MB. No comparison of answers could
+  see them, since every answer was right: a sweep keeps the time and the memory of each run for this.
+- **What the desks' own files say to the Rust program** (`spike/rust/u7/estate.py`): it was given every `.haro` file of the 14 repositories that track some, beside the shared program. No file
+  that passed `haro check` fails on it. It adds a warning, that a function takes a built-in's name (`haro/builtin-replaced`), 11 times: marbooha 5, maqeen 4, zindara 1, aicha 1.
+- **A whole-number built-in given a decimal** is refused from v0.98 on (D126), so by the Rust program too. The shared program notes each such call in a file when it is asked to
+  (`HARO_WHOLE_LOG`). Softanza's tests gave three, all in one file, `stzModelFile.haro`, whose line 278 divides with `/`: one test, `model_file_shape`, passes on v0.97.6 and fails on v0.103.
+  With `Integer(...)` on that line it passes on both, 37 of 37 (HARO-MODELFILE-INTEGER-01, sent to stzlib-security). The first run had not named it: it stops a test at 60 seconds, and this one took 49
+  alone and more beside others.
+- **Every comparison was made again after the repairs**, on both builds, with no difference: 2,987 programs of U3, 4,216 sequences of U4 with the whole library among them, 5,540 of U5 and 168 of
+  `haro resident`; and, on the new builds for Linux and for a page, 586 and 195 of U6's.
+- **The guard, whole, with the Rust program as the one judged** and its two pages as the browser's: 104 of 109 stages pass, in 693 s. The five that do not are those section 12 names (90, 95, 97, 98 and 99):
+  they compare the Zig program's two parsers, or plant a fault in its source. At the switch they go on asking the Zig program for as long as it is kept, and leave with it.
+- **The time, on a quiet machine**, the best of nine runs, a whole process less an empty program's; haro v0.103 (Zig) is 1.00, and more is slower. The seventh program calls an engine library three
+  million times. `sieve` was above 1.05 in section 12's table, taken beside other work; it is not:
+
+| | sum | fib | sieve | orbit | money | walk | engine |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Rust | 0.56 | 0.56 | 0.96 | 0.70 | 0.64 | 0.50 | 0.89 |
+
+- **What this unit leaves**: macOS, for the first Mac; and the switch, on the Principal's own word, after the other three repositories (D136). What it changes for a desk is what v0.98 to v0.103 changed:
+  a decimal refused where an integer is wanted, and warnings of `haro check`. It needs a count again on the day, on the version the desks run then, and a notice to every desk.

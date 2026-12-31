@@ -589,8 +589,10 @@ decisions, D1 to D147; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 **No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
 and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
 with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
-U3 (the machine and what it opens), U4 (the command line, what is kept, the forge), U5 (`haro check`, its hook, its facts, `census`), U5b (`haro resident`) and U6 (Linux,
-the Raspberry Pi 4, the browser) are done**; macOS, which needs a Mac, and U7 (the sweep, the switch) are left. U6's comparison is `python -I spike/rust/u6/away.py linux`, `arm` or `web`
+U3 (the machine and what it opens), U4 (the command line, what is kept, the forge), U5 (`haro check`, its hook, its facts, `census`), U5b (`haro resident`), U6 (Linux,
+the Raspberry Pi 4, the browser) and U7's sweep are done**; macOS, which needs a Mac, and the switch, on the Principal's own word after the other three repositories, are left. **U7** ran 5,670 of Softanza's tests on the
+shared program and on the Rust one, with no wrong answer of the Rust one: `python -I spike/rust/u7/sweeping.py` (an hour and a half; `--again` asks those that parted, `--name <words>` shows where; `HARO_RUST` names the
+program), `spike/rust/u7/estate.py` for every `.haro` file of the 14 repositories; the guard passes on it but for 90, 95, 97, 98 and 99, which ask the Zig program's own parsers. U6's comparison is `python -I spike/rust/u6/away.py linux`, `arm` or `web`
 (`--packed --kind u3:hand,u4:kept` asks a part again in seconds), its plants `plants.py` beside it, its builds `cargo.sh build --release --target <x86_64-unknown-linux-gnu or
 aarch64-unknown-linux-musl>` and `--profile page --target wasm32-wasip1`: a page's build has that profile, for its size. U5's comparison is `python -I spike/rust/u5/checking.py` (`--zig` first after a program changes; `--kind rules,hook,case` in seconds;
 its Zig program is `runtime/v103x`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`.
@@ -905,7 +907,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   (`haro/builtin-replaced`), a function of a `.haro` file that carries a built-in's name -- it takes the built-in's place in every file
   of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
   put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.6** (D133, D135, D141, D143, D144, D147) until
-  the desks' reports under `HARO_WHOLE_LOG` are empty; v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
+  the desks' reports under `HARO_WHOLE_LOG` are empty (Softanza's tests, 2026-12-31: three calls, all in stzModelFile.haro, HARO-MODELFILE-INTEGER-01); v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
   browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
   `runtime/v103/`**: on the shared runtime stages 100 and 102 to 109 fail by design.
   **v0.100 is built and NOT installed** (D128, HF-209, stage 106; the Principal's request of 2026-12-27): a web page holds a whole
