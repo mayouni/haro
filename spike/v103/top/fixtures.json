@@ -1,0 +1,11 @@
+{
+ "what": "haro check on a program that stands in the top folder of a disk (/main.haro on a box, D:\\main.haro): its folder's name ends with a separator already, and every file was taken for one of another folder, so the report said 0 errors",
+ "error": "tName = \"Ada\"\nprint tName + 5\n",
+ "files": {"main.haro": "load \"beside.haro\"\nload \"deep/under.haro\"\n", "beside.haro": "", "deep/under.haro": "", "deep/main.haro": "load \"../beside.haro\"\nload \"under.haro\"\n"},
+ "cases": [
+  {"id": "T01", "what": "a program in the top folder: its error is reported, and those of the files under that folder", "check": ["/main.haro"], "reports": ["/main.haro", "/beside.haro", "/deep/under.haro"], "exit": 1},
+  {"id": "T02", "what": "a program in a folder below: the file above it is outside its folder, as before", "check": ["/deep/main.haro"], "reports": ["/deep/main.haro", "/deep/under.haro"], "outside": 1, "exit": 1},
+  {"id": "T03", "what": "the same program, every file asked for", "check": ["/deep/main.haro", "--all"], "reports": ["/deep/main.haro", "/beside.haro", "/deep/under.haro"], "exit": 1},
+  {"id": "T04", "what": "a file in the top folder, edited by an assistant: the hook tells it the error", "hook": "/beside.haro", "says": "haro/no-coercion", "exit": 0}
+ ]
+}
