@@ -238,10 +238,15 @@ impl Machine {
         self.fail(words!["Error (TYPE_LETTER) : `", name, "` is lettered ", i.b as char, ", ", letter_word(i.b), ", and is given ", type_article(v)])
     }
 
-    /// a function a library holds that no `.haro` or `.ring` file defines
-    pub(super) fn native_named(&mut self, name: i32) -> Got<()> {
-        let name = self.name(name);
-        if self.native(&name).is_some() {
+    /// a function a library holds that no `.haro` or `.ring` file defines. Asked before each call: what was found is kept, since the engine's
+    /// libraries hold more than three thousand
+    pub(super) fn native_named(&mut self, place: i32) -> Got<()> {
+        if self.found(place).is_some() {
+            return Ok(());
+        }
+        let name = self.name(place);
+        if let Some(f) = self.native(&name) {
+            self.keep_found(place, f);
             return Ok(());
         }
         let name = low(&name);

@@ -218,7 +218,7 @@ pub struct Machine {
     /// the numbers that names of temporary files are drawn from
     drawn: Option<folders::Names>,
     /// the functions of libraries that a call has found, by their names' numbers, and how many libraries were loaded
-    natives: HashMap<i32, host::Found>,
+    natives: Vec<Option<host::Found>>,
     libraries: i64,
     added: Vec<reflect::Added>,
     /// what files that joined later give the names of the program, and what files join by, in a program that they can join
@@ -328,7 +328,7 @@ impl Machine {
             console: None,
             clock: times::Clock::new(),
             drawn: None,
-            natives: HashMap::new(),
+            natives: vec![],
             libraries: 0,
             added: Vec::new(),
             late: addition::Late::default(),

@@ -406,6 +406,19 @@ impl Machine {
         own.or_else(|| held(&GIVEN).iter().find(|g| g.0.eq_ignore_ascii_case(name)).map(|g| Found::Given(g.1)))
     }
 
+    /// the function that a name of the program was found to be, at an earlier call
+    pub(super) fn found(&self, place: i32) -> Option<Found> {
+        *self.natives.get(usize::try_from(place).ok()?)?
+    }
+
+    pub(super) fn keep_found(&mut self, place: i32, f: Found) {
+        let Ok(place) = usize::try_from(place) else { return };
+        if place >= self.natives.len() {
+            self.natives.resize(self.names.len().max(place + 1), None);
+        }
+        self.natives[place] = Some(f);
+    }
+
     pub(super) fn load_library(&mut self, x: Value) -> Got<Value> {
         let Some(path) = x.bytes() else { return self.bad() };
         let loaded = std::str::from_utf8(path).map_err(|_| CANNOT).and_then(load);
@@ -421,8 +434,8 @@ impl Machine {
     pub(super) fn call_native(&mut self, pc: u32, base: u32, i: Instr) -> Next {
         let at = At { pc, base, depth: 0 };
         let place = i.d as usize;
-        let found = match self.natives.get(&i.d) {
-            Some(f) => *f,
+        let found = match self.found(i.d) {
+            Some(f) => f,
             None => {
                 let name = &self.names[place];
                 let Some(f) = self.native(name) else {
@@ -431,7 +444,7 @@ impl Machine {
                     self.native_failed = false;
                     return Raise;
                 };
-                self.natives.insert(i.d, f);
+                self.keep_found(i.d, f);
                 f
             }
         };

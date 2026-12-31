@@ -14,7 +14,7 @@ use crate::run::resident::resident;
 use crate::run::{Machine, seed};
 use crate::tree::Node;
 use crate::value::Value;
-use crate::{dump, fmt, grammar, graph, lift, page, parse, refuse, twin, words};
+use crate::{dump, fmt, grammar, graph, lift, memory, page, parse, refuse, twin, words};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -241,6 +241,7 @@ fn exec(args: Vec<String>, steps: u64) -> i32 {
             kept::prune(&at);
         }
     }
+    memory::give_back();
     start(program, args, steps)
 }
 

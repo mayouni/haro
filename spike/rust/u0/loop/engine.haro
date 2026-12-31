@@ -1,0 +1,15 @@
+# an engine library's function, called three million times: what stands between a program and Softanza's engine. Four other libraries are opened
+# first, since the engine holds more than three thousand functions and a program calls the ones of the last as often as those of the first
+tEngine = SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/"
+for tName in ["stz_string", "stz_list", "stz_number", "stz_stats", "stz_sound"]
+    xLibrary = LoadLib(tEngine + tName + ".dll")
+end
+func Frames(iBuffer, iTimes)
+    iAll = 0
+    for i = 1 to iTimes
+        iAll += StzEngineSoundFrames(iBuffer)
+    end
+    return iAll
+end
+iBuffer = StzEngineSoundPluckOf(200, 44100, 1.0f, 0.996f)
+print Frames(iBuffer, 3000000)

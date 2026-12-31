@@ -1,4 +1,5 @@
-"""U0 of doc/RUST.md: the loop that runs a program, in Zig and in Rust, on six programs that do nothing but run.
+"""U0 of doc/RUST.md: the loop that runs a program, in Zig and in Rust, on six programs that do nothing but run,
+and on one that calls an engine library three million times (U7 found such a call twenty times slower: the six call none).
 
 What is timed is a whole process, less the time of one that has nothing to run, the best of the runs, the programs taken in turn. Since U3 the
 Rust program reads and compiles the file itself. (Before, it was given the instructions that `haro dis` prints, and three things that a limit
@@ -24,9 +25,10 @@ ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103x', 'inst-fa
 OUT = os.path.join(ROOT, 'runtime', 'rust', 'target', 'x86_64-pc-windows-gnullvm')
 RUST = os.environ.get('HARO_RUST', os.path.join(OUT, 'release', 'haro.exe'))
 SAFE = os.environ.get('HARO_RUST_SAFE', os.path.join(OUT, 'checked', 'haro.exe'))
-PROGRAMS = ('sum', 'fib', 'sieve', 'orbit', 'money', 'walk')
+PROGRAMS = ('sum', 'fib', 'sieve', 'orbit', 'money', 'walk', 'engine')
 # each run compiles its program: one run from what an earlier one kept would leave that out
 ENV = dict({k: v for k, v in os.environ.items() if not k.upper().startswith('HARO_')}, HARO_NOIMAGE='1')
+ENV.setdefault('STZ_ENGINE_DIR', 'C:\\haro-engine')
 
 
 def arg(name, other):

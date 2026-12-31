@@ -86,6 +86,14 @@ unsafe extern "C" {
     fn mi_zalloc_aligned(size: usize, alignment: usize) -> *mut u8;
     fn mi_realloc_aligned(p: *mut u8, newsize: usize, alignment: usize) -> *mut u8;
     fn mi_free(p: *mut u8);
+    fn mi_collect(force: bool);
+}
+
+/// What was freed goes back to the machine: a compile of the whole library frees hundreds of megabytes, and the program that then runs, for
+/// a minute or for a week, would hold them.
+pub fn give_back() {
+    // SAFETY: mimalloc looks through its own free pages, at any time and from any thread
+    unsafe { mi_collect(true) }
 }
 
 struct Mimalloc;

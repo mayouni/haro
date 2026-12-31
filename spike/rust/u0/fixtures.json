@@ -17,7 +17,7 @@
  },
  "loop": {
   "run": "python -I spike/rust/u0/loop.py",
-  "programs": ["sum", "fib", "sieve", "orbit", "money", "walk"],
+  "programs": ["sum", "fib", "sieve", "orbit", "money", "walk", "engine"],
   "how": "the instructions are those `haro dis` prints for each program, run by the Rust loop as they are. The time is the best of the runs, the two programs taken in turn; the Zig one is a whole process less the time of an empty program",
   "wants_answer": "the same answer as the Zig program's, on the Rust build and on its checked build",
   "wants_ratio_at_most": 1.05,

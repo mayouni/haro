@@ -449,7 +449,7 @@ impl Machine {
                 all.remove(&n.to_ascii_lowercase());
             }
         }
-        self.natives.retain(|k, _| (*k as usize) < to.names);
+        self.natives.truncate(to.names);
         self.late.cut(to);
         for all in [&mut self.getters, &mut self.setters] {
             all.truncate(to.names);

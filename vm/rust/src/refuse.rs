@@ -5,7 +5,7 @@ use crate::kind::K;
 use crate::plant::planted;
 use crate::tree::Node;
 use crate::words;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 fn beside(dir: &str, name: &str) -> Option<String> {
@@ -69,7 +69,12 @@ pub fn once_read(u: &Unit) -> Option<(Vec<u8>, &'static str)> {
     }
     if let Some(f) = root {
         let mut seen = HashSet::from([same_file(f.path)]);
-        report(u, u.top, f.path, &mut seen, &mut out);
+        // asked of the disk once for each file: a library has hundreds, and as many loads
+        let mut held = HashMap::new();
+        for (i, f) in u.files.iter().enumerate() {
+            held.entry(same_file(f.path)).or_insert(i);
+        }
+        report(u, u.top, f.path, &held, &mut seen, &mut out);
     }
     Some((out, "refused: a load names a file that cannot be opened or does not scan, and Ring runs nothing then either\n"))
 }
@@ -98,7 +103,7 @@ fn block(load: Node) -> Option<(&'static str, &'static str)> {
 }
 
 /// the loads of a file that fail, and those of the files it loads; whether there are any
-fn report(u: &Unit, file: usize, name: &str, seen: &mut HashSet<String>, out: &mut Vec<u8>) -> bool {
+fn report(u: &Unit, file: usize, name: &str, held: &HashMap<String, usize>, seen: &mut HashSet<String>, out: &mut Vec<u8>) -> bool {
     let f = &u.files[file];
     if file != u.top && never_ends(f) {
         never_closed(out, f.written, name, true);
@@ -128,8 +133,8 @@ fn report(u: &Unit, file: usize, name: &str, seen: &mut HashSet<String>, out: &m
         if !seen.insert(key.clone()) {
             continue;
         }
-        let Some(at) = u.files.iter().position(|f| same_file(f.path) == key) else { continue };
-        if report(u, at, &u.places.name(lit, dir, is_root, &path), seen, out) {
+        let Some(&at) = held.get(&key) else { continue };
+        if report(u, at, &u.places.name(lit, dir, is_root, &path), held, seen, out) {
             syntax(out);
             errors += 1;
         }
