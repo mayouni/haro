@@ -5,6 +5,7 @@ use crate::compile::spell::is_sep;
 use crate::decimal::Dec;
 use crate::hash::Quick;
 use crate::op::{Instr, Op};
+use crate::page::BROWSER;
 use crate::plant::planted;
 use std::fs;
 use std::hash::Hasher;
@@ -51,7 +52,7 @@ pub fn folder() -> Option<PathBuf> {
 
 /// The kept file of a source file: one for each place on the disk, whatever the way to it was.
 pub fn path_for(source: &str, ending: &str) -> Option<PathBuf> {
-    let real = fs::canonicalize(source).map_or_else(|_| source.into(), |p| p.to_string_lossy().into_owned());
+    let real = real(source).unwrap_or_else(|| source.into());
     let real = if cfg!(windows) { real.replace('\\', "/").to_ascii_lowercase() } else { real };
     Some(folder()?.join(format!("{:016x}.{ending}", sum(real.as_bytes()))))
 }
@@ -71,6 +72,33 @@ pub struct Stamp {
     pub sum: u64,
 }
 
+/// the number of this process; a browser gives none
+pub fn process() -> u32 {
+    if BROWSER { 0 } else { std::process::id() }
+}
+
+/// Where a file really stands, through the links on the way to it. A browser follows none: there it stands where its words say, from the folder of now.
+pub fn real(path: &str) -> Option<String> {
+    if BROWSER {
+        return Some(if planted("firstfolder") { format!("/{}", plain(path).join("/")) } else { absolute(path) });
+    }
+    fs::canonicalize(path).ok()?.into_os_string().into_string().ok()
+}
+
+/// the names a path goes through, without `.` and `..`; those that lead above a path that starts nowhere stay
+fn plain(path: &str) -> Vec<&str> {
+    let mut parts: Vec<&str> = vec![];
+    for p in path.split(is_sep) {
+        match p {
+            "" | "." => {}
+            ".." if parts.last().is_some_and(|p| *p != "..") => drop(parts.pop()),
+            ".." if path.starts_with(is_sep) => {}
+            p => parts.push(p),
+        }
+    }
+    parts
+}
+
 /// A path from the root of its disk, without `.` and `..`: a program kept from one folder is found from any other. Nothing is opened for it,
 /// since a program may be let into a file's folder and not into the one above.
 pub fn absolute(path: &str) -> String {
@@ -78,15 +106,7 @@ pub fn absolute(path: &str) -> String {
     if cfg!(windows) {
         return whole;
     }
-    let mut parts: Vec<&str> = vec![];
-    for p in whole.split(is_sep) {
-        match p {
-            "" | "." => {}
-            ".." => drop(parts.pop()),
-            p => parts.push(p),
-        }
-    }
-    format!("/{}", parts.join("/"))
+    format!("/{}", plain(&whole).join("/"))
 }
 
 impl Stamp {
@@ -106,8 +126,11 @@ impl Stamp {
     }
 }
 
-/// the length of this haro and when it was written, which no other build of it shares
+/// the length of this haro and when it was written, which no other build of it shares; a browser's haro has no file, and says its commit
 fn this_haro() -> Option<(u64, u64)> {
+    if BROWSER {
+        return Some((0, sum(env!("HARO_COMMIT").as_bytes())));
+    }
     let m = fs::metadata(std::env::current_exe().ok()?).ok()?;
     let at = m.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
     Some((m.len(), at.as_nanos() as u64))
@@ -133,7 +156,7 @@ pub fn write(path: &Path, stamps: &Vec<Stamp>, what: &[u8]) -> std::io::Result<(
         fs::create_dir_all(dir)?;
     }
     let mut beside = path.as_os_str().to_owned();
-    beside.push(format!(".{}.tmp", std::process::id()));
+    beside.push(format!(".{}.tmp", process()));
     let written = fs::File::create(&beside).and_then(|mut f| f.write_all(&out)).and_then(|()| fs::rename(&beside, path));
     if written.is_err() {
         let _ = fs::remove_file(&beside);

@@ -6,6 +6,7 @@ use super::{Compiler, slot_of};
 use crate::hash::Map;
 use crate::keep::Keeper;
 use crate::kind::K;
+use crate::page::BROWSER;
 use crate::plan::{Choices, Fault, Insert, Marks, Who, file_byte};
 use crate::plant::planted;
 use crate::tree::Node;
@@ -143,8 +144,7 @@ pub fn key(path: &str) -> String {
 
 /// the one name of a file that is there, whatever the way to it
 pub fn same_file(path: &str) -> String {
-    let real = std::fs::canonicalize(path).ok().and_then(|p| p.into_os_string().into_string().ok());
-    key(real.as_deref().unwrap_or(path))
+    key(&crate::kept::real(path).unwrap_or_else(|| path.into()))
 }
 
 /// how a load writes its path: under this haro's folder, whole, or from the file that loads
@@ -198,10 +198,7 @@ impl Places {
             Way::Rooted if path == lit => lit.into(),
             Way::Rooted if path == join(&[exe, &lit[1..]]) => format!("{exe}{sep}{lit}"),
             Way::Whole => lit.into(),
-            Way::Beside if path == join(&[dir, lit]) => {
-                let whole = std::path::absolute(dir).unwrap_or_else(|_| dir.into());
-                format!("{}{sep}{lit}", whole.to_string_lossy())
-            }
+            Way::Beside if path == join(&[dir, lit]) => format!("{}{sep}{lit}", crate::kept::absolute(dir)),
             Way::Beside if is_root && path == lit => {
                 let here = std::env::current_dir().unwrap_or_default();
                 format!("{}{sep}{lit}", here.to_string_lossy())
@@ -290,13 +287,19 @@ impl Places {
 
     /// Read a file of a program. A declaration that a program loads is read as the lines that load its court.
     fn read(&self, path: &str, is_root: bool, written: Vec<u8>, choices: &mut Choices) -> Option<Held> {
-        if !lift::is_haro(path) || is_root && sugar::is_declaration(&written) {
+        if BROWSER {
+            haro_alone(path);
+        }
+        let itself = is_root && sugar::is_declaration(&written);
+        if !BROWSER && (!lift::is_haro(path) || itself) {
             return as_ring(written);
         }
-        let forged = sugar::is_declaration(&written);
+        let forged = !itself && sugar::is_declaration(&written);
         let s = if forged {
             let f = forge::forge(&self.exe, path, &written);
             sugar::Sugar { text: f.glue.clone(), inserts: vec![], ofs: vec![], fault: f.fault.clone() }
+        } else if itself {
+            sugar::Sugar { text: written.clone(), inserts: vec![], ofs: vec![], fault: None }
         } else {
             let langs = self.languages(&written, folder(path), is_root);
             let names: Vec<_> = langs.iter().map(|l| l.0.clone()).collect();
@@ -318,6 +321,14 @@ impl Places {
     }
 }
 
+/// a browser's haro holds no grammar of `.ring` files
+pub fn haro_alone(path: &str) {
+    if !lift::is_haro(path) {
+        eprintln!("haro: {path} is no .haro file, and this haro reads .haro files alone");
+        std::process::exit(1);
+    }
+}
+
 fn as_ring(written: Vec<u8>) -> Option<Held> {
     let l = lift::read(&written, &mut lift::Counts::default())?;
     Some(Held { tree: l.tree, written, forged: false, inserts: l.inserts, marks: None, fault: None })
@@ -334,6 +345,8 @@ pub fn why(e: &std::io::Error) -> &'static str {
         E::InvalidFilename => "BadPathName",
         E::InvalidInput => "BadPathName",
         E::OutOfMemory => "OutOfMemory",
+        // a folder read as a file, in a page
+        _ if BROWSER && e.raw_os_error() == Some(8) => "NotOpenForReading",
         _ => "Unexpected",
     }
 }

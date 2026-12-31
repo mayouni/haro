@@ -207,8 +207,10 @@ struct Scope(Vec<bool>);
 
 impl Scope {
     fn of(root: &str, all: bool, files: &[File], top: usize) -> Scope {
-        let real = |p: &str| fs::canonicalize(p).ok().and_then(|p| p.into_os_string().into_string().ok());
-        let dir = real(root).map(|p| folder(&p).to_string());
+        let real = kept::real;
+        // the top folder of a disk ends with its separator already
+        let ends: &[char] = if planted("top") { &[] } else { &['/', '\\'] };
+        let dir = real(root).map(|p| folder(&p).trim_end_matches(ends).to_string());
         let inside = |f: &File| {
             let (Some(dir), Some(path)) = (&dir, real(f.path)) else { return true };
             let (dir, path) = (dir.as_bytes(), path.as_bytes());

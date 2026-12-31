@@ -2,6 +2,8 @@
 use super::words::vector;
 use super::{Got, Machine};
 use crate::builtin::Builtin as B;
+use crate::page::{self, Wait};
+use crate::plant::planted;
 use crate::value::Value;
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
@@ -40,6 +42,15 @@ fn unescaped(t: &[u8]) -> Vec<u8> {
     out
 }
 
+/// the fields of a form, in the order the browser sent them
+fn fields(form: &[u8]) -> Vec<Value> {
+    let pair = |f: &[u8]| {
+        let eq = f.iter().position(|c| *c == b'=').unwrap_or(f.len());
+        vector(vec![Value::text(unescaped(&f[..eq])), Value::text(unescaped(f.get(eq + 1..).unwrap_or_default()))])
+    };
+    form.split(|c| *c == b'&').filter(|f| !f.is_empty()).take(FIELDS).map(pair).collect()
+}
+
 /// the fields of the form a reader sent; None for a request that holds none, which is answered with the page
 fn form(s: &mut TcpStream, page: &[u8]) -> Option<Vec<Value>> {
     let mut got = vec![0; ROOM];
@@ -57,16 +68,35 @@ fn form(s: &mut TcpStream, page: &[u8]) -> Option<Vec<Value>> {
         }
     }
     let _ = s.write_all(b"HTTP/1.1 303 See Other\r\nLocation: /\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-    let fields = got[head + 4..n].split(|c| *c == b'&').filter(|f| !f.is_empty()).take(FIELDS);
-    let pair = |f: &[u8]| {
-        let eq = f.iter().position(|c| *c == b'=').unwrap_or(f.len());
-        vector(vec![Value::text(unescaped(&f[..eq])), Value::text(unescaped(f.get(eq + 1..).unwrap_or_default()))])
-    };
-    Some(fields.map(pair).collect())
+    Some(fields(&got[head + 4..n]))
 }
 
 impl Machine {
+    /// the same four, in a web page: the page itself shows what the program shows (page.rs)
+    fn in_page(&mut self, b: B, x: Value) -> Got<Value> {
+        let shown = x.bytes();
+        match (b, shown) {
+            (B::web_serve, _) => return Ok(Value::Int(1)),
+            (B::web_done, _) => {}
+            (_, None) => return self.bad(),
+            (B::web_bye, Some(t)) => page::show(t),
+            (_, Some(t)) => {
+                if page::form_here() {
+                    return Ok(vector(page::form().map_or_else(Vec::new, |f| fields(&f))));
+                }
+                if self.evals.is_empty() && !planted("unshown") {
+                    page::show(t);
+                }
+                return self.wait(Wait::Page);
+            }
+        }
+        Ok(Value::Int(0))
+    }
+
     pub(super) fn web_builtin(&mut self, b: B, x: Value) -> Got<Value> {
+        if page::held() {
+            return self.in_page(b, x);
+        }
         if b == B::web_serve {
             let port = x.whole().clamp(0, 65535) as u16;
             if self.served.is_none() {

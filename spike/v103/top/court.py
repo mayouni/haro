@@ -14,6 +14,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 FIX = json.load(open(os.path.join(HERE, 'fixtures.json'), encoding='utf-8'))
 RUST = 'runtime/rust/target/x86_64-unknown-linux-gnu/%s/haro'
 AT = '/dev/shm/haro-top'
+# a protection that U6's plants switch off (spike/rust/u6/plants.py)
+PLANT = {k: v for k, v in os.environ.items() if k == 'HARO_PLANT'}
 # the folder is this command's alone: it is mounted where nothing else sees it, and goes when the command ends
 DISK = 'mkdir -p {0} && mount -t tmpfs none {0} && cd {0} && mkdir usr lib64 tmp dev proc && mount --bind /usr usr && ln -s usr/lib lib && mount --bind /lib64 lib64 && mount --bind /proc proc && exec python3 -B "$1" --inside "$2"'
 
@@ -30,7 +32,7 @@ def inside(haro):
     failed = 0
     for c in FIX['cases']:
         hook = json.dumps({'tool_input': {'file_path': c['hook']}}).encode() if 'hook' in c else b''
-        r = subprocess.run(['chroot', '.', '/haro', 'check'] + (['--hook'] if hook else c['check']), input=hook, capture_output=True, env={'HARO_NOIMAGE': '1', 'HOME': '/tmp'})
+        r = subprocess.run(['chroot', '.', '/haro', 'check'] + (['--hook'] if hook else c['check']), input=hook, capture_output=True, env=dict(PLANT, HARO_NOIMAGE='1', HOME='/tmp'))
         out = (r.stdout + r.stderr).decode('utf-8', 'replace')
         wrong = [] if r.returncode == c['exit'] else ['it ended with %d' % r.returncode]
         if hook:

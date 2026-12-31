@@ -5,6 +5,9 @@ use std::ffi::{CStr, CString, c_char, c_double, c_int, c_uint, c_void};
 /// an open file of the C runtime
 pub type File = *mut c_void;
 
+/// what each system's date holds after its nine numbers: the distance from UTC, and the zone's name
+type Rest = [usize; if cfg!(target_os = "wasi") { 3 } else { 2 }];
+
 /// a date and a time of day, in the C runtime's own terms
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -22,7 +25,7 @@ pub struct Date {
     pub yearday: c_int,
     /// whether summer time holds; below 0 when it is not known
     pub summer: c_int,
-    pub rest: [u64; 4],
+    pub rest: Rest,
 }
 
 unsafe extern "C" {
@@ -40,7 +43,6 @@ unsafe extern "C" {
     pub fn ferror(f: File) -> c_int;
     pub fn clearerr(f: File);
     pub fn ungetc(c: c_int, f: File) -> c_int;
-    pub fn tmpfile() -> File;
     pub fn freopen(path: *const c_char, mode: *const c_char, f: File) -> File;
     pub fn perror(t: *const c_char);
     pub fn fgetpos(f: File, at: *mut c_void) -> c_int;
@@ -48,7 +50,10 @@ unsafe extern "C" {
 
     pub fn rand() -> c_int;
     pub fn srand(seed: c_uint);
+    #[cfg(not(target_os = "wasi"))]
     pub fn system(command: *const c_char) -> c_int;
+    #[cfg(not(target_os = "wasi"))]
+    pub fn tmpfile() -> File;
     fn getenv(name: *const c_char) -> *const c_char;
     fn strftime(out: *mut c_char, room: usize, form: *const c_char, d: *const Date) -> usize;
 
@@ -67,6 +72,23 @@ unsafe extern "C" {
     pub fn exp(x: c_double) -> c_double;
     pub fn pow(x: c_double, y: c_double) -> c_double;
 }
+
+/// WASI starts no command and has no place for a file without a name
+#[cfg(target_os = "wasi")]
+mod absent {
+    use super::{File, c_char, c_int};
+
+    pub unsafe fn system(_: *const c_char) -> c_int {
+        -1
+    }
+
+    pub unsafe fn tmpfile() -> File {
+        std::ptr::null_mut()
+    }
+}
+
+#[cfg(target_os = "wasi")]
+pub use absent::*;
 
 #[cfg(windows)]
 mod own {
@@ -155,14 +177,19 @@ mod own {
     unsafe extern "C" {
         fn fseeko(f: File, by: i64, from: c_int) -> c_int;
         fn ftello(f: File) -> i64;
+        #[cfg(not(target_os = "wasi"))]
         fn popen(command: *const c_char, mode: *const c_char) -> File;
+        #[cfg(not(target_os = "wasi"))]
         fn pclose(f: File) -> c_int;
         fn setenv(name: *const c_char, value: *const c_char, over: c_int) -> c_int;
         fn unsetenv(name: *const c_char) -> c_int;
         fn time(t: *mut i64) -> i64;
         fn localtime(t: *const i64) -> *const Date;
         fn mktime(d: *mut Date) -> i64;
+        #[cfg(not(target_os = "wasi"))]
         fn clock() -> std::ffi::c_long;
+        #[cfg(target_os = "wasi")]
+        fn clock() -> i64;
         #[cfg(not(target_os = "macos"))]
         static stdin: File;
         #[cfg(not(target_os = "macos"))]
@@ -180,7 +207,7 @@ mod own {
         static stderr: File;
     }
 
-    pub const CLOCKS: i64 = 1_000_000;
+    pub const CLOCKS: i64 = if cfg!(target_os = "wasi") { 1_000_000_000 } else { 1_000_000 };
 
     // SAFETY of all of these: as their sisters of Windows
     pub fn seek(f: File, by: i64, from: c_int) -> c_int {
@@ -191,12 +218,30 @@ mod own {
         unsafe { ftello(f) }
     }
 
+    #[cfg(not(target_os = "wasi"))]
     pub fn open_command(command: &CStr) -> File {
         unsafe { popen(command.as_ptr(), c"r".as_ptr()) }
     }
 
+    #[cfg(not(target_os = "wasi"))]
     pub fn close_command(f: File) -> c_int {
         unsafe { pclose(f) }
+    }
+
+    #[cfg(target_os = "wasi")]
+    pub fn open_command(_: &CStr) -> File {
+        std::ptr::null_mut()
+    }
+
+    #[cfg(target_os = "wasi")]
+    pub fn close_command(_: File) -> c_int {
+        -1
+    }
+
+    /// WASI has no time zone: the page gives the person's distance from UTC, in minutes to the east
+    fn east() -> i64 {
+        let minutes = if cfg!(target_os = "wasi") { super::variable_number(c"HARO_UTC_OFFSET") } else { None };
+        minutes.filter(|m| m.abs() <= 14 * 60).unwrap_or(0) * 60
     }
 
     pub fn set_variable(name: &CStr, value: Option<&CString>) -> bool {
@@ -212,14 +257,16 @@ mod own {
     }
 
     pub fn local(t: i64) -> Option<Date> {
+        let t = t + east();
         unsafe { localtime(&raw const t).as_ref().copied() }
     }
 
     pub fn seconds(d: &mut Date) -> i64 {
-        unsafe { mktime(d) }
+        unsafe { mktime(d) - east() }
     }
 
     pub fn ticks() -> i64 {
+        #[allow(clippy::useless_conversion, reason = "it is an i64 already on some of the systems")]
         i64::from(unsafe { clock() })
     }
 }
@@ -231,7 +278,7 @@ impl Date {
     #[cfg(windows)]
     fn of(d: [c_int; 9]) -> Date {
         let [sec, min, hour, day, month, year, weekday, yearday, summer] = d;
-        Date { sec, min, hour, day, month, year, weekday, yearday, summer, rest: [0; 4] }
+        Date { sec, min, hour, day, month, year, weekday, yearday, summer, rest: Rest::default() }
     }
 
     /// the date written in one of `strftime`'s forms

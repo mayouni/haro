@@ -4,12 +4,16 @@ use super::say::stream;
 use super::words::{BADPARAM, type_article};
 use super::{Got, Machine};
 use crate::c;
+use crate::kept;
+use crate::page::BROWSER;
 use crate::plant::planted;
 use crate::value::{Obj, P, Value};
 use crate::words;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output, Stdio};
+
+const NO_PROGRAM: &str = "Error (COMMAND_NOT_STARTED) : this haro runs where no program can be started (a browser)";
 
 /// what an invocation holds, in its slots' order: the command's name, whether it is quiet, its text, its words, whether it is fixed, and
 /// the folder it runs in
@@ -85,6 +89,9 @@ impl Machine {
 
     /// Start the command's program from its words, with no shell between them; `with` says what its input and its outputs are
     fn started<T>(&mut self, a: &Asked, mut with: impl FnMut(&mut Command) -> std::io::Result<T>) -> Got<T> {
+        if BROWSER {
+            return self.fail(NO_PROGRAM);
+        }
         for program in candidates(&a.words[0], a.folder.as_deref()) {
             let mut c = Command::new(program);
             c.args(&a.words[1..]);
@@ -115,6 +122,9 @@ impl Machine {
             };
             return self.started(&a, quiet).map(code);
         }
+        if BROWSER {
+            return self.fail(NO_PROGRAM);
+        }
         let Some(t) = x.bytes() else { return self.bad() };
         self.flush();
         let Some(t) = c::text(t, usize::MAX) else { return Ok(Value::Int(-1)) };
@@ -135,6 +145,9 @@ impl Machine {
         }
         let Some(t) = x.bytes() else { return self.bad() };
         self.flush();
+        if BROWSER {
+            return self.fail(NO_PROGRAM);
+        }
         let Some(command) = std::ffi::CStr::from_bytes_until_nul(&[t, b"\0"].concat()).ok().map(ToOwned::to_owned) else {
             return Ok(Value::text(""));
         };
@@ -200,7 +213,7 @@ impl Machine {
             return self.fail(words!["Error (PLACE_NOT_ALLOWED) : the root `", root, "` does not allow ", need]);
         }
         // a link may lead out of the root: what is asked is where the path, or the folder of it that is there, really stands
-        let real = |t: &Path| t.canonicalize().ok();
+        let real = |t: &Path| if BROWSER { kept::real(t.to_str()?).map(PathBuf::from) } else { t.canonicalize().ok() };
         if let Some(root_at) = as_text(at).filter(|a| !a.is_empty()).and_then(|a| real(Path::new(&a)))
             && let Some(path_text) = as_text(path)
             && let Some(stands) = Path::new(&path_text).ancestors().filter(|p| !p.as_os_str().is_empty()).find_map(real)

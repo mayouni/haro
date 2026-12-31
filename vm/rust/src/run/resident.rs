@@ -1,16 +1,17 @@
 //! `haro resident`: one program that files join while it runs, each whole or not at all, from the command line or from the program itself
 //! (`AdmitFile` and its family). The compiler stands on a thread of its own with everything the program holds; the program's thread asks it
-//! for one admission at a time, waits or goes on, and takes what it brings when it is ready.
+//! for one admission at a time, waits or goes on, and takes what it brings when it is ready. A page has one thread: there the program's compiles.
 use super::addition::Addition;
 use super::program::Program;
 use super::{At, Got, Machine, NIL, seed};
 use crate::builtin::Builtin as B;
 use crate::compile::admit::{Job, Marks, Refused, Standing};
 use crate::compile::load::{Places, same_file};
+use crate::page::BROWSER;
 use crate::plant::planted;
 use crate::value::{Value, release};
 use crate::words;
-use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
 
 type Answer = Result<Box<Addition>, Refused>;
@@ -41,9 +42,37 @@ struct Record {
     haro: bool,
 }
 
+/// who compiles: a thread of its own, or the program's
+enum Compiler {
+    Beside(Sender<Ask>, Receiver<Answer>),
+    Here(Box<Worker>, Option<Answer>),
+}
+
+impl Compiler {
+    fn ask(&mut self, ask: Ask) {
+        match self {
+            // a thread that has ended answers nothing, and that is told where its answer is waited for
+            Compiler::Beside(asks, _) => drop(asks.send(ask)),
+            Compiler::Here(worker, made) => {
+                if let Some(a) = worker.does(ask) {
+                    *made = Some(a);
+                }
+            }
+        }
+    }
+
+    /// what was compiled: waited for as long as it takes, or for some time
+    fn answer(&mut self, wait: Option<Duration>) -> Option<Answer> {
+        match (self, wait) {
+            (Compiler::Beside(_, answers), None) => answers.recv().ok(),
+            (Compiler::Beside(_, answers), Some(t)) => answers.recv_timeout(t).ok(),
+            (Compiler::Here(_, made), _) => made.take(),
+        }
+    }
+}
+
 pub(super) struct Resident {
-    asks: Sender<Ask>,
-    answers: Receiver<Answer>,
+    compiler: Compiler,
     /// the admission that compiles beside the program
     beside: Option<Begun>,
     /// how many admissions that the program asked for are open
@@ -77,10 +106,19 @@ const VERBS: [(&str, B, usize); 6] = [
     ("replaceapp", B::replaceapp, 2),
 ];
 
-/// the compiler's thread: it ends with the program
-fn compiles(asks: &Receiver<Ask>, answers: &Sender<Answer>, checks: bool) {
-    let mut s = Standing::new(Places::here());
-    for ask in asks {
+/// the compiler, with everything the program holds
+struct Worker {
+    program: Standing,
+    checks: bool,
+}
+
+impl Worker {
+    fn new(checks: bool) -> Worker {
+        Worker { program: Standing::new(Places::here()), checks }
+    }
+
+    fn does(&mut self, ask: Ask) -> Option<Answer> {
+        let s = &mut self.program;
         match ask {
             Ask::Compile(job) => {
                 let before = s.marks();
@@ -88,19 +126,34 @@ fn compiles(asks: &Receiver<Ask>, answers: &Sender<Answer>, checks: bool) {
                 if made.is_err() && s.marks() != before {
                     defect("a refused admission changed the program");
                 }
-                if answers.send(made).is_err() {
-                    return;
-                }
-                continue;
+                return Some(made);
             }
             Ask::Keep => s.keep(),
             Ask::Drop => s.undo(),
             Ask::Cut(to) => s.cut(&to),
         }
-        if let Some(t) = if checks { s.stray() } else { None } {
+        if let Some(t) = if self.checks { s.stray() } else { None } {
             defect(&format!("the program holds what an admission left behind: {t}"));
         }
+        None
     }
+}
+
+/// the thread that compiles, which ends with the program
+fn beside(checks: bool) -> std::io::Result<Compiler> {
+    let (asks, asked) = channel();
+    let (answers, answered) = channel();
+    let compiles = move || {
+        let mut worker = Worker::new(checks);
+        for ask in asked {
+            if worker.does(ask).is_some_and(|a| answers.send(a).is_err()) {
+                return;
+            }
+        }
+    };
+    // a file may nest as deep as its text is long
+    std::thread::Builder::new().stack_size(512 << 20).spawn(compiles)?;
+    Ok(Compiler::Beside(asks, answered))
 }
 
 fn defect(what: &str) -> ! {
@@ -127,21 +180,19 @@ pub fn resident(args: Vec<String>, files: &[&str]) -> i32 {
         eprintln!("haro resident: a number of steps, 1 or more, then the files: haro resident --steps 1000000 prog.haro");
         return 2;
     }
-    let (asks, asked) = channel();
-    let (answers, answered) = channel();
     let checks = on("HARO_RESIDENT_CHECK");
-    // a file may nest as deep as its text is long
-    let worker = std::thread::Builder::new().stack_size(512 << 20).spawn(move || compiles(&asked, &answers, checks));
-    if let Err(e) = worker {
-        eprintln!("haro resident: the thread that compiles cannot start: {e}");
-        return 1;
-    }
+    let compiler = match if BROWSER { Ok(Compiler::Here(Box::new(Worker::new(checks)), None)) } else { beside(checks) } {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("haro resident: the thread that compiles cannot start: {e}");
+            return 1;
+        }
+    };
     seed();
     let mut m = Machine::new(Program::default(), args);
     (m.name_places, m.function_places) = (Some(Default::default()), Some(Default::default()));
     m.resident = Some(Box::new(Resident {
-        asks,
-        answers: answered,
+        compiler,
         beside: None,
         nested: 0,
         admitted: 0,
@@ -216,16 +267,16 @@ impl Machine {
         self.print(&words!["not admitted ", b.name, ": started in the background (admitstart) and never finished\n"]);
         let Some(r) = self.resident.as_mut() else { return };
         r.refused += 1;
-        let compiled = b.answer.or_else(|| r.answers.recv().ok());
+        let compiled = b.answer.or_else(|| r.compiler.answer(None));
         if let Some(Ok(_)) = compiled {
-            let _ = r.asks.send(Ask::Drop);
+            r.compiler.ask(Ask::Drop);
         }
     }
 
     fn begin(&mut self, job: Job) -> Begun {
         let begun = Begun { name: job.name.clone(), replaces: job.replaces, at: Instant::now(), answer: None };
-        if let Some(r) = &self.resident {
-            let _ = r.asks.send(Ask::Compile(job));
+        if let Some(r) = self.resident.as_mut() {
+            r.compiler.ask(Ask::Compile(job));
         }
         begun
     }
@@ -234,7 +285,7 @@ impl Machine {
     fn finish(&mut self, begun: Begun, at: At) -> Result<(), Vec<u8>> {
         let nested = self.resident.as_ref().is_some_and(|r| r.nested > 0);
         let waited = Instant::now();
-        let answer = begun.answer.or_else(|| self.resident.as_ref()?.answers.recv().ok());
+        let answer = begun.answer.or_else(|| self.resident.as_mut()?.compiler.answer(None));
         let compiled = Instant::now();
         let a = match answer {
             Some(Ok(a)) => a,
@@ -277,7 +328,7 @@ impl Machine {
                 r.stays = why;
             }
         }
-        let _ = r.asks.send(Ask::Keep);
+        r.compiler.ask(Ask::Keep);
         self.checked();
     }
 
@@ -374,7 +425,7 @@ impl Machine {
         let Some(r) = self.resident.as_mut() else { return Err(vec![]) };
         let Some(last) = r.records.pop() else { return Err(vec![]) };
         r.released += 1;
-        let _ = r.asks.send(Ask::Cut(last.before));
+        r.compiler.ask(Ask::Cut(last.before));
         self.cut(&last.before, last.main, last.haro);
         self.checked();
         Ok(())
@@ -446,6 +497,9 @@ impl Machine {
         let Some(exports) = exports else {
             return self.fail(words!["Error : not admitted: ", name, ": an export is a name (a string)"]);
         };
+        if beside && BROWSER {
+            return self.fail(words!["Error : not started: ", name, ": ThreadNotStarted"]);
+        }
         let replaces = matches!(b, B::replacefile | B::replacecode | B::replaceapp);
         let begun = self.begin(Job { name, code: coded.then(|| code.to_vec()), replaces, app, exports });
         if beside {
@@ -506,13 +560,7 @@ impl Resident {
     fn compiled_within(&mut self, wait: Option<Duration>) -> Option<bool> {
         let b = self.beside.as_mut()?;
         if b.answer.is_none() {
-            b.answer = match wait {
-                Some(t) => match self.answers.recv_timeout(t) {
-                    Ok(a) => Some(a),
-                    Err(RecvTimeoutError::Timeout | RecvTimeoutError::Disconnected) => None,
-                },
-                None => self.answers.recv().ok(),
-            };
+            b.answer = self.compiler.answer(wait);
         }
         Some(b.answer.is_some())
     }

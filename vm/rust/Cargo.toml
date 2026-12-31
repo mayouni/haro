@@ -18,6 +18,10 @@ path = "src/lib.rs"
 # The courts' plants: HARO_PLANT names one protection to switch off (src/plant.rs). No program is built with them.
 [features]
 plants = []
+# the first program of the emulated Raspberry Pi of U6's comparison, which no other system can build
+board = []
+# a page's haro with the forty modules of Softanza's engine in it (tools/web_engine.py writes their library)
+engine = []
 
 # The program every desk will run: the counterpart of Zig's ReleaseFast.
 [profile.release]
@@ -37,6 +41,11 @@ inherits = "release"
 overflow-checks = true
 debug-assertions = true
 
+# haro for a page, which a visitor waits for: small before fast, as the Zig program's page is
+[profile.page]
+inherits = "release"
+opt-level = "s"
+
 # haro with the plants of U3 and U4
 [[example]]
 name = "planted"
@@ -49,3 +58,7 @@ required-features = ["plants"]
 [[example]]
 name = "u2p"
 required-features = ["plants"]
+
+[[example]]
+name = "board"
+required-features = ["board"]

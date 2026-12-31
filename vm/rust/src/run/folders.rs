@@ -19,7 +19,7 @@ impl Names {
         let seed = c::variable(c"HARO_TEMPNAME_SEED").and_then(|v| std::str::from_utf8(&v).ok()?.parse().ok());
         let mut seed: u64 = seed.unwrap_or_else(|| {
             let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64);
-            now ^ u64::from(std::process::id()).wrapping_mul(0x9e37_79b9_7f4a_7c15)
+            now ^ u64::from(crate::kept::process()).wrapping_mul(0x9e37_79b9_7f4a_7c15)
         });
         Names(std::array::from_fn(|_| {
             seed = seed.wrapping_add(0x9e37_79b9_7f4a_7c15);

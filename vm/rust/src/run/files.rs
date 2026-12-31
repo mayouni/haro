@@ -5,6 +5,7 @@ use crate::builtin::Builtin as B;
 use crate::c::{self, File};
 use crate::memory;
 use crate::number::EXACT;
+use crate::page::{self, Came, Wait};
 use crate::value::Value;
 
 const FILE: &str = "file";
@@ -107,6 +108,11 @@ impl Machine {
                 }
                 int(unsafe { c::fflush(f) })
             }
+            B::fgetc if page::held() && f == c::standard(0) => match page::some(1, false) {
+                Came::Text(t) => Value::text(t),
+                Came::Nothing => return self.wait(Wait::Line),
+                Came::Ended => Value::Int(-1),
+            },
             B::fgetc => match unsafe { c::fgetc(f) } {
                 ch @ 0.. => self.letter(ch as u8),
                 _ => Value::Int(-1),
@@ -116,7 +122,7 @@ impl Machine {
                 unsafe { c::rewind(f) };
                 Value::text("")
             }
-            B::feof if f == c::standard(0) && self.input_ended => Value::Int(1),
+            B::feof if f == c::standard(0) && (self.input_ended || page::held() && page::at_end()) => Value::Int(1),
             B::feof => int(unsafe { c::feof(f) }),
             B::ferror => int(unsafe { c::ferror(f) }),
             B::clearerr => {
@@ -174,6 +180,15 @@ impl Machine {
             return self.fail("Buffer size must be >= 1");
         }
         let n = n as usize;
+        if page::held() && f == c::standard(0) {
+            // `FGets` reads one byte less than it is told, as C does
+            let line = b == B::fgets;
+            return match page::some(if line { n.max(2) - 1 } else { n }, line) {
+                Came::Text(t) => Ok(Value::text(t)),
+                Came::Nothing => self.wait(Wait::Line),
+                Came::Ended => Ok(Value::Int(0)),
+            };
+        }
         let Some(mut room) = memory::room::<u8>(n + 1) else { return self.fail(BADRANGE) };
         if b == B::fread {
             // SAFETY: the room is larger than what is asked for, and as much of it as was written is read

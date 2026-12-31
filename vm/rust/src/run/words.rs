@@ -21,6 +21,8 @@ pub const R50: &str = "Error (R50) : Object does not support operator overloadin
 pub const R51: &str = "Error (R51) : Value Error";
 pub const E7: &str = "\nError (E7) : Internal error in using sscanf() function!\n";
 pub const NULLPTR: &str = "Error in parameter, NULL pointer!";
+pub const WAIT_IN_EVAL: &str =
+    "Error (WAIT_IN_EVAL) : a program in a page waits for its visitor in its own code, and this wait is in the text an Eval runs";
 pub const BADPARAM: &str = "Bad parameter type!";
 pub const BADVALUE: &str = "Bad parameter value!";
 pub const BADRANGE: &str = "Bad parameters value, error in range!";

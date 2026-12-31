@@ -6,6 +6,7 @@ use crate::compile::load::{join, same_file};
 use crate::hash::Map;
 use crate::json::Json;
 use crate::kept;
+use crate::page;
 use crate::plan::Fault;
 use crate::plant::planted;
 use crate::sugar::declared_version;
@@ -27,7 +28,7 @@ pub fn home(exe: &str) -> Option<String> {
 
 /// where a file is, without the ways round to it and without the mark Windows puts before such a path
 pub fn real(path: &str) -> String {
-    let Some(p) = fs::canonicalize(path).ok().and_then(|p| p.into_os_string().into_string().ok()) else { return path.into() };
+    let Some(p) = kept::real(path) else { return path.into() };
     match (p.strip_prefix(r"\\?\UNC\"), p.strip_prefix(r"\\?\")) {
         (Some(share), _) => format!(r"\\{share}"),
         (None, Some(disk)) => disk.into(),
@@ -74,16 +75,23 @@ fn refused(path: &str, why: String, row: u32) -> Forged {
 
 const MOST: usize = 1 << 20;
 
-/// what this haro answers when it runs a file as a child, in a folder; None when it did not start or answered too much
-fn answer(home: &str, args: &[&str], most: usize) -> Option<Vec<u8>> {
+/// What this haro answers when it runs a file as a child, in a folder; None when it did not start or answered too much. In a page the host runs it,
+/// and its answer stands in the file `kept` when this program is started again.
+fn answer(home: &str, args: &[&str], most: usize, kept: &str) -> Option<Vec<u8>> {
+    if page::BROWSER {
+        return Some(fs::read(kept).unwrap_or_else(|_| page::start(args, kept)));
+    }
     let o = Command::new(env::current_exe().ok()?).args(args).current_dir(home).stdin(Stdio::null()).output().ok()?;
     (o.stdout.len() <= most && o.stderr.len() <= most).then_some(o.stdout)
 }
 
 fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u32)> {
     let no = |why: &str| (format!("{why}; written"), 1);
+    if page::BROWSER && !page::held() {
+        return Err(no("a declaration is loaded and this haro starts no forge where no program can be started (a browser)"));
+    }
     let home = home(exe).ok_or_else(|| no("a declaration is loaded and this haro finds no forge (HARO_HOME names its folder)"))?;
-    let me = env::current_exe().map_err(|_| no("this haro cannot name itself to run the forge"))?;
+    let me = if page::BROWSER { Ok("".into()) } else { env::current_exe() }.map_err(|_| no("this haro cannot name itself to run the forge"))?;
     // The folder is named by all the court is made from: the declaration, this haro, and the forge. Another haro at the same place forges in
     // a folder of its own.
     let mut from = declaration.to_vec();
@@ -100,7 +108,8 @@ fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u3
     let mut lang = if again { String::new() } else { fs::read_to_string(&mark).unwrap_or_default().trim().to_string() };
     if lang.is_empty() {
         fs::create_dir_all(&out).map_err(|_| no("no folder to forge into"))?;
-        let said = answer(&home, &["forge.haro", &real(path), &out], MOST).ok_or_else(|| no("the forge could not be run on this declaration"))?;
+        let forge = if page::BROWSER { join(&[&home, "forge.haro"]) } else { "forge.haro".into() };
+        let said = answer(&home, &[&forge, &real(path), &out], MOST, &join(&[&out, "forge.out"])).ok_or_else(|| no("the forge could not be run on this declaration"))?;
         let said = String::from_utf8_lossy(&said);
         let line = said.trim().lines().next().unwrap_or_default().trim();
         let Some(rest) = line.strip_prefix("forged ") else {
@@ -139,12 +148,15 @@ fn verdict(lang: &str, court: &Forged, text: &[u8]) -> Option<String> {
     if court.out.is_empty() {
         return no("the language's court was not forged");
     }
+    if page::BROWSER && !page::held() {
+        return no("this haro starts no court where no program can be started (a browser)");
+    }
     let file = join(&[&court.out, &format!("literal-{:016x}.{lang}", kept::sum(text))]);
     if fs::write(&file, [text, b"\n"].concat()).is_err() {
         return no("the literal could not be given to its court");
     }
     let program = join(&[&court.out, &format!("{lang}_court.haro")]);
-    let Some(said) = answer(&court.home, &[&program, "diagnose", &file], 4 * MOST) else {
+    let Some(said) = answer(&court.home, &[&program, "diagnose", &file], 4 * MOST, &format!("{file}.out")) else {
         return no("the court could not be run on this literal");
     };
     let Some(said) = Json::read(&said) else { return no("the court answered nothing that can be read") };

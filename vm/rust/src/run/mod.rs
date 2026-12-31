@@ -8,7 +8,7 @@ mod arith;
 mod builtin;
 mod call;
 mod command;
-mod console;
+pub(crate) mod console;
 mod error;
 mod eval;
 mod files;
@@ -31,11 +31,12 @@ mod web;
 mod words;
 
 use crate::op::{Instr, Op};
+use crate::page::Wait;
 use crate::plant::planted;
 use crate::value::{List, NIL, NONE, Nothing, Obj, P, Value, keep, release, release_cold};
 use program::{Class, Function, Method, NO_FN, Program, UNCHECKED};
 use std::collections::{HashMap, HashSet};
-use words::{BADPARAM, R2, R4};
+use words::{BADPARAM, R2, R4, WAIT_IN_EVAL};
 
 /// The registers of a run; the margin is what an instruction may name past the last one a call is given
 const REGISTERS: usize = 65536;
@@ -225,6 +226,9 @@ pub struct Machine {
     resident: Option<Box<resident::Resident>>,
     served: Option<std::net::TcpListener>,
     server: server::Server,
+    /// what the program has stopped for, in a page, and where (page.rs)
+    waits: Option<Wait>,
+    stands: At,
     /// see `Machine::log_whole`
     whole_log: Option<std::ffi::OsString>,
     whole_seen: HashSet<(u32, u8)>,
@@ -244,6 +248,13 @@ fn now() -> u64 {
 pub fn seed() {
     // SAFETY: it asks nothing of its caller
     unsafe { crate::c::srand(crate::c::now() as u32) };
+}
+
+/// Where the item of an index stands. An index counts from 1; 0 and below, and one that a page's 32 bits do not hold, stand past any length.
+#[inline(always)]
+fn item(k: i64) -> usize {
+    let at = k.wrapping_sub(1).cast_unsigned();
+    if planted("cutindex") { at as usize } else { usize::try_from(at).unwrap_or(usize::MAX) }
 }
 
 impl Machine {
@@ -324,6 +335,8 @@ impl Machine {
             resident: None,
             served: None,
             server: server::Server::default(),
+            waits: None,
+            stands: At { pc: 0, base: 0, depth: 0 },
             whole_log: std::env::var_os("HARO_WHOLE_LOG").filter(|p| !p.is_empty()),
             whole_seen: HashSet::new(),
         }
@@ -335,6 +348,28 @@ impl Machine {
         crate::memory::printed(&self.out);
         self.run(At { pc: entry, base: 0, depth: 0 });
         self.flush();
+    }
+
+    /// The program goes on at the instruction that waited, until it stops again.
+    pub fn go_on(&mut self) {
+        self.waits = None;
+        self.run(self.stands);
+        self.flush();
+    }
+
+    /// what the program has stopped for, when it has not ended
+    pub fn waits(&self) -> Option<Wait> {
+        self.waits
+    }
+
+    /// The program stops at the instruction that runs now, which runs again when what it waits for is there.
+    #[cold]
+    fn wait<T>(&mut self, w: Wait) -> Got<T> {
+        if !self.evals.is_empty() && !planted("evalwait") {
+            return self.fail(WAIT_IN_EVAL);
+        }
+        self.waits = Some(w);
+        Err(Raised)
     }
 
     /// What a function answers that is given these values, after what ran before: as its file would print it, a list by its length
@@ -645,6 +680,10 @@ impl Machine {
                 Go => {}
                 Stop if self.escaped => return NIL,
                 Stop => return self.get(at, self.instr(at.pc).a),
+                Raise if self.waits.is_some() => {
+                    self.stands = at;
+                    return NIL;
+                }
                 Raise => match self.raised(at) {
                     Some(to) => at = to,
                     None => return NIL,
@@ -863,8 +902,7 @@ impl Machine {
                 if let (Value::Vec(l), Value::Int(k)) = (self.get(*at, i.b), self.get(*at, i.c))
                     && !l.map
                 {
-                    // an index counts from 1; 0 and below wrap past any length
-                    let Some(&v) = l.items.get(k.wrapping_sub(1).cast_unsigned() as usize) else { return self.raise(R2) };
+                    let Some(&v) = l.items.get(item(k)) else { return self.raise(R2) };
                     self.set_if(*at, i.a, v, i.d != 0);
                     return go!();
                 }
@@ -880,7 +918,7 @@ impl Machine {
                     && !l.map
                 {
                     let v = self.get(*at, i.c);
-                    let n = k.wrapping_sub(1).cast_unsigned() as usize;
+                    let n = item(k);
                     if l.index.is_some() || n == 0 && l.keyed {
                         map::moved(&mut l, n);
                     }
@@ -933,7 +971,7 @@ impl Machine {
             }
             Op::sgetb | Op::sgets => {
                 let (Value::Str(t), Value::Int(k)) = (self.get(*at, i.b), self.get(*at, i.c)) else { return self.raise(BADPARAM) };
-                let Some(&b) = t.bytes.get(k.wrapping_sub(1).cast_unsigned() as usize) else { return self.raise(R2) };
+                let Some(&b) = t.bytes.get(item(k)) else { return self.raise(R2) };
                 if i.op == Op::sgetb {
                     self.set_plain(*at, i.a, Value::Int(i64::from(b)));
                 } else {

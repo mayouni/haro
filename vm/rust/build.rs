@@ -14,10 +14,11 @@ fn main() {
     let zig = env::var("HARO_ZIG_CC").unwrap_or_else(|_| "zig".into());
     let triple = match target.as_str() {
         "x86_64-pc-windows-gnullvm" => "x86_64-windows-gnu",
-        "x86_64-unknown-linux-gnu" => "x86_64-linux-gnu",
+        "x86_64-unknown-linux-gnu" => "x86_64-linux-gnu.2.28",
+        "aarch64-unknown-linux-musl" => "aarch64-linux-musl",
         "aarch64-apple-darwin" => "aarch64-macos",
         "wasm32-wasip1" => "wasm32-wasi",
-        t => panic!("Haro is not built for {t} (doc/RUST.md names its four targets)"),
+        t => panic!("Haro is not built for {t} (doc/RUST.md names its targets)"),
     };
     let vendor = fs::canonicalize("../vendor").expect("vm/vendor stands beside vm/rust");
     let vendor = PathBuf::from(vendor.to_string_lossy().trim_start_matches(r"\\?\"));
@@ -40,6 +41,12 @@ fn main() {
     run(Command::new(&zig).arg("ar").arg("rcs").arg(&lib).args(&objects));
     println!("cargo:rustc-link-search=native={}", out.display());
     println!("cargo:rustc-link-lib=static=haro_c");
+    if wasm && env::var_os("CARGO_FEATURE_ENGINE").is_some() {
+        let dir = PathBuf::from(fs::canonicalize("../../runtime/engine-web").expect("tools/web_engine.py wrote it").to_string_lossy().trim_start_matches(r"\\?\"));
+        println!("cargo:rustc-link-search=native={}", dir.display());
+        println!("cargo:rustc-link-lib=static=haro_web_engine");
+        println!("cargo:rerun-if-changed={}", dir.join("libharo_web_engine.a").display());
+    }
     if triple.contains("windows") {
         for l in ["advapi32", "bcrypt", "psapi", "shell32", "user32"] {
             println!("cargo:rustc-link-lib={l}");

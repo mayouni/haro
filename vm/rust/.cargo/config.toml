@@ -10,5 +10,20 @@ target-dir = "../../runtime/rust/target"
 [target.x86_64-pc-windows-gnullvm]
 linker = "tools/zig-cc-gnullvm.cmd"
 
+# Linux with glibc 2.28 or later, as the Zig program's own Linux build
+[target.x86_64-unknown-linux-gnu]
+linker = "tools/link-linux.cmd"
+
+# One file that needs nothing of the system it runs on: a Raspberry Pi, the Maqeen box
+[target.aarch64-unknown-linux-musl]
+linker = "tools/link-arm.cmd"
+rustflags = ["-Clink-self-contained=no", "-Ctarget-feature=+crt-static"]
+
+# haro in a browser, under WASI. A page's program nests as deep on 16 MB as the Zig program's does
+[target.wasm32-wasip1]
+linker = "tools/link-web.cmd"
+rustflags = ["-Clinker-flavor=gcc", "-Clink-self-contained=no", "-Clink-arg=-Wl,-z,stack-size=16777216",
+    "-Clink-arg=-Wl,--export=haro_waiting", "-Clink-arg=-Wl,--export=haro_resume"]
+
 [net]
 offline = true

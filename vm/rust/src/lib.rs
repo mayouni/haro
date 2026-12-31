@@ -12,6 +12,7 @@ pub mod decimal;
 pub mod dump;
 pub mod fmt;
 pub mod forge;
+#[cfg_attr(target_os = "wasi", path = "no_grammar.rs")]
 pub mod grammar;
 pub mod graph;
 pub mod hash;
@@ -25,6 +26,7 @@ pub mod memory;
 pub mod number;
 pub mod numlit;
 pub mod op;
+pub mod page;
 pub mod parse;
 pub mod plan;
 pub mod plant;

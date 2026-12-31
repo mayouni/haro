@@ -87,9 +87,7 @@ impl Machine {
                 (f, window)
             }
             Value::Vec(l) => match l.items.first() {
-                Some(Value::Int(n)) if *n >= BIAS && ((n - BIAS) as usize) < self.functions.len() => {
-                    ((n - BIAS) as u32, window + 1)
-                }
+                Some(Value::Int(n)) if *n >= BIAS && n - BIAS < self.functions.len() as i64 => ((n - BIAS) as u32, window + 1),
                 _ => return self.fail(R32),
             },
             _ => return self.fail(R32),

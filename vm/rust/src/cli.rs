@@ -2,19 +2,19 @@
 //! whole, and the three ways run it alike.
 use crate::compile::link;
 use crate::check::report;
-use crate::compile::load::{InPlace, Places, Shelf, Unit, first_load, folder, why};
+use crate::compile::load::{InPlace, Places, Shelf, Unit, first_load, folder, haro_alone, why};
 use crate::compile::onto::Library;
 use crate::compile::{Compiler, Stop};
 use crate::keep::Keep;
 use crate::kept::{self, In, Kind, Pack, Stamp};
-use crate::plan::Choices;
+use crate::plan::{Choices, Who};
 use crate::plant::planted;
 use crate::run::program::{Program, Whole};
 use crate::run::resident::resident;
 use crate::run::{Machine, seed};
 use crate::tree::Node;
 use crate::value::Value;
-use crate::{dump, fmt, grammar, graph, lift, refuse, twin, words};
+use crate::{dump, fmt, grammar, graph, lift, page, parse, refuse, twin, words};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -42,6 +42,9 @@ const ELSEWHERE: [&str; 8] = ["time", "poison", "usable", "migrate", "shadows", 
 
 pub fn main() {
     let args: Vec<String> = std::env::args_os().map(|a| a.to_string_lossy().into_owned()).collect();
+    if page::BROWSER {
+        std::process::exit(asked(args));
+    }
     // a file may nest as deep as its text is long
     let t = std::thread::Builder::new().stack_size(512 << 20).spawn(move || asked(args));
     std::process::exit(t.ok().and_then(|t| t.join().ok()).unwrap_or(1));
@@ -51,8 +54,11 @@ fn asked(mut args: Vec<String>) -> i32 {
     let words: Vec<&str> = args.iter().skip(1).map(String::as_str).collect();
     match words[..] {
         ["version" | "--version"] => tell(format!("haro {}, built from {}\n", NUMBER, env!("HARO_COMMIT")).as_bytes()),
-        // the modules of Softanza's engine that a browser's haro holds in itself: this one opens the engine's files
-        ["engine"] => 0,
+        // the modules of Softanza's engine that a browser's haro holds in itself: any other opens the engine's files
+        ["engine"] => {
+            page::engine::names().split(|b| *b == b' ').filter(|n| !n.is_empty()).for_each(|n| println!("{}", String::from_utf8_lossy(n)));
+            0
+        }
         ["exec", _, ..] => {
             args.remove(1);
             exec(args, 0)
@@ -259,7 +265,16 @@ fn start(p: Program, args: Vec<String>, steps: u64) -> i32 {
     let mut m = Machine::new(p, args);
     m.allow(steps);
     m.start(start);
+    wait_or_go_on(m);
     0
+}
+
+/// a program that waits for a visitor of its page is kept until the page has what it waits for: the turn ends here
+fn wait_or_go_on(m: Machine) -> Machine {
+    match m.waits() {
+        Some(w) => page::kept(Box::new(m), w),
+        None => m,
+    }
 }
 
 // ---- a library kept
@@ -372,6 +387,7 @@ fn call(root: &str, name: &str, given: &[&str], args: &[String]) -> i32 {
     let mut m = Machine::new(program, args.to_vec());
     if let Some((top, false)) = top {
         m.start(top);
+        m = wait_or_go_on(m);
     }
     let mut numbers = vec![];
     for (i, a) in given.iter().enumerate() {
@@ -445,7 +461,7 @@ fn replace(path: &str, text: &[u8]) -> std::io::Result<()> {
 
 fn json(path: &str) -> i32 {
     match fs::read(path) {
-        Ok(src) => match as_written(path, &src) {
+        Ok(src) => match as_written(path, &src, parse::Comments::All) {
             Some(t) => tell(&dump::json(path, &src, &t)),
             None => 1,
         },
@@ -456,8 +472,16 @@ fn json(path: &str) -> i32 {
     }
 }
 
-/// the tree the grammar reads in a file, whatever its rules
-fn as_written(path: &str, src: &[u8]) -> Option<crate::tree::Tree> {
+/// the tree the grammar reads in a file, whatever its rules; in a page, the one of Haro's own parser
+fn as_written(path: &str, src: &[u8], comments: parse::Comments) -> Option<crate::tree::Tree> {
+    if page::BROWSER {
+        if matches!(comments, parse::Comments::All) && !lift::is_haro(path) {
+            eprintln!("note: could not parse {path}");
+            return None;
+        }
+        haro_alone(path);
+        return Some(parse::read(src, Who::File(path), &mut Choices::new(), &[], comments).tree);
+    }
     if lift::is_haro(path) { grammar::parse(src.to_vec()) } else { lift::parse(src, &mut lift::Counts::default()) }
 }
 
@@ -469,7 +493,7 @@ fn tree(path: &str) -> i32 {
             return ended(0, "nothing parsed\n");
         }
     };
-    let Some(t) = as_written(path, &src) else { return ended(0, "nothing parsed\n") };
+    let Some(t) = as_written(path, &src, parse::Comments::NoOperand) else { return ended(0, "nothing parsed\n") };
     if t.root().has_error() {
         eprintln!("NOTE: tree contains errors");
     }

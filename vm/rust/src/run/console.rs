@@ -1,13 +1,14 @@
 //! The console: a line the reader types, a key pressed, the window's size.
-use super::Machine;
+use super::{Got, Machine};
 use super::words::vector;
 use crate::builtin::Builtin as B;
+use crate::page::{self, Came, Wait};
 use crate::value::Value;
 use std::io::Read;
 use std::mem::ManuallyDrop;
 
 /// the standard input as a file: nothing is read before it is asked for, so a program it starts reads what follows
-fn input() -> ManuallyDrop<std::fs::File> {
+pub(crate) fn input() -> ManuallyDrop<std::fs::File> {
     #[cfg(windows)]
     {
         use std::os::windows::io::{AsRawHandle, FromRawHandle};
@@ -162,9 +163,21 @@ mod keys {
     #[repr(C, align(8))]
     struct Modes([u8; 256]);
 
+    #[cfg(not(target_os = "wasi"))]
     unsafe extern "C" {
         fn tcgetattr(fd: i32, to: *mut Modes) -> i32;
         fn tcsetattr(fd: i32, when: i32, from: *const Modes) -> i32;
+    }
+
+    /// a page has no terminal, and says so as C does
+    #[cfg(target_os = "wasi")]
+    unsafe fn tcgetattr(_: i32, _: *mut Modes) -> i32 {
+        -1
+    }
+
+    #[cfg(target_os = "wasi")]
+    unsafe fn tcsetattr(_: i32, _: i32, _: *const Modes) -> i32 {
+        -1
     }
 
     static KEPT: std::sync::Mutex<Option<Modes>> = std::sync::Mutex::new(None);
@@ -240,8 +253,18 @@ impl Machine {
     }
 
     /// `give`: what was printed is shown, and one line is read, without its end
-    pub(super) fn give_line(&mut self) -> Vec<u8> {
+    pub(super) fn give_line(&mut self) -> Got<Vec<u8>> {
         self.flush();
+        if page::held() {
+            return match page::line() {
+                Came::Text(t) => Ok(t),
+                Came::Nothing => self.wait(Wait::Line),
+                Came::Ended => {
+                    self.input_ended = true;
+                    Ok(vec![])
+                }
+            };
+        }
         let mut line = Vec::new();
         loop {
             match byte() {
@@ -256,6 +279,6 @@ impl Machine {
         if line.last() == Some(&b'\r') {
             line.pop();
         }
-        line
+        Ok(line)
     }
 }

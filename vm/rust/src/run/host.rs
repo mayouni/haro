@@ -5,6 +5,8 @@ use super::object::Judged;
 use super::words::{BADPARAM, BADRANGE, low};
 use super::{At, Got, Machine, Next, Raise, Raised};
 use crate::op::Instr;
+use crate::page::{self, BROWSER};
+use crate::plant::planted;
 use crate::value::{List, P, Value, keep, release};
 use crate::words;
 use std::collections::{HashMap, VecDeque};
@@ -285,7 +287,23 @@ mod file {
     }
 }
 
-#[cfg(not(windows))]
+/// a page opens no library: the modules of Softanza's engine that it may load are in haro itself
+#[cfg(target_os = "wasi")]
+mod file {
+    use std::ffi::{CStr, c_void};
+
+    pub fn open(_: &str) -> *mut c_void {
+        std::ptr::null_mut()
+    }
+
+    pub fn find(_: *mut c_void, _: &CStr) -> *mut c_void {
+        std::ptr::null_mut()
+    }
+
+    pub fn close(_: *mut c_void) {}
+}
+
+#[cfg(not(any(windows, target_os = "wasi")))]
 mod file {
     use std::ffi::{CStr, CString, c_char, c_int, c_void};
 
@@ -313,7 +331,18 @@ const CANNOT: &str = "Error (R38) : Runtime Error in loading the dynamic library
 const NO_INIT: &str = "Error (R46) : The dynamic library doesn't contain the rpp_init() function!";
 const TOO_NEW: &str = "Error (R46) : The dynamic library needs a newer host: its rpp_abi_version is above what this runtime speaks";
 
+/// The module that a library's path names in a page: `C:/engine/bin/stz_graph.dll`, `lib/libstz_graph.so` and `stz_graph` are one, so a program
+/// written for a desktop's engine loads the same module there.
+fn module(path: &str) -> &str {
+    let name = if planted("wholepath") { path } else { path.rsplit(['/', '\\']).next().unwrap_or(path) };
+    let name = name.rsplit_once('.').map_or(name, |n| n.0);
+    name.strip_prefix("lib").filter(|n| n.starts_with("st")).unwrap_or(name)
+}
+
 fn load(path: &str) -> Result<(), &'static str> {
+    if BROWSER {
+        return if page::engine::load((&raw const HOST).cast(), module(path)) { Ok(()) } else { Err(CANNOT) };
+    }
     let h = file::open(path);
     if h.is_null() {
         return Err(CANNOT);
@@ -360,15 +389,20 @@ pub(super) enum Found {
     Given(Native),
 }
 
+/// a page has no sockets: there the server's functions are no names
+fn own() -> &'static [(&'static str, Held)] {
+    if BROWSER { &HELD[8..] } else { &HELD }
+}
+
 pub(super) fn names() -> Vec<Vec<u8>> {
-    let held_ones = HELD.iter().map(|h| h.0.as_bytes().to_vec());
+    let held_ones = own().iter().map(|h| h.0.as_bytes().to_vec());
     held_ones.chain(held(&GIVEN).iter().map(|g| g.0.clone())).collect()
 }
 
 impl Machine {
     /// a function by its name, whatever its case: the first that has it
     pub(super) fn native(&self, name: &[u8]) -> Option<Found> {
-        let own = HELD.iter().find(|h| name.eq_ignore_ascii_case(h.0.as_bytes())).map(|h| Found::Held(h.1));
+        let own = own().iter().find(|h| name.eq_ignore_ascii_case(h.0.as_bytes())).map(|h| Found::Held(h.1));
         own.or_else(|| held(&GIVEN).iter().find(|g| g.0.eq_ignore_ascii_case(name)).map(|g| Found::Given(g.1)))
     }
 

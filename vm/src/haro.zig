@@ -5886,7 +5886,8 @@ pub fn main() !void {
         }
         const named_dir = blk: {
             const abs = plat.realpathAlloc(alloc, argv[2]) catch break :blk "";
-            break :blk std.fs.path.dirname(abs) orelse "";
+            // the top folder of a disk ends with its separator already (HF-232)
+            break :blk std.mem.trimRight(u8, std.fs.path.dirname(abs) orelse "", "/\\");
         };
         const in_scope = try alloc.alloc(bool, unit.paths.items.len);
         var outside: usize = 0;

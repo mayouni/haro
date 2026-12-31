@@ -210,7 +210,7 @@ impl Machine {
                 self.flush();
                 std::process::exit(0);
             }
-            B::giveline => Value::text(self.give_line()),
+            B::giveline => Value::text(self.give_line()?),
             B::tui_init | B::tui_done | B::tui_size | B::tui_key => self.console_builtin(b),
             B::web_serve | B::web_wait | B::web_done | B::web_bye => return self.web_builtin(b, x).map(Some),
             B::admitstate0 => return self.admit_state(None).map(Some),
