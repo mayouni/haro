@@ -868,6 +868,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   stz_voice is of dff53df75 since 2026-12-31 16:53:06 (VOICE-WORDS-SHARE-01, on the same terms): it says where each word of a synthesis falls; `runtime/share_voice/checkv.py` runs its guards.
   Five are of 5e0e5c82c since 2026-12-31 20:45:20 (READBOUND-SHARE-01, on the same terms): http, pool, reactor, ws and image, which limit what they read from outside (a request of the
   pool ends at 16 MB or two minutes, the web server refuses a body in chunks, a picture of more than 200 million dots is refused); `runtime/share_read/checkr.py <folder> <tag>` runs their guards.
+  Four are of 6bdeef7de since 2026-12-31 22:25:19 (AGENTDOOR-SHARE-01, on the same terms): reactor and ws, whose web server says who called it (stzenginereactorserverlastpeer), and gpu and
+  neural, which refuse a picture of more than 200 million dots; `runtime/share_four/checkf.py <folder> <tag>` runs their guards (19 of neural's 1,338 need a 6.2 GB model, alone on the machine).
   A shared change is made by `rename, then copy`, never by writing into a file: files of before are also the live files of other desks' folders.
   **A checked library is copied there without a new question, on five terms** (D138, the Principal's "Yes, on those terms", 2026-12-29; LEDGER 585):
   a named stzlib commit and the sum its desk published; that desk's guards green on the staging folder, before; a notice first and a line in
