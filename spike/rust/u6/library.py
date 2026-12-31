@@ -27,7 +27,7 @@ unsigned rpp_abi_version(void) { return 3; }
 int rpp_init(const Host *h) { h->give("theriver", river); return 0; }
 """
 PROGRAM = b"""try
-	LoadLib("librivers.so")
+	LoadLib("./librivers.so")
 	print theriver(3)
 catch eAny
 	print "refused: " + eAny.Message()
@@ -35,7 +35,7 @@ end
 print "the program goes on"
 """
 OPENED = b'Haro\nthe program goes on\n'
-REFUSED = b'refused: Error (R38) : Runtime Error in loading the dynamic library\nthe program goes on\n'
+REFUSED = b'\nLibrary File : ./librivers.sorefused: Error (R38) : Runtime Error in loading the dynamic library\nthe program goes on\n'
 RUST = 'runtime/rust/target/%s/%s/haro'
 
 

@@ -87,7 +87,7 @@ Each unit starts with its comparison, committed before its code, and ends when e
 | U3 | the machine, and what it opens: libraries, commands, the web | every court's program answers the same |
 | U4 | the command line, kept images and libraries, the page's program | the forge, whole, on both builds, with its planted faults still caught |
 | U5 | the checker | its words and its facts on every file of the corpus |
-| U6 | the other targets: Linux on x86-64 and on 64-bit ARM (`aarch64-unknown-linux-musl`, static, for the Maqeen box: MAQEEN-FIRSTBOX-HARO-01), macOS, the browser | each target's own court; on Linux without glibc, `Sin` and its family answer from the C library the program holds, as the Zig program does since D139 (`spike/v103/musl/court.py`, which starts an ARM build on an emulated Raspberry Pi 4). That haro opens no library that holds pointers of its own yet: it crashes (harobase fe8746a, AICHA-BOXDATA-01), and U6 answers it |
+| U6 | the other targets: Linux on x86-64 and on 64-bit ARM (`aarch64-unknown-linux-musl`, static, for the Maqeen box: MAQEEN-FIRSTBOX-HARO-01), macOS, the browser | each target's own court; on Linux without glibc, `Sin` and its family answer from the C library the program holds, as the Zig program does since D139 (`spike/v103/musl/court.py`, which starts an ARM build on an emulated Raspberry Pi 4). That haro opens no library that holds pointers of its own yet: it crashes (harobase fe8746a, AICHA-BOXDATA-01), and U6 answers it: section 15 |
 | U7 | a sweep of stzlib's guards, then the switch | the Principal's word, after the other three repositories have moved |
 
 - **The interface with the engine does not change**: `rpp_init`, `rpp_abi_version` 3. Every library loads as it is.
@@ -111,7 +111,8 @@ other three repositories.
 | measured, U3 | the machine: 13,100 lines of Zig, its comparison, its planted faults and the repair of two faults of the Zig program included | 3 hours and 20 minutes |
 | measured, U4 and U5 | the command line, kept images and libraries, the forge, the checker: 13,000 lines of Zig, two comparisons, U4's planted faults, and the repair of four faults of the Zig program included | about 5 hours |
 | measured, `haro resident` | one running program given files: about 1,800 lines of Zig, its comparison, its planted faults, a limit of steps, and the repair of five faults of the Zig program included | about 2 hours |
-| to do, U6 and U7 | the other targets, the sweep of stzlib's guards | not measured |
+| measured, U6 | Linux, 64-bit ARM and the browser: about 400 lines of Zig that are the page's and the platforms', their comparison on three machines, their planted faults, and the repair of one fault of the Zig program included | about 5 hours, much of it waiting for the machine, which other desks' programs shared |
+| to do, U7 | the sweep of stzlib's guards | not measured |
 
 - **Half of U1's rate is counted on, not U1's rate.** A tree is compared file by file in seconds; a compiler and a machine hold far more that
   hangs together, and the whole forge takes 23 minutes a run.
@@ -123,6 +124,8 @@ other three repositories.
   command line and the checker, then the other targets.
 - **Looked at again after U5, 2026-12-30: the date stays.** The units went at about the rate counted on. What is left is `haro resident`, the other targets and the sweep; the
   browser still waits for the engine's forty modules in Rust.
+- **Looked at again after U6, 2026-12-31: the date stays.** The Rust program is whole and compared on four of its five places, ten days before the date; the fifth is a
+  Mac. The browser does not wait for the forty modules: it takes the ones Zig compiles until stzlib's are there.
 
 ## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
@@ -449,3 +452,65 @@ file compiles beside the program. The program asked first is haro v0.103 as repa
 - **Changed in the comparison after it was committed** (62cc97a, 90 sequences): the harder sequences and the limit were added; the program asked first is the one with the five repairs; the
   list of protections was written with the code; and two kept files whose names differ in numbers alone are compared as one, since they were taken for each other.
 - **What this unit leaves**: nothing of its own. The page's program comes with U6.
+
+
+## 15. U6, written 2026-12-31: Linux, the Raspberry Pi and the browser
+
+The Rust program, on the three other places where haro runs. Nothing of the language changes from one to the other: what differs is how a program is linked, what a file and a
+folder are, and, in a browser, how a program waits. The code of this unit is small beside the others: `page.rs` is the page (278 lines), `tools/link.py` and three
+scripts are the linkers, `build.rs` names what each target is linked with, and the rest is a line here and there where a file, a command or a thread is asked for.
+
+| the target | the program | what it holds of its own |
+|---|---|---|
+| Linux, `x86_64-unknown-linux-gnu`, for glibc 2.28 and later | one file, 5,546,128 bytes | nothing: it asks the system's C library, as the Zig program does |
+| 64-bit ARM, `aarch64-unknown-linux-musl`, for the Maqeen box | one file, 5,136,136 bytes, that opens nothing | its C library, with the `Sin` family |
+| the browser, `wasm32-wasip1` | 1,630,285 bytes, 633,434 as a page receives it | its C library; no reader of `.ring` files, as before |
+| the browser, with the engine's forty modules | 4,334,092 bytes, 1,381,992 as a page receives it | the forty, compiled by Zig (HARO-RUSTWEB-01) |
+
+- **The comparison** (`spike/rust/u6/away.py`) gathers on Windows the programs and the sequences of U3 to U5b, 7,991 of them, writes them into one file, and runs them where the target
+  is: in WSL's Linux as a user who can write nowhere else, in Node behind the interface a page uses, and on a board. The board is QEMU's Raspberry Pi 4, started with one program of
+  its own (`vm/rust/examples/board.rs`) that reads the programs from its memory card and writes each answer back. The Zig program of the same target is asked twice first; what it
+  answers differently each time is left out, by name.
+
+| what is asked | Linux | the Raspberry Pi 4, emulated | the browser |
+|---|---:|---:|---:|
+| the machine (U3) | 2,981 | 2,037 | 2,228 |
+| the command line and what it keeps (U4) | 4,202 | 1,413 | 2,128 |
+| the checker (U5) | 623 | 621 | 622 |
+| `haro resident` (U5b) | 168 | 158 | 168 |
+| all, and the same on the build and on the checked build | **7,974** | **4,229** | **5,146** |
+
+- **On Windows every unit was compared again**, since its files are shared: U1's reading and U2's 10,828 programs, U3's 2,987 programs, 4,215 sequences of U4 (all its kinds but `library`),
+  5,539 of U5 and 168 of `haro resident`, on both builds, with no difference.
+- **What each target is not asked** is in `spike/rust/u6/fixtures.json`, with its reason: `.ring` files, commands and the web's server in a browser; on the board the
+  programs that run for long, those whose input comes a part at a time, and two that wait on a clock which the emulated board's kernel does not give (HF-231).
+- **Three places where the Zig program's page falls short**, and the Rust page answers as every other build does: it reads no file once the program has gone into another folder; it
+  admits no file from there either; and it never stands on a kept library, since it reads the library a second time by another name of the same file. There the Rust page is
+  compared with the Zig program of this machine.
+- **Two mistakes of the Rust page were found by the comparison, and repaired.** A page's positions are 32 bits wide, and an index of 64 bits was cut to fit:
+  `vAll[9007199254740993]` answered the first item. And after `ChDir` a file was still named from the first folder, so one file could be admitted twice. A program of
+  indexes was added to U3's by hand for the first (`spike/rust/u3/cases/indexes.haro`).
+- **One fault was in both programs**: `haro check` said nothing of a program that stands in the top folder of a disk (HF-232). It is repaired in both, with a court.
+- **`haro resident` in a page** compiles each file on the program's own thread, since a page has one. `AdmitStart` says there that no thread is started, as before.
+- **Every protection is asked for**: ten plants (`spike/rust/u6/plants.py`). Seven are of the page and are caught by v0.100's court, two by the comparison, one by the court of
+  the top folder.
+- **The page's build has a profile of its own**, `page`, which asks for a small program: 96% of the Zig one's size as a page receives it. It is no slower for it, and on five
+  programs of U0 it takes between 0.32 and 0.62 of the time of the Zig page, the best of two runs in Node.
+- **The courts of each target**: v0.100's in a page (34 of 34, with the engine) and v0.83's (12 of 12). The court of `Sin` and its family
+  (`spike/v103/musl/court.py`) passes on Linux and on the board, 223 answers and v0.103's 23 cases on each of the four builds. The court of the top folder passes on the
+  Zig program and on both builds of the Rust one. These two need WSL, so they stay outside the guard, which runs on Windows.
+- **AICHA-BOXDATA-01**: the program for the box holds its C library, and that C library opens no other. `LoadLib` refuses there by name, `Error (R38)`, which a program can catch, and the program goes
+  on; the Zig program opened the library without placing its pointers and crashed at the first call. `spike/rust/u6/library.py` asks both, with a library of three names made for it. On a Linux with glibc a library opens
+  as on Windows. What the box needs from a library is compiled into its program, as the browser's forty modules are, or asked of a haro built for a system with glibc.
+- **macOS is written and not run.** `build.rs` links it as the Zig program is linked; the target was not downloaded, and no Mac is here. It is compared when one is, as the
+  release's macOS build is.
+- **Three targets were downloaded** by rustup 1.99.1 on the Principal's "Yes, download", from `static.rust-lang.org/dist/2026-10-15`, under Rust's own licences (MIT or Apache 2.0):
+
+| file | bytes | SHA-256 |
+|---|---:|---|
+| `rust-std-1.99.1-x86_64-unknown-linux-gnu.tar.xz` | 31,563,228 | `109b074225bf5b9ea3820890876bfdf4ed161adbfaf94b2b4b5984c85ee5d958` |
+| `rust-std-1.99.1-aarch64-unknown-linux-musl.tar.xz` | 31,162,764 | `2f3eb0d0610e2b7f6b2121d106e2490ac648decfa0c09b30873bdfc60de6c1ab` |
+| `rust-std-1.99.1-wasm32-wasip1.tar.xz` | 24,470,880 | `d498fbff3fd032f2f5fabc299e5cbf7bc9d64abac6e389fc1a315b69821b48c4` |
+
+- **What this unit leaves**: macOS, for the first Mac; and the forty modules in Rust, which stzlib's move gives. `vm/rust/tools/web_engine.py` compiles them from the same Zig sources
+  as the Zig program's page until then, and a page does not see the difference.

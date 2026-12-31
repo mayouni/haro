@@ -583,14 +583,16 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
 decisions, D1 to D147; section 15 the v0.3 amendments), `PRINCIPLES.md`,
-`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-230, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
+`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-232, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
 and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
 with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
-U3 (the machine and what it opens), U4 (the command line, what is kept, the forge), U5 (`haro check`, its hook, its facts, `census`) and U5b (`haro resident`) are done**; U6 (the other
-targets) and U7 (the sweep, the switch) are left. U5's comparison is `python -I spike/rust/u5/checking.py` (`--zig` first after a program changes; `--kind rules,hook,case` in seconds;
+U3 (the machine and what it opens), U4 (the command line, what is kept, the forge), U5 (`haro check`, its hook, its facts, `census`), U5b (`haro resident`) and U6 (Linux,
+the Raspberry Pi 4, the browser) are done**; macOS, which needs a Mac, and U7 (the sweep, the switch) are left. U6's comparison is `python -I spike/rust/u6/away.py linux`, `arm` or `web`
+(`--packed --kind u3:hand,u4:kept` asks a part again in seconds), its plants `plants.py` beside it, its builds `cargo.sh build --release --target <x86_64-unknown-linux-gnu or
+aarch64-unknown-linux-musl>` and `--profile page --target wasm32-wasip1`: a page's build has that profile, for its size. U5's comparison is `python -I spike/rust/u5/checking.py` (`--zig` first after a program changes; `--kind rules,hook,case` in seconds;
 its Zig program is `runtime/v103x`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`.
 `haro resident` is compared by `python -I spike/rust/u5b/residing.py` (168 sequences, in seconds; `--zig` first; its Zig program is `runtime/v103x`, main as it stands),
 its plants by `plants.py` beside it, and on Softanza whole by `softanza.py`; `haro resident --steps N <files>` gives each file, and each code a program admits, N steps. The Zig program asked first
@@ -610,6 +612,8 @@ thing. Repaired in main, in Zig and in Rust, and in the shared program since v0.
 **A run names the line of its own statement** (HF-229, D146, 2026-12-31; repaired in main, in Zig and in Rust, and in the shared program since v0.97.6, D147): **in the
 release v0.103** and every haro before, a `.haro` statement that ends with a call, an index or a bracket is reported at the NEXT statement's line, the statement after an `if ... else ... end` at the `else`, and an error that passes a `finally`
 at that block's end, or a `using` at its first line. On the release, believe `haro check`'s line, or look one statement up. Its court: `spike/v103/line/court.py`, in stage 109.
+**`haro check` said nothing of a program in the top folder of a disk** (HF-232, 2026-12-31; `haro check D:\main.haro` counts 0 files; repaired in main, in Zig and in Rust): the shared
+v0.97.6 and the release v0.103 have the fault. Its court, `spike/v103/top/court.py`, runs in a small Linux of its own; nothing is ever written to the top of this machine's disks.
 **Haro without glibc** (the Maqeen box, a Raspberry Pi 4; D139, HF-215): a static build, `-Dtarget=aarch64-linux-musl`, holds its own `Sin`, `Exp`,
 `Log` and their family since 2026-12-29. `python -I spike/v103/musl/court.py arm:<haro>` starts it on an emulated Raspberry Pi 4 in seconds, and
 `--rung spike/vNN/fixtures.json` runs a rung's cases there; `wsl:` and `here:` do the same for a Linux and a Windows build.

@@ -2,7 +2,8 @@
 
   python -I spike/rust/u6/away.py linux        the x86-64 builds, in WSL
   python -I spike/rust/u6/away.py arm          the 64-bit ARM builds, on emulated Raspberry Pi 4 boards (boards.py): the kinds of ON_BOARD
-  python -I spike/rust/u6/away.py web          the browser builds, in Node under the shim a page uses (pages.py, web.mjs)
+  python -I spike/rust/u6/away.py web          the browser builds, in Node under the shim a page uses (pages.py, web.mjs); after the comparisons of U4 and
+                                               U5b on Windows, whose answers of the Zig program it reads where that program's page falls short
         --kind u3:hand,u4:kept,...             these kinds alone (KINDS below)
         --name <words>                         the programs whose name matches, with the first place where the two part
         --plant                                one answer of each kind is changed: each kind must fail
@@ -129,7 +130,7 @@ def here(answer):
 def in_a_page(unit, m, p, a, b):
     """Whether the two pages answer alike, but for what fixtures.json, `in_a_page`, says: programs whose answer in a page is written there, and those where the
     Zig program's page falls short, a kept library among them. There the answers must be the ones of the Zig program for this machine."""
-    if p.name == 'hand/files.haro':
+    if p.name == 'hand/files.haro' and p.kind in ('hand', 'again'):
         def goes_on(x, y):
             at = x[0].find(b'\nLine 45 Error (R35)')
             return at > 0 and y[0] == x[0][:at] + FIX['in_a_page'][p.name][1].encode() and y[2] == 0
@@ -154,7 +155,10 @@ def stands_on_it(a, b, here):
 def on_this_machine(m, p):
     """what the Zig program for this machine answers, asked by the unit's own comparison"""
     have = m.u3.Kept().of(p.kind).get(p.name, (None,))
-    return in_one_folder(have[1])[0] if have[0] == m.key(p) else None
+    if have[0] != m.key(p):
+        print('  %s: the Zig program of this machine was not asked it as it is now: %s --zig' % (p.name, os.path.relpath(m.__file__, ROOT)))
+        return None
+    return in_one_folder(have[1])[0]
 
 
 def in_one_folder(answer):
@@ -163,6 +167,12 @@ def in_one_folder(answer):
         t = re.sub(rb'[A-Z]:\\\S*?\\at\\(?:kept|onto)\\[^\\/]+[\\/]', b'//', t).replace(b'.kept\\images\\', b'.kept/images/')
         return re.sub(rb'\S*(?=\.kept/images/)', b'', t)
     return [(named(out), named(err), code) for out, err, code in here(answer)[0]], answer[1]
+
+
+def its_own(unit, tag, a):
+    """an answer without the folder of the program that gave it, which each has to itself"""
+    own = lambda t: t.replace(('%s/%s/' % (SHM, tag)).encode(), b'<its own folder>/')
+    return (own(a[0]), own(a[1]), a[2]) if unit == 'u3' else ([(own(out), own(err), code) for out, err, code in a[0]], a[1])
 
 
 def dies(unit, m, a):
@@ -202,7 +212,7 @@ def inside(where, plant, close, only):
             (m if unit == 'u3' else m.u3).ENV.update(HARO_HOME=at, STZ_ENGINE_DIR=os.path.join(SHM, 'no-engine'), LANG='C.UTF-8')
             m.AT = os.path.join(SHM, 'at', unit)
             os.makedirs(m.AT)
-        every = {tag: (lambda ps, exe=exe: direct(ms, exe, ps)) for tag, exe in exes.items()}
+        every = {tag: (lambda ps, tag=tag, exe=exe: [its_own(u, tag, a) for (u, _), a in zip(ps, direct(ms, exe, ps))]) for tag, exe in exes.items()}
     elif where == 'web':
         page = pages.Pages(os.path.join(WORK, 'web'), ms, boards.sequence)
         its = [(u, p) for u, p in its if pages.fits(u, p) and '%s:%s/%s' % (u, p.kind, p.name) not in FIX['not_in_a_page']]

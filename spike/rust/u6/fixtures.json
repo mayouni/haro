@@ -21,7 +21,11 @@
     "u5b:steps/beside-the-program": ["a page has one thread: nothing compiles beside the program, and AdmitStart says so in the words of the Zig program's page (u5b:background)",
       [["admitted host.haro: 0 function(s), 5 statement(s), N ms -- program: 1 function(s), 32 instruction(s), 0 global(s)\n\nLine 1 Error : not started: one: ThreadNotStarted \nIn admitstart() in file host.haro \n         its top level stopped on that error; the program carries on\nresident: 1 admitted, 0 refused, 1 top level(s) stopped on an error; 1 function(s), 32 instruction(s), 0 global(s)\n", "", 0]]]
   },
-  "at_least": {},
+  "at_least": {
+    "linux": {"u3:rung": 721, "u3:site": 34, "u3:hand": 43, "u3:case": 338, "u3:grid": 763, "u3:raise": 184, "u3:served": 3, "u3:forge": 30, "u3:meta": 413, "u3:court": 452, "u4:kept": 161, "u4:command": 44, "u4:judged": 106, "u4:again": 1136, "u4:onto": 96, "u4:graph": 2234, "u4:call": 425, "u5:rules": 129, "u5:hook": 42, "u5:case": 452, "u5b:admitted": 25, "u5b:replaced": 24, "u5b:released": 12, "u5b:inside": 14, "u5b:app": 7, "u5b:background": 8, "u5b:harder": 68, "u5b:steps": 10},
+    "arm": {"u3:rung": 721, "u3:hand": 35, "u3:case": 336, "u3:grid": 761, "u3:raise": 184, "u4:kept": 161, "u4:command": 44, "u4:again": 1113, "u4:onto": 95, "u5:rules": 129, "u5:hook": 42, "u5:case": 450, "u5b:admitted": 25, "u5b:replaced": 24, "u5b:released": 12, "u5b:inside": 14, "u5b:app": 7, "u5b:background": 8, "u5b:harder": 68},
+    "web": {"u3:rung": 1, "u3:site": 10, "u3:hand": 37, "u3:case": 338, "u3:grid": 763, "u3:raise": 184, "u3:forge": 30, "u3:meta": 413, "u3:court": 452, "u4:kept": 158, "u4:command": 44, "u4:judged": 6, "u4:again": 386, "u4:onto": 24, "u4:graph": 1481, "u4:call": 29, "u5:rules": 128, "u5:hook": 42, "u5:case": 452, "u5b:admitted": 25, "u5b:replaced": 24, "u5b:released": 12, "u5b:inside": 14, "u5b:app": 7, "u5b:background": 8, "u5b:harder": 68, "u5b:steps": 10}
+  },
   "plants": {
     "evalwait": [["P07"], "a wait inside the text of an Eval is taken as a wait of the program's own code"],
     "formleft": [["P02"], "a form that was read is left where it was: the next wait finds it at once"],
