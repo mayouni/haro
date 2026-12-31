@@ -439,6 +439,10 @@ file compiles beside the program. The program asked first is haro v0.103 as repa
 - **A sixth fault was in both programs**, and no comparison could see it, since the Rust program was written from the Zig one: an error that left an `Eval` gave back a list
   that a call only held to write into (HF-228). stzlib-haroport found it with a program of 300 failing calls. Both are repaired by the rule that an admitted file followed already,
   with a court (`spike/v103/lent`), a sequence with its answer by hand and a plant (U4's comparison, `lent-in-an-eval`, `lent`).
+- **A seventh, in both programs too**: a run named a line that was not the refused statement's (HF-229, D146), found while the site's first page was written. Repaired in both on
+  2026-12-31, the same bytes on the 563 programs of `spike/v103/line`, with three plants: `ownline` and `ownbranch` in U2's comparison, `held` in U3's. Since then every
+  comparison of this plan asks `runtime/v103x` first, which is main as it stands, where U2 to U5b asked `v103s` or `v103v`. The answer that U4 held by hand for `lent-in-an-eval` is the
+  Zig program's own now, so it is no longer written there, and U3's list says why its programs never meet `Error (STEP_LIMIT)`: U4's do.
 - **One thing is not the same, and stays so.** When no memory is left while a file compiles, the Rust program says so and ends; the Zig program refuses that file and
   carries on.
 - **The code of an app is read by the rules of a `.ring` file**, in both programs. An app written by a `.haro` file's rules is for after the move.

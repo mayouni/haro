@@ -117,12 +117,15 @@ pub enum Mark {
     Head(u32),
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Origin {
     pub file: u16,
     pub line: u32,
     pub cause: Value,
     pub raised: bool,
+    /// for an error that a `finally` holds: where it was raised, and the return addresses of the calls it left
+    pub from: (u32, u32),
+    pub via: Vec<u32>,
 }
 
 impl PartialEq for Origin {

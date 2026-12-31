@@ -39,6 +39,7 @@
     "calls": "a function that calls itself without end is stopped by an error",
     "evalrules": "an Eval's text is read by the rules of the file it is written in",
     "forget": "an error that was caught is not told again at the end",
+    "held": "an error that a finally lets go on is reported where it was raised, with every call that was open (HF-229)",
     "fixed": "a sentence, a place, an invocation and an endpoint are not written into",
     "command": "in a .haro file a command line that was built is refused where it arrives",
     "allowed": "a place opens only what its root allows",
@@ -51,6 +52,7 @@
     "U4: a program that takes another file while it runs is `haro resident`, a command": ["built-in admitcode", "built-in admitfile", "built-in admitapp", "built-in admitstart2", "built-in admitstart3", "built-in admitstart4", "built-in admitstate0", "built-in admitstate1", "built-in admitfinish", "built-in replacecode", "built-in replacefile", "built-in replaceapp", "built-in releasecode", "built-in releasefile"],
     "the word an instruction before it reads, never run itself": ["op sig", "op lnhi"],
     "no compiler writes it": ["op callp", "op idivi", "op idivi_u", "op jeqi", "op jgti", "op jnei", "op newn", "op opcall", "op raise"],
+    "U4: a limit of steps is asked on the command line, `haro --steps`, and its comparison asks it": ["error STEP_LIMIT"],
     "the built-in of the same name comes first": ["op istag"]
   }
 }

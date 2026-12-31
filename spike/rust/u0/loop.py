@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 WORK = os.path.join(ROOT, 'runtime', 'rust', 'u0')
-ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103s', 'inst-fast', 'bin', 'haro.exe'))
+ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103x', 'inst-fast', 'bin', 'haro.exe'))
 OUT = os.path.join(ROOT, 'runtime', 'rust', 'target', 'x86_64-pc-windows-gnullvm')
 RUST = os.environ.get('HARO_RUST', os.path.join(OUT, 'release', 'haro.exe'))
 SAFE = os.environ.get('HARO_RUST_SAFE', os.path.join(OUT, 'checked', 'haro.exe'))

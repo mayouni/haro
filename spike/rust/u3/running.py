@@ -44,8 +44,8 @@ grid = beside('grid', os.path.join(HERE, 'grid.py'))
 serving = beside('serving', os.path.join(HERE, 'serving.py'))
 ROOT, OUT, sha = u1.ROOT, u1.OUT, u1.sha
 # v0.103 with the repair of 2026-12-29 (HF-217): U1 and U2 read v0.103 as it was, whose reading and compiling are the same
-ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103s', 'inst-fast', 'bin', 'haro.exe'))
-ZIG_CHECKED = os.environ.get('HARO_ZIG_CHECKED', os.path.join(ROOT, 'runtime', 'v103s', 'inst-safe', 'bin', 'haro.exe'))
+ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103x', 'inst-fast', 'bin', 'haro.exe'))
+ZIG_CHECKED = os.environ.get('HARO_ZIG_CHECKED', os.path.join(ROOT, 'runtime', 'v103x', 'inst-safe', 'bin', 'haro.exe'))
 WORK = os.path.join(ROOT, 'runtime', 'rust', 'u3')
 AT = os.path.join(WORK, 'at')
 LEFT = os.path.join(HERE, 'left.json')

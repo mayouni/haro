@@ -29,7 +29,7 @@ def beside(name, path):
     return m
 
 
-AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103v')
+AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103x')
 os.environ.setdefault('HARO_ZIG', os.path.join(AS_REPAIRED, 'inst-fast', 'bin', 'haro.exe'))
 os.environ.setdefault('HARO_ZIG_CHECKED', os.path.join(AS_REPAIRED, 'inst-safe', 'bin', 'haro.exe'))
 u4 = beside('commanding', os.path.join(os.path.dirname(HERE), 'u4', 'commanding.py'))

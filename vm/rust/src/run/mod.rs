@@ -76,6 +76,8 @@ struct Try {
     depth: u32,
     base: u32,
     reg: u8,
+    /// a `finally` holds the error and lets it go on
+    holds: bool,
 }
 
 /// A name that an `Eval` gave a value and nothing declares
@@ -1188,7 +1190,7 @@ impl Machine {
 
             // ---- errors
             Op::ptry => {
-                self.tries.push(Try { catch: i.d.cast_unsigned(), depth: at.depth, base: at.base, reg: i.a });
+                self.tries.push(Try { catch: i.d.cast_unsigned(), depth: at.depth, base: at.base, reg: i.a, holds: i.b == 1 });
                 go!()
             }
             Op::pend => {

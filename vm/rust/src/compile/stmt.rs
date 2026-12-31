@@ -8,6 +8,7 @@ use crate::kind::K;
 use crate::lift;
 use crate::op::Op;
 use crate::plan::trim;
+use crate::plant::planted;
 use crate::tree::Node;
 use crate::words;
 
@@ -519,7 +520,8 @@ impl<'t> Compiler<'t> {
             self.stmt(n.nth(1))?;
             if b.using { self.using_verb(*b, false)?; }
         }
-        let arm = self.emit(Op::ptry, err, 0, 0, 0);
+        // b = 1: the error goes on when a `finally` ends, and is then reported where it was raised
+        let arm = self.emit(Op::ptry, err, (fin.is_some() && catch.is_none()).into(), 0, 0);
         let da_in = self.da;
         let list: Vec<_> = n.named_kids().take(to).skip(if site.is_some() { 2 } else { 0 }).collect();
         let lent = self.guarded(fin.map(|f| (f, site)), |c| c.stmt_seq(&list))?;
@@ -543,7 +545,7 @@ impl<'t> Compiler<'t> {
                 }
                 if let Some(f) = fin {
                     let held = self.own_local("cCatchHeld", depth)?;
-                    let arm2 = self.emit(Op::ptry, held, 0, 0, 0);
+                    let arm2 = self.emit(Op::ptry, held, 1, 0, 0);
                     let da_h = self.da;
                     let lent = self.guarded(Some((f, site)), |c| { c.catch_regs.push(err); let r = c.body(k, from); c.catch_regs.pop(); r })?;
                     self.emit(Op::pend, 0, 0, 0, 0);
@@ -573,16 +575,16 @@ impl<'t> Compiler<'t> {
     /// a `finally` run while an error is held, which is raised again after it; an error it raises itself carries the held one as its cause
     fn held_finally(&mut self, f: Node<'t>, held: u8, depth: u32, site: Option<BlockSite<'t>>) -> R {
         let next = self.own_local("cCatchNext", depth)?;
-        let arm = self.emit(Op::ptry, next, 0, 0, 0);
+        let arm = self.emit(Op::ptry, next, 1, 0, 0);
         let da = self.da;
         let lent = self.guarded(None, |c| c.fin_body(f, site))?;
         self.emit(Op::pend, 0, 0, 0, 0);
-        self.emit(Op::trap, held, 1, 0, 0);
+        self.emit(Op::trap, held, 1, 1, 0); // c = 1: an error held, not one raised here
         self.land(arm);
         self.forget_borrows(lent);
         self.da = da;
         self.da_write(next);
-        self.emit(Op::trap, next, 1, 0, i32::from(held) + 1);
+        self.emit(Op::trap, next, 1, 1, i32::from(held) + 1);
         Ok(())
     }
 
@@ -639,7 +641,8 @@ impl<'t> Compiler<'t> {
     }
     fn if_stmt(&mut self, n: Node<'t>, next: bool) -> R {
         let start = self.here();
-        let quirk = next && !lines_static() && if_merges_next(n);
+        // in a `.haro` file the statement after an `if` answers on its own line
+        let quirk = next && !lines_static() && if_merges_next(n) && (planted("ownbranch") || !self.haro_node(n));
         let after = |i: u32| (i + 1..n.named_count()).map(|k| n.nth(k)).find(|c| matches!(c.kind(), K::ElseifClause | K::ElseClause));
         let (mut ends, mut no, mut has_else) = (vec![], vec![], false);
         self.cond(n.nth(0), &mut no)?;

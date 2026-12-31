@@ -486,7 +486,8 @@ fn postfix_tail<'t>(n: Node<'t>) -> Option<(Node<'t>, Node<'t>)> {
 }
 
 impl<'t> Compiler<'t> {
-    /// The line a statement's last call answers on, when that call ends its line: the line of what follows it.
+    /// The line a statement's last call answers on, when that call ends its line: the line of what follows it. A `.haro` file's
+    /// statement answers on its own.
     pub fn tail_of(&self, n: Node<'t>) -> Option<Tail> {
         if self.reread.is_some() { return None; }
         let (call, leaf) = postfix_tail(n)?;
@@ -506,6 +507,7 @@ impl<'t> Compiler<'t> {
                 _ => break,
             }
         }
+        let ends = if self.haro_node(n) && !planted("ownline") { 0 } else { ends };
         (ends > 0).then(|| Tail { end: leaf.end(), start: call.start(), row: leaf.end_row() + 1 + ends })
     }
 }

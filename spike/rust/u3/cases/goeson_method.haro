@@ -1,0 +1,16 @@
+# an error that a `finally` lets go on is reported where it was raised, with every call that was open (HF-229)
+oB = new Box
+try
+  oB.Open("x")
+finally
+  oB.Close()
+end
+print 2
+class Box
+  def Open(ptName)
+    Raise("no " + ptName)
+  end
+  def Close
+    print "closed"
+  end
+end

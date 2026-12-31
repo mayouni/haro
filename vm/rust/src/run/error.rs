@@ -44,11 +44,11 @@ impl Machine {
         let said = std::mem::take(&mut self.said);
         (self.native_failed, self.eval_refused) = (false, false);
         let e = self.with_origin(Value::text(said), at, false);
-        Some(self.land(at, e))
+        Some(self.land(at, at, e))
     }
 
     /// `raise e` written by the program (b = 1), or by the compiler for what it refused. `d` names the register of the error that a
-    /// `finally` held.
+    /// `finally` held, and `c` = 1 that a `finally` lets the error it held go on: it is reported where it was raised.
     #[cold]
     #[inline(never)]
     pub(super) fn trap(&mut self, at: At, i: Instr) -> Option<At> {
@@ -60,6 +60,7 @@ impl Machine {
             Value::Str(t) => if let Mark::Error(o) = &t.mark { o.raised } else { i.b == 1 },
             _ => i.b == 1,
         };
+        let from = if i.c == 1 && !planted("held") { self.raised_at(at, e) } else { at };
         if self.tries.len() == self.floor {
             let said = e.bytes().unwrap_or(b"raised").to_vec();
             let further = self.raised_further();
@@ -67,7 +68,7 @@ impl Machine {
                 (self.said, self.escaped, self.left) = (said, true, at);
                 return None;
             }
-            self.report(&said, at.pc, at.depth, raised);
+            self.report(&said, from.pc, from.depth, raised);
             if further.is_some() {
                 (self.escaped, self.left) = (true, at);
                 return None;
@@ -75,12 +76,36 @@ impl Machine {
             std::process::exit(1);
         }
         let e = self.with_origin(e, at, i.b == 1);
-        Some(self.land(at, e))
+        Some(self.land(at, from, e))
     }
 
-    fn land(&mut self, at: At, e: Value) -> At {
+    /// Where the error that a `finally` held was raised. The calls it left are put back above this one, where nothing runs, for the report
+    /// or the next `finally` to read.
+    fn raised_at(&mut self, at: At, e: Value) -> At {
+        let Value::Str(t) = e else { return at };
+        let Mark::Error(o) = &t.mark else { return at };
+        for (k, &back) in o.via.iter().enumerate() {
+            self.frames[at.depth as usize + k].back = back;
+        }
+        At { pc: o.from.0, depth: o.from.1, ..at }
+    }
+
+    /// The place an error was raised at, and the calls it leaves, kept in it by the `finally` it lands in
+    fn hold(&self, e: Value, from: At, to: u32) {
+        let via = (to..from.depth).map(|k| self.site(self.frames[k as usize].back.saturating_sub(1), k) + 1).collect();
+        if let Value::Str(mut t) = e
+            && let Mark::Error(o) = &mut t.mark
+        {
+            (o.from, o.via) = ((self.site(from.pc, from.depth), from.depth), via);
+        }
+    }
+
+    fn land(&mut self, at: At, from: At, e: Value) -> At {
         // `raised` and `trap` asked that one is open
         let Some(t) = self.tries.pop() else { return at };
+        if t.holds {
+            self.hold(e, from, t.depth);
+        }
         self.forget(t.base, t.depth, at);
         let to = At { pc: t.catch, base: t.base, depth: t.depth };
         self.set(to, t.reg, e);
@@ -112,7 +137,7 @@ impl Machine {
             return e;
         }
         let pc = self.site(at.pc, at.depth);
-        let mark = Mark::Error(Box::new(Origin { file: self.file(pc), line: self.row(pc, at.depth), cause: NIL, raised }));
+        let mark = Mark::Error(Box::new(Origin { file: self.file(pc), line: self.row(pc, at.depth), cause: NIL, raised, from: (0, 0), via: vec![] }));
         if t.count == 0 {
             let mut t = t;
             t.mark = mark;

@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, ROOT)
 import paths
 
-ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103v', 'inst-fast', 'bin', 'haro.exe'))
+ZIG = os.environ.get('HARO_ZIG', os.path.join(ROOT, 'runtime', 'v103x', 'inst-fast', 'bin', 'haro.exe'))
 RUST = os.path.join(ROOT, 'runtime', 'rust', 'target', 'x86_64-pc-windows-gnullvm', 'release', 'haro.exe')
 WORK = os.path.join(ROOT, 'runtime', 'rust', 'u5b', 'softanza')
 OUT = re.compile(rb'(?im)^\s*pf\(\)|^\s*pr\(\)|\bbye\b|stop\(\)|\bgive\b|getchar|stzWindow|stzSound|speak|random|clock\(|now\(|systemcmd|system\(|write\(|remove\('

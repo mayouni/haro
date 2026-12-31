@@ -1,0 +1,20 @@
+# an error that a `finally` lets go on is reported where it was raised, with every call that was open (HF-229)
+Go(3)
+print 2
+func Go(piN)
+  try
+    if piN = 0
+      print "n: " + piN
+    end
+    Go(piN - 1)
+  finally
+    print Deep(2 + piN)
+  end
+  return 1
+end
+func Deep(piN)
+  if piN = 0
+    return 9
+  end
+  return Deep(piN - 1) + 1
+end

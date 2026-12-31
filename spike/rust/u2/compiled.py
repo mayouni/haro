@@ -27,7 +27,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # haro v0.103 with the repair of a kept library (HF-219)
-os.environ.setdefault('HARO_ZIG', os.path.join(HERE, *3 * ['..'], 'runtime', 'v103s', 'inst-fast', 'bin', 'haro.exe'))
+os.environ.setdefault('HARO_ZIG', os.path.join(HERE, *3 * ['..'], 'runtime', 'v103x', 'inst-fast', 'bin', 'haro.exe'))
 spec = importlib.util.spec_from_file_location('reading', os.path.join(os.path.dirname(HERE), 'u1', 'reading.py'))
 u1 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(u1)

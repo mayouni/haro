@@ -34,7 +34,7 @@ def beside(name, path):
 
 
 # haro v0.103 with the repair of a kept library (HF-219): what u3 asks holds no kept library, and keeps its own answers
-AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103s')
+AS_REPAIRED = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'runtime', 'v103x')
 os.environ.setdefault('HARO_ZIG', os.path.join(AS_REPAIRED, 'inst-fast', 'bin', 'haro.exe'))
 os.environ.setdefault('HARO_ZIG_CHECKED', os.path.join(AS_REPAIRED, 'inst-safe', 'bin', 'haro.exe'))
 u3 = beside('running', os.path.join(os.path.dirname(HERE), 'u3', 'running.py'))
