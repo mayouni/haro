@@ -1,0 +1,68 @@
+{
+ "engine_without": [
+  "stz_window",
+  "stz_audiodev",
+  "stz_camera"
+ ],
+ "says_instead": [
+  [
+   "base/system/stzSystemCall.ring",
+   "\treturn StzEngineSystemOpenDefault(pcPath) = 0",
+   "\t? \"(the sweep opens no viewer) \" + pcPath  return 1"
+  ],
+  [
+   "base/system/stzSystemCall.ring",
+   "\t\t\tThis.SetArgs([\"/c\", \"start\", \"\", _cFilePath_])",
+   "\t\t\tThis.SetArgs([\"/c\", \"echo\", \"\", _cFilePath_])"
+  ]
+ ],
+ "left_out": {
+  "holds": [
+   [
+    "writes who may open a folder on this machine, under names of its own: it is run alone, by its desk, with no limit of time",
+    "StzEngineBoundary|stzNodeBoundary|NodeSupervisor"
+   ]
+  ],
+  "named": {
+   "asks a machine outside this one, whose answer is not its own": [
+    "network/63_http_pool_narrated.ring",
+    "network/64_http_timeouts_engine_narrated.ring",
+    "network/67_histogram_narrated.ring",
+    "network/69_pool_drain_narrated.ring",
+    "network/71_http2_narrated.ring",
+    "network/72_http_features_narrated.ring",
+    "reactive/54_cancel_narrated.ring",
+    "reactive/62_reactor_https_narrated.ring",
+    "security/exposure_responder_narrated.ring"
+   ]
+  }
+ },
+ "long": [
+  "^neural/",
+  "^gpu/",
+  "^faculty/",
+  "^cluster",
+  "^perf/",
+  "bench",
+  "^learning/",
+  "^induction/",
+  "^ocr/",
+  "^graphics/"
+ ],
+ "in_parts": [
+  "string",
+  "list",
+  "table",
+  "number",
+  "char",
+  "listofstrings",
+  "listofnumbers",
+  "listoflists",
+  "locale",
+  "graph",
+  "datetime",
+  "regex",
+  "plot",
+  "global"
+ ]
+}
