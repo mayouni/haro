@@ -582,7 +582,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D147; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+decisions, D1 to D148; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-233, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
@@ -590,7 +590,7 @@ decisions, D1 to D147; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
 with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
 U3 (the machine and what it opens), U4 (the command line, what is kept, the forge), U5 (`haro check`, its hook, its facts, `census`), U5b (`haro resident`), U6 (Linux,
-the Raspberry Pi 4, the browser) and U7's sweep are done**; macOS, which needs a Mac, and the switch, on the Principal's own word after the other three repositories, are left. **U7** ran 5,670 of Softanza's tests on the
+the Raspberry Pi 4, the browser) and U7's sweep are done**; macOS, which needs a Mac, and the switch, which D148 (2027-01-01, "Yes, move it first") puts before the other three repositories, on the Principal's final word, are left. **U7** ran 5,670 of Softanza's tests on the
 shared program and on the Rust one, with no wrong answer of the Rust one: `python -I spike/rust/u7/sweeping.py` (an hour and a half; `--again` asks those that parted, `--name <words>` shows where; `HARO_RUST` names the
 program), `spike/rust/u7/estate.py` for every `.haro` file of the 14 repositories; the guard passes on it but for 90, 95, 97, 98 and 99, which ask the Zig program's own parsers. U6's comparison is `python -I spike/rust/u6/away.py linux`, `arm` or `web`
 (`--packed --kind u3:hand,u4:kept` asks a part again in seconds), its plants `plants.py` beside it, its builds `cargo.sh build --release --target <x86_64-unknown-linux-gnu or

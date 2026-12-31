@@ -88,7 +88,7 @@ Each unit starts with its comparison, committed before its code, and ends when e
 | U4 | the command line, kept images and libraries, the page's program | the forge, whole, on both builds, with its planted faults still caught |
 | U5 | the checker | its words and its facts on every file of the corpus |
 | U6 | the other targets: Linux on x86-64 and on 64-bit ARM (`aarch64-unknown-linux-musl`, static, for the Maqeen box: MAQEEN-FIRSTBOX-HARO-01), macOS, the browser | each target's own court; on Linux without glibc, `Sin` and its family answer from the C library the program holds, as the Zig program does since D139 (`spike/v103/musl/court.py`, which starts an ARM build on an emulated Raspberry Pi 4). That haro opens no library that holds pointers of its own yet: it crashes (harobase fe8746a, AICHA-BOXDATA-01), and U6 answers it: section 15 |
-| U7 | a sweep of stzlib's guards, then the switch | the Principal's word, after the other three repositories have moved |
+| U7 | a sweep of stzlib's guards, then the switch | the Principal's word (D136 kept it after the other three repositories; D148 puts it before them) |
 
 - **The interface with the engine does not change**: `rpp_init`, `rpp_abi_version` 3. Every library loads as it is.
 - **The speed asked of it**: on the programs U0 names, no more than 5% slower than the Zig build, the best of repeated runs.
@@ -131,7 +131,7 @@ other three repositories.
 ## 7. What was asked: HARO-RUSTMOVE-01, one row with parts; RULED whole (D136)
 
 - **(a) The way**: a second, whole program compared border by border (section 3). Recommended: yes.
-- **(b) The start**: U0 and U1 now; the switch stays last of the four repositories. Recommended: yes.
+- **(b) The start**: U0 and U1 now; the switch stays last of the four repositories. Recommended: yes. (Changed by D148, 2027-01-01, "Yes, move it first".)
 - **(c) The language during the move**: no new form, built-in or refusal until the Rust program is the shared one, so nothing is written
   twice. A wrong answer in the Haro everybody uses is still repaired, in the fewest lines of Zig, and in Rust the same day. This is the one
   exception to "no new Zig" that is asked for. Recommended: yes.
@@ -558,5 +558,5 @@ once, with nothing of the person's screen, speakers or camera in its engine. 151
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Rust | 0.56 | 0.56 | 0.96 | 0.70 | 0.64 | 0.50 | 0.89 |
 
-- **What this unit leaves**: macOS, for the first Mac; and the switch, on the Principal's own word, after the other three repositories (D136). What it changes for a desk is what v0.98 to v0.103 changed:
+- **What this unit leaves**: macOS, for the first Mac; and the switch, on the Principal's own word, before the other three repositories (D148, 2027-01-01). What it changes for a desk is what v0.98 to v0.103 changed:
   a decimal refused where an integer is wanted, and warnings of `haro check`. It needs a count again on the day, on the version the desks run then, and a notice to every desk.
