@@ -1714,7 +1714,9 @@ pub const Str = struct { ptr: [*]const u8, len: u32, rc: u32 = 0, cap: u32 = 0, 
 
 /// What an error knows besides its message (D52, A4): where it was raised, and the held error a raise in `finally` replaced.
 /// `raised`: Ring's raise() made it, which an uncaught report says (`In raise()`) -- kept so a rethrow reports as the error first did.
-pub const ErrInfo = struct { fi: u16 = 0, line: u32 = 0, cause: Value = Value.nil(), raised: bool = false };
+/// `pc`, `fsp`, `via`: for an error that a `finally` holds, where it was raised and the return addresses of the calls it left, so that an
+/// uncaught report names that place and not the end of the `finally` (HF-229).
+pub const ErrInfo = struct { fi: u16 = 0, line: u32 = 0, cause: Value = Value.nil(), raised: bool = false, pc: u32 = 0, fsp: u32 = 0, via: []u32 = &.{} };
 
 /// A CONSTANT IS PINNED, not merely expected to balance. The free path says
 /// a constant "never reaches zero and this line never sees it" -- which was
@@ -2436,7 +2438,8 @@ pub const NO_CLS: u32 = 0xFFFFFFFF;
 /// That is the whole of §2.17's fourth point: a callee can no longer
 /// overwrite the error its caller is handling, because there is nothing
 /// shared to overwrite.
-pub const Handler = struct { catch_pc: u32, fsp: u32, base: u32, errreg: u8 };
+/// `holds`: a `finally` holds the error and lets it go on.
+pub const Handler = struct { catch_pc: u32, fsp: u32, base: u32, errreg: u8, holds: bool = false };
 
 /// An `eval` in progress: its own pc and the frame depth its code runs at
 /// (VM.eval_sites).
@@ -2484,6 +2487,10 @@ pub const VM = struct {
     /// The error records (Str.err), and the free slots among them. A record lives as long as its string.
     errs: std.ArrayListUnmanaged(ErrInfo) = .{},
     errs_free: std.ArrayListUnmanaged(u32) = .{},
+    /// the error that lands, its record, and where it was raised
+    landing: struct { err: u32 = 0, pc: u32 = 0, fsp: u32 = 0 } = .{},
+    /// the record of the error a `finally` lets go on, while it does
+    held: u32 = 0,
     /// RING'S OPERATOR OVERLOADING, measured on 1.27 (F-69, bench/exec/
     /// operator.ring, 36 rows): an object on the LEFT of any operator --
     /// `+ - * / % & | ^ << >> = != < <= > >= []` -- calls its class's
@@ -2911,6 +2918,8 @@ pub const VM = struct {
     /// origin; any other string becomes one here, at the landing, with the place of `pc` (read before the unwind moves `fsp`). A fresh string
     /// nobody holds is marked in place; one held elsewhere (a constant, a variable's) is copied, so the mark never reaches another holder.
     noinline fn landErr(self: *VM, err: Value, pc: u32, fsp: u32, raised: bool) Value {
+        const p = self.raisedAt(pc, fsp);
+        self.landing = .{ .err = if (err.tag == .str and isErr(err)) err.p.s.err else 0, .pc = p[0], .fsp = p[1] };
         if (err.tag != .str or isErr(err)) return err;
         const sp = if (err.p.s.rc == 0) err.p.s else self.newStr(strOf(err));
         const at = self.sitePc(pc, fsp);
@@ -2926,11 +2935,35 @@ pub const VM = struct {
             self.errs.append(self.alloc, info) catch @panic("oom");
             sp.err = @intCast(self.errs.items.len);
         }
+        self.landing.err = sp.err;
         return Value.str(sp);
+    }
+
+    /// The error that lands at depth `to` in a `finally`, which holds it: its place, and the calls it leaves (HF-229).
+    noinline fn holdErr(self: *VM, to: u32) void {
+        const l = self.landing;
+        if (l.err == 0 or l.fsp < to) return;
+        const via = self.alloc.alloc(u32, l.fsp - to) catch @panic("oom");
+        for (via, to..) |*v, k| v.* = self.sitePc(self.frames[k].ret_pc -| 1, @intCast(k)) + 1;
+        const info = &self.errs.items[l.err - 1];
+        self.alloc.free(info.via);
+        info.pc = self.sitePc(l.pc, l.fsp);
+        info.fsp = l.fsp;
+        info.via = via;
+    }
+
+    /// Where the error raised at `pc` came from: that place, or, when a `finally` lets the error it held go on (trap c = 1), the one it was
+    /// raised at. The calls it left are put back above `fsp`, where nothing runs, for the report or the next `finally` to read.
+    fn raisedAt(self: *VM, pc: u32, fsp: u32) [2]u32 {
+        if (pc >= self.code.len or self.code[pc].op != .trap or self.code[pc].c != 1 or self.held == 0) return .{ pc, fsp };
+        const info = self.errs.items[self.held - 1];
+        for (info.via, fsp..) |r, k| self.frames[k].ret_pc = r;
+        return .{ info.pc, info.fsp };
     }
 
     noinline fn dropErr(self: *VM, e: u32) void {
         const c = self.errs.items[e - 1].cause;
+        self.alloc.free(self.errs.items[e - 1].via);
         self.errs.items[e - 1] = .{};
         self.errs_free.append(self.alloc, e - 1) catch @panic("oom");
         self.release(c);
@@ -4077,7 +4110,8 @@ pub const VM = struct {
     /// Ring's report of an error nothing caught: the line, the function or
     /// file, and the chain of calls. Printed, never exiting -- see
     /// dieRingFrom for the program's case and `escape` for the resident's.
-    fn reportRing(self: *VM, msg: []const u8, pc0: u32, fsp: u32, raised: bool) void {
+    fn reportRing(self: *VM, msg: []const u8, pc_: u32, fsp_: u32, raised: bool) void {
+        const pc0, const fsp = self.raisedAt(pc_, fsp_);
         if (self.rows.len == 0 or self.fn_of.len == 0) {
             outPrint("Error: {s}\n", .{msg});
             outFlush();
@@ -5904,6 +5938,7 @@ pub const VM = struct {
     /// An eval's temporaries are inside the bound: its caller's recorded
     /// size grows for the eval's life (runEval).
     inline fn forgetUnwound(self: *VM, h: Handler, fsp: u32, base: u32) void {
+        if (h.holds) self.holdErr(h.fsp);
         const top: u32 = h.base + (if (h.fsp > 0) @as(u32, self.frames[h.fsp - 1].size) else 0);
         var hw = top;
         var k = h.fsp;
@@ -7426,6 +7461,7 @@ pub const VM = struct {
                     .fsp = fsp,
                     .base = base,
                     .errreg = in.a,
+                    .holds = in.b == 1,
                 };
                 hsp += 1;
                 pc += 1;
@@ -7469,6 +7505,7 @@ pub const VM = struct {
                 const err = if (in.d > 0) self.withCause(regs[base + in.a], regs[base + @as(u32, @intCast(in.d - 1))]) else regs[base + in.a];
                 // a rethrow reports as the error first did (`In raise()` only for raise()'s own)
                 const rz = if (err.tag == .str and isErr(err)) self.errs.items[err.p.s.err - 1].raised else in.b == 1;
+                self.held = if (in.c == 1 and err.tag == .str and isErr(err)) err.p.s.err else 0;
                 if (hsp == self.hsp_floor) {
                     if (self.hsp_floor != 0) return self.escape(if (err.tag == .str) strOf(err) else "raised", pc, fsp, base, rz);
                     // Nothing is handling it -- Ring's behaviour when

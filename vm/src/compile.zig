@@ -1826,7 +1826,8 @@ fn tailOf(c: *Compiler, n: ts.Node) ?Tail {
             p += 2;
         } else break;
     }
-    if (nl == 0) return null;
+    // a .haro file names the statement's own line, wherever its last part ends (HF-229)
+    if (nl == 0 or c.haroNode(n)) return null;
     return .{ .end = @intCast(end), .pf_start = @intCast(pf.startByte()), .row = cur.end().row + 1 + nl };
 }
 
@@ -9783,7 +9784,8 @@ pub const Compiler = struct {
             try self.stmt(n.namedChild(1));
             if (b.using) try self.usingVerb(b.*, false);
         }
-        const arm = try self.emit(.ptry, errl.reg, 0, 0, 0);
+        // b = 1: the error goes on when a `finally` ends, and is then reported where it was raised (HF-229)
+        const arm = try self.emit(.ptry, errl.reg, @intFromBool(fc != null and cc == null), 0, 0);
         // definite assignment (F-89): the handler can be entered from any
         // point of the try body, so it starts from what held BEFORE it
         const da_in = self.da;
@@ -9839,7 +9841,7 @@ pub const Compiler = struct {
                 const hn = std.fmt.bufPrint(&buf, "cCatchHeld${d}", .{depth}) catch
                     return Error.OutOfMemory;
                 const held = try self.define(self.alloc.dupe(u8, hn) catch return Error.OutOfMemory);
-                const arm2 = try self.emit(.ptry, held.reg, 0, 0, 0);
+                const arm2 = try self.emit(.ptry, held.reg, 1, 0, 0);
                 const da_h = self.da;
                 var borrowed2: [4]u64 = .{ 0, 0, 0, 0 };
                 {
@@ -9899,7 +9901,7 @@ pub const Compiler = struct {
         const nm = std.fmt.bufPrint(&buf, "cCatchNext${d}", .{depth}) catch
             return Error.OutOfMemory;
         const nxt = try self.define(self.alloc.dupe(u8, nm) catch return Error.OutOfMemory);
-        const arm = try self.emit(.ptry, nxt.reg, 0, 0, 0);
+        const arm = try self.emit(.ptry, nxt.reg, 1, 0, 0);
         const da0 = self.da;
         var borrowed: [4]u64 = .{ 0, 0, 0, 0 };
         {
@@ -9910,12 +9912,12 @@ pub const Compiler = struct {
             try self.finBody(f, site);
         }
         _ = try self.emit(.pend, 0, 0, 0, 0);
-        _ = try self.emit(.trap, held, 1, 0, 0);
+        _ = try self.emit(.trap, held, 1, 1, 0); // c = 1: an error held, not one raised here
         self.land(arm);
         try self.forgetBorrows(borrowed);
         self.da = da0;
         self.daWrite(nxt.reg);
-        _ = try self.emit(.trap, nxt.reg, 1, 0, @as(i32, held) + 1);
+        _ = try self.emit(.trap, nxt.reg, 1, 1, @as(i32, held) + 1);
     }
 
     /// `switch x / on v ... / other ... / off`. No fallthrough on 1.27 --
@@ -10023,7 +10025,7 @@ pub const Compiler = struct {
         // on Ring, and so each branch's end-jump carries the branch's line --
         // when something can read it: a statement after it in its block, or
         // an enclosing if's branch it ends (whose jump it then skips)
-        const quirk = ln_need and !linesStatic() and ifMergesNext(n);
+        const quirk = ln_need and !linesStatic() and ifMergesNext(n) and !self.haroNode(n); // HF-229: a .haro file's lines are its own
         // the clause after child i: the `but`/`else` that ends the branch
         const nextClause = struct {
             fn f(node: ts.Node, after: u32) ?ts.Node {
