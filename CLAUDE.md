@@ -865,6 +865,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   `runtime/share7/check7.py` runs their guards. The six others of wave 5 (sound, audiodev, voice, window,
   gui, a11y) are there since 2026-12-30 19:11:37 (SIX-SHARE-01, on the same terms, the Principal having seen and heard the prepared files): every group of the shared
   engine is Rust now. `runtime/share6/check6.py` runs the guards of three of them, which open no window and play nothing.
+  stz_voice is of dff53df75 since 2026-12-31 16:53:06 (VOICE-WORDS-SHARE-01, on the same terms): it says where each word of a synthesis falls; `runtime/share_voice/checkv.py` runs its guards.
   A shared change is made by `rename, then copy`, never by writing into a file: files of before are also the live files of other desks' folders.
   **A checked library is copied there without a new question, on five terms** (D138, the Principal's "Yes, on those terms", 2026-12-29; LEDGER 585):
   a named stzlib commit and the sum its desk published; that desk's guards green on the staging folder, before; a notice first and a line in
