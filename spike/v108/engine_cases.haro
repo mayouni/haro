@@ -1,0 +1,25 @@
+# the shared refusals, asked of Softanza's logic engine itself: one line for each case, its id and what the engine names
+load "../place_lib.haro"
+
+hEngine = LoadLib(HaroNamed(SysGet("STZ_ENGINE_DIR") + sysargv[4], ["load"]))
+vCases = Str2List(Read(HaroNamed(sysargv[3], ["read"])))
+for i = 1 to Len(vCases)
+	if vCases[i] = "" loop end
+	iProgram = StzEngineLogicNew()
+	iCode = 0
+	vParts = Str2List(Read(HaroNamed(vCases[i], ["read"])))
+	tPart = ""
+	vParts + "---"
+	for j = 1 to Len(vParts)
+		if vParts[j] != "---"
+			tPart = tPart + vParts[j] + Char(10)
+			loop
+		end
+		if iCode = 0 iCode = Integer(StzEngineLogicLoad(iProgram, tPart)) end
+		tPart = ""
+	end
+	tCode = "ADMITTED"
+	if iCode != 0 tCode = StzEngineLogicCodeName(iCode) end
+	print vCases[i] + "|" + tCode
+	StzEngineLogicFree(iProgram)
+end

@@ -1,0 +1,825 @@
+{
+ "version": "0.108",
+ "what": "facts and rules declared in a language, and asked of its sentences",
+ "shared": {
+  "commit": "b83048c26",
+  "path": "libraries/stzlib/base/logic/logic_court_cases.txt",
+  "sha256": "8bde6fbc65728c7022073d25c09de3c5f9e526f7ae9fef9c2c41c8d6b8ac5cef"
+ },
+ "cases": [
+  {
+   "id": "M01",
+   "what": "a relation, two rules over what a sentence declares, and the meta-court says how many it read",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+   "has": [
+    "ok",
+    "relations 1",
+    "rules 2"
+   ]
+  },
+  {
+   "id": "M02",
+   "what": "a world holds facts of its own, and a bound on how many a run may hold",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE WORLD atlas AS (FACTS [\"way(fes, sefrou)\", \"way(oujda, 'New York')\"], BUDGET 50000) RATIONALE \"x\"\n",
+   "has": [
+    "ok",
+    "facts 2"
+   ]
+  },
+  {
+   "id": "M03",
+   "what": "every form of a premise: a fact, a fact that does not hold, any value, a comparison, a number, a text",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"road(name: R, from: A, to: B, km: K) and not way(B, _) and K >= 12.5 and A != B and B != 'New York' and R != first\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "has": [
+    "ok"
+   ]
+  },
+  {
+   "id": "M04",
+   "what": "a relation that takes nothing is written by its name alone",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RELATION done AS (OF []) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(_, _)\", THEN \"done\") RATIONALE \"x\"\n",
+   "has": [
+    "ok"
+   ]
+  },
+  {
+   "id": "M05",
+   "what": "a seat of every kind that holds one value, and a list of names, can be read",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"town(name: T, people: P, known_for: F, called: C) and P > 0 and F != C\", THEN \"way(T, F)\") RATIONALE \"x\"\n",
+   "has": [
+    "ok"
+   ]
+  },
+  {
+   "id": "M10",
+   "what": "a relation nobody declared, in what must hold",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"path(A, B)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RELATION_UNDECLARED",
+   "line": 13
+  },
+  {
+   "id": "M11",
+   "what": "a relation nobody declared, in what is concluded",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B)\", THEN \"path(A, B)\") RATIONALE \"x\"\n",
+   "code": "RELATION_UNDECLARED",
+   "line": 13
+  },
+  {
+   "id": "M12",
+   "what": "a relation nobody declared, in a fact of the world",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE WORLD atlas AS (FACTS [\"path(fes, rabat)\"]) RATIONALE \"x\"\n",
+   "code": "RELATION_UNDECLARED",
+   "line": 13
+  },
+  {
+   "id": "M13",
+   "what": "a rule concludes no declaration: what is declared is what a sentence says",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B)\", THEN \"road(from: A, to: B)\") RATIONALE \"x\"\n",
+   "code": "DECLARATION_CONCLUDED",
+   "line": 13
+  },
+  {
+   "id": "M14",
+   "what": "nor does a fact of the world",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE WORLD atlas AS (FACTS [\"town(name: fes)\"]) RATIONALE \"x\"\n",
+   "code": "DECLARATION_CONCLUDED",
+   "line": 13
+  },
+  {
+   "id": "M15",
+   "what": "a seat that the declaration has not",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"road(from: A, until: B)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "SEAT_UNKNOWN",
+   "line": 13,
+   "has": [
+    "name, from, to, km"
+   ]
+  },
+  {
+   "id": "M16",
+   "what": "a seat given twice",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"road(from: A, from: B)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "SEAT_TWICE",
+   "line": 13
+  },
+  {
+   "id": "M17",
+   "what": "a seat whose value has parts is no one value",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE FORM leg AS (SEATS [town: name, hours: number]) RATIONALE \"x\"\nDEFINE DECLARATION trip AS (VERB \"TRIP\", SEATS [legs: [leg]]) RATIONALE \"x\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"trip(name: A, legs: B)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "SEAT_UNREADABLE",
+   "line": 15
+  },
+  {
+   "id": "M18",
+   "what": "a relation is not called by a word that rules use",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION not AS (OF [a]) RATIONALE \"x\"\n",
+   "code": "RELATION_NAME",
+   "line": 12
+  },
+  {
+   "id": "M19",
+   "what": "two places of a relation have two names",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, from]) RATIONALE \"x\"\n",
+   "code": "SEAT_TWICE",
+   "line": 12
+  },
+  {
+   "id": "M20",
+   "what": "a relation and a declaration are two names",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION road AS (OF [from, to]) RATIONALE \"x\"\n",
+   "line": 12,
+   "has": [
+    "'road' is already declared"
+   ]
+  },
+  {
+   "id": "M30",
+   "what": "a declaration takes its values by the names of its seats",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"road(A, B)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M31",
+   "what": "a relation takes its values in order",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(from: A, to: B)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M32",
+   "what": "a declaration alone says nothing of its seats",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"road and way(A, B)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M33",
+   "what": "a rule has no `or`: each case is a rule of its own",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) or way(B, A)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M34",
+   "what": "a text that is not closed",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) and A != 'fes\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M35",
+   "what": "a sign that no rule uses",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) & way(B, A)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M36",
+   "what": "a rule with nothing that must hold",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"\", THEN \"way(fes, rabat)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M37",
+   "what": "empty brackets",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way()\", THEN \"way(fes, rabat)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M38",
+   "what": "`not` stands before a fact",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) and not A > B\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M39",
+   "what": "a rule concludes one fact",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B)\", THEN \"way(A, B) and way(B, A)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M40",
+   "what": "and a fact that holds",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B)\", THEN \"not way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M41",
+   "what": "two facts with nothing between them",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) way(B, C)\", THEN \"way(A, C)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M42",
+   "what": "a comparison of one side",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) and A >\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M43",
+   "what": "a value alone is no premise",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) and fes\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13
+  },
+  {
+   "id": "M44",
+   "what": "a rule says what must hold",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (THEN \"way(fes, rabat)\") RATIONALE \"x\"\n",
+   "line": 13,
+   "has": [
+    "RULE requires the WHEN clause"
+   ]
+  },
+  {
+   "id": "M45",
+   "what": "the words name what was expected and what was found",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, )\", THEN \"way(A, A)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 13,
+   "has": [
+    "RULE r",
+    "way(A, )"
+   ]
+  },
+  {
+   "id": "M50",
+   "what": "an unknown that only a comparison names is bound by nothing",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) and C > 3\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "UNBOUND_COMPARED_VARIABLE",
+   "line": 13,
+   "has": [
+    "C"
+   ]
+  },
+  {
+   "id": "M51",
+   "what": "an unknown that a declaration names is bound",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"road(from: A, km: K) and K > 3\", THEN \"way(A, A)\") RATIONALE \"x\"\n",
+   "has": [
+    "ok"
+   ]
+  },
+  {
+   "id": "M52",
+   "what": "an unknown under `not` is bound elsewhere, or written _",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"way(A, B) and not road(from: A, to: C)\", THEN \"way(A, B)\") RATIONALE \"x\"\n",
+   "code": "UNBOUND_NEGATED_VARIABLE",
+   "line": 13,
+   "has": [
+    "C"
+   ]
+  },
+  {
+   "id": "M53",
+   "what": "a relation that rests on its own negation is named with what leads back to it",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RELATION shut AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE one AS (WHEN \"road(from: A, to: B) and not shut(A, B)\", THEN \"way(A, B)\") RATIONALE \"x\"\nDEFINE RULE two AS (WHEN \"way(A, B)\", THEN \"shut(A, B)\") RATIONALE \"x\"\n",
+   "code": "NEGATION_CYCLE",
+   "line": 14,
+   "has": [
+    "way",
+    "shut"
+   ]
+  },
+  {
+   "id": "M54",
+   "what": "a relation is used with the values it was declared with",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"road(from: A, to: B)\", THEN \"way(A, B, B)\") RATIONALE \"x\"\n",
+   "code": "ARITY_TWICE",
+   "line": 13,
+   "has": [
+    "way",
+    "3",
+    "2"
+   ]
+  },
+  {
+   "id": "M55",
+   "what": "every rule that is wrong is named in one reading",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE one AS (WHEN \"path(A, B)\", THEN \"way(A, B)\") RATIONALE \"x\"\nDEFINE RULE two AS (WHEN \"way(A, B)\", THEN \"way(A, C)\") RATIONALE \"x\"\n",
+   "has": [
+    "(line 13): RELATION_UNDECLARED",
+    "(line 14): UNBOUND_HEAD_VARIABLE"
+   ],
+   "every": true
+  },
+  {
+   "id": "M56",
+   "what": "a budget is a number, written as one",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE WORLD atlas AS (BUDGET \"many\") RATIONALE \"x\"\n",
+   "code": "BUDGET_UNREADABLE",
+   "line": 13
+  },
+  {
+   "id": "P01",
+   "what": "what the rules derive from what a sentence declares, asked with an unknown",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nRows(sMap.Ask(\"way(fes, Where)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- rabat\n- tangier\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P02",
+   "what": "two unknowns answer in the order the question names them",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nRows(sMap.Ask(\"way(From, To)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- fes|rabat\n- rabat|tangier\n- fes|tangier\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P03",
+   "what": "a declaration is asked by its seats, and a number comes back a number",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nvRows = sMap.Ask(\"road(name: R, to: tangier, km: K)\")\nprint vRows[1][1]\nprint vRows[1][2] + 0.25\nprint sMap.Ask(\"town(name: fes, people: N)\")[1][1] + 1\n"
+   },
+   "has": [
+    "second\n250.75\n1200001\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P04",
+   "what": "yes or no",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Holds(\"way(fes, tangier)\")\nprint sMap.Holds(\"way(tangier, fes)\")\nprint sMap.Holds(\"way(rabat, _)\")\nprint sMap.Holds(\"road(from: fes, km: 206)\")\nprint sMap.Holds(\"road(from: fes, km: 207)\")\n"
+   },
+   "has": [
+    "true\nfalse\ntrue\ntrue\nfalse\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P05",
+   "what": "why a fact holds, in the words of the rules",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Why(\"way(fes, tangier)\") else \"no\"\n"
+   },
+   "has": [
+    "way(fes, tangier): a way goes on by one more road (rule a_way_goes_on)\n  way(fes, rabat): a road joins two towns (rule a_road_is_a_way)\n    road(from: fes, to: rabat): ROAD first, line 5\n  road(from: rabat, to: tangier): ROAD second, line 6\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P06",
+   "what": "why a fact that does not hold holds: absent",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Why(\"way(tangier, fes)\") else \"no such way\"\nprint sMap.Why(\"road(from: fes, to: rabat)\") else \"no\"\n"
+   },
+   "has": [
+    "no such way\nroad(from: fes, to: rabat): ROAD first, line 5\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P07",
+   "what": "a premise that must not hold",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE RELATION apart AS (OF [town]) RATIONALE \"x\"\nDEFINE RULE alone AS (WHEN \"town(name: T) and not way(T, _) and not way(_, T)\", THEN \"apart(T)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nRows(sMap.Ask(\"apart(Town)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- zagora\n"
+   ],
+   "lacks": [
+    "- fes",
+    "- rabat"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "P08",
+   "what": "numbers are compared as numbers",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE RELATION big AS (OF [town]) RATIONALE \"x\"\nDEFINE RULE many AS (WHEN \"town(name: T, people: P) and P > 600000.5\", THEN \"big(T)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nRows(sMap.Ask(\"big(Town)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- fes\n- tangier\n"
+   ],
+   "lacks": [
+    "- rabat",
+    "- zagora"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "P09",
+   "what": "a list gives a fact for each of its items, and a seat that is not written gives none",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nRows(sMap.Ask(\"town(name: T, known_for: W)\"))\nprint Len(sMap.Ask(\"town(name: T, people: P)\"))\nprint Len(sMap.Ask(\"town(name: T)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- fes|leather\n- fes|zellige\n3\n4\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P10",
+   "what": "a text is any text, and is no number",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE RELATION named AS (OF [town, as]) RATIONALE \"x\"\nDEFINE RULE so AS (WHEN \"town(name: T, called: C)\", THEN \"named(T, C)\") RATIONALE \"x\"\nDEFINE WORLD atlas AS (FACTS [\"named(zagora, '12')\", \"named(fes, 'a \\ c')\"]) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nRows(sMap.Ask(\"named(Town, As)\"))\nprint sMap.Holds(\"named(rabat, 'Rabat')\")\nprint sMap.Holds(\"named(zagora, '12')\")\nprint sMap.Holds(\"named(zagora, 12)\")\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- zagora|12\n- fes|a \\ c\n- rabat|Rabat\n- tangier|Tanger l'ancienne\ntrue\ntrue\nfalse\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P11",
+   "what": "a number is its value: 250.50 is 250.5",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE RELATION far AS (OF [road]) RATIONALE \"x\"\nDEFINE RULE so AS (WHEN \"road(name: R, km: 250.5000)\", THEN \"far(R)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Holds(\"road(name: second, km: 250.5)\")\nprint sMap.Holds(\"far(second)\")\n"
+   },
+   "has": [
+    "true\ntrue\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P12",
+   "what": "a number too long for the engine to put in order is refused, and never rounded",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE RELATION big AS (OF [town]) RATIONALE \"x\"\nDEFINE RULE many AS (WHEN \"town(name: T, people: P) and P > 600000\", THEN \"big(T)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 9007199254740993, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint CodeOf(sMap, \"ask\", \"big(T)\")\nfunc CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" psMap.Ask(ptText) end\n\t\tif ptHow = \"holds\" psMap.Holds(ptText) end\n\t\tif ptHow = \"why\" xText = psMap.Why(ptText) else \"\" end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "NUMBER_TOO_LONG\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P13",
+   "what": "where nothing puts numbers in order it is the number it is",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 9007199254740993, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Ask(\"way(rabat, W)\")[1][1]\nprint sMap.Ask(\"town(name: rabat, people: P)\")[1][1]\n"
+   },
+   "has": [
+    "tangier\n9007199254740993\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P14",
+   "what": "more facts than the world allows",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE WORLD atlas AS (BUDGET 3) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\ntry\n\tsMap.Ask(\"way(A, B)\")\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\n"
+   },
+   "has": [
+    "BUDGET_EXCEEDED\n",
+    "atlas",
+    "3"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P15",
+   "what": "a question is judged as a rule is",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint CodeOf(sMap, \"ask\", \"path(fes, W)\")\nprint CodeOf(sMap, \"ask\", \"way(W)\")\nprint CodeOf(sMap, \"ask\", \"road(until: W)\")\nprint CodeOf(sMap, \"ask\", \"way(fes, W\")\nprint CodeOf(sMap, \"ask\", \"not way(fes, W)\")\nprint CodeOf(sMap, \"ask\", \"way(fes, W) and way(W, _)\")\nprint CodeOf(sMap, \"ask\", \"way(fes, rabat)\")\nprint CodeOf(sMap, \"holds\", \"way(fes, W)\")\nprint CodeOf(sMap, \"why\", \"way(fes, W)\")\nprint CodeOf(sMap, \"why\", \"way(fes, _)\")\nfunc CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" psMap.Ask(ptText) end\n\t\tif ptHow = \"holds\" psMap.Holds(ptText) end\n\t\tif ptHow = \"why\" xText = psMap.Why(ptText) else \"\" end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "RELATION_UNDECLARED\nARITY_TWICE\nSEAT_UNKNOWN\nRULE_FORM\nRULE_FORM\nRULE_FORM\nNO_UNKNOWN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P16",
+   "what": "what a sentence declares is asked without Softanza's engine, and what rules derive is refused by name",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Holds(\"road(from: fes)\")\nprint CodeOf(sMap, \"ask\", \"way(A, B)\")\nfunc CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" psMap.Ask(ptText) end\n\t\tif ptHow = \"holds\" psMap.Holds(ptText) end\n\t\tif ptHow = \"why\" xText = psMap.Why(ptText) else \"\" end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "true\nENGINE_ABSENT\n"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "env": {
+    "STZ_ENGINE_DIR": ""
+   }
+  },
+  {
+   "id": "P17",
+   "what": "the same when the engine is not where it is said to be",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint CodeOf(sMap, \"ask\", \"way(A, B)\")\nfunc CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" psMap.Ask(ptText) end\n\t\tif ptHow = \"holds\" psMap.Holds(ptText) end\n\t\tif ptHow = \"why\" xText = psMap.Why(ptText) else \"\" end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "ENGINE_ABSENT\n"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "env": {
+    "STZ_ENGINE_DIR": "C:/nowhere"
+   }
+  },
+  {
+   "id": "P18",
+   "what": "a fact of the world stands beside a sentence's",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE WORLD atlas AS (FACTS [\"way(fes, sefrou)\"]) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nRows(sMap.Ask(\"way(Where, sefrou)\"))\nprint sMap.Why(\"way(fes, sefrou)\") else \"no\"\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- fes\nway(fes, sefrou): a fact of atlas\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P19",
+   "what": "two languages of one program have each its own rules, and two sentences each its own facts",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nload \"kin.haro\"\nsKin = kin.Judge('DEFINE PERSON ali AS (CHILD_OF [omar, sara]) RATIONALE \"x\"')\nsTwo = atlas.Judge('DEFINE TOWN a AS () RATIONALE \"x\" DEFINE TOWN b AS () RATIONALE \"x\" DEFINE ROAD r AS (FROM b, TO a) RATIONALE \"x\"')\nRows(sKin.Ask(\"way(W)\"))\nRows(sTwo.Ask(\"way(A, B)\"))\nRows(sMap.Ask(\"way(rabat, W)\"))\nRows(sKin.Ask(\"way(W)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n",
+    "kin.haro": "DEFINE LANGUAGE kin AS (VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".kin\") RATIONALE \"x\"\nDEFINE DECLARATION person AS (VERB \"PERSON\", SEATS [child_of: [name]?]) RATIONALE \"x\"\nDEFINE RELATION way AS (OF [elder]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"person(child_of: E)\", THEN \"way(E)\") RATIONALE \"x\"\n"
+   },
+   "has": [
+    "- omar\n- sara\n- b|a\n- tangier\n- omar\n- sara\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P20",
+   "what": "a language that declares no relation is asked what its sentence declares",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Holds(\"town(name: fes)\")\nprint CodeOf(sMap, \"ask\", \"way(A, B)\")\nfunc CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" psMap.Ask(ptText) end\n\t\tif ptHow = \"holds\" psMap.Holds(ptText) end\n\t\tif ptHow = \"why\" xText = psMap.Why(ptText) else \"\" end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "true\nRELATION_UNDECLARED\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P21",
+   "what": "an unknown named twice is one value",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE RELATION loop AS (OF [a, b]) RATIONALE \"x\"\nDEFINE WORLD atlas AS (FACTS [\"loop(fes, rabat)\", \"loop(fes, fes)\"]) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint Len(sMap.Ask(\"way(A, A)\"))\nRows(sMap.Ask(\"loop(A, A)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "0\n- fes\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P22",
+   "what": "a relation that takes nothing holds or does not",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\nDEFINE RELATION joined AS (OF []) RATIONALE \"x\"\nDEFINE RELATION empty AS (OF []) RATIONALE \"x\"\nDEFINE RULE one AS (WHEN \"way(_, _)\", THEN \"joined\") RATIONALE \"x\"\nDEFINE RULE two AS (WHEN \"not joined\", THEN \"empty\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint sMap.Holds(\"joined\")\nprint sMap.Holds(\"empty\")\nprint sMap.Why(\"joined\") else \"no\"\n"
+   },
+   "has": [
+    "true\nfalse\njoined: "
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P23",
+   "what": "a sentence written in the program is asked as another is",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas'DEFINE TOWN a AS () RATIONALE \"x\" DEFINE TOWN b AS () RATIONALE \"x\" DEFINE ROAD r AS (FROM a, TO b) RATIONALE \"x\"'\nprint sMap.Holds(\"way(a, b)\")\n"
+   },
+   "has": [
+    "true\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P24",
+   "what": "many sentences, each asked again after the others",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nvMaps = []\nfor i = 1 to 12\n\ttOne = 'DEFINE TOWN a' + String(i) + ' AS () RATIONALE \"x\" DEFINE TOWN b AS () RATIONALE \"x\" DEFINE ROAD r AS (FROM a' + String(i) + ', TO b) RATIONALE \"x\"'\n\tvMaps + atlas.Judge(tOne)\nend\ntAll = \"\"\nfor iTurn = 1 to 2\n\tfor i = 1 to 12\n\t\ttAll = tAll + vMaps[i].Ask(\"way(A, b)\")[1][1]\n\tend\nend\nprint tAll\n"
+   },
+   "has": [
+    "a1a2a3a4a5a6a7a8a9a10a11a12a1a2a3a4a5a6a7a8a9a10a11a12\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P25",
+   "what": "a chain of two hundred towns",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\ntAll = 'DEFINE TOWN t0 AS () RATIONALE \"x\"'\nfor i = 1 to 200\n\ttAll = tAll + Char(10) + 'DEFINE TOWN t' + String(i) + ' AS () RATIONALE \"x\" DEFINE ROAD r' + String(i) + ' AS (FROM t' + String(i - 1) + ', TO t' + String(i) + ') RATIONALE \"x\"'\nend\nsMap = atlas.Judge(tAll)\nprint Len(sMap.Ask(\"way(A, B)\"))\nprint Len(sMap.Ask(\"way(t190, B)\"))\nprint sMap.Holds(\"way(t0, t200)\")\n"
+   },
+   "has": [
+    "20100\n10\ntrue\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "P26",
+   "what": "a language whose rules are refused stops the program that loads it, in the words of the refusal",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"town(name: A) and not way(A, A)\", THEN \"way(A, A)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\n"
+   },
+   "has": [
+    "NEGATION_CYCLE"
+   ],
+   "lacks": [],
+   "exit": 1
+  },
+  {
+   "id": "P27",
+   "what": "haro check finds nothing wrong in such a program",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nfor vRow in sMap.Ask(\"way(fes, Where)\")\n\tprint vRow[1]\nend\nprint sMap.Why(\"way(fes, rabat)\") else \"no\"\n"
+   },
+   "has": [
+    "0 error"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "check": true
+  },
+  {
+   "id": "P28",
+   "what": "the sentence stays what it was: its text, and a write into it refused",
+   "kind": "run",
+   "files": {
+    "atlas.haro": "DEFINE LANGUAGE atlas AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".atlas\"\n) RATIONALE \"Towns, and the roads between them\"\n\nDEFINE DECLARATION town AS (\n  VERB \"TOWN\", SEATS [people: number?, known_for: [name]?, called: text?]\n) RATIONALE \"A place where people live\"\n\nDEFINE DECLARATION road AS (\n  VERB \"ROAD\", SEATS [from: town, to: town, km: number?]\n) RATIONALE \"A road is driven one way\"\n\nDEFINE RELATION way AS (OF [from, to]) RATIONALE \"One can drive from a town to another\"\n\nDEFINE RULE a_road_is_a_way AS (\n  WHEN \"road(from: Here, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a road joins two towns\"\n\nDEFINE RULE a_way_goes_on AS (\n  WHEN \"way(Here, Between) and road(from: Between, to: There)\", THEN \"way(Here, There)\"\n) RATIONALE \"a way goes on by one more road\"\n",
+    "cases.txt": "x\n",
+    "morocco.atlas": "DEFINE TOWN fes AS (PEOPLE 1200000, KNOWN_FOR [leather, zellige]) RATIONALE \"x\"\nDEFINE TOWN rabat AS (PEOPLE 580000, CALLED \"Rabat\") RATIONALE \"x\"\nDEFINE TOWN tangier AS (PEOPLE 950000, CALLED \"Tanger l'ancienne\") RATIONALE \"x\"\nDEFINE TOWN zagora AS () RATIONALE \"x\"\nDEFINE ROAD first AS (FROM fes, TO rabat, KM 206) RATIONALE \"x\"\nDEFINE ROAD second AS (FROM rabat, TO tangier, KM 250.50) RATIONALE \"x\"\n",
+    "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\ntWas = sMap.Text()\nsMap.Ask(\"way(A, B)\")\nprint sMap.Text() = tWas\nprint String(Len(sMap.Warnings()))\n"
+   },
+   "has": [
+    "true\n0\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  }
+ ]
+}
