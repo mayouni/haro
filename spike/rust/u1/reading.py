@@ -374,9 +374,20 @@ def show(q, n, exe, where):
     print('    %s (%s), line %d\n      zig   %s\n      rust  %s' % (n, where[n], at + 1, line(xl), line(yl)))
 
 
+# `of` after a definition's header, a parameter or an attribute: the frozen Zig program writes calls into the tree for it, or refuses a file read alone
+OF = re.compile(rb"(?m)^[ \t]*((func|def)\b.*|\w+)\bof[ \t]+\w|^[ \t]*\w+[ \t]+of\b")
+
+
 def sugar(exe):
-    """a program that loads a declaration, read in its own folder: `lang.Judge(...)`, lang'text' and `of lang`"""
-    d = os.path.join(ROOT, 'spike', 'p1', 'sugar', 'cases')
+    """a program that loads a declaration, read in its own folder: `lang.Judge(...)` and lang'text'; its definitions that say `of` are left out"""
+    d = os.path.join(WORK, 'sugar')
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(os.path.join(ROOT, 'spike', 'p1', 'sugar', 'cases'), d)
+    f = os.path.join(d, 's01_sugar.haro')
+    text = open(f, encoding='utf-8', newline='').read()
+    less = re.sub(r'(?ms)^(func|def)\b[^\n]*\bof\b[^\n]*\n.*?^end\n', '', text)
+    assert len(less) < len(text) and not re.search(r'(?m)^(func|def)\b.*\bof\b', less)
+    open(f, 'w', encoding='utf-8', newline='').write(less)
     a, b = zig(['twin', '--own', 's01_sugar.haro'], cwd=d), rust(exe, ['tree', 's01_sugar.haro'], cwd=d)
     return a.stdout == b.stdout and len(a.stdout) > 500
 
@@ -427,6 +438,10 @@ def main():
             off = [n for n, a in want[q].items() if n not in dead and got.get(n) != a]
             print('%-20s %-5s %5d of %5d the same (%.0f s)%s' % (tag, q, len(want[q]) - len(dead) - len(off), len(want[q]) - len(dead), time.time() - t,
                   '; not compared, the Zig program dies on them: %s' % ', '.join(died(want[q])) if died(want[q]) else ''), flush=True)
+            since = [n for n in off if OF.search(open(os.path.join(CORPUS, n), 'rb').read()) and not str(got.get(n)).startswith('died')] if q in ('tree', 'fmt') else []
+            if since and not plant:
+                off = [n for n in off if n not in since]
+                print('%-20s       %d more say `of`, which v0.105 reads in another way (spike/v105/court.py asks it)' % ('', len(since)))
             bad += len(off)
             if '--with' in args:
                 continue

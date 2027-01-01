@@ -115,6 +115,7 @@ fn of_program(root: &str, asked: &Asked) -> i32 {
     }
     let mut whole = Whole::of(&unit.files[unit.top..], unit.missing, asked.closed);
     if let Some(l) = &lib {
+        whole.stands_on(l.opens);
         if !planted("library-names") {
             whole.add(l.funcs.iter().map(|f| f.name.rsplit(|b| *b == b'.').next().unwrap_or(f.name)));
         }

@@ -5,6 +5,7 @@ use super::onto::Want;
 use super::{ACC_BRACE, ACC_CHECK, ACC_NOT_THIS, Brace, Compiler, Fixup, NewEarly, R, Refusal, Stop, compound, in_place, low, op_of};
 use crate::kind::K;
 use crate::op::Op;
+use crate::plant::planted;
 use crate::tree::Node;
 use crate::words;
 
@@ -154,6 +155,7 @@ impl<'t> Compiler<'t> {
         }
         let mode = self.acc_mode_brace();
         let k = i32::from(self.name_index(name)?);
+        let a = self.asked.take().map(|a| super::assign::Asked { outside: true, ..a });
         self.scoped(|c| {
             let t = c.tmp()?;
             if op == K::Assign {
@@ -168,6 +170,7 @@ impl<'t> Compiler<'t> {
                 let o = compound(op).ok_or_else(|| c.nope(n))?;
                 c.emit(o, t, old, t, in_place(o, 1));
             }
+            c.ask(a, b.reg, t)?;
             match write {
                 Some(slot) => c.emit(Op::sattr, b.reg, t, 0, slot as i32),
                 None => c.emit(Op::sattrn, b.reg, t, mode, k),
@@ -364,7 +367,14 @@ impl<'t> Compiler<'t> {
             && to.is(K::Identifier)
             && to.text().eq_ignore_ascii_case(name)
         {
-            match if is_new(v) { self.find_class(new_name(v).text()) } else { None } {
+            let class = if is_new(v) {
+                self.find_class(new_name(v).text())
+            } else if v.is(K::CallExpression) && v.nth(0).is(K::Identifier) && !planted("recordclass") {
+                self.record_of(v.nth(0).text())
+            } else {
+                None
+            };
+            match class {
                 Some(c) => *bad |= *found.get_or_insert(c) != c,
                 None => *bad = true,
             }

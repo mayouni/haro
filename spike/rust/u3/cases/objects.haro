@@ -104,7 +104,7 @@ func Hidden
 end
 func Wrong
 	rIt = User("ada", 36)
-	rIt.iAge = "old"
+	rIt.iAge = 40
 	return rIt
 end
 func Moved(pkWay of Way = Way.Up)

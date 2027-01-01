@@ -56,6 +56,15 @@ u4.KINDS = KINDS = {k: group(k) for k in given.GROUPS}
 MS = re.compile(rb'(?m)(statement\(s\), )\d+( ms)')
 before = u4.same
 u4.same = lambda b, exe: MS.sub(rb'\1N\2', before(b, exe))
+COUNT = re.compile(rb'\d+( instruction\(s\))')
+agrees = u4.agrees
+
+
+def less(answer):
+    return ([(COUNT.sub(rb'N\1', r[0]), COUNT.sub(rb'N\1', r[1]), r[2]) for r in answer[0]],) + tuple(answer[1:])
+
+
+u4.agrees = lambda s, a, b: agrees(s, less(a), less(b)) if s.name in FIX['counts']['in'] else agrees(s, a, b)
 
 
 def seen():

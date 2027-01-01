@@ -67,8 +67,6 @@ pub struct Data {
     /// the node's place among its parent's children, and among the named ones
     pub at: u32,
     pub named_at: u32,
-    /// where a node of a text the parser made stands in the file, for `haro twin`
-    pub stands: Option<(u32, u32)>,
 }
 
 /// what a node that is not there says of itself
@@ -94,7 +92,6 @@ impl Data {
             named_kids: (0, 0),
             at: 0,
             named_at: 0,
-            stands: None,
         }
     }
 }

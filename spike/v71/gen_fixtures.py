@@ -152,7 +152,7 @@ func Show(psLamp of lamp)
     print "shown"
 end
 print "ran"
-''', {'refuses': [2, '`of` names a language this file loads; written', 'lamp'], 'never': 'ran'}, check={'errors': 1, 'found': [[2, RULE]]})
+''', {'refuses': [2, '`of` names a language this file loads, a choice, or a place, an endpoint or an invocation; written', 'lamp'], 'never': 'ran'}, check={'errors': 1, 'found': [[2, RULE]]})
 
 case('Q11', 'L7', 'a method named Of is a name, and `of` in a text or a comment is what it was', f'''load "signal.haro"
 class Box
@@ -185,7 +185,7 @@ print sLamp
 case('Q14', 'L6', '`of` away from a definition\'s header is refused by name', f'''load "signal.haro"
 sLamp of signal = signal'{AMBER}'
 print "ran"
-''', {'refuses': [2, "`of` stands on a definition's header, for a parameter or for its answer; written", 'of'], 'never': 'ran'})
+''', {'refuses': [2, '`of` stands after a parameter, after the header of a definition that answers, or after an attribute where its class declares it; written', 'of'], 'never': 'ran'})
 
 doc = {'version': '0.71', 'task': 'TYPES.md T7: the literal and `of`', 'languages': ['signal', 'gate'],
        'law': 'a literal\'s verdict is the one the language\'s own forged court answers, standing alone, on the same text', 'cases': cases}

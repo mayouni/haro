@@ -108,7 +108,7 @@ pub fn compile<'t>(src: &[u8], ev: Eval<'t>, locals: &[Known<'t>], mut keep: Kee
 fn read(src: &[u8], haro: bool) -> Result<(crate::tree::Tree, Option<Marks>), Vec<u8>> {
     const HEAD: &str = "func __eval()\n";
     if haro {
-        let r = parse::read(&words![HEAD, src, "\nend\n"], Who::Eval, &mut Choices::default(), &[], parse::Comments::NoOperand);
+        let r = parse::read(&words![HEAD, src, "\nend\n"], Who::Eval, &mut Choices::default(), Some(&[]), parse::Comments::NoOperand);
         if !r.tree.root().has_error() {
             return Ok((r.tree, Some(r.marks)));
         }
@@ -355,6 +355,7 @@ impl<'t> Compiler<'t> {
         } else {
             return Ok(false);
         };
+        let a = self.asked.take().filter(|_| matches!(to, Place::Attr(_)));
         self.scoped(|c| {
             let t = c.tmp()?;
             let at = match to {
@@ -375,6 +376,7 @@ impl<'t> Compiler<'t> {
                 let Some(o) = compound(op) else { return Err(c.nope(n)) };
                 c.emit(o, t, old, t, in_place(o, 1));
             }
+            c.ask(a, 0, t)?;
             match to {
                 Place::Attr(_) => c.emit(Op::sattrn, 0, t, ACC_RAW, at),
                 Place::Global(_) => c.emit(Op::gset, t, 0, 0, at),

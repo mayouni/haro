@@ -149,7 +149,7 @@
    "run": {
     "refuses": [
      2,
-     "`of` names a language this file loads; written",
+     "`of` names a language this file loads, a choice, or a place, an endpoint or an invocation; written",
      "lamp"
     ],
     "never": "ran"
@@ -235,7 +235,7 @@
    "run": {
     "refuses": [
      2,
-     "`of` stands on a definition's header, for a parameter or for its answer; written",
+     "`of` stands after a parameter, after the header of a definition that answers, or after an attribute where its class declares it; written",
      "of"
     ],
     "never": "ran"

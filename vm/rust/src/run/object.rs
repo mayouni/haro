@@ -3,8 +3,9 @@ use super::program::JUDGED;
 use super::words::{BADPARAM, letter_holds, letter_plural, letter_word, low, type_article};
 use super::{At, Got, Machine, NIL, Next, Operator, Raise};
 use crate::op::{Instr, Op};
+use crate::plan::held;
 use crate::plant::planted;
-use crate::value::{List, Obj, P, Value, keep, release};
+use crate::value::{List, Mark, Obj, P, Value, keep, release};
 use crate::words;
 
 /// the modes an attribute is named with: `RAW` asks no accessor
@@ -23,6 +24,21 @@ pub(super) enum Judged {
     Place,
     Invocation,
     Endpoint,
+}
+
+/// the word a header names a judged thing with
+fn handle_word(j: Judged) -> &'static str {
+    match j {
+        Judged::Sentence => "sentence",
+        Judged::Place => "place",
+        Judged::Invocation => "invocation",
+        Judged::Endpoint => "endpoint",
+    }
+}
+
+/// what every letter lets pass: none, and the empty text
+fn passes(v: Value) -> bool {
+    matches!(v, Value::Nil(_)) || matches!(v, Value::Str(t) if t.bytes.is_empty())
 }
 
 const _: () = assert!(JUDGED.len() == FIXED.len());
@@ -227,19 +243,24 @@ impl Machine {
                 _ => {}
             }
         }
-        let passes = |v: Value| matches!(v, Value::Nil(_)) || matches!(v, Value::Str(t) if t.bytes.is_empty());
         let name = self.const_text(i.d);
-        if i.c > 1
+        self.letter_of_value(v, i.b, i.c, name)
+    }
+
+    /// Whether a value is what a name's letter says, and its items what the letter after a `v` says; else the refusal. None and the empty text
+    /// pass.
+    fn letter_of_value(&mut self, v: Value, l: u8, item: u8, name: &[u8]) -> Got<()> {
+        if item > 1
             && let Value::Vec(l) = v
             && !l.closure
         {
-            let bad = l.items.iter().position(|x| !letter_holds(i.c, *x) && !passes(*x));
+            let bad = l.items.iter().position(|x| !letter_holds(item, *x) && !passes(*x));
             if let Some(k) = bad {
-                let what = words!["` is lettered v", i.c as char, ", a vector of ", letter_plural(i.c), ", and its item ", k + 1, " is "];
+                let what = words!["` is lettered v", item as char, ", a vector of ", letter_plural(item), ", and its item ", k + 1, " is "];
                 return self.fail(words!["Error (TYPE_LETTER) : `", name, what, type_article(l.items[k])]);
             }
         }
-        let judged = match i.b {
+        let judged = match l {
             b'h' => matches!(self.judged(v), Some(Judged::Place | Judged::Invocation | Judged::Endpoint)) || letter_holds(b'h', v),
             b's' => self.is(v, Judged::Sentence),
             l => letter_holds(l, v),
@@ -247,11 +268,85 @@ impl Machine {
         if judged || passes(v) || planted("letter") {
             return Ok(());
         }
-        if i.c > 1 {
-            let what = words!["` is lettered v", i.c as char, ", a vector of ", letter_plural(i.c), ", and is given "];
+        if item > 1 {
+            let what = words!["` is lettered v", item as char, ", a vector of ", letter_plural(item), ", and is given "];
             return self.fail(words!["Error (TYPE_LETTER) : `", name, what, type_article(v)]);
         }
-        self.fail(words!["Error (TYPE_LETTER) : `", name, "` is lettered ", i.b as char, ", ", letter_word(i.b), ", and is given ", type_article(v)])
+        self.fail(words!["Error (TYPE_LETTER) : `", name, "` is lettered ", l as char, ", ", letter_word(l), ", and is given ", type_article(v)])
+    }
+
+    /// What `of` says of a value, and the refusal when it is not so: `of` the letter of what is held, its word, and the constant that names a
+    /// choice; `name` what holds it, or the definition that answers it. None passes, and the empty text where its letter lets it.
+    pub(super) fn of_refuses(&self, v: Value, (kind, word, head): (u8, &[u8], i32), name: &[u8], answer: bool) -> Option<Vec<u8>> {
+        if matches!(v, Value::Nil(_)) || kind != b'k' && passes(v) {
+            return None;
+        }
+        let gives = if answer { ", and answers " } else { ", and is given " };
+        // what a name is given is of its letter when this is asked; an answer has none
+        let (code, is, what) = match (kind, self.judged(v)) {
+            (b's', Some(Judged::Sentence)) => {
+                let of = if let Value::Obj(o) = v { o.slots.first().and_then(|l| l.bytes()) } else { None };
+                if of == Some(word) {
+                    return None;
+                }
+                let is = if answer { "answers a sentence of " } else { "is a sentence of " };
+                ("SENTENCE_OF_ANOTHER", words![is, word], words!["a sentence of ", of.unwrap_or(b"?")])
+            }
+            (b's', _) if answer => {
+                let what = if matches!(v, Value::Str(_)) { "a text" } else { "no sentence" };
+                ("SENTENCE_EXPECTED", words!["answers a sentence of ", word], what.into())
+            }
+            (b'h', Some(j @ (Judged::Place | Judged::Endpoint | Judged::Invocation))) => {
+                let of = handle_word(j);
+                if of.as_bytes() == word {
+                    return None;
+                }
+                ("HANDLE_OF_ANOTHER", words![if answer { "answers " } else { "holds " }, held(kind, word)], held(kind, of.as_bytes()).into())
+            }
+            (b'h', _) if letter_holds(b'h', v) => {
+                ("HANDLE_OF_ANOTHER", words![if answer { "answers " } else { "holds " }, held(kind, word)], "a handle".into())
+            }
+            (b'h', _) if answer => ("HANDLE_EXPECTED", words!["answers ", held(kind, word)], type_article(v).into()),
+            (b'k', _) => {
+                let its = self.consts.get(head as usize);
+                if let (Value::Str(t), Some(Value::Str(h))) = (v, its)
+                    && matches!((&t.mark, &h.mark), (Mark::Choice(a), Mark::Head(b)) if a == b)
+                {
+                    return None;
+                }
+                let word = its.and_then(|h| h.bytes()).unwrap_or(word);
+                let is = if answer { words!["answers a value of ", word] } else { words!["is of ", word] };
+                if v.is_choice() {
+                    ("CHOICE_OF_ANOTHER", is, words!["a value of ", self.choice_name(v)])
+                } else {
+                    ("CHOICE_EXPECTED", is, type_article(v).into())
+                }
+            }
+            _ => return None,
+        };
+        (!planted("of")).then(|| words!["Error (", code, ") : `", name, "` ", is, gives, what])
+    }
+
+    /// Before a value becomes an attribute of an object, in a `.haro` file: what the object's class says the attribute holds.
+    pub(super) fn attribute_asked(&mut self, to: Value, v: Value, name: u32) -> Got<()> {
+        let Value::Obj(o) = to else { return Ok(()) };
+        let asks = &self.classes[usize::from(o.class)].asks;
+        let Ok(k) = asks.binary_search_by_key(&name, |a| a.name) else { return Ok(()) };
+        let a = &asks[k];
+        if a.of == 0 && a.item == 0 && letter_holds(a.l, v) && !matches!(a.l, b's') {
+            return Ok(());
+        }
+        if a.l != 0 && !planted("askletter") {
+            let (l, item, used) = (a.l, a.item, a.used.clone());
+            self.letter_of_value(v, l, item, &used)?;
+        }
+        let a = &self.classes[usize::from(o.class)].asks[k];
+        if a.of != 0
+            && let Some(why) = self.of_refuses(v, (a.of, &a.word, a.head), &a.used, false)
+        {
+            return self.fail(why);
+        }
+        Ok(())
     }
 
     /// a function a library holds that no `.haro` or `.ring` file defines. Asked before each call: what was found is kept, since the engine's

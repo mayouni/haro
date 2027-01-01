@@ -12,6 +12,7 @@ A case's folder is runtime/v105/court/<build>/<id>/. A case passes when its last
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -96,7 +97,9 @@ def main():
                 ok, why, _ = r[c['id']]
                 good = good and ok
                 line.append(f'{tag} {"pass" if ok else "FAIL"}' + ('' if ok else f' ({why})'))
-            if len(results) == 2 and results[0][1][c['id']][2] != results[1][1][c['id']][2]:
+            # how long a resident took to admit a file is no answer of the program
+            said = [re.sub(r'\d+ ms', 'N ms', str(r[c['id']][2])) for _, r in results]
+            if len(results) == 2 and said[0] != said[1]:
                 good = False
                 line.append('D41 FAIL: the two builds differ')
             fails += 0 if good else 1

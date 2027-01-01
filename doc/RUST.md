@@ -577,3 +577,12 @@ Since 2027-01-01 08:29:50 the `haro.exe` that every desk of this machine runs is
 - **What a desk sees**: a built-in that counts takes an integer (INTEGER_EXPECTED), `haro check` names more, a program starts and runs faster, and a kept library is kept again once.
 - **What is left**: macOS, for the first Mac; a release built from this program, and the site's haro.wasm with it; the forty engine modules of a page, built from Rust too (HARO-RUSTWEB-01); and
   the removal of the Zig program, when the Principal asks for it.
+
+### What the comparisons leave out since v0.105
+
+The Zig program is frozen at v0.103, and the language goes on in this one, so each comparison names what it no longer asks of both (2027-01-01, D151):
+
+- **Reading** (`spike/rust/u1/reading.py`): a file that writes `of` is counted apart. 28 of 4,652 files of the corpus do, and give another tree or are laid out where they were refused.
+- **The resident** (`spike/rust/u5b/residing.py`): seven of the 168 sequences do not compare how many instructions ran. An attribute written in its class takes one instruction fewer.
+- **The checker and the machine** (U3, U5): v0.105 was compared with v0.104, the last version before it, and no longer with Zig. HARO_ZIG, HARO_ZIG_CHECKED, HARO_RUST_FAST and HARO_RUST_CHECKED name the
+  two programs. A version after this one is compared so too, with the version before it.

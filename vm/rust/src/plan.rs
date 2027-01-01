@@ -6,7 +6,9 @@
 //! name, a parameter's default, a range's `to`. The parser (parse.rs) reads the file's own text and takes these from here.
 //!
 //! A file whose structure the tokens do not close is refused: the first fault, with its word and its line.
+use crate::compile::Compiler;
 use crate::kind::K;
+use crate::plant::planted;
 use std::borrow::Cow;
 use std::collections::HashMap;
 
@@ -41,6 +43,8 @@ pub struct Fault {
     pub row: u32,
 }
 
+pub const R_OF: &str = "`of` names a language this file loads, a choice, or a place, an endpoint or an invocation; written";
+pub const R_OFAWAY: &str = "`of` stands after a parameter, after the header of a definition that answers, or after an attribute where its class declares it; written";
 pub const R_NOEND: &str = "a definition ends with `end`, and this one has none; written";
 pub const R_STRAY: &str = "an `end` closes nothing here; written";
 pub const R_ONELINE: &str = "a definition's body starts on the line after its header; written";
@@ -110,6 +114,8 @@ pub struct Marks {
     pub map_at: Vec<(u32, u32)>,
     pub labels: Vec<Mark>,
     pub defaults: Vec<Mark>,
+    /// what each `of` says, at the name it is said of -- a parameter, an attribute, or the definition that answers: the letter of what holds it
+    /// (`s` a sentence, `k` a choice's value, `h` a place, an endpoint or an invocation), then the word written
     pub ofs: Vec<Mark>,
     pub tos: bool,
     pub choices: Vec<Choice>,
@@ -245,6 +251,8 @@ struct Open {
     name: (usize, usize),
     braced: bool,
     record: bool,
+    /// a class or a record: a name at the head of a line in it is an attribute
+    class: bool,
     choice: bool,
 }
 
@@ -319,24 +327,28 @@ struct Pass<'a> {
     brackets: Vec<Bracket>,
     /// the values of the choice being read
     values: Vec<Vec<u8>>,
+    langs: Option<&'a [Vec<u8>]>,
+    /// where each `of` that was read stands
+    ofs_read: Vec<usize>,
 }
 
-/// The token pass: the plan and the marks of a text, or the fault it is refused for.
-pub fn read(src: &[u8], who: Who, choices: &mut Choices, lay: Option<&mut Lay>) -> Result<(Plan, Marks), Fault> {
-    let mut p = Pass { src, plan: Plan::default(), marks: Marks::default(), stack: vec![], brackets: vec![], values: vec![] };
+/// The token pass: the plan and the marks of a text, or the fault it is refused for. `langs` are the languages the file loads, or None where that is not known: `haro fmt` reads a file alone.
+pub fn read(src: &[u8], who: Who, choices: &mut Choices, langs: Option<&[Vec<u8>]>, lay: Option<&mut Lay>) -> Result<(Plan, Marks), Fault> {
+    let mut p = Pass { langs, ofs_read: vec![], src, plan: Plan::default(), marks: Marks::default(), stack: vec![], brackets: vec![], values: vec![] };
     p.scan(who, choices, lay)?;
     // the function an Eval's text is compiled in is written by the compiler, without an `end`
     if let Some(o) = p.stack.iter().find(|o| o.def && !(o.row == 0 && who == Who::Eval)) {
         return Err(Fault { why: R_NOEND.into(), word: src[o.name.0..o.name.1].to_vec(), row: o.row });
     }
     p.plan.heads.sort_unstable();
+    p.marks.ofs.sort_unstable_by_key(|m| m.pos);
     p.marks.tos = !p.plan.tos.is_empty();
     Ok((p.plan, p.marks))
 }
 
 impl Pass<'_> {
     fn push(&mut self, def: bool, row: u32, head_end: usize, name: (usize, usize)) -> &mut Open {
-        self.stack.push(Open { def, row, head_end: head_end as u32, name, braced: false, record: false, choice: false });
+        self.stack.push(Open { def, row, head_end: head_end as u32, name, braced: false, record: false, class: false, choice: false });
         self.stack.last_mut().expect("just pushed")
     }
 
@@ -444,7 +456,8 @@ impl Pass<'_> {
             let w = &src[s..i];
             last_code = Some(i as u32 - 1);
             let line_prev = prev;
-            let before = &src[word.0..word.1];
+            let was = word;
+            let before = &src[was.0..was.1];
             word_after = solid;
             word = (s, i);
             solid = b'a';
@@ -492,9 +505,9 @@ impl Pass<'_> {
             if matches!(w, b"func" | b"def") {
                 let q = past_blank(src, past_while(src, past_blank(src, i), name_byte));
                 if src.get(q) == Some(&b'(')
-                    && let Some(bad) = self.defaults(q)
+                    && let Some(bad) = self.defaults(q, row)
                 {
-                    return fault(R_DEFAULT, bad, row);
+                    return Err(bad);
                 }
             }
             if def {
@@ -528,6 +541,22 @@ impl Pass<'_> {
                         self.marks.maybe_rows.push(row);
                         after_def = false;
                         continue;
+                    }
+                }
+                b"of" if line_prev == b'a' && !before.is_empty() && !group_word(before) && !self.ofs_read.contains(&s) => {
+                    if let Some(w) = of_word(src, s) {
+                        // an attribute begins its line, in its class
+                        let first = src[line_start..was.0].iter().all(|b| matches!(b, b' ' | b'\t'));
+                        if first && self.brackets.is_empty() && self.stack.last().is_some_and(|o| o.class) {
+                            self.read_of(Some(was), s, w, was.0, row)?;
+                            self.plan.blanks.push((was.1 as u32, w.1 as u32));
+                            (i, word) = (w.1, was);
+                            last_code = Some(i as u32 - 1);
+                            continue;
+                        }
+                        if self.kind_of(&src[w.0..w.1]).is_some() && !planted("ofaway") {
+                            return fault(R_OFAWAY, s..i, row);
+                        }
                     }
                 }
                 b"unjudged" if line_prev != b'\n' && def_line(src, s) => {
@@ -689,6 +718,11 @@ impl Pass<'_> {
                 h = last;
             }
             h = past_blank(line, h);
+            if let Some(of) = of_word(line, h) {
+                self.read_of(None, h, of, k, row)?;
+                self.plan.blanks.push((h as u32, of.1 as u32));
+                h = past_blank(line, of.1);
+            }
             if line[h.min(last)..].starts_with(b"maybe") && !line.get(h + 5).copied().is_some_and(word_byte) {
                 h = past_blank(line, h + 5);
             }
@@ -703,13 +737,46 @@ impl Pass<'_> {
             self.plan.records.push(s as u32);
             self.marks.record_rows.push(row);
         }
-        self.push(true, row, last, name).record = record;
+        let class = record || w == b"class";
+        let o = self.push(true, row, last, name);
+        (o.record, o.class) = (record, class);
         Ok(true)
     }
 
+    /// The letter of what a word after `of` names, when it names something: a language the file loads, a choice, or one of the three things a
+    /// program's doors judge.
+    fn kind_of(&self, w: &[u8]) -> Option<u8> {
+        match w {
+            [b'A'..=b'Z', ..] => Some(b'k'),
+            _ if self.langs.is_some_and(|l| l.iter().any(|l| l == w)) => Some(b's'),
+            b"place" | b"endpoint" | b"invocation" => Some(b'h'),
+            _ => (self.langs.is_none() && !planted("ofalone")).then_some(b's'),
+        }
+    }
+
+    /// `of signal` at the byte `at`, its word at `w`: kept as a mark at `pos`. `holder` is the name that holds the value, where one does -- a
+    /// parameter or an attribute, which must have the letter of what it holds.
+    fn read_of(&mut self, holder: Option<(usize, usize)>, at: usize, w: (usize, usize), pos: usize, row: u32) -> Result<(), Fault> {
+        let word = &self.src[w.0..w.1];
+        let Some(kind) = self.kind_of(word).or_else(|| planted("ofword").then_some(b's')) else {
+            return Err(Fault { why: R_OF.into(), word: word.to_vec(), row });
+        };
+        if let Some(name) = holder.map(|h| &self.src[h.0..h.1])
+            && Compiler::letter_of(name) != Some(kind)
+            && !planted("ofletter")
+        {
+            let why = format!("{} is held by a name lettered {}; written", held(kind, word), kind as char);
+            return Err(Fault { why: why.into(), word: name.to_vec(), row });
+        }
+        let text = [&[kind], word].concat();
+        self.marks.ofs.push(Mark { pos: pos as u32, text });
+        self.ofs_read.push(at);
+        Ok(())
+    }
+
     /// The defaults and the `of`s of the parameter list whose `(` stands at `open`: each is read as nothing and marked at its parameter's name.
-    /// Answers the parameter whose default is no literal.
-    fn defaults(&mut self, open: usize) -> Option<std::ops::Range<usize>> {
+    /// Answers the fault of the first that is no literal, or that says `of` something else than it holds.
+    fn defaults(&mut self, open: usize, row: u32) -> Option<Fault> {
         let src = self.src;
         let mut i = open + 1;
         let mut depth = 1;
@@ -736,20 +803,23 @@ impl Pass<'_> {
                 // `pkDir of Direction`
                 let mut after = e;
                 let t = trim(&src[e..upto], b" \t");
-                if e > s && t.len() > 3 && t.starts_with(b"of") && matches!(t[2], b' ' | b'\t') {
-                    let of = trim(&t[2..], b" \t");
-                    if of[0].is_ascii_uppercase() && of.iter().all(|&b| word_byte(b)) {
-                        self.marks.ofs.push(Mark { pos: s as u32, text: of.to_vec() });
-                        after = past_blank(src, e) + t.len();
-                        if sign.is_none() {
-                            self.plan.blanks.push((e as u32, after as u32));
-                        }
+                let of = past_blank(src, e);
+                if e > s
+                    && let Some(w) = of_word(src, of).filter(|w| w.1 == of + t.len())
+                {
+                    if let Err(f) = self.read_of(Some((s, e)), of, w, s, row) {
+                        return Some(f);
+                    }
+                    after = w.1;
+                    if sign.is_none() {
+                        self.plan.blanks.push((e as u32, after as u32));
                     }
                 }
                 if let Some(sign) = sign {
                     let literal = trim(&src[sign + 1..i], b" \t\r\n");
                     if e == s || !trim(&src[after..sign], b" \t").is_empty() || src[e..i].contains(&b'\n') || !default_literal(literal) {
-                        return Some(if e > s { s..e } else { sign..sign + 1 });
+                        let at = if e > s { s..e } else { sign..sign + 1 };
+                        return Some(Fault { why: R_DEFAULT.into(), word: src[at].to_vec(), row });
                     }
                     self.marks.defaults.push(Mark { pos: s as u32, text: literal.to_vec() });
                     self.plan.blanks.push((e as u32, i as u32));
@@ -766,6 +836,23 @@ impl Pass<'_> {
             i += 1;
         }
         None
+    }
+}
+
+/// The word after the `of` that stands at `at`, on its line.
+fn of_word(src: &[u8], at: usize) -> Option<(usize, usize)> {
+    let from = past_blank(src, at + 2);
+    let to = past_while(src, from, word_byte);
+    (src.get(at..)?.starts_with(b"of") && from > at + 2 && to > from).then_some((from, to))
+}
+
+/// What a name of `of` holds, by its kind and its word, as a refusal says it: `a sentence of signal`, `a value of Direction`, `a place`.
+pub fn held(kind: u8, word: &[u8]) -> String {
+    let word = String::from_utf8_lossy(word);
+    match kind {
+        b's' => format!("a sentence of {word}"),
+        b'k' => format!("a value of {word}"),
+        _ => format!("{} {word}", if word == "place" { "a" } else { "an" }),
     }
 }
 

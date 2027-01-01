@@ -36,15 +36,6 @@ const MAX_DEPTH: u32 = 1000;
 /// a chain of operators or of members is read in a loop, and its tree is as deep as it is long
 const MAX_CHAIN: u32 = 10_000;
 
-/// What a definition's header asks with `of <language>`: the header's row, the parameter it follows -- None for the definition's answer -- and the
-/// language (sugar.rs).
-#[derive(Clone, Debug)]
-pub struct OfMark {
-    pub row: u32,
-    pub name: Option<Vec<u8>>,
-    pub lang: Vec<u8>,
-}
-
 /// A text that was read: its tree, what the compiler reads beside it, and the fault it is refused for.
 pub struct Reading {
     pub tree: Tree,
@@ -60,8 +51,8 @@ pub enum Comments {
     NoOperand,
 }
 
-/// Read a `.haro` text.
-pub fn read(text: &[u8], who: Who, choices: &mut Choices, ofs: &[OfMark], comments: Comments) -> Reading {
+/// Read a `.haro` text. `langs` are the languages its file loads, or None where that is not known.
+pub fn read(text: &[u8], who: Who, choices: &mut Choices, langs: Option<&[Vec<u8>]>, comments: Comments) -> Reading {
     let lines = std::iter::once(0).chain(text.iter().enumerate().filter(|x| *x.1 == b'\n').map(|x| x.0 as u32 + 1)).collect();
     let mut p = Parser::new(text, lines);
     // a text or a comment the file never closes: every token after it is a guess, the token pass's too
@@ -78,7 +69,7 @@ pub fn read(text: &[u8], who: Who, choices: &mut Choices, ofs: &[OfMark], commen
     }
     let mut marks = Marks::default();
     if !planted("plan") {
-        match plan::read(text, who, choices, None) {
+        match plan::read(text, who, choices, langs, None) {
             // its blocks do not close, so where a definition ends is a guess
             Err(fault) => return p.nothing(fault),
             Ok((plan, m)) => {
@@ -108,9 +99,6 @@ pub fn read(text: &[u8], who: Who, choices: &mut Choices, ofs: &[OfMark], commen
     let fault = p.fault.take();
     let not = text.contains(&b'!') || text.windows(3).any(|w| w.eq_ignore_ascii_case(b"not"));
     let mut b = Build { tree: p.tree(root), lines: std::mem::take(&mut p.lines) };
-    if !ofs.is_empty() && b.of_checks(ofs) {
-        b.tree.finish();
-    }
     if not && !planted("notlift") && b.lift_nots() {
         b.tree.finish();
     }
@@ -1885,88 +1873,4 @@ impl Build {
     }
 
     // ---- of
-
-    /// The checks `of` asks for: a parameter `of` a language is checked where the body begins, `HaroOfGiven(name, "lang", "name")`, and an answer
-    /// `of` a language round what each `return` gives, `HaroOfAnswer(value, "lang", "fname")`. Whether the tree changed.
-    fn of_checks(&mut self, ofs: &[OfMark]) -> bool {
-        let mut changed = false;
-        let defs: Vec<u32> = self.tree.root().walk().filter(|n| n.is(K::FunctionDefinition)).map(|n| n.id).collect();
-        for def in defs {
-            let n = self.tree.node(def);
-            let fname = n.field(F::Name).map_or(b"?".to_vec(), |k| k.src()[k.start() as usize..k.end() as usize].to_vec());
-            let row = n.row();
-            for m in ofs.iter().filter(|m| m.row == row) {
-                let Some(name) = &m.name else {
-                    let mut returns = vec![];
-                    self.returns(def, &mut returns);
-                    for r in returns {
-                        changed |= self.of_answer(r, &m.lang, &fname);
-                    }
-                    continue;
-                };
-                let kids = self.tree.kids[self.kids(def)].to_vec();
-                let Some(i) = kids.iter().position(|&k| self.tree.nodes[k as usize].kind == K::LBrace) else { continue };
-                let brace = self.tree.nodes[kids[i] as usize];
-                let st = self.snippet(&[b"HaroOfGiven(", name, b", \"", &m.lang, b"\", \"", name, b"\")"]);
-                self.stand(st, brace.end, brace.ep);
-                self.set_kids(def, &[&kids[..=i], &[st], &kids[i + 1..]].concat());
-                changed = true;
-            }
-        }
-        changed
-    }
-
-    /// the `return`s of a definition that give a value, a nested definition's left alone
-    fn returns(&self, id: u32, out: &mut Vec<u32>) {
-        for k in self.tree.node(id).named_kids() {
-            if k.is(K::ReturnStatement) && k.named_count() > 0 {
-                out.push(k.id);
-            } else if !k.is(K::FunctionDefinition) {
-                self.returns(k.id, out);
-            }
-        }
-    }
-
-    fn of_answer(&mut self, ret: u32, lang: &[u8], fname: &[u8]) -> bool {
-        let n = self.tree.node(ret);
-        let (Some(value), 1) = (n.named_kid(0), n.named_count()) else { return false };
-        let (value, v) = (value.id, *value.data());
-        let st = self.snippet(&[b"HaroOfAnswer(x, \"", lang, b"\", \"", fname, b"\")"]);
-        self.stand(st, v.start, v.sp);
-        let call = self.tree.kids[self.kids(st).start];
-        let parts = self.tree.kids[self.kids(call)].to_vec();
-        let args = self.tree.kids[self.kids(parts[2])].to_vec();
-        for &k in &args[1..] {
-            self.stand(k, v.end, v.ep);
-        }
-        self.replace(parts[2], args[0], value);
-        self.tree.nodes[parts[3] as usize].stands = Some((v.end, v.end));
-        self.tree.nodes[parts[2] as usize].stands = Some((v.start, v.end));
-        self.tree.nodes[call as usize].stands = Some((v.start, v.end));
-        self.replace(ret, value, call);
-        true
-    }
-
-    /// a statement written in a text of its own, its nodes added to the tree
-    fn snippet(&mut self, parts: &[&[u8]]) -> u32 {
-        let r = read(&parts.concat(), Who::Eval, &mut Choices::new(), &[], Comments::All);
-        let (at, kids_at, text) = (self.tree.nodes.len() as u32, self.tree.kids.len() as u32, self.tree.texts.len() as u32);
-        let st = r.tree.root().kid(0).map_or(0, |k| k.id);
-        self.tree.nodes.extend(r.tree.nodes.iter().map(|d| Data { text, kids: (d.kids.0 + kids_at, d.kids.1), ..*d }));
-        self.tree.kids.extend(r.tree.kids.iter().map(|k| k + at));
-        self.tree.texts.extend(r.tree.texts);
-        st + at
-    }
-
-    /// The nodes under `id` stand at `at` in the file, on its row: a value counts as a `return`'s only on the row of the word.
-    fn stand(&mut self, id: u32, at: u32, point: Point) {
-        let d = &mut self.tree.nodes[id as usize];
-        d.stands = Some((at, at));
-        if !planted("ofrow") {
-            (d.sp, d.ep) = (point, point);
-        }
-        for i in self.kids(id) {
-            self.stand(self.tree.kids[i], at, point);
-        }
-    }
 }

@@ -318,6 +318,8 @@ impl<'t> Compiler<'t> {
             // the register of the answer is not given back: what follows a return is never reached, and Zig's haro numbers it so
             let t = self.tmp()?;
             self.expr(v, t)?;
+            let (of, name) = (self.cur().answers, self.cur().name);
+            if !of.is_empty() && !planted("answers") { self.of_check(t, of, name, true); }
             self.answers_outside(t);
             self.leave_all(t)?;
             let ring = u8::from(!self.haro_node(n));

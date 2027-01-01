@@ -1982,6 +1982,31 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-fifth rung -- Haro v0.105, an attribute holds what it is declared to hold -- 2027-01-01, built, not installed
+
+HARO-OFHOLDS-01 (D151, HF-237, HF-238), `doc/DOORS.md` rung 5, on the Principal's "Push, then go on".
+
+    v105/gen_fixtures.py       writes the cases: 74 cases, 66 of them before any code (9592441)
+    v105/fixtures.json         the cases
+    v105/court.py              on haro and its checked build, the same bytes, and on haro.wasm
+    v105/plants.py             eighteen protections switched off in turn
+    v105/time/timing.py        seven programs, before and after
+    v105/estate.py             what v0.105 refuses in every repository of this machine that v0.104 let pass
+    vm/rust/src/plan.rs            `of` read in its three places
+    vm/rust/src/compile/assign.rs  what an attribute is asked, and when
+    vm/rust/src/run/object.rs      the two questions: of a value for one `of`, and of a value for an attribute of an object
+    vm/rust/src/run/program.rs     each class's table of what it asks
+
+- **Results.** 74 cases pass on haro and 74 on its checked build, with the same bytes, and the 37 that a page can run pass on haro.wasm. The plants: each protection switched off fails the cases it exists for.
+- **Changed in the cases after they were committed**: L01 and C02 stand as they were written, and made the compiler learn a record's class at the top of a program. E02 and E03 are native cases, since a page keeps no image. Added: L13 (the letters of a `.ring` class), E05 (a library that names a choice of the program), E06 (a resident), C05 (`haro fmt` on a file that says `of` a language), C06 (a field a record lacks, at the top) and C07 to C09 (`haro check` on a kept library, HF-238). E06 found a fault before anything was committed: a class below one that was defined again kept what it asked before.
+- **Changed in older cases**: v0.71's Q10 and Q14, which hold the words of two refusals; K03 of `spike/v103/kept`, a field a record lacks, refused when the program is compiled and no longer when it runs; a line of `spike/rust/u3/cases/objects.haro` that gave a text to an attribute whose letter says an integer; and the version number in v0.94, v0.101, v0.102 and v0.103.
+- **The same as v0.104**: 2,986 programs of U3's comparison, v0.104 against v0.105: three answer another thing, each on purpose -- `site/examples/compare/slip.haro`, whose misspelled field is refused when the program is compiled; a text given to an integer's attribute in `cases/objects.haro`; and one written with `SetAttribute`. 5,803 checks of U5's: 83 differ, 61 of them v0.105's own cases, the others files that say `of`, the two programs above, `--facts` that no longer list a call of `judge_lib.haro`, and a path that holds the program's own folder. 63 older courts pass, one of them (v0.71) with the new words of two refusals.
+- **Against the frozen Zig program**: the parser reads 4,624 of 4,652 files as Zig's does, and the 28 others say `of`. The resident: 168 sequences on both builds, no difference, with seven sequences whose number of instructions is no longer compared.
+- **The guard.** 111 stages owned, 111 run, 0 failed, on the builds of v0.105, in 647 s on four lanes beside other runs.
+- **Speed**: seven loops made of what it touches, v0.104 then v0.105, the least of fifteen runs: an attribute written in its class 76 then 56 ms, from outside 38 then 53, given to a function 42 then 58, a record's field 44 then 53, records built 97 then 94, a choice 184 then 189, objects built with braces 62 then 66. A write from outside costs 5 ns more, since it is asked now. The processor was at about 40% of its speed (MACHINE-CHARGER-01), the same for both.
+- **Counted**: `haro check` names no new line in the fifteen other repositories and working trees of this machine that hold .haro files, 1,272 files of Softanza among them, and one in each of four files of this one, each on purpose. Softanza's 299 `.haro` tests, run with the refusals off and a count on: no write would be refused. Of the 222 that v0.103 ends well in under 8 seconds, 221 did so again, and the last asserts how many microseconds a call takes: it failed on a busy machine, and passed each of the seven times it was run again.
+- **Not installed.** The builds stand in `runtime/v105/`. It changes no library in `spike/`, so the shared v0.103 reads this checkout as it did. It waits for v0.104's conversions (D150) and for the Principal's word.
+
 ## The hundred-and-fourth rung -- Haro v0.104, text from outside is judged before it acts -- 2027-01-01, built, not installed
 
 HARO-UNJUDGED-01 (D150, HF-234 to HF-236), `doc/DOORS.md` rung 4, on the Principal's "Push, then go on". The first rung written in Rust alone.

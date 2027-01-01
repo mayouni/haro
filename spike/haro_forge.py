@@ -4810,6 +4810,7 @@ def stage109():
 
 
 V104_COURT = os.path.join(HERE, 'v104', 'court.py')
+V105_COURT = os.path.join(HERE, 'v105', 'court.py')
 
 
 def stage110():
@@ -4828,6 +4829,22 @@ def stage110():
             print(f'  FAIL {os.path.relpath(court, HERE)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
             failed = 1
     return failed
+
+
+def stage111():
+    """Haro v0.105 (D151): an attribute holds what it is declared to hold, wherever it is written, and `of` says it of a sentence, of a choice and of
+    what a program's doors judged, for an attribute, a parameter and an answer (HARO-OFHOLDS-01). v105/court.py on haro, its checked build and
+    haro.wasm, the same bytes from the first two."""
+    print("stage 111 -- what an attribute holds: v105/court.py on haro, its checked build and the browser's")
+    p = subprocess.run([sys.executable, V105_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith(('FAIL', 'NOT RUN', 'v0.105:')):
+            print('  ' + line[:400])
+    if p.returncode != 0:
+        print(f'  FAIL v105/court.py exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
 
 
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
@@ -5225,5 +5242,7 @@ if __name__ == '__main__':
         failures += stage109()
     if stage in (None, 110) and os.path.exists(V104_COURT):
         failures += stage110()
+    if stage in (None, 111) and os.path.exists(V105_COURT):
+        failures += stage111()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

@@ -226,7 +226,7 @@ impl<'t> Compiler<'t> {
     fn snippet(&mut self, piece: &[u8], src: &'t [u8], at: i64) -> Option<Snippet<'t>> {
         let text = words![HEAD, piece, if self.reread_own { &b"\nend\n"[..] } else { b"\n" }];
         let tree = if self.reread_own {
-            parse::read(&text, Who::File(""), &mut Choices::default(), &[], parse::Comments::NoOperand).tree
+            parse::read(&text, Who::File(""), &mut Choices::default(), None, parse::Comments::NoOperand).tree
         } else {
             grammar::parse(text)?
         };

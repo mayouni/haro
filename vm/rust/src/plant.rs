@@ -4,7 +4,8 @@
 #[cfg(feature = "plants")]
 pub fn planted(name: &str) -> bool {
     static NAMED: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-    NAMED.get_or_init(|| std::env::var("HARO_PLANT").unwrap_or_default()) == name
+    // more than one is named with a comma between: a count of what a rule refuses runs with the rule before it off too
+    NAMED.get_or_init(|| std::env::var("HARO_PLANT").unwrap_or_default()).split(',').any(|n| n == name)
 }
 
 /// What the machine did for the first time in this run, one line each in the file that HARO_SEEN names: an instruction, a built-in, the code

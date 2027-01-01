@@ -481,7 +481,7 @@ fn as_written(path: &str, src: &[u8], comments: parse::Comments) -> Option<crate
             return None;
         }
         haro_alone(path);
-        return Some(parse::read(src, Who::File(path), &mut Choices::new(), &[], comments).tree);
+        return Some(parse::read(src, Who::File(path), &mut Choices::new(), None, comments).tree);
     }
     if lift::is_haro(path) { grammar::parse(src.to_vec()) } else { lift::parse(src, &mut lift::Counts::default()) }
 }

@@ -1,5 +1,6 @@
 //! What a `.haro` file says beside its tree, and the token pass keeps in marks (plan.rs): choices and their values, the names a call gives its
 //! arguments by, a parameter's default and its `of`, records, and where a maybe or a map stands.
+use super::assign::Asked;
 use super::konst::{self, Konst};
 use super::onto::Want;
 use super::{Compiler, R, Stop};
@@ -145,12 +146,31 @@ impl<'t> Compiler<'t> {
         Ok(())
     }
 
-    fn of_fault(&self, param: &'t [u8], of: &[u8]) -> Option<(Vec<u8>, &'t [u8])> {
-        if konst::choice_head(&self.konst, of).is_none() {
-            return Some((words!["CHOICE_UNDECLARED -- no file of the program declares the choice `", of, "`; written"], param));
+    /// what `of` says of the name at `n`, and the fault of a choice that no file declares
+    pub fn of_at(&self, n: Node<'t>) -> (&'t [u8], Option<Vec<u8>>) {
+        let Some(of) = self.mark_on(n, Which::Ofs).filter(|_| self.haro_node(n)) else { return (b"", None) };
+        let fault = (of[0] == b'k' && !planted("undeclared") && konst::choice_head(&self.konst, &of[1..]).is_none()).then(|| {
+            self.looked(Want::Named, &of[1..]);
+            words!["CHOICE_UNDECLARED -- no file of the program declares the choice `", &of[1..], "`; written"]
+        });
+        (of, fault)
+    }
+
+    /// The check of what `of` says of the value in `r`: `answer` for what the definition `name` answers, else for what the parameter `name` is
+    /// given.
+    pub fn of_check(&mut self, r: u8, of: &'t [u8], name: &'t [u8], answer: bool) {
+        let what = match of[0] {
+            b'k' => konst::choice_head(&self.konst, &of[1..]).map(|h| h as i32),
+            _ => Some(self.konst_text(&of[1..])),
+        };
+        let Some(what) = what else { return };
+        if of[0] == b'k' && !answer {
+            self.emit(Op::choice, r, 0, 0, what);
+        } else {
+            self.emit(Op::ofck, r, of[0], u8::from(answer), what);
         }
-        (Self::letter_of(param) != Some(b'k'))
-            .then(|| (words!["a parameter of a choice is lettered k -- `", param, "` holds a value of ", of, "; written"], param))
+        let k = self.konst_text(name);
+        self.emit(Op::labels, 0, 0, 0, k);
     }
 
     // ---- arguments given by name
@@ -304,7 +324,7 @@ impl<'t> Compiler<'t> {
                 };
                 *fault = Some((words![l as char, " is the letter of ", Self::letter_word(l), ", and this default is ", what, "; written"], pname));
             }
-            let of = self.mark_on(p, Which::Ofs);
+            let of = self.mark_on(p, Which::Ofs).filter(|of| of[0] == b'k').map(|of| &of[1..]);
             if k == b'k' {
                 let dot = lit.iter().position(|&b| b == b'.').unwrap_or(lit.len());
                 let (choice, value) = (&lit[..dot], lit.get(dot + 1..).unwrap_or_default());
@@ -334,10 +354,8 @@ impl<'t> Compiler<'t> {
     pub fn param_ofs(&mut self, params: Node<'t>, fault: &mut Option<(Vec<u8>, &'t [u8])>) -> Vec<&'t [u8]> {
         let mut out = vec![];
         for p in params.named_kids() {
-            let of = self.mark_on(p, Which::Ofs).unwrap_or_default();
-            if !of.is_empty() && fault.is_none() {
-                *fault = self.of_fault(p.text(), of);
-            }
+            let (of, bad) = self.of_at(p);
+            *fault = fault.take().or(bad.map(|why| (why, p.text())));
             out.push(of);
         }
         if out.iter().all(|of| of.is_empty()) { vec![] } else { out }
@@ -437,8 +455,8 @@ impl<'t> Compiler<'t> {
                     if c.needs_copy_assign(arg) {
                         c.emit(Op::copyv, t, 0, 0, 0);
                     }
-                    if let Some(l) = Self::letter_of(f).filter(|&l| Self::is_checked(l)) {
-                        c.emit_letter_check(t, l, f);
+                    if let Some(l) = Self::letter_of(f).filter(|&l| Self::is_checked(l) || l == b'k') {
+                        c.ask(Some(Asked { l, used: f, settled: false, outside: false }), obj, t)?;
                     }
                     if let Some(slot) = c.attr_slot_of(record, f) {
                         c.emit(Op::sattr, obj, t, 0, slot as i32);

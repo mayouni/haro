@@ -178,6 +178,8 @@ sentence and what it answers, the letter `s`, and SENTENCE_FIXED for a write int
 answer. SENTENCE_EXPECTED is an answer's: a text given to an `s` parameter is TYPE_LETTER. An attribute's `of` is next.
 **BUILT 2027-01-01 as v0.104 (D150, `spike/v104/GRAMMAR.md`): `unjudged`** -- the mark on every text from outside, `func ReadLine unjudged`,
 UNJUDGED_RUN and UNJUDGED_DOOR. `func Store(unjudged ptLine)` and UNJUDGED_ARGUMENT wait for the Principal (HARO-UNJUDGED-02).
+**BUILT 2027-01-01 as v0.105 (D151, `spike/v105/GRAMMAR.md`): an attribute's `of`** -- `sLamp of signal`, `kState of State`, `hNote of place`, asked at
+every write from inside its class and from outside it, and an attribute's letter with it. HANDLE_OF_ANOTHER and HANDLE_EXPECTED are a handle's.
 
 ---
 

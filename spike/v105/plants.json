@@ -1,0 +1,95 @@
+{
+ "ofletter": [
+  "F01",
+  "F02",
+  "F03",
+  "F04"
+ ],
+ "ofword": [
+  "F05",
+  "F06",
+  "F07"
+ ],
+ "ofaway": [
+  "F08",
+  "F09"
+ ],
+ "ofalone": [
+  "C05"
+ ],
+ "undeclared": [
+  "K06",
+  "K07",
+  "C03"
+ ],
+ "heldanew": [
+  "F10"
+ ],
+ "asks": [
+  "A02",
+  "A03",
+  "A04",
+  "A05",
+  "A06",
+  "K01",
+  "K02",
+  "K03",
+  "H05",
+  "H06",
+  "L02",
+  "L03",
+  "L04"
+ ],
+ "of": [
+  "A03",
+  "H02",
+  "H04",
+  "K02",
+  "K04"
+ ],
+ "askletter": [
+  "A13",
+  "L02",
+  "L03",
+  "L04",
+  "L05",
+  "L08"
+ ],
+ "answers": [
+  "A14",
+  "K04",
+  "K05",
+  "H04"
+ ],
+ "setattribute": [
+  "A08",
+  "K02",
+  "L05"
+ ],
+ "askparents": [
+  "A10",
+  "E03"
+ ],
+ "recordclass": [
+  "L01",
+  "C02",
+  "C06"
+ ],
+ "outsideliteral": [
+  "L01",
+  "C02"
+ ],
+ "askeval": [
+  "E01"
+ ],
+ "ringletters": [
+  "L13"
+ ],
+ "belowasks": [
+  "E06"
+ ],
+ "library-opens": [
+  "C07",
+  "C08"
+ ]
+}

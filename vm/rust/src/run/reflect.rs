@@ -4,6 +4,7 @@ use super::program::{Method, UNCHECKED};
 use super::words::{low, vector};
 use super::{At, Got, Machine, NO_MASK};
 use crate::builtin::{Builtin as B, NAMES};
+use crate::plant::planted;
 use crate::compile::admit::internal;
 use crate::value::{Obj, P, Value, keep, release};
 use std::collections::HashSet;
@@ -171,6 +172,7 @@ impl Machine {
                 if b == B::isattribute {
                     return Ok(yes(slot.is_some() || extra.is_some()));
                 }
+                let named = place;
                 let mut held = o.extra;
                 let place = match (slot, extra, &mut held) {
                     (Some(s), ..) => o.slots.get_mut(s as usize),
@@ -180,6 +182,9 @@ impl Machine {
                 let Some(place) = place else { return self.fail(R12) };
                 if b == B::getattribute {
                     return Ok(if matches!(place, Value::Nil(_)) { Value::text("") } else { *place });
+                }
+                if let Some(n) = named.filter(|_| self.strict_at(at.pc) && !planted("setattribute")) {
+                    self.attribute_asked(x, z, n)?;
                 }
                 keep(z);
                 release(std::mem::replace(place, z));

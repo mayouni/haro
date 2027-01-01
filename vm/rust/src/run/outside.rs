@@ -187,6 +187,20 @@ impl Machine {
     }
 }
 
+/// What an attribute written from outside its class is refused, counted and let pass (HARO-OFHOLDS-01): a line for each place of the program. Only the
+/// build of the plants asks, and only under the plant `askcount`.
+#[cfg(feature = "plants")]
+impl Machine {
+    pub(super) fn or_count(&mut self, at: At, asked: Got<()>) -> Got<()> {
+        if asked.is_ok() || !planted("askcount") {
+            return asked;
+        }
+        let said = String::from_utf8_lossy(&std::mem::take(&mut self.said)).into_owned();
+        self.log_outside(at, "attribute", &said, "", 0, Outside::No);
+        Ok(())
+    }
+}
+
 /// What a header's `unjudged` before a parameter would change, counted (HARO-UNJUDGED-02): a line for each parameter of a `.haro` function that a
 /// text from outside reached, with the function's own file and line. Only the build of the plants asks.
 #[cfg(feature = "plants")]

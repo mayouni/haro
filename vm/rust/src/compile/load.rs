@@ -295,17 +295,18 @@ impl Places {
             return as_ring(written);
         }
         let forged = !itself && sugar::is_declaration(&written);
+        let mut names = vec![];
         let s = if forged {
             let f = forge::forge(&self.exe, path, &written);
-            sugar::Sugar { text: f.glue.clone(), inserts: vec![], ofs: vec![], fault: f.fault.clone() }
+            sugar::Sugar { text: f.glue.clone(), inserts: vec![], fault: f.fault.clone() }
         } else if itself {
-            sugar::Sugar { text: written.clone(), inserts: vec![], ofs: vec![], fault: None }
+            sugar::Sugar { text: written.clone(), inserts: vec![], fault: None }
         } else {
             let langs = self.languages(&written, folder(path), is_root);
-            let names: Vec<_> = langs.iter().map(|l| l.0.clone()).collect();
+            names = langs.iter().map(|l| l.0.clone()).collect::<Vec<_>>();
             sugar::read(&written, &names, &mut |name, text| langs.iter().find(|l| l.0 == name).and_then(|l| forge::judge(name, &l.1, text)))
         };
-        let r = parse::read(&s.text, Who::File(path), choices, &s.ofs, parse::Comments::NoOperand);
+        let r = parse::read(&s.text, Who::File(path), choices, Some(&names), parse::Comments::NoOperand);
         // what the court or the forge refused is said before what the parser did
         Some(Held { tree: r.tree, written, forged, inserts: s.inserts, marks: Some(r.marks), fault: s.fault.or(r.fault) })
     }
@@ -317,7 +318,7 @@ impl Places {
         let langs = if sugar::is_declaration(src) { vec![] } else { self.languages(src, folder(path), true) };
         let names: Vec<_> = langs.iter().map(|l| l.0.clone()).collect();
         let s = sugar::read(src, &names, &mut |name, text| langs.iter().find(|l| l.0 == name).and_then(|l| forge::judge(name, &l.1, text)));
-        parse::read(&s.text, Who::File(path), &mut Choices::new(), &s.ofs, parse::Comments::All).tree
+        parse::read(&s.text, Who::File(path), &mut Choices::new(), Some(&names), parse::Comments::All).tree
     }
 }
 

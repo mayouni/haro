@@ -4,7 +4,7 @@ use super::reread::{braced_def_end, is_braced_def, misread_target, ret_value};
 use super::spell::EntryFault;
 use super::stmt::for_is_in;
 use super::onto::Want;
-use super::{Attr, Class, ClassInfo, Compiler, Func, MAIN, PROLOGUE, R, Stop, place};
+use super::{Attr, Class, ClassInfo, Compiler, Func, Hold, MAIN, PROLOGUE, R, Stop, place};
 use crate::kind::K;
 use crate::plant::planted;
 use crate::tree::Node;
@@ -65,8 +65,7 @@ fn gather<'t>(n: Node<'t>, out: &mut Vec<Piece<'t>>) {
             _ => Is::Stmt,
         };
         if is == Is::Stmt && !k.is(K::PrivateSection) && inert_closer(k) { continue; }
-        // a statement whose text the parser made has its place in the file
-        out.push(Piece { off: k.data().stands.map_or(k.start(), |s| s.0), is, node: k });
+        out.push(Piece { off: k.start(), is, node: k });
         if is != Is::Stmt || k.is(K::PrivateSection) { gather(k, out); }
     }
 }
@@ -183,6 +182,13 @@ impl<'t> Compiler<'t> {
         if e.is(K::Identifier) && !e.text().is_empty() {
             if self.haro_node(st) && self.maybe_row(st) && self.maybe_attrs.insert(e.text()) { self.maybe_new.push(e.text()); }
             declare(&mut self.classes[cid as usize].attrs, e.text());
+            if self.eval.is_none() && (self.haro_node(st) || planted("ringletters")) {
+                let (of, bad) = self.of_at(e);
+                self.classes[cid as usize].holds.push(Hold { name: e.text(), of });
+                if let Some(why) = bad.filter(|_| self.file_fault.is_none()) {
+                    self.file_fault = Some(EntryFault { why: self.keep.text(why), used: e.text(), src: Some(st.src()) });
+                }
+            }
         }
         let f = self.prologue(cid)?;
         self.funcs[f as usize].stmts.push(st);
@@ -209,6 +215,9 @@ impl<'t> Compiler<'t> {
             f.body_from = 2;
             self.sign(&mut f, n.nth(1), name);
         }
+        let (of, bad) = self.of_at(n.nth(0));
+        f.answers = of;
+        if let Some(why) = bad.filter(|_| f.sig_fault.is_none()) { f.sig_fault = Some((self.keep.text(why), n.nth(0).text())); }
         f.maybe = self.haro_node(n) && self.maybe_row(n);
         if f.maybe { *self.maybe_funcs.entry(f.name).or_default() |= if owner.is_some() { 2 } else { 1 }; }
         self.add_func(f)?;
@@ -326,7 +335,19 @@ impl<'t> Compiler<'t> {
         self.resolve_pass += 1;
         for c in 0..self.classes.len() { self.resolve_slots(c); }
         for c in 0..self.classes.len() { self.graft(c as u16)?; }
+        for c in 0..self.classes.len() { if !self.frozen(c) && self.file_fault.is_none() { self.held_anew(c as u16); } }
         Ok(())
+    }
+    /// A class may say again what an attribute it has from its parent holds, and no other thing: the parent's methods write it too.
+    fn held_anew(&mut self, c: u16) {
+        for h in self.classes[c as usize].holds.clone() {
+            let of = |p: u16| self.classes[p as usize].holds.iter().find(|q| !q.of.is_empty() && q.name.eq_ignore_ascii_case(h.name)).map(|q| (p, q.of));
+            let Some((p, was)) = self.lineage(c).take(self.classes.len()).skip(1).find_map(of) else { continue };
+            if h.of.is_empty() || h.of == was || planted("heldanew") { continue; }
+            let why = words!["`", h.name, "` is of ", &was[1..], " in ", self.classes[p as usize].name, ", and a class that comes from it holds the same; written"];
+            self.file_fault = Some(EntryFault { why: self.keep.text(why), used: h.name, src: Some(self.classes[c as usize].node.src()) });
+            return;
+        }
     }
     /// a class's attributes: those of its parent, then its own
     fn resolve_slots(&mut self, c: usize) {

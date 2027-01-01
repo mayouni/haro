@@ -47,7 +47,7 @@ CASES = [
     case('K01', 'a record of the library is built by its name', 'rP = Person("Ada", 36)\nprint rP.tName\nprint rP.iAge\n', 'library\nAda\n36\n'),
     case('K02', 'and its fields are given by their names', 'rP = Person(Age: 3, Name: "Eve")\nprint rP.tName\n', 'library\nEve\n'),
     case('K03', 'a field it has not is refused, with the nearest one', 'rP = Person("Ada", 36)\nprint rP.tNames\n',
-         'library\n\nLine 3 Error (NO_FIELD) : `Person` has no field `tNames` -- did you mean tName \nin file main.haro ', end=1),
+         'library\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro' + WRONG + 'in file main.haro ', NOTE, 1),
     case('K04', 'a function of the library that may answer none is resolved with else', 'print FindIt("here") else "nothing"\nprint FindIt("gone") else "nothing"\n', 'library\nfound\nnothing\n'),
     case('K05', 'and refused without it', 'tF = FindIt("here")\nprint tF\n',
          'library\n\nLine 2 Haro refused this statement (a maybe is resolved where it lands -- x = E else D; written `FindIt`, line 2 of main.haro' + WRONG + 'in file main.haro ', NOTE, 1),

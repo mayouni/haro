@@ -1,10 +1,11 @@
 //! What a compiled program is to the machine: its code, its constants as values, and the tables an instruction looks in -- the method of
 //! each class for each name, where each attribute stands, which function each instruction belongs to.
-use crate::compile::konst::{CHOICE, HEAD, Konst};
+use crate::compile::konst::{CHOICE, HEAD, Konst, choice_head};
 use crate::compile::{ClassInfo, Compiler, Func, link};
 use crate::decimal::Dec;
 use crate::kept::{In, Pack, pack, put_runs, take_runs};
 use crate::op::Instr;
+use crate::plant::planted;
 use crate::value::{Mark, NIL, Value};
 
 pub const NO_FN: u32 = u32::MAX;
@@ -44,6 +45,22 @@ pub struct Method {
     pub shift: bool,
 }
 
+/// What a class of a `.haro` file says an attribute of its objects holds: the letter of its name and that of its items, 0 for none that is
+/// checked, and what stands after its `of`.
+#[derive(Clone, Debug)]
+pub struct Ask {
+    /// the number of the attribute's name
+    pub name: u32,
+    /// the name as the class writes it
+    pub used: Vec<u8>,
+    pub l: u8,
+    pub item: u8,
+    /// the letter of what `of` names, 0 for none, and the word; the constant that names a choice
+    pub of: u8,
+    pub word: Vec<u8>,
+    pub head: i32,
+}
+
 #[derive(Clone, Debug)]
 pub struct Class {
     pub name: Vec<u8>,
@@ -54,6 +71,8 @@ pub struct Class {
     pub slots: u32,
     /// the number of each attribute's name, and its slot: those the class declares, then its parents'
     pub attributes: Vec<(u32, u32)>,
+    /// what is asked of each attribute that says it, in the order of their names' numbers
+    pub asks: Vec<Ask>,
     /// the function that gives a new object its attributes' first values
     pub prologue: u32,
 }
@@ -101,7 +120,8 @@ pub struct Program {
 pack!(Local, Local { name, reg, boxed });
 pack!(Function, Function { name, entry, frame, mask, owner, locals });
 pack!(Method, Method { entry, frame, mask, params, shift });
-pack!(Class, Class { name, lower, parent, slots, attributes, prologue });
+pack!(Ask, Ask { name, used, l, item, of, word, head });
+pack!(Class, Class { name, lower, parent, slots, attributes, asks, prologue });
 
 impl<'t> Pack<'t> for Whole {
     fn put(&self, out: &mut Vec<u8>) {
@@ -357,6 +377,28 @@ impl Program {
         attributes
     }
 
+    /// what the objects of a class are asked of each attribute: what the class says, then its parents
+    pub(super) fn asks(c: &Compiler, x: &ClassInfo) -> Vec<Ask> {
+        let mut asks: Vec<Ask> = vec![];
+        let depth = if planted("askparents") { 1 } else { usize::MAX };
+        for h in Program::parents(c, x).take(depth).flat_map(|p| &p.holds) {
+            let Some(name) = c.name_map.get(&h.name.to_ascii_lowercase()).map(|n| u32::from(*n)) else { continue };
+            let (of, word) = h.of.split_first().map_or((0, &b""[..]), |(of, word)| (*of, word));
+            let head = if of == b'k' { choice_head(&c.konst, word).map_or(-1, |h| h as i32) } else { -1 };
+            match asks.iter_mut().find(|a| a.name == name) {
+                None => {
+                    let (l, item) = Compiler::letters_of(h.name);
+                    asks.push(Ask { name, used: h.name.to_vec(), l, item, of, word: word.to_vec(), head });
+                }
+                Some(a) if a.of == 0 => (a.of, a.word, a.head) = (of, word.to_vec(), head),
+                _ => {}
+            }
+        }
+        asks.retain(|a| a.l != 0 || a.of != 0);
+        asks.sort_unstable_by_key(|a| a.name);
+        asks
+    }
+
     fn class(c: &Compiler, x: &ClassInfo, lower: Value) -> Class {
         Class {
             name: x.name.to_vec(),
@@ -364,6 +406,7 @@ impl Program {
             parent: x.parent,
             slots: x.attrs.len() as u32,
             attributes: Program::attributes(c, x),
+            asks: Program::asks(c, x),
             prologue: x.attrs_fn.unwrap_or(NO_FN),
         }
     }

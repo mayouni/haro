@@ -1,6 +1,6 @@
 //! What the files that join a running program bring to its machine. The compiler's thread makes an `Addition`, which holds nothing of the
 //! compiler; the program's thread puts it at the end of each table, and can cut the last one off again.
-use super::program::{Function, Method, NO_FN, Program, UNCHECKED, constant};
+use super::program::{Ask, Function, Method, NO_FN, Program, UNCHECKED, constant};
 use super::reflect::Added;
 use super::words::vector;
 use super::{Machine, NIL};
@@ -22,9 +22,11 @@ struct Changed {
     class: u16,
     /// each new method, by the number of its name and its place among the methods these files bring
     own: Vec<(u32, u32)>,
-    below: Vec<u16>,
+    /// those that descend from it, and what their objects are asked now
+    below: Vec<(u16, Vec<Ask>)>,
     slots: u32,
     attributes: Vec<(u32, u32)>,
+    asks: Vec<Ask>,
     prologue: u32,
 }
 
@@ -35,6 +37,7 @@ struct NewClass {
     parent: Option<u16>,
     slots: u32,
     attributes: Vec<(u32, u32)>,
+    asks: Vec<Ask>,
     prologue: u32,
     own: Vec<(u32, u32)>,
 }
@@ -118,9 +121,10 @@ impl Addition {
         let mut changed = vec![];
         for class in c.replaced.iter().map(|r| r.cid) {
             let x = &c.classes[usize::from(class)];
-            let below = (0..before.classes as u16).filter(|&d| d != class && c.lineage(d).any(|p| p == class)).collect();
+            let descends = |d: &u16| *d != class && c.lineage(*d).any(|p| p == class);
+            let below = (0..before.classes as u16).filter(descends).map(|d| (d, Program::asks(c, &c.classes[usize::from(d)]))).collect();
             let (slots, prologue) = (x.attrs.len() as u32, x.attrs_fn.unwrap_or(NO_FN));
-            changed.push(Changed { class, own: own(usize::from(class)), below, slots, attributes: Program::attributes(c, x), prologue });
+            changed.push(Changed { class, own: own(usize::from(class)), below, slots, attributes: Program::attributes(c, x), asks: Program::asks(c, x), prologue });
         }
         let mut order: Vec<u16> = (before.classes as u16..c.classes.len() as u16).collect();
         order.sort_by_key(|&k| c.lineage(k).take(c.classes.len()).count());
@@ -135,6 +139,7 @@ impl Addition {
                     parent: x.parent,
                     slots: x.attrs.len() as u32,
                     attributes: Program::attributes(c, x),
+                    asks: Program::asks(c, x),
                     prologue: x.attrs_fn.unwrap_or(NO_FN),
                     own: own(usize::from(k)),
                 },
@@ -374,7 +379,10 @@ impl Machine {
             }
         }
         // a class below it that writes none of its own has the parent's
-        for class in c.below {
+        for (class, asks) in c.below {
+            if !planted("belowasks") {
+                self.classes[usize::from(class)].asks = asks;
+            }
             for &(name, old, new) in &was {
                 let cell = self.cell(class, name);
                 if *cell == old && !planted("below") {
@@ -383,7 +391,7 @@ impl Machine {
             }
         }
         let class = &mut self.classes[usize::from(c.class)];
-        (class.slots, class.attributes, class.prologue) = (c.slots, c.attributes, c.prologue);
+        (class.slots, class.attributes, class.asks, class.prologue) = (c.slots, c.attributes, c.asks, c.prologue);
     }
 
     fn new_class(&mut self, k: u16, c: NewClass, first: u32) -> super::Class {
@@ -400,7 +408,7 @@ impl Machine {
             }
         }
         let lower = self.consts[c.lower as usize];
-        super::Class { name: c.name, lower, parent: c.parent, slots: c.slots, attributes: c.attributes, prologue: c.prologue }
+        super::Class { name: c.name, lower, parent: c.parent, slots: c.slots, attributes: c.attributes, asks: c.asks, prologue: c.prologue }
     }
 
     fn starts(&self, s: &Start) -> Value {

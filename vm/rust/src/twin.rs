@@ -12,7 +12,7 @@ pub fn print(tree: &Tree) -> Vec<u8> {
             out.extend([f.name(), ": "].concat().bytes());
         }
         let name = n.kind().name();
-        let (s, e) = n.data().stands.unwrap_or((n.start(), n.end()));
+        let (s, e) = (n.start(), n.end());
         let line = if n.named() { format!("{name} {s}..{e}") } else { format!("\"{name}\" {s}..{e}") };
         out.extend(line.bytes());
         if n.count() == 0

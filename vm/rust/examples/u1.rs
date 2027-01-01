@@ -21,7 +21,7 @@ fn tree(path: &str, src: &[u8]) -> Vec<u8> {
     };
     let langs: Vec<_> = sugar::loads(src).filter(|f| f.ends_with(b".haro")).filter_map(declared).collect();
     let s = sugar::read(src, &langs, &mut |_, _| None);
-    let r = parse::read(&s.text, Who::File(path), &mut Choices::new(), &s.ofs, parse::Comments::All);
+    let r = parse::read(&s.text, Who::File(path), &mut Choices::new(), Some(&langs), parse::Comments::All);
     twin::print(&r.tree)
 }
 
@@ -37,7 +37,7 @@ fn time(files: &[String]) {
     let t = std::time::Instant::now();
     for (f, src) in &texts {
         if lift::is_haro(f) {
-            parse::read(src, Who::File(f), &mut Choices::new(), &[], parse::Comments::All);
+            parse::read(src, Who::File(f), &mut Choices::new(), None, parse::Comments::All);
         } else {
             lift::read(src, &mut lift::Counts::default());
         }

@@ -1,5 +1,9 @@
 {
  "left_out": {},
+ "counts": {
+  "why": "an attribute is asked before its value is stored, and not after (v0.105, HARO-OFHOLDS-01): one instruction fewer for each such line. In these the number of instructions is not compared, and everything else is",
+  "in": ["classes-after-the-first", "an-attribute-more", "code-at-new", "new-before-the-class", "doors-inside", "operators", "judged-literals"]
+ },
  "differs": {
   "steps": {
    "a-file-stops": {

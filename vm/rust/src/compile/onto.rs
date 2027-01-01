@@ -3,7 +3,8 @@
 //! and the program is compiled whole: it declares a name the library looked for.
 use super::konst::{Konst, choice_head, choice_values};
 use super::load::{File, Unit, same_file};
-use super::{Attr, Class, ClassInfo, Compiler, Func, Local, R, Stop, link};
+use super::{Attr, Class, ClassInfo, Compiler, Func, Hold, Local, R, Stop, link};
+use crate::check::whole::opens;
 use crate::decimal::Dec;
 use crate::keep::Keeper;
 use crate::kept::{In, Pack, Runs, absolute, pack};
@@ -68,6 +69,8 @@ impl<'t> Source<'t> {
 #[derive(Default)]
 pub struct Library<'t> {
     pub sources: Vec<Source<'t>>,
+    /// what its files do that a check of a program on it must know: check/whole.rs, `opens`
+    pub opens: u8,
     code: Vec<Instr>,
     rows: Vec<u32>,
     file_ids: Runs<u16>,
@@ -84,12 +87,13 @@ pub struct Library<'t> {
 }
 
 pack!(Source<'t>, Source { path, name, key });
-pack!(Library<'t>, Library { sources, code, rows, file_ids, names, globals, konst, funcs, classes, maybe, wants });
+pack!(Library<'t>, Library { sources, opens, code, rows, file_ids, names, globals, konst, funcs, classes, maybe, wants });
 pack!(Attr<'t>, Attr { name, slot });
+pack!(Hold<'t>, Hold { name, of });
 pack!(Local<'t>, Local { name, reg, class } .. Local { name, reg, class, declared: true, cls: None, cls_bad: false, elem: Class::Ref });
 pack!(Func<'t>, Func { name, params, locals, entry, id, mask, frame, name_idx, owner, ret, ret_elem, poisoned, poisoned_own, is_main, called, emitted, maybe, sig }
     .. Func::new(name, nowhere()));
-pack!(ClassInfo<'t>, ClassInfo { name, parent_name, parent, attrs_fn, attrs_done, attrs, methods, id, is_record, inherited }
+pack!(ClassInfo<'t>, ClassInfo { name, parent_name, parent, attrs_fn, attrs_done, attrs, holds, methods, id, is_record, inherited }
     .. ClassInfo::new(name, nowhere(), id));
 
 impl<'t> Pack<'t> for Class {
@@ -149,6 +153,7 @@ impl<'t> Compiler<'t> {
         let wants = self.wants.unwrap_or_default().into_inner();
         Library {
             sources,
+            opens: self.files.iter().fold(0, |all, f| all | opens(f.root.src())),
             code: self.code,
             rows: self.rows,
             file_ids: Runs(self.file_ids),

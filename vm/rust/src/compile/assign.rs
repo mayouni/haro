@@ -35,6 +35,17 @@ pub fn letter(name: &[u8]) -> Option<Letter> {
     }
 }
 
+/// What is asked of a value given to a name that has a letter.
+#[derive(Clone, Copy)]
+pub struct Asked<'t> {
+    pub l: u8,
+    pub used: &'t [u8],
+    /// the value is a literal of the letter's type, or none
+    pub settled: bool,
+    /// the name is an attribute's, and its class's to speak for: of an object that is not `this`, or in an `Eval`
+    pub outside: bool,
+}
+
 /// the type a literal is of, by its letter; `0` for the empty text, which stands for every type
 pub fn literal_letter(n: Node) -> Option<u8> {
     Some(match n.kind() {
@@ -72,6 +83,11 @@ impl<'t> Compiler<'t> {
     // ---- letters
     pub fn letter_of(name: &[u8]) -> Option<u8> { letter(name).map(|p| p.l) }
     pub fn is_checked(l: u8) -> bool { CHECKED.contains(&l) }
+    /// the letters a name is checked by, its own and its items': 0 for one that is not
+    pub fn letters_of(name: &[u8]) -> (u8, u8) {
+        let checked = |l: u8| if CHECKED.contains(&l) { l } else { 0 };
+        letter(name).map_or((0, 0), |p| (checked(p.l), checked(p.item)))
+    }
     pub fn letter_word(l: u8) -> &'static str {
         match l {
             b'b' => "a boolean", b'i' => "an integer", b'n' => "a number", b'd' => "a decimal", b'f' => "a float", b't' => "a text", b'v' => "a vector",
@@ -118,6 +134,37 @@ impl<'t> Compiler<'t> {
         self.emit(Op::lchk, r, l, if CHECKED.contains(&item) { item } else { 0 }, k);
     }
 
+    // ---- what an attribute is asked
+    /// Before the value in `t` becomes an attribute of the object in `obj`: its letter, and, when the program runs and the object's class is
+    /// known, what that class says the attribute holds (run/object.rs, `attribute_asked`).
+    pub fn ask(&mut self, a: Option<Asked<'t>>, obj: u8, t: u8) -> R {
+        let Some(a) = a.filter(|_| self.spell.fault.is_none()) else { return Ok(()) };
+        let held = matches!(a.l, b's' | b'k' | b'h');
+        if !a.outside && !a.settled && a.l != b'k' { self.emit_letter_check(t, a.l, a.used); }
+        if (held || a.outside && !a.settled) && !planted("asks") {
+            let k = i32::from(self.name_index(a.used)?);
+            self.emit(Op::asks, obj, t, 0, k);
+        }
+        Ok(())
+    }
+    /// An attribute written from outside its class, or by the text of an `Eval`: what it is asked is the class's to say.
+    fn assign_outside(&mut self, n: Node<'t>, of: Option<Node<'t>>, used: &'t [u8]) -> R {
+        let (rhs, op) = (n.nth(1), op_of(n));
+        let Some(l) = Self::letter_of(used).filter(|&l| Self::is_checked(l) || l == b'k') else { return self.assign_body(n) };
+        let declared = of.and_then(|of| self.recv_class(of)).is_some_and(|c| self.hold_of(c, used).is_some()) && !planted("outsideliteral") && !planted("askcount");
+        let lit = op == K::Assign && (if declared { self.letter_literal(used, l, rhs) } else { literal_letter(rhs).is_some_and(|lit| Self::letter_takes(l, lit)) });
+        let settled = lit && letter(used).is_none_or(|p| p.item == 0);
+        if l == b'b' && op == K::Assign && self.unproven_call(rhs) { self.bool_call = Some(place(rhs)); }
+        self.asked = Some(Asked { l, used, settled, outside: true });
+        let r = self.assign_body(n);
+        (self.asked, self.bool_call) = (None, None);
+        r
+    }
+    /// what a class, or the nearest of its parents that does, says of an attribute
+    pub fn hold_of(&self, cid: u16, name: &[u8]) -> Option<super::Hold<'t>> {
+        self.lineage(cid).take(self.classes.len()).find_map(|c| self.classes[c as usize].holds.iter().find(|h| h.name.eq_ignore_ascii_case(name)).copied())
+    }
+
     // ---- an assignment
     pub fn assign(&mut self, n: Node<'t>) -> R {
         let (lhs, rhs) = (n.nth(0), n.nth(1));
@@ -128,9 +175,12 @@ impl<'t> Compiler<'t> {
                 return Err(self.nope_kind(n, words!["NAME_RESERVED -- `", name, "` is `", w, "`, which every older file of the program reads as built in; a top-level value of that name would replace it for all of them: name it otherwise"]));
             }
         }
+        let in_eval = self.eval.as_ref().is_some_and(|ev| ev.haro) && !planted("askeval");
         let used = match lhs.kind() {
             K::Identifier if haro => lhs.text(),
             K::MemberExpression if haro && self.is_this(lhs.nth(0)) => lhs.nth(1).text(),
+            K::Identifier if in_eval => return self.assign_outside(n, None, lhs.text()),
+            K::MemberExpression if haro || in_eval => return self.assign_outside(n, Some(lhs.nth(0)), lhs.nth(1).text()),
             _ => return self.assign_body(n),
         };
         if self.spells(used) && let Some(why) = self.letter_fault(used, false) {
@@ -138,18 +188,24 @@ impl<'t> Compiler<'t> {
             if self.spell.fault.is_none() { self.misspelled(used, why); }
             return Ok(());
         }
-        let Some(l) = Self::letter_of(used).filter(|&l| Self::is_checked(l)) else { return self.assign_body(n) };
+        let Some(l) = Self::letter_of(used).filter(|&l| Self::is_checked(l) || l == b'k') else { return self.assign_body(n) };
         let op = op_of(n);
-        let settled = if op == K::Assign {
+        let settled = if l == b'k' {
+            true
+        } else if op == K::Assign {
             self.letter_literal(used, l, rhs) && (self.spell.fault.is_some() || letter(used).is_none_or(|p| p.item == 0))
         } else {
             matches!((l, literal_letter(rhs)), (b'i' | b'n' | b'f', Some(b'i')) | (b't', Some(b't')))
         };
+        let none = rhs.is(K::Identifier) && rhs.text() == b"none";
         if l == b'b' && op == K::Assign && self.unproven_call(rhs) { self.bool_call = Some(place(rhs)); }
+        self.asked = Some(Asked { l, used, settled: settled || none, outside: false });
         let r = self.assign_body(n);
         self.bool_call = None;
+        // an attribute was asked before it was written, and keeps what it held when the value is refused
+        let asked = self.asked.take().is_none();
         r?;
-        if settled || self.spell.fault.is_some() || !self.braces.is_empty() || rhs.is(K::Identifier) && rhs.text() == b"none" { return Ok(()); }
+        if asked || settled || self.spell.fault.is_some() || !self.braces.is_empty() || none { return Ok(()); }
         self.at_start(n);
         let name = lhs.text();
         if lhs.is(K::Identifier) && !matches!(name.first(), None | Some(b'$' | b'@')) && let Some(i) = self.lookup(name) {
@@ -172,9 +228,11 @@ impl<'t> Compiler<'t> {
     }
     /// give an attribute of `this` a value, by its place
     fn assign_slot(&mut self, n: Node<'t>, op: K, rhs: Node<'t>, slot: u32) -> R {
+        let a = self.asked.take();
         self.scoped(|c| {
             let t = c.tmp()?;
             c.given(n, op, rhs, t, |c, old| { c.emit(Op::gattr, old, 0, 0, slot as i32); Ok(()) })?;
+            c.ask(a, 0, t)?;
             c.emit(Op::sattr, 0, t, 0, slot as i32);
             Ok(())
         })
@@ -268,10 +326,12 @@ impl<'t> Compiler<'t> {
     fn assign_member(&mut self, n: Node<'t>, lhs: Node<'t>, rhs: Node<'t>, op: K) -> R {
         let (of, name) = (lhs.nth(0), lhs.nth(1).text());
         let this = self.is_this(of);
+        let a = self.asked.take();
         if this && self.eval.is_none() && let Some(slot) = self.attr_slot(name) {
             return self.scoped(|c| {
                 let t = c.tmp()?;
                 c.given(n, op, rhs, t, |c, old| { let k = c.name_index(name)?; c.emit(Op::gattrn, old, 0, ACC_CHECK, i32::from(k)); Ok(()) })?;
+                c.ask(a, 0, t)?;
                 c.emit(Op::sattr, 0, t, 0, slot as i32);
                 Ok(())
             });
@@ -285,6 +345,7 @@ impl<'t> Compiler<'t> {
                     c.expr(of, o)?;
                     let t = c.tmp()?;
                     c.given(n, op, rhs, t, |c, old| { c.emit(Op::gattr, old, o, 0, slot as i32); Ok(()) })?;
+                    c.ask(a, o, t)?;
                     c.emit(Op::sattr, o, t, 0, slot as i32);
                     Ok(())
                 });
@@ -297,6 +358,7 @@ impl<'t> Compiler<'t> {
             let k = i32::from(c.name_index(name)?);
             let t = c.tmp()?;
             c.given(n, op, rhs, t, |c, old| { c.emit(Op::gattrn, old, o, if mode == ACC_RAW { ACC_CHECK } else { mode }, k); Ok(()) })?;
+            c.ask(a, o, t)?;
             c.emit(Op::sattrn, o, t, mode, k);
             Ok(())
         })

@@ -95,6 +95,22 @@ impl<'t> Whole<'t> {
         Whole { reach: reach.then_some(r), reads: reads.then_some(v), reason, closed, hints_loaded, others }
     }
 
+    /// The program stands on a kept library, whose files are not read again: what they do that keeps a rule from looking counts as the program's own.
+    pub fn stands_on(&mut self, library: u8) {
+        if self.closed || planted("library-opens") {
+            return;
+        }
+        for (bit, why) in [(ADMITS_CODE, ADMITS), (MAKES_NAMES, LOADS_OR_EVALS)] {
+            if self.reach.is_some() && library & bit != 0 {
+                self.reach = None;
+                self.reason = if self.reason.is_empty() { why } else { self.reason };
+            }
+        }
+        if library & HIDES_WRITES != 0 {
+            self.reads = None;
+        }
+    }
+
     /// names that stand beside the program's files: a kept library's, or those of a list
     pub fn add<'n>(&mut self, names: impl Iterator<Item = &'n [u8]>) {
         for n in names {
@@ -122,6 +138,17 @@ impl<'t> Whole<'t> {
 
 const ADMITTING: [&str; 7] = ["admitfile", "admitcode", "replacefile", "replacecode", "admitapp", "replaceapp", "admitstart"];
 const MAKING: [&str; 3] = ["loadlib", "loadlibfile", "eval"];
+
+const ADMITS_CODE: u8 = 1;
+const MAKES_NAMES: u8 = 2;
+const HIDES_WRITES: u8 = 4;
+
+/// What a file's text does that keeps a rule from looking: it admits code, it makes names that no file shows, or an `Eval` of it gives values to names
+/// that cannot be read here. A kept library says it of its files, which a check of a program on it does not read again.
+pub fn opens(src: &[u8]) -> u8 {
+    let says = |names: &[&str], bit| if names.iter().any(|w| calls(src, w)) { bit } else { 0 };
+    says(&ADMITTING, ADMITS_CODE) | says(&MAKING, MAKES_NAMES) | if evals(src).1 { HIDES_WRITES } else { 0 }
+}
 
 /// whether a text speaks of the library of type hints
 pub fn names_hints(src: &[u8]) -> bool {

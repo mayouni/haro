@@ -1240,6 +1240,21 @@ impl Machine {
                 go!()
             }
 
+            Op::ofck => {
+                let (word, given) = (self.const_text(i.d), self.const_text(self.instr(at.pc + 1).d));
+                if let Some(why) = self.of_refuses(self.get(*at, i.a), (i.b, word, i.d), given, i.c == 1) {
+                    got!(self.fail::<()>(why));
+                }
+                go!()
+            }
+            Op::asks => {
+                let asked = self.attribute_asked(self.get(*at, i.a), self.get(*at, i.b), i.d.cast_unsigned());
+                #[cfg(feature = "plants")]
+                let asked = self.or_count(*at, asked);
+                got!(asked);
+                go!()
+            }
+
             // ---- errors
             Op::ptry => {
                 self.tries.push(Try { catch: i.d.cast_unsigned(), depth: at.depth, base: at.base, reg: i.a, holds: i.b == 1 });

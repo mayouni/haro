@@ -100,6 +100,8 @@ pub struct Func<'t> {
     pub body_from: u32, pub owner: Option<u16>, pub name_idx: u16, pub poisoned: bool, pub poisoned_own: bool,
     pub calls_named: Vec<u16>, pub calls_static: Vec<u32>, pub late_calls: u32, pub calls_late: Vec<u16>, pub captures: Vec<&'t [u8]>,
     pub lambda_at: Option<u32>, pub encl: Option<u32>, pub emitted: bool, pub calls_eval: bool, pub is_main: bool, pub maybe: bool,
+    /// what its header says it answers, after `of`: nothing when it says nothing
+    pub answers: &'t [u8],
     pub sig: Option<&'t [u8]>, pub ofs: Vec<&'t [u8]>, pub sig_fault: Option<(&'t [u8], &'t [u8])>, pub stmts: Vec<Node<'t>>,
     pub reg_top: u16, pub window_full: bool, pub share_tried: bool, pub share: Option<Rc<Map<(u32, u32), Vec<u8>>>>, pub replaced_by: Option<u32>,
 }
@@ -109,7 +111,7 @@ impl<'t> Func<'t> {
             name, node, params: vec![], entry: 0, id: 0, frame: 0, mask: 0, ret: Class::Unknown, hints: vec![], ret_elem: Class::Unknown, called: false,
             tramp: 0, locals: vec![], body_from: 0, owner: None, name_idx: 0, poisoned: false, poisoned_own: false, calls_named: vec![],
             calls_static: vec![], late_calls: 0, calls_late: vec![], captures: vec![], lambda_at: None, encl: None, emitted: false, calls_eval: false,
-            is_main: false, maybe: false, sig: None, ofs: vec![], sig_fault: None, stmts: vec![], reg_top: 0, window_full: false, share_tried: false,
+            is_main: false, maybe: false, answers: b"", sig: None, ofs: vec![], sig_fault: None, stmts: vec![], reg_top: 0, window_full: false, share_tried: false,
             share: None, replaced_by: None,
         }
     }
@@ -117,15 +119,18 @@ impl<'t> Func<'t> {
 
 #[derive(Clone, Copy)]
 pub struct Attr<'t> { pub name: &'t [u8], pub slot: u32 }
+/// An attribute as a class of a `.haro` file declares it: its name, whose letter says its type, and what `of` says it holds.
+#[derive(Clone, Copy)]
+pub struct Hold<'t> { pub name: &'t [u8], pub of: &'t [u8] }
 pub struct ClassInfo<'t> {
     pub name: &'t [u8], pub node: Node<'t>, pub parent_name: &'t [u8], pub parent: Option<u16>, pub attrs_fn: Option<u32>, pub attrs_done: bool,
-    pub attrs: Vec<Attr<'t>>, pub methods: Vec<u32>, pub id: u16, pub is_record: bool, pub inherited: u32, pub pass: u32, pub resolving: bool,
+    pub attrs: Vec<Attr<'t>>, pub holds: Vec<Hold<'t>>, pub methods: Vec<u32>, pub id: u16, pub is_record: bool, pub inherited: u32, pub pass: u32, pub resolving: bool,
     pub graft_pass: u32, pub grafted: u32, pub grafting: bool, pub parent_prologue: Option<u32>,
 }
 impl<'t> ClassInfo<'t> {
     pub fn new(name: &'t [u8], node: Node<'t>, id: u16) -> ClassInfo<'t> {
         ClassInfo {
-            name, node, parent_name: b"", parent: None, attrs_fn: None, attrs_done: false, attrs: vec![], methods: vec![], id, is_record: false,
+            name, node, parent_name: b"", parent: None, attrs_fn: None, attrs_done: false, attrs: vec![], holds: vec![], methods: vec![], id, is_record: false,
             inherited: 0, pass: 0, resolving: false, graft_pass: 0, grafted: 0, grafting: false, parent_prologue: None,
         }
     }
@@ -168,6 +173,8 @@ pub struct Compiler<'t> {
     pub retired: Map<u32, Vec<&'t [u8]>>, pub active_loops: Vec<&'t [u8]>, pub breaks: Vec<Vec<u32>>, pub continues: Vec<Vec<u32>>,
     pub try_open: u32, pub loop_try: Vec<u32>, pub try_borrows: Vec<Regs>, pub fin_regions: Vec<FinRegion<'t>>, pub loop_fin: Vec<u32>,
     pub catch_regs: Vec<u8>, pub new_early: Option<NewEarly>, pub bool_call: Option<(usize, u32)>,
+    /// what is asked of the value being given, until the attribute that takes it is written
+    pub asked: Option<assign::Asked<'t>>,
     pub fail: Option<Refusal<'t>>, pub last: Option<Refusal<'t>>, pub census: bool, pub refusals: Vec<Refusal<'t>>, pub absent_classes: Vec<Refusal<'t>>, pub trapped: Vec<Trapped<'t>>,
     /// the functions whose names share registers, and how many registers that saves
     pub shared: (usize, usize),
@@ -201,7 +208,7 @@ impl<'t> Compiler<'t> {
             global_cls: Map::default(), names: vec![], name_map: Map::default(), globals: vec![], natives: vec![], konst: vec![],
             konst_map: Map::default(), konst_first: Map::default(), konst_read: 0, choice_files: 0, fixups: vec![], temp: 0, floor: 0, high: 0, depth: 0, stmt_level: 0, braces: vec![],
             brace_walk: false, retired: Map::default(), active_loops: vec![], breaks: vec![], continues: vec![], try_open: 0, loop_try: vec![],
-            try_borrows: vec![], fin_regions: vec![], loop_fin: vec![], catch_regs: vec![], new_early: None, bool_call: None, fail: None, last: None,
+            try_borrows: vec![], fin_regions: vec![], loop_fin: vec![], catch_regs: vec![], new_early: None, bool_call: None, asked: None, fail: None, last: None,
             census: false, refusals: vec![], absent_classes: vec![], trapped: vec![], shared: (0, 0), spell: Default::default(), uses: Default::default(), entry_fault: None, file_fault: None, da_on: false,
             da: Da::default(), da_flag: Regs::default(), share_rec: None, share_loop_base: 0, stmts_native: 0, stmts_ok: 0, stmts_bad: 0,
             spread_direct: 0, spread_dyn: 0, emit_failed: 0, reread: None, reread_at: (0, 0), reread_own: false, reread_origin: Map::default(),

@@ -1,6 +1,5 @@
 //! One function's code: its entry, what its parameters are asked, its statements, and what follows from them. And a function with more names
 //! than the window has registers: names that never live together are given one register between them.
-use super::konst::choice_head;
 use super::reread::Reread;
 use super::spell::{EntryFault, basename};
 use super::{Compiler, Da, Fixup, MAXREG, PROLOGUE, R, Refusal, Regs, SHARE_PROV, SHARE_TEMPS, SeqRec, Stop, Trapped};
@@ -184,11 +183,8 @@ impl<'t> Compiler<'t> {
                     continue;
                 }
                 let Some(l) = self.lookup(p) else { continue };
-                let Some(head) = choice_head(&self.konst, of) else { continue };
                 let r = self.funcs[f].locals[l].reg;
-                self.emit(Op::choice, r, 0, 0, head as i32);
-                let k = self.konst_text(p);
-                self.emit(Op::labels, 0, 0, 0, k);
+                self.of_check(r, of, p, false);
             }
         }
         if whole {

@@ -804,6 +804,24 @@
    "on": "native"
   },
   {
+   "id": "L13",
+   "what": "the letters of a `.ring` class are its own, and no type's: a .haro file writes its attributes as it did, and a class that comes from it too",
+   "files": {
+    "main.haro": "load \"old.ring\"\noOld = new Old\noOld.sName = \"ada\"\noOld.nCount = \"many\"\noOld.bFlag = 0\nprint oOld.sName + oOld.nCount\nSetAttribute(oOld, \"sName\", \"eve\")\nprint oOld.sName\nRename(oOld)\nprint oOld.sName\nfunc Rename(pxTo)\n\tpxTo.sName = \"zed\"\nend\n",
+    "old.ring": "class Old\n\tsName = \"x\"\n\tnCount = 1\n\tbFlag = 1\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "adamany\neve\nzed\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
    "id": "L12",
    "what": "the names of a loop and of a caught error, which are no attributes, are as they were",
    "files": {
@@ -1149,7 +1167,8 @@
    "env": {
     "HARO_NOIMAGE": null,
     "HARO_PATH": "1"
-   }
+   },
+   "on": "native"
   },
   {
    "id": "E03",
@@ -1176,7 +1195,8 @@
    "exit": 0,
    "env": {
     "HARO_PATH": "1"
-   }
+   },
+   "on": "native"
   },
   {
    "id": "E04",
@@ -1199,6 +1219,56 @@
    "env": {
     "HARO_NOCACHE": "1"
    }
+  },
+  {
+   "id": "E05",
+   "what": "a library that names a choice the program declares",
+   "files": {
+    "main.haro": "load \"lib.haro\"\noCar = new Car\ntry\n\toCar.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint Turn(Mode.Up)\ncatch e\n\tprint e.Message()\nend\noCar.kWay = Direction.Up\nprint Turn(oCar.kWay)\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\n",
+    "lib.haro": "class Car\n\tkWay of Direction\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\nclass Cart from Car\n\tiLoad = 1\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "`Turn` answers a value of Direction",
+    "\nUp\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   }
+  },
+  {
+   "id": "E06",
+   "what": "a resident: a class that a later file defines again holds what it says now, and so does one below it",
+   "files": {
+    "main.haro": "oCar = new Car\noFast = new Fast\ntry\n\toCar.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\nclass Fast from Car\n\tiSpeed = 2\nend\n",
+    "again.haro": "class Car\n\tkWay of Mode = Mode.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\n",
+    "then.haro": "try\n\toCar.kWay = Direction.Down\ncatch e\n\tprint e.Message()\nend\ntry\n\toFast.kWay = Direction.Down\ncatch e\n\tprint e.Message()\nend\noCar.kWay = Mode.Slow\noFast.kWay = Mode.Slow\nprint Text(oCar.kWay) + Text(oFast.kWay)\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "--replace",
+     "again.haro",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode\n",
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Mode, and is given a value of Direction\nError (CHOICE_OF_ANOTHER) : `kWay` is of Mode, and is given a value of Direction\nSlowSlow\n"
+   ],
+   "exit": 0,
+   "on": "native"
   },
   {
    "id": "C01",
@@ -1238,6 +1308,111 @@
    "exit": 1
   },
   {
+   "id": "C06",
+   "what": "the class of a record at the top of a program is known when it is compiled: a field it lacks is named at its line",
+   "files": {
+    "main.haro": "rUser = User(\"ada\", 3)\nprint rUser.tNme\nrecord User\n\ttName\n\tiAge\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2:",
+    "haro/refused-form",
+    "`User` has no field `tNme` -- did you mean tName",
+    "1 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C07",
+   "what": "a library kept compiled that loads an engine: a function the engine brings is not called undefined, as it is not when the library is read whole",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nOpen(\"no.dll\")\nprint EngineSays(1)\n",
+    "lib.haro": "func Open(ptFile)\n\treturn LoadLib(ptFile)\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "0 error",
+    "undefined-function, unknown-class/-package: NOT checked -- the unit calls loadlib() or eval()"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "C08",
+   "what": "one whose Eval may give a name a value: a read of a name is not looked at",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nRun(\"iGiven = 1\")\nprint $iGiven\n",
+    "lib.haro": "func Run(ptCode)\n\tEval(ptCode)\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "0 error",
+    "uninitialized-variable: NOT checked -- the unit calls loadlib() or eval()"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "C09",
+   "what": "and one that does neither: a function that nothing defines is named",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Absent(Twice(1))\n",
+    "lib.haro": "func Twice(piX)\n\treturn piX * 2\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "haro/undefined-function",
+    "Absent() is not defined anywhere this file can reach",
+    "1 error"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
    "id": "C03",
    "what": "an `of` that names nothing is named at its line",
    "files": {
@@ -1270,6 +1445,23 @@
    ],
    "has": [
     "class Car\n\tkWay of Direction = Direction.Up\n\thNote of place\n\tdef Way of Direction\n\t\treturn kWay\n\tend\nend\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C05",
+   "what": "`haro fmt` reads a file alone: what it says `of` a language is laid out, whether the language is there or not",
+   "files": {
+    "main.haro": "class Post\n  sLamp of signal\n sNext of signal = none maybe\n  def Show(psLamp of signal) of signal maybe\n return sLamp\n end\nend\n"
+   },
+   "runs": [
+    [
+     "fmt",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "class Post\n\tsLamp of signal\n\tsNext of signal = none maybe\n\tdef Show(psLamp of signal) of signal maybe\n\t\treturn sLamp\n\tend\nend\n"
    ],
    "exit": 0
   }

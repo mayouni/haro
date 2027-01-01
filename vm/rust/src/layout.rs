@@ -18,7 +18,7 @@ pub fn format(src: &[u8], path: &str) -> Result<Vec<u8>, String> {
     }
     let bom = if src.starts_with(b"\xEF\xBB\xBF") { 3 } else { 0 };
     let mut found = Lay { lines: vec![Line { start: bom, ..Line::default() }], old_end: None };
-    plan::read(src, Who::File(path), &mut Choices::new(), Some(&mut found)).map_err(|f| said(&f))?;
+    plan::read(src, Who::File(path), &mut Choices::new(), None, Some(&mut found)).map_err(|f| said(&f))?;
     if let Some((word, row)) = found.old_end {
         return Err(format!("a block ends with `end`; written `{}`, line {}", String::from_utf8_lossy(&word), row + 1));
     }
@@ -45,7 +45,7 @@ fn is_declaration(src: &[u8]) -> bool {
 }
 
 fn tree_of(text: &[u8], path: &str) -> Result<Tree, String> {
-    let r = parse::read(text, Who::File(path), &mut Choices::new(), &[], Comments::All);
+    let r = parse::read(text, Who::File(path), &mut Choices::new(), None, Comments::All);
     if !r.tree.root().has_error() {
         return Ok(r.tree);
     }

@@ -188,6 +188,9 @@ case('L09', 'what every letter lets pass: the empty text, any value in an x', 'o
 case('L10', 'a `.ring` file writes as it did', '', ['NUMBER'], files={'main.ring': 'load "lib.haro"\no1 = new Box\no1.tTitle = 5\nsee type(o1.tTitle) + nl\n', 'lib.haro': BOX}, runs=[['main.ring']])
 case('L11', 'a name with no letter is asked nothing, and an engine\'s class neither', 'load "old.ring"\noOld = new Old\noOld.content = 5\nprint oOld.content\n', ['5\n'],
      files={'old.ring': 'class Old\n\tcontent = "x"\n'})
+case('L13', 'the letters of a `.ring` class are its own, and no type\'s: a .haro file writes its attributes as it did, and a class that comes from it too',
+     'load "old.ring"\noOld = new Old\noOld.sName = "ada"\noOld.nCount = "many"\noOld.bFlag = 0\nprint oOld.sName + oOld.nCount\nSetAttribute(oOld, "sName", "eve")\nprint oOld.sName\nRename(oOld)\nprint oOld.sName\n'
+     'func Rename(pxTo)\n\tpxTo.sName = "zed"\nend\n', ['adamany\neve\nzed\n'], files={'old.ring': 'class Old\n\tsName = "x"\n\tnCount = 1\n\tbFlag = 1\n'})
 case('L12', 'the names of a loop and of a caught error, which are no attributes, are as they were', 'for iOne = 1 to 2\n\tprint iOne\nend\noBox = new Box\nfor iOne in oBox.viAt\n\tprint iOne\nend\n' + BOX, ['1\n2\n1\n2\n'])
 
 # ---- F: the forms ---------------------------------------------------------------------------------------------------------------------------
@@ -217,21 +220,38 @@ case('F14', 'an attribute with no first value reads as one without `of` does', '
 case('E01', 'an `Eval` written in a .haro file is asked the same', 'oBox = new Box\noCar = new Car\n' + caught('Eval("oBox.tTitle = Any(5)")') + caught('Eval("oCar.kWay = Mode.Up")') + 'print oBox.tTitle + Text(oCar.kWay)\n' + ANY + BOX + WAYS + CAR,
      [LET.format('tTitle', 't'), KOTH, '\na boxUp\n'])
 case('E02', 'a kept image, run again', 'oCar = new Car\n' + caught('oCar.kWay = Mode.Up') + caught('print Turn(Mode.Up)') + WAYS + CAR + TURN, [KOTH, '`Turn` answers a value of Direction', 'path: kept image'],
-     runs=[['main.haro'], ['main.haro']], env={'HARO_NOIMAGE': None, 'HARO_PATH': '1'})
+     runs=[['main.haro'], ['main.haro']], env={'HARO_NOIMAGE': None, 'HARO_PATH': '1'}, on='native')
 LIB = WAYS + CAR + TURN + BOX + 'func Hand(pxTo, pxWhat)\n\tpxTo.kWay = pxWhat\nend\nfunc Name(pxTo, pxWhat)\n\tpxTo.tName = pxWhat\nend\n'
 case('E03', 'a kept library: its class written by the root, a root\'s class written by the library, and a root\'s class that comes from the library\'s',
      'load "lib.haro"\noCar = new Car\n' + caught('oCar.kWay = Mode.Up') + 'oMine = new Mine\n' + caught('Hand(oMine, Mode.Up)') + 'oFast = new Fast\n' + caught('oFast.kWay = Mode.Up') + caught('print Turn(Mode.Up)')
      + 'rUser = User("ada", 1)\n' + caught('Name(rUser, 5)') + 'print oCar.kWay\nprint oMine.kWay\nprint oFast.kWay\nprint rUser.tName\nclass Mine\n\tkWay of Direction = Direction.Down\nend\nclass Fast from Car\n\tiSpeed = 2\nend\n' + USER,
-     ['path: kept library', (KOTH + '\n') * 3, LET.format('tName', 't'), '\nUp\nDown\nUp\nada\n'], files={'lib.haro': LIB}, runs=[['prefix', 'lib.haro'], ['main.haro']], env={'HARO_PATH': '1'})
+     ['path: kept library', (KOTH + '\n') * 3, LET.format('tName', 't'), '\nUp\nDown\nUp\nada\n'], files={'lib.haro': LIB}, runs=[['prefix', 'lib.haro'], ['main.haro']], env={'HARO_PATH': '1'}, on='native')
 case('E04', 'and the same with no library kept', cases[-1]['files']['main.haro'], [(KOTH + '\n') * 3, LET.format('tName', 't'), '\nUp\nDown\nUp\nada\n'], files={'lib.haro': LIB}, env={'HARO_NOCACHE': '1'})
+case('E05', 'a library that names a choice the program declares', 'load "lib.haro"\noCar = new Car\n' + caught('oCar.kWay = Mode.Up') + caught('print Turn(Mode.Up)') + 'oCar.kWay = Direction.Up\nprint Turn(oCar.kWay)\n' + WAYS,
+     [KOTH, '`Turn` answers a value of Direction', '\nUp\n'], files={'lib.haro': CAR.replace(' = Direction.Up', '') + TURN + 'class Cart from Car\n\tiLoad = 1\nend\n'}, runs=[['prefix', 'lib.haro'], ['main.haro']], env={'HARO_PATH': '1'})
+case('E06', 'a resident: a class that a later file defines again holds what it says now, and so does one below it', 'oCar = new Car\noFast = new Fast\n' + caught('oCar.kWay = Mode.Up') + WAYS + CAR + 'class Fast from Car\n\tiSpeed = 2\nend\n',
+     [KOTH + '\n', ('Error (CHOICE_OF_ANOTHER) : `kWay` is of Mode, and is given a value of Direction\n') * 2 + 'SlowSlow\n'],
+     files={'again.haro': CAR.replace('Direction', 'Mode'), 'then.haro': caught('oCar.kWay = Direction.Down') + caught('oFast.kWay = Direction.Down') + 'oCar.kWay = Mode.Slow\noFast.kWay = Mode.Slow\nprint Text(oCar.kWay) + Text(oFast.kWay)\n'},
+     runs=[['resident', 'main.haro', '--replace', 'again.haro', 'then.haro']], on='native')
 
 # ---- C: what `haro check` says ------------------------------------------------------------------------------------------------------------------
 GOOD = WAYS + CAR + TURN + USER + ANY + 'oCar = new Car\noCar.kWay = Turn(Direction.Down)\nrUser = User("ada", 3)\nrUser.tName = Any("eve")\nrUser.iAge += 1\nprint rUser.tName\n'
 case('C01', 'a right program has no error', GOOD, ['0 error'], runs=[['check', 'main.haro']])
 case('C02', 'a literal of another type given from outside is named at its line', 'rUser = User("ada", 3)\nrUser.tName = 5\nprint rUser.tName\n' + USER, ['2:', 'haro/refused-form', 't is the letter of a text', '1 error'], 1, runs=[['check', 'main.haro']])
+case('C06', 'the class of a record at the top of a program is known when it is compiled: a field it lacks is named at its line', 'rUser = User("ada", 3)\nprint rUser.tNme\n' + USER, ['2:', 'haro/refused-form', '`User` has no field `tNme` -- did you mean tName', '1 error'], 1, runs=[['check', 'main.haro']])
+ONLIB = {'runs': [['prefix', 'lib.haro'], ['check', 'main.haro']], 'env': {'HARO_PATH': '1'}, 'on': 'native'}
+case('C07', 'a library kept compiled that loads an engine: a function the engine brings is not called undefined, as it is not when the library is read whole', 'load "lib.haro"\nOpen("no.dll")\nprint EngineSays(1)\n',
+     ['path: kept library', '0 error', 'undefined-function, unknown-class/-package: NOT checked -- the unit calls loadlib() or eval()'], files={'lib.haro': 'func Open(ptFile)\n\treturn LoadLib(ptFile)\nend\n'}, **ONLIB)
+case('C08', 'one whose Eval may give a name a value: a read of a name is not looked at', 'load "lib.haro"\nRun("iGiven = 1")\nprint $iGiven\n',
+     ['path: kept library', '0 error', 'uninitialized-variable: NOT checked -- the unit calls loadlib() or eval()'], files={'lib.haro': 'func Run(ptCode)\n\tEval(ptCode)\nend\n'}, **ONLIB)
+case('C09', 'and one that does neither: a function that nothing defines is named', 'load "lib.haro"\nprint Absent(Twice(1))\n',
+     ['path: kept library', 'haro/undefined-function', 'Absent() is not defined anywhere this file can reach', '1 error'], 1, files={'lib.haro': 'func Twice(piX)\n\treturn piX * 2\nend\n'}, **ONLIB)
 case('C03', 'an `of` that names nothing is named at its line', 'print "ran"\nclass Car\n\tkWay of Direction\nend\n', ['haro/refused-form', 'CHOICE_UNDECLARED', '1 error'], 1, runs=[['check', 'main.haro']])
 case('C04', '`haro fmt` reads an attribute\'s `of`', 'class Car\n  kWay of Direction = Direction.Up\n    hNote of place\n  def Way of Direction\n  return kWay\n  end\nend\n' + WAYS,
      ['class Car\n\tkWay of Direction = Direction.Up\n\thNote of place\n\tdef Way of Direction\n\t\treturn kWay\n\tend\nend\n'], runs=[['fmt', 'main.haro']])
+case('C05', '`haro fmt` reads a file alone: what it says `of` a language is laid out, whether the language is there or not',
+     'class Post\n  sLamp of signal\n sNext of signal = none maybe\n  def Show(psLamp of signal) of signal maybe\n return sLamp\n end\nend\n',
+     ['class Post\n\tsLamp of signal\n\tsNext of signal = none maybe\n\tdef Show(psLamp of signal) of signal maybe\n\t\treturn sLamp\n\tend\nend\n'], runs=[['fmt', 'main.haro']])
 
 for c in cases:
     text = str(c['files'])

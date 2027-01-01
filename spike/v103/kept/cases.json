@@ -32,8 +32,8 @@
     "lib.haro": "print \"library\"\nrecord Person\n    tName\n    iAge\nend\nclass Finder\n    iAt = none maybe\n    def Look(iN)\n        iAt = iN\n        return iN\n    end\n    def Place maybe\n        return iAt\n    end\nend\nfunc FindIt(tKey) maybe\n    if tKey = \"here\"\n        return \"found\"\n    end\n    return none\nend\nfunc Share(iN)\n    return 100 / iN\nend\nfunc Twice(iN)\n    return iN * 2\nend\n",
     "main.haro": "load \"lib.haro\"\nrP = Person(\"Ada\", 36)\nprint rP.tNames\n"
    },
-   "stdout": "library\n\nLine 3 Error (NO_FIELD) : `Person` has no field `tNames` -- did you mean tName \nin file main.haro ",
-   "stderr": "",
+   "stdout": "library\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+   "stderr": "note: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
    "exit": 1,
    "path": "kept library"
   },
