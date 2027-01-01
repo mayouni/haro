@@ -971,7 +971,8 @@
     "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
     "UNJUDGED_DOOR"
    ],
-   "exit": 0
+   "exit": 0,
+   "on": "native"
   },
   {
    "id": "T29",
@@ -1778,7 +1779,8 @@
    "exit": 0,
    "lacks": [
     "UNJUDGED"
-   ]
+   ],
+   "on": "native"
   },
   {
    "id": "G02",
@@ -1798,7 +1800,8 @@
    "exit": 0,
    "lacks": [
     "UNJUDGED"
-   ]
+   ],
+   "on": "native"
   },
   {
    "id": "G03",
@@ -1821,7 +1824,8 @@
    "exit": 0,
    "lacks": [
     "UNJUDGED"
-   ]
+   ],
+   "on": "native"
   },
   {
    "id": "G04",
@@ -1841,7 +1845,8 @@
     "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
     "UNJUDGED_DOOR"
    ],
-   "exit": 0
+   "exit": 0,
+   "on": "native"
   },
   {
    "id": "H01",
@@ -2361,7 +2366,8 @@
    "exit": 0,
    "lacks": [
     "haro/unjudged"
-   ]
+   ],
+   "on": "native"
   },
   {
    "id": "C10",
@@ -2382,6 +2388,313 @@
     "haro/unjudged"
    ],
    "exit": 1
+  },
+  {
+   "id": "P10",
+   "what": "HaroNamed, which makes a place for Haro's own courts from a file a person names, is theirs alone: called",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nprint Read(HaroNamed(sysargv[3], [\"read\"]))\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "a file is named here and no root judged it: declare a ROOT, and sDoors.Place(root, text) is the place"
+   ],
+   "exit": 1,
+   "lacks": [
+    "notes/one.txt"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P11",
+   "what": "HaroNamed, which makes a place for Haro's own courts from a file a person names, is theirs alone: called in an Eval's text",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\ntX = sysargv[3]\nEval('print Read(HaroNamed(tX, [\"read\"]))')\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "a file is named here and no root judged it: declare a ROOT, and sDoors.Place(root, text) is the place"
+   ],
+   "exit": 1,
+   "lacks": [
+    "notes/one.txt"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P12",
+   "what": "HaroNamed, which makes a place for Haro's own courts from a file a person names, is theirs alone: called by its name",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\ntF = \"HaroNamed\"\nhX = call tF(sysargv[3], [\"read\"])\nprint Read(hX)\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "Error (HARO_OWN_PLACE) : a file is named here and no root judged it: declare a ROOT, and sDoors.Place(root, text) is the place"
+   ],
+   "exit": 1,
+   "lacks": [
+    "notes/one.txt"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "R08",
+   "what": "the name of a function, in a .ring file",
+   "files": {
+    "main.ring": "cF = sysargv[3]\ncall cF()\nfunc Shown\n\t? \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.ring",
+     "Shown"
+    ]
+   ],
+   "has": [
+    "ran"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "L11",
+   "what": "the court of doors: ROOT_TWICE, AS (AT \"x\", ARGUMENT 1)",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (AT \"x\", ARGUMENT 1, ALLOWS [read]) RATIONALE \"x\"'\nprint \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_TWICE"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "L12",
+   "what": "the court of doors: ROOT_TWICE, AS (ANYWHERE yes, VARIABLE \"X\")",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (ANYWHERE yes, VARIABLE \"X\") RATIONALE \"x\"'\nprint \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_TWICE"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "S13",
+   "what": "what a web request asks for",
+   "files": {
+    "main.haro": "iOn = rpp_http_listen(Integer(sysargv[3]))\niGot = rpp_http_next(20000)\ntX = rpp_http_path()\nprint tX\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "{port}"
+    ]
+   ],
+   "has": [
+    "/note.txt",
+    "Error (UNJUDGED_DOOR) : Read's path came from a web request, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native",
+   "request": "GET /note.txt HTTP/1.1\r\nHost: x\r\n\r\n"
+  },
+  {
+   "id": "T32",
+   "what": "what a built-in's refusal repeats of it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\ntry\n\tMakeDir(sDoors.Place(\"notes\", sysargv[3]))\ncatch e\n\ttX = e.Message()\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "one.txt/x"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "G05",
+   "what": "a letter of it that a .ring file writes into a text",
+   "files": {
+    "main.haro": "load \"old.ring\"\ntX = Mixed(\"abc.txt\", Read(\"note.txt\"))\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n",
+    "old.ring": "func Mixed cText, cFrom\n\tcText[1] = cFrom[1]\n\treturn cText\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "P13",
+   "what": "a sentence from outside that names another file: the court a program loaded reads none it names",
+   "files": {
+    "main.haro": "load \"outer.haro\"\ntry\n\tsOne = outer.Judge(Read(\"note.txt\"))\nprint \"judged\"\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "DEFINE MEMBER one AS (DECLARATION \"one.inner\") RATIONALE \"x\"\n",
+    "one.inner": "DEFINE THING a AS (KIND lamp) RATIONALE \"x\"\n",
+    "inner.haro": "DEFINE LANGUAGE inner AS (VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"note.txt\", EXTENSION \".inner\") RATIONALE \"x\"\nDEFINE DECLARATION thing AS (VERB \"THING\", SEATS [kind: name]) RATIONALE \"x\"\n",
+    "outer.haro": "DEFINE LANGUAGE outer AS (VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"note.txt\", EXTENSION \".outer\") RATIONALE \"x\"\nDEFINE SENTENCE inner_file AS (OF \"inner.haro\", MESSAGE \"MEMBER {name} names {value}, which cannot be read\", REFUSED \"MEMBER {name} is refused: {why}\") RATIONALE \"x\"\nDEFINE DECLARATION member AS (VERB \"MEMBER\", SEATS [declaration: inner_file]) RATIONALE \"x\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "came from a file, and no root judged it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "lacks": [
+    "judged\n"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P14",
+   "what": "and reads the one that the program's own sentence names",
+   "files": {
+    "main.haro": "load \"outer.haro\"\nsOne = outer.Judge('DEFINE MEMBER one AS (DECLARATION \"one.inner\") RATIONALE \"x\"')\nprint \"judged\"\n",
+    "note.txt": "DEFINE MEMBER one AS (DECLARATION \"one.inner\") RATIONALE \"x\"\n",
+    "one.inner": "DEFINE THING a AS (KIND lamp) RATIONALE \"x\"\n",
+    "inner.haro": "DEFINE LANGUAGE inner AS (VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"note.txt\", EXTENSION \".inner\") RATIONALE \"x\"\nDEFINE DECLARATION thing AS (VERB \"THING\", SEATS [kind: name]) RATIONALE \"x\"\n",
+    "outer.haro": "DEFINE LANGUAGE outer AS (VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"note.txt\", EXTENSION \".outer\") RATIONALE \"x\"\nDEFINE SENTENCE inner_file AS (OF \"inner.haro\", MESSAGE \"MEMBER {name} names {value}, which cannot be read\", REFUSED \"MEMBER {name} is refused: {why}\") RATIONALE \"x\"\nDEFINE DECLARATION member AS (VERB \"MEMBER\", SEATS [declaration: inner_file]) RATIONALE \"x\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "judged"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "P15",
+   "what": "a program that holds Haro's libraries twice, its own copies and Haro's: a place of either is a place",
+   "files": {
+    "main.haro": "load \"judge_lib.haro\"\nload \"place_lib.haro\"\nload \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nprint Read(HaroNamed(sysargv[3], [\"read\"]))\nprint Len(Read(sDoors.Place(\"notes\", \"one.txt\")))\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "notes/one.txt"
+    ]
+   ],
+   "has": [
+    "the first note",
+    "\n15"
+   ],
+   "exit": 0,
+   "copies": [
+    "judge_lib.haro",
+    "place_lib.haro"
+   ],
+   "lacks": [
+    "UNJUDGED",
+    "Bad parameter"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "C11",
+   "what": "check: a file of every shape (lines.haro), each line that ends with `# yes` and no other",
+   "files": {
+    "main.haro": "# Every line that ends with `# yes` is refused when it is checked, and no other. What only some paths of the program give is not said.\nvArgs = sysargv\ntP = sysargv[3]\nif Len(tP) = 2\n\ttP = \"x\"\nelse\n\treturn\nend\nprint Read(tP)\ntQ = SysGet(\"A\")\nif Len(tQ) = 2\n\ttQ = tQ + \"b\"\nelse\n\ttQ = \"c\" + tQ\nend\nprint Read(tQ) # yes\nvL = Str2List(Read(\"a.txt\"))\nprint Read(vL[1]) # yes\nAdd(vL, \"x\")\nprint Read(vL[1])\nfor vE in Dir(\"x\")\n\tprint Read(\"x/\" + vE[1]) # yes\n\tprint Read(\"x/\" + String(vE[2]))\nend\nfor tL in Str2List(Read(\"a\"))\n\tRemove(tL) # yes\n\ttL = \"a\"\n\tRemove(tL)\nend\ngive tG\nEval(tG) # yes\ncall tG() \ntR = Trim(SysGet(\"A\")) else \"b\"\nprint Read(tR)\ntS = SysGet(\"A\") else SysGet(\"B\")\nprint Read(tS) # yes\ntry\n\ttS = \"a\"\n\tprint Read(tS)\ncatch e\n\tprint Read(tS)\nend\nprint Read(tS)\ntT = FGets(stdin, 20)\nprint Read(Right(tT, 2)) # yes\nprint Read(SubStr(tT, 2)) # yes\nprint Read(String(SubStr(tT, \"a\")))\ntT += \"z\"\nprint Read(tT) # yes\nFOpen(\"a\", tT)\nRename(\"a\", tT) # yes\nwhile Len(tT) > 3\n\tprint Read(tT)\n\ttT = \"b\"\nend\nprint SysGet(SysGet(\"A\")) # yes\nswitch Len(tQ)\ncase 1\n\ttQ = \"1\"\nelse\n\tprint 1\nend\nprint Read(tQ)\ntU = SysGet(\"U\")\ncall tU(1) # yes\noX = new Box\nhLib = LoadLib(SysGet(\"STZ_ENGINE_DIR\") + \"/a.dll\") # yes\nprint DirExists(SubStr(SysGet(\"A\"), 1, 3)) # yes\nprint Read(SysArgv[3]) # yes\nvW = WebWait(\"x\")\nprint Read(vW[1][2]) # yes\nif Len(tU) = 2 and Len(Read(tU)) = 2 # yes\n\tprint 1\nend\nfunc Asked(ptA) unjudged\n\treturn ptA\nend\nfunc Plain(ptA)\n\ttP = Asked(ptA)\n\tprint Read(tP) # yes\n\ttP = ptA\n\tprint Read(tP)\n\ttV = sysargv[2]\n\tprint Read(tV)\n\treturn Lower(tP)\nend\nclass Box\n\ttName = Read(SysGet(\"B\")) # yes\n\tdef Load\n\t\ttName = SysGet(\"X\")\n\t\tprint Read(tName) # yes\n\t\tThis.Change()\n\t\tprint Read(tName)\n\t\tChange()\n\t\tprint Read(tName)\n\tend\n\tdef Change\n\t\ttName = \"a\"\n\tend\n\tdef Read2(tX)\n\t\tprint Read(tX)\n\tend\nend\nclass Own\n\tdef Read(tX)\n\t\tprint 1\n\tend\n\tdef Go\n\t\tprint Read(SysGet(\"X\"))\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "haro/unjudged"
+   ],
+   "exit": 1,
+   "lines": [
+    16,
+    18,
+    22,
+    26,
+    31,
+    36,
+    45,
+    46,
+    49,
+    51,
+    56,
+    65,
+    67,
+    68,
+    69,
+    71,
+    72,
+    80,
+    88,
+    91
+   ]
   }
  ]
 }

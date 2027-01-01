@@ -1,4 +1,5 @@
 //! What a name, a call or an argument is: what a run would refuse and the file already shows, and the calls and names that nothing answers.
+use super::outside::{self, Called, Flow};
 use super::rules::{self, Rule};
 use super::whole::{Whole, dotted, names_hints};
 use super::{Found, above, argument, argument_count, callee, defines, whole_number};
@@ -30,17 +31,23 @@ pub struct Sig<'t> {
     pub params: Vec<Param<'t>>,
     /// the hint of what it answers
     pub answers: &'t [u8],
+    /// its header ends with `unjudged`
+    pub unjudged: bool,
 }
 
 impl<'t> Sig<'t> {
     fn of(file: &File<'t>, f: Node<'t>) -> Option<Sig<'t>> {
         let name = f.field(F::Name)?.text();
-        Some(Sig { name, low: name.to_ascii_lowercase(), params: params_of(file, f), answers: answer_hint(f).map_or(b"", Node::text) })
+        Some(Sig { name, low: name.to_ascii_lowercase(), params: params_of(file, f), answers: answer_hint(f).map_or(b"", Node::text), unjudged: unjudged(file, f) })
     }
 
     fn some_optional(&self) -> bool {
         self.params.iter().any(|p| p.optional)
     }
+}
+
+fn unjudged(file: &File, f: Node) -> bool {
+    file.marks.is_some_and(|m| m.unjudged_rows.contains(&f.row()))
 }
 
 pub fn params_of<'t>(file: &File<'t>, f: Node<'t>) -> Vec<Param<'t>> {
@@ -374,6 +381,9 @@ impl<'a, 't> Types<'a, 't> {
 
     pub fn visit(&mut self) {
         self.at(self.file.root, &In::default());
+        if self.file.haro && !planted("check-outside") {
+            self.outside();
+        }
     }
 
     fn at(&mut self, n: Node<'t>, outer: &In) {
@@ -421,6 +431,53 @@ impl<'a, 't> Types<'a, 't> {
         }
         for k in n.kids() {
             self.at(k, &here);
+        }
+    }
+
+    // ---- a text from outside at a door
+
+    /// each definition, each class's attributes and the program's own statements, apart: the names of one are not another's
+    fn outside(&mut self) {
+        let root = self.file.root;
+        let mut said = self.flow(None, root.named_kids());
+        for n in root.named_kids().filter(|n| defines(*n)) {
+            if n.is(K::FunctionDefinition) {
+                said.extend(self.flow(None, outside::body(n)));
+                continue;
+            }
+            let class = n.field(F::Name).map(|c| c.text().to_ascii_lowercase()).unwrap_or_default();
+            said.extend(self.flow(Some(&class), n.named_kids()));
+            for m in n.named_kids().filter(|k| k.is(K::FunctionDefinition)) {
+                said.extend(self.flow(Some(&class), outside::body(m)));
+            }
+        }
+        said.into_iter().for_each(|(n, rule, words)| self.say(n, rule, words));
+    }
+
+    fn flow(&self, class: Option<&[u8]>, of: impl Iterator<Item = Node<'t>>) -> Vec<(Node<'t>, &'static Rule, Vec<u8>)> {
+        let reaches = |name: &'t [u8]| self.called(class, name);
+        let mut flow = Flow { reaches: &reaches, class: class.is_some(), said: vec![] };
+        flow.all(of, &mut HashMap::new());
+        flow.said
+    }
+
+    fn called(&self, class: Option<&[u8]>, name: &[u8]) -> Called {
+        // a call of what an expression answers, a method's for one
+        if name.is_empty() {
+            return Called::Other;
+        }
+        let low = name.to_ascii_lowercase();
+        let reached = class.map_or_else(|| Some(self.function_of(&low)), |c| self.method_of(c, &low));
+        let here = || self.file.root.named_kids().find(|f| f.is(K::FunctionDefinition) && f.field(F::Name).is_some_and(|n| n.text() == name));
+        match reached {
+            Some(Reached::Here(s) | Reached::There(_, s)) => if s.unjudged { Called::Unjudged } else { Called::Other },
+            Some(Reached::Nothing) => match here() {
+                Some(f) if unjudged(self.file, f) => Called::Unjudged,
+                Some(_) => Called::Other,
+                None if self.defined(name) == Some(true) => Called::Other,
+                None => Called::Builtin,
+            },
+            _ => Called::Other,
         }
     }
 
@@ -886,7 +943,7 @@ fn gives_a_value(n: Node) -> bool {
     matches!(n.kind(), K::AssignmentExpression | K::ForStatement | K::GiveStatement | K::PostfixExpression)
 }
 
-fn writes(n: Node, to: &mut HashSet<Vec<u8>>) {
+pub fn writes(n: Node, to: &mut HashSet<Vec<u8>>) {
     for k in n.kids().filter(|k| !apart(*k)) {
         if gives_a_value(k) || k.is(K::CatchClause) {
             to.extend(k.named_kid(0).filter(|t| t.is(K::Identifier)).map(|t| t.text().to_ascii_lowercase()));

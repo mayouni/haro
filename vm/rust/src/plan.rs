@@ -52,6 +52,17 @@ pub const R_CHOICE2: &str = "a choice names each value once; written";
 pub const R_CHOICE3: &str = "a choice of this name is declared already, with other values; written";
 pub const R_DEFAULT: &str = "a default is a literal -- a number, a text, true, false, [], [:] or a choice's value -- so a call that leaves it out evaluates nothing; written";
 
+/// what a definition's header ends with when its answer came through a door
+const UNJUDGED: &[u8] = b"unjudged";
+
+/// Whether the line that holds `at` is a definition's header, and its name stands before `at`
+fn def_line(src: &[u8], at: usize) -> bool {
+    let from = src[..at].iter().rposition(|&b| b == b'\n').map_or(0, |nl| nl + 1);
+    let line = trim(&src[from..at], b" \t");
+    let name = line.strip_prefix(b"func").or_else(|| line.strip_prefix(b"def")).map(|n| trim(n, b" \t"));
+    name.is_some_and(|n| !n.is_empty() && matches!(line[line.len() - n.len() - 1], b' ' | b'\t'))
+}
+
 /// What the parser reads otherwise than it is written, in bytes of the file.
 #[derive(Debug, Default)]
 pub struct Plan {
@@ -91,6 +102,8 @@ pub struct Choice {
 pub struct Marks {
     /// the rows that end with `maybe`
     pub maybe_rows: Vec<u32>,
+    /// the rows of the definitions whose header ends with `unjudged`: what they answer came from outside
+    pub unjudged_rows: Vec<u32>,
     /// the row and column of each `else` that resolves a maybe, and of each map's `[`
     pub else_at: Vec<(u32, u32)>,
     pub record_rows: Vec<u32>,
@@ -506,10 +519,23 @@ impl Pass<'_> {
                 b"endfunc" | b"endfunction" | b"endclass" | b"endpackage" => return fault(R_ENDWORD, s..i, row),
                 b"maybe" => {
                     // the last word of its line, after something: a definition's header or an attribute's declaration says it may hold none
-                    let q = past(src, i, b" \t\r");
+                    let mut q = past(src, i, b" \t\r");
+                    if def_line(src, s) && src[q..].starts_with(UNJUDGED) && !src.get(q + UNJUDGED.len()).copied().is_some_and(word_byte) {
+                        q = past(src, q + UNJUDGED.len(), b" \t\r");
+                    }
                     if (q >= n || src[q] == b'\n' || line_comment(src, q)) && line_prev != b'\n' {
                         self.plan.maybes.push(s as u32);
                         self.marks.maybe_rows.push(row);
+                        after_def = false;
+                        continue;
+                    }
+                }
+                b"unjudged" if line_prev != b'\n' && def_line(src, s) => {
+                    // the last word of a definition's header, after its name: what it answers came through a door
+                    let q = past(src, i, b" \t\r");
+                    if q >= n || src[q] == b'\n' || line_comment(src, q) {
+                        self.plan.blanks.push((s as u32, i as u32));
+                        self.marks.unjudged_rows.push(row);
                         after_def = false;
                         continue;
                     }
@@ -665,6 +691,9 @@ impl Pass<'_> {
             h = past_blank(line, h);
             if line[h.min(last)..].starts_with(b"maybe") && !line.get(h + 5).copied().is_some_and(word_byte) {
                 h = past_blank(line, h + 5);
+            }
+            if line[h.min(last)..].starts_with(UNJUDGED) && !line.get(h + UNJUDGED.len()).copied().is_some_and(word_byte) {
+                h = past_blank(line, h + UNJUDGED.len());
             }
             if h < last && src[h] != b'{' {
                 return fault(R_ONELINE, k..ne);

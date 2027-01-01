@@ -139,7 +139,7 @@ end
 ''', {'stdout': 'C:/some/where/else.txt\ndata/note.txt\nread\n1\nPLACE_NAME\n'}, judged=[['doors', GIVEN, None, '']])
 
 NOWHERE = 'DEFINE ROOT a AS (ALLOWS [read]) RATIONALE "x"'
-M_NOWHERE = 'ROOT a names no folder: give it AT, or say ANYWHERE for the files a person names'
+M_NOWHERE = 'ROOT a names no folder: give it AT, VARIABLE or ARGUMENT, or say ANYWHERE for the files a person names'
 case('D07', 'L6', 'a root with no folder that does not say ANYWHERE is refused when the program is compiled', f'''load "doors.haro"
 print "before"
 sDoors = doors'{NOWHERE}'
@@ -149,7 +149,7 @@ sDoors = doors'{NOWHERE}'
              ['doors', 'DEFINE ROOT c AS (ANYWHERE yes, ALLOWS [write]) RATIONALE "x"', 'ROOT_ANYWHERE_READS',
               'ROOT c is ANYWHERE and lists what it allows: a root with no folder reads, and nothing more'],
              ['doors', 'DEFINE ROOT d AS (AT "x", ALLOWS [execute]) RATIONALE "x"', 'UNKNOWN_PERMISSION',
-              "A root allows read, write, list or remove, not 'execute'"]],
+              "A root allows read, write, list, remove or load, not 'execute'"]],
      check={'errors': 1, 'found': [[3, RULE]]})
 
 case('D08', 'L7', 'a door takes a place: Read, FExists and Dir beneath a root that allows them', f'''load "doors.haro"

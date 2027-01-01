@@ -6,7 +6,7 @@ use super::{At, Got, Machine, Next, Operator, Raise, Raised};
 use crate::decimal::{self, Dec};
 use crate::op::{Instr, Op};
 use crate::plant::planted;
-use crate::value::{List, Obj, P, Value, keep, release, truncated};
+use crate::value::{List, Obj, Outside, P, Text, Value, keep, release, truncated};
 
 /// lists one inside the other, past which a copy is refused: a list may hold itself
 const DEEP: u32 = 5000;
@@ -47,6 +47,23 @@ impl Machine {
         v
     }
 
+    /// one letter of a text: that of a text from outside is from outside too, and is made once for each place it may come from
+    #[inline]
+    pub(super) fn letter_of(&mut self, b: u8, outside: Outside) -> Value {
+        if outside == Outside::No || planted("outside-letter") {
+            return self.letter(b);
+        }
+        let at = usize::from(b) + 256 * (outside as usize - 1);
+        if self.outside_letters.is_empty() {
+            self.outside_letters.resize(256 * Outside::Func as usize, None);
+        }
+        *self.outside_letters[at].get_or_insert_with(|| {
+            let v = Value::came([b], outside);
+            keep(v);
+            v
+        })
+    }
+
     fn ask(&mut self, of: Value, with: Value, name: &'static str, kind: u8) -> Next {
         self.ask_operator(Operator { of, with, name, kind, method: None })
     }
@@ -75,7 +92,7 @@ impl Machine {
             Value::Str(t) if i.op == Op::dget => match k {
                 Value::Int(n) => match place(n, t.bytes.len()) {
                     Some(n) => {
-                        let v = self.letter(t.bytes[n]);
+                        let v = self.letter_of(t.bytes[n], t.outside);
                         self.set(at, i.a, v);
                         return Next::Go;
                     }
@@ -132,7 +149,7 @@ impl Machine {
         };
         let v = match x {
             Value::Vec(l) => place(n, l.items.len()).map(|n| l.items[n]),
-            Value::Str(t) => place(n, t.bytes.len()).map(|n| self.letter(t.bytes[n])),
+            Value::Str(t) => place(n, t.bytes.len()).map(|n| self.letter_of(t.bytes[n], t.outside)),
             Value::Obj(_) => return self.ask(x, k, "[]", 1),
             _ => return self.raise(BADPARAM),
         };
@@ -159,9 +176,12 @@ impl Machine {
 
     /// `SubStr(t, x)`: where a text stands in it, or what it holds from a place on
     pub(super) fn after_text(&mut self, at: At, i: Instr) -> Got<Value> {
-        match (self.get(at, i.b).bytes(), self.get(at, i.c)) {
+        let x = self.get(at, i.b);
+        match (x.bytes(), self.get(at, i.c)) {
             (Some(t), Value::Str(n)) => Ok(position(t, &n.bytes)),
-            (Some(t), n @ (Value::Int(_) | Value::Num(_))) => Ok(Value::text(place(n.whole(), t.len()).map_or(&b""[..], |n| &t[n..]))),
+            (Some(t), n @ (Value::Int(_) | Value::Num(_))) => {
+                Ok(Value::came(place(n.whole(), t.len()).map_or(&b""[..], |n| &t[n..]), x.outside()))
+            }
             _ => {
                 let said = self.const_text(i.d);
                 self.fail(said)
@@ -193,14 +213,15 @@ impl Machine {
                 },
                 k => self.bad_index(pc, k),
             },
-            Value::Str(t) if i.op == Op::vset => self.write_letter(at, i, &t.bytes, k, v),
+            Value::Str(t) if i.op == Op::vset => self.write_letter(at, i, t, k, v),
             _ => self.bad(),
         };
         if done.is_ok() { Next::Go } else { Raise }
     }
 
     /// `text[n] = c`, in a `.ring` file: the text is a new one
-    fn write_letter(&mut self, at: At, i: Instr, t: &[u8], k: Value, v: Value) -> Got<()> {
+    fn write_letter(&mut self, at: At, i: Instr, of: P<Text>, k: Value, v: Value) -> Got<()> {
+        let t = &of.bytes;
         if self.strict_at(at.pc) {
             return self.fail(IN_PLACE);
         }
@@ -221,7 +242,7 @@ impl Machine {
         };
         let mut new = t.to_vec();
         new[n] = c;
-        self.set(at, i.a, Value::text(new));
+        self.set(at, i.a, Value::came(new, if planted("outside-write") { of.outside } else { of.outside.or(v.outside()) }));
         Ok(())
     }
 

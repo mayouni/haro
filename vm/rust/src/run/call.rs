@@ -1,5 +1,6 @@
 //! Calls: which function a value or a name is, the arguments put where the parameters are, and the methods that answer an operator.
 use super::arith::equal;
+use super::outside::NAMED_WHY;
 use super::program::{Method, UNCHECKED};
 use super::words::{R4, R19, R20, R50, low};
 use super::{At, CALLS, Frame, Got, Machine, NO_MASK, Next, Operator, REGISTERS, Raise};
@@ -76,6 +77,10 @@ impl Machine {
         let window = at.base + u32::from(i.a);
         let (f, first) = match v {
             Value::Str(t) => {
+                self.names_a_function(at, t.outside)?;
+                if t.bytes.eq_ignore_ascii_case(b"haronamed") && self.strict_at(at.pc) && !planted("own-place") {
+                    return self.fail(words!["Error (HARO_OWN_PLACE) : ", NAMED_WHY]);
+                }
                 let Some(f) = self.function_seen(&t.bytes, at.pc) else {
                     let name = low(&t.bytes);
                     return self.r3(&name);

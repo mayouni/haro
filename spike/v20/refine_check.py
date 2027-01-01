@@ -627,6 +627,12 @@ def live_gate_ready():
     return bool(STZ_ENTRY) and os.path.isfile(STZ_ENTRY) and paths.engine_present()
 
 
+def live_gate_waits():
+    """v0.104: what in Softanza's main this haro refuses until its desk has converted it, or None"""
+    rc, out, err = run([HARO_VM, write('live_gate_ready.ring', 'load "%s"\n' % STZ_ENTRY.replace(os.sep, '/'))], timeout=300, cwd=ROOT)
+    return paths.waits_for_its_desk(out + err, STZ_MAIN)
+
+
 def compilers_note():
     """Which Softanza the live gate loads, by its checkout's branch and commit: a reading that names no ref cannot be checked
     (CENTRAL-READONLYPIN-01). The live gate runs on haro.exe, the repository's own compiler."""
@@ -1388,8 +1394,12 @@ def main():
     if QUICK:
         sweep = sweep[::5]
     allc = cases + sweep
-    got = run_live_gate(allc)
-    if got is None:
+    waits = live_gate_ready() and live_gate_waits()
+    got = None if waits else run_live_gate(allc)
+    if waits:
+        print('  --   NOT RUN: S, the live gate, and its control D: Softanza gives ' + waits)
+        live_agree = None
+    elif got is None:
         fails.append('live gate not asked')
         print('  FAIL S the live gate was not asked: no copy of stzlib main (%s), or STZ_ENGINE_DIR names no engine' % (STZ_ENTRY or STZ_SHA))
         live_agree = None

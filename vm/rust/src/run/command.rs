@@ -7,6 +7,7 @@ use crate::c;
 use crate::kept;
 use crate::page::BROWSER;
 use crate::plant::planted;
+use super::outside::written;
 use crate::value::{Obj, P, Value};
 use crate::words;
 use std::io::Write;
@@ -33,7 +34,7 @@ pub(super) fn as_text(t: &[u8]) -> Option<String> {
 }
 
 /// a text without the line end it closes with
-fn one_line(t: &[u8]) -> &[u8] {
+pub(super) fn one_line(t: &[u8]) -> &[u8] {
     t.strip_suffix(b"\r\n").or_else(|| t.strip_suffix(b"\n")).unwrap_or(t)
 }
 
@@ -106,7 +107,7 @@ impl Machine {
     }
 
     fn whole(o: &Output) -> Value {
-        super::words::vector(vec![code(o.status), Value::text(one_line(&o.stdout)), Value::text(one_line(&o.stderr))])
+        super::words::vector(vec![code(o.status), written(&o.stdout), written(&o.stderr)])
     }
 
     /// `System`: a command line written at the call, or an invocation
@@ -141,7 +142,7 @@ impl Machine {
             if !a.quiet {
                 let _ = stream(true).write_all(&o.stderr);
             }
-            return Ok(Value::text(one_line(&o.stdout)));
+            return Ok(written(&o.stdout));
         }
         let Some(t) = x.bytes() else { return self.bad() };
         self.flush();
@@ -166,7 +167,7 @@ impl Machine {
             out.extend_from_slice(&part[..n]);
         }
         c::close_command(f);
-        Ok(Value::text(one_line(&out)))
+        Ok(written(&out))
     }
 
     /// `hCall.Run()`: the exit code, the output and the errors

@@ -1,6 +1,6 @@
 //! What the files that join a running program bring to its machine. The compiler's thread makes an `Addition`, which holds nothing of the
 //! compiler; the program's thread puts it at the end of each table, and can cut the last one off again.
-use super::program::{Function, JUDGED, Method, NO_FN, Program, UNCHECKED, constant};
+use super::program::{Function, Method, NO_FN, Program, UNCHECKED, constant};
 use super::reflect::Added;
 use super::words::vector;
 use super::{Machine, NIL};
@@ -322,10 +322,7 @@ impl Machine {
         made.sort_by_key(|c| c.0);
         self.classes.extend(made.into_iter().map(|c| c.1));
         self.attach(old_names);
-        for (which, name) in self.judged.iter_mut().zip(JUDGED) {
-            let is = |c: &super::Class| c.name.eq_ignore_ascii_case(name);
-            *which = self.classes.iter().rposition(is).map(|i| i as u16);
-        }
+        self.judged = super::object::judged_classes(&self.classes);
         (self.main, self.haro) = (a.main, a.haro);
     }
 

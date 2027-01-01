@@ -9,6 +9,8 @@
 #       the manifest holds one job a line, `grammar file|sentence file`, both relative to the directory; one line comes back for each:
 #       J|<n>|<the refusal, empty when the engine holds the grammar>|<1 when the grammar accepts the sentence>
 
+load "place_lib.haro"
+
 func EngineGrammarRefusal(ptGrammar)
 	if StzEngineGrammarSet(ptGrammar) = 0
 		return ""
@@ -31,12 +33,12 @@ if tEngine = ""
 	print "refusal: [STZ_ENGINE_DIR is not set: the engine Haro builds (engine/build_engine.py) is not reached]"
 	tVerb = ""
 else
-	hEngine = LoadLib(tEngine + "/zig-out/bin/stz_neural.dll")
+	hEngine = LoadLib(HaroNamed(tEngine + "/zig-out/bin/stz_neural.dll", ["load"]))
 	tVerb = sysargv[3]
 end
 if tVerb = "probe"
-	tGrammar = Read(sysargv[4])
-	tSentence = Read(sysargv[5])
+	tGrammar = Read(HaroNamed(sysargv[4], ["read"]))
+	tSentence = Read(HaroNamed(sysargv[5], ["read"]))
 	print "supported: " + String(StzEngineGbnfDecodingSupported())
 	print "refusal: [" + EngineGrammarRefusal(tGrammar) + "]"
 	print "accepts: " + EngineGrammarAccepts(tGrammar, tSentence)
@@ -46,13 +48,13 @@ if tVerb = "probe"
 end
 if tVerb = "batch"
 	tDir = sysargv[5]
-	vJobs = Str2List(SubStr(Read(sysargv[4]), Char(13), ""))
+	vJobs = Str2List(SubStr(Read(HaroNamed(sysargv[4], ["read"])), Char(13), ""))
 	for i = 1 to Len(vJobs)
 		tJob = vJobs[i]
 		if Len(tJob) > 0
 			iBar = SubStr(tJob, "|")
-			tG = Read(tDir + "/" + Left(tJob, iBar - 1))
-			tS = Read(tDir + "/" + Right(tJob, Len(tJob) - iBar))
+			tG = Read(HaroNamed(tDir + "/" + Left(tJob, iBar - 1), ["read"]))
+			tS = Read(HaroNamed(tDir + "/" + Right(tJob, Len(tJob) - iBar), ["read"]))
 			tRefusal = EngineGrammarRefusal(tG)
 			if tRefusal = ""
 				print "J|" + String(i) + "||" + EngineGrammarAccepts(tG, tS)

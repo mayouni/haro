@@ -129,6 +129,11 @@ def main():
                 skipped += 1
                 print(f"{c['id']} SKIPPED  {c['what']}  -- no aicha checkout holding {c['aicha']} at {AICHA}")
                 continue
+            waits = 'aicha' in c and paths.waits_for_its_desk(got['haro'][0], 'aicha.haro')
+            if waits:
+                skipped += 1
+                print(f"{c['id']} NOT RUN  {c['what']}  -- aicha {c['aicha']} gives {waits}")
+                continue
             if c['kind'] == 'wasm':
                 ok = c['holds'] in got['wasm'][0]
                 why = '' if ok else f"haro.wasm said {got['wasm'][0][:200]!r}"

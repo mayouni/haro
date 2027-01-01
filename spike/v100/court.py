@@ -77,8 +77,6 @@ def make(c, d, port):
         p = os.path.join(d, *rel.split('/'))
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'w', encoding='utf-8', newline='\n').write(text.replace('{PORT}', str(port)))
-    if c.get('modules'):
-        open(os.path.join(d, 'modules.txt'), 'w', newline='\n').write('\n'.join(m[0] for m in build_web.MODULES) + '\n')
     if c.get('core'):
         for rel, text in LIBRARY['page' if d.endswith('page') else 'desk'].items():
             p = os.path.join(d, *rel.split('/'))
@@ -222,6 +220,9 @@ def judge(c, haro, twin):
             d = os.path.join(WORK, cid, 'plain')
             make(c, d, port)
             got['plain'] = plain(WASM, c, d)
+    waits = c.get('core') and 'haro' in got and paths.waits_for_its_desk(got['haro']['out'], 'softanza/')
+    if waits:
+        return cid, None, 'Softanza ' + build_web.REF + ' gives ' + waits
     why = []
     first = next(iter(got.values()))
     for tag, g in got.items():

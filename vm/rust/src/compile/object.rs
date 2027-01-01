@@ -9,7 +9,8 @@ use crate::tree::Node;
 use crate::words;
 
 /// The classes a program may not make itself: what is made, and how.
-const MADE: [(&str, &str); 4] = [
+const MADE: [(&str, &str); 5] = [
+    ("harofile", "a place is made by its judge -- <doors>.Place(root, text); written"),
     ("haroplace", "a place is made by its judge -- <doors>.Place(root, text); written"),
     ("haroinvocation", "an invocation is made by its judge -- <doors>.Invocation(command, arguments); written"),
     ("haroendpoint", "an endpoint is made by its judge -- <doors>.Endpoint(peer, text); written"),
@@ -209,7 +210,8 @@ impl<'t> Compiler<'t> {
         let (name, prologue) = (class.name, class.attrs_fn);
         let mut why = class.is_record.then(|| words!["a record is built by its name, with its values: ", name, "(...); written"]);
         if let Some(&(_, w)) = MADE.iter().find(|m| name.eq_ignore_ascii_case(m.0.as_bytes())) {
-            let own = self.file_of(n.src()).is_some_and(|f| super::spell::basename(self.files[f as usize].path).eq_ignore_ascii_case("judge_lib.haro"));
+            let maker = if name.eq_ignore_ascii_case(b"harofile") { "place_lib.haro" } else { "judge_lib.haro" };
+            let own = self.file_of(n.src()).is_some_and(|f| super::spell::basename(self.files[f as usize].path).eq_ignore_ascii_case(maker));
             if why.is_none() && !own {
                 why = Some(w.into());
             }

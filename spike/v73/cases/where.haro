@@ -1,3 +1,6 @@
+load "doors.haro"
+sDoors = doors'DEFINE ROOT given AS (ANYWHERE yes) RATIONALE "the note that whoever starts this program names"'
+hNote = sDoors.Place("given", sysargv[3])
 print FExists("note.txt")
-print FExists(sysargv[3])
-print Read(sysargv[3])
+print FExists(hNote)
+print Read(hNote)

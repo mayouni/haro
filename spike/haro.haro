@@ -42,7 +42,7 @@ if Len(sysargv) < 3
 	? "usage: haro.haro <file.haro> [all | fmt]"
 else
 	tPath = sysargv[3]
-	tSrc = Read(tPath)
+	tSrc = Read(HaroNamed(tPath, ["read"]))
 	$tStzuDir = StzuDirOf(tPath)
 	bAll = false
 	bFmt = false

@@ -46,9 +46,13 @@ FAIL = '''print "out"
 FWrite(stderr, "said on its standard error" + Char(10))
 Shutdown(3)
 '''
-WHERE = '''print FExists("note.txt")
-print FExists(sysargv[3])
-print Read(sysargv[3])
+# v0.104: a path that the command line gives is judged by a root
+WHERE = '''load "doors.haro"
+sDoors = doors'DEFINE ROOT given AS (ANYWHERE yes) RATIONALE "the note that whoever starts this program names"'
+hNote = sDoors.Place("given", sysargv[3])
+print FExists("note.txt")
+print FExists(hNote)
+print Read(hNote)
 '''
 for name, text in (('data/note.txt', 'hello'), ('echo.haro', ECHO), ('fail.haro', FAIL), ('where.haro', WHERE)):
     with open(os.path.join(CASES, *name.split('/')), 'w', encoding='utf-8', newline='\n') as f:

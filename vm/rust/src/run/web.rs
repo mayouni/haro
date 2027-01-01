@@ -4,7 +4,7 @@ use super::{Got, Machine};
 use crate::builtin::Builtin as B;
 use crate::page::{self, Wait};
 use crate::plant::planted;
-use crate::value::Value;
+use crate::value::{Outside, Value};
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 
@@ -46,7 +46,7 @@ fn unescaped(t: &[u8]) -> Vec<u8> {
 fn fields(form: &[u8]) -> Vec<Value> {
     let pair = |f: &[u8]| {
         let eq = f.iter().position(|c| *c == b'=').unwrap_or(f.len());
-        vector(vec![Value::text(unescaped(&f[..eq])), Value::text(unescaped(f.get(eq + 1..).unwrap_or_default()))])
+        vector(vec![Value::came(unescaped(&f[..eq]), Outside::Web), Value::came(unescaped(f.get(eq + 1..).unwrap_or_default()), Outside::Web)])
     };
     form.split(|c| *c == b'&').filter(|f| !f.is_empty()).take(FIELDS).map(pair).collect()
 }

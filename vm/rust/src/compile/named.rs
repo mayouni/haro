@@ -453,6 +453,11 @@ impl<'t> Compiler<'t> {
 
     // ---- where a maybe or a map stands
 
+    /// whether a definition's header ends with `unjudged`
+    pub fn unjudged_row(&self, n: Node<'t>) -> bool {
+        self.marks_of(n).is_some_and(|m| m.unjudged_rows.contains(&n.row()))
+    }
+
     pub fn maybe_row(&self, n: Node<'t>) -> bool {
         self.marks_of(n).is_some_and(|m| m.maybe_rows.contains(&n.row()))
     }

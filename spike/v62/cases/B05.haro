@@ -1,4 +1,6 @@
-LoadLib(SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/stz_geo.dll")
+load "doors.haro"
+sEngine = doors'DEFINE ROOT engine AS (VARIABLE "STZ_ENGINE_DIR", ALLOWS [load]) RATIONALE "the engine of this machine"'
+LoadLib(sEngine.Place("engine", "zig-out/bin/stz_geo.dll"))
 print StzEngineGeoRingContains([0, 0, true, 0, true, true, 0, true], 0.5f, 0.5f)
 print StzEngineGeoRingContains([0, 0, false, 0, false, false, 0, false], 0.5f, 0.5f)
 vS = StzEngineGeoFieldStats([true, false, 2])

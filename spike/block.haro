@@ -11,6 +11,7 @@
 # Haro VM and on its checked build and must print the same bytes (D41). The loader's globals are born here.
 
 load "block_lib.haro"
+load "place_lib.haro"
 
 $xBlkToks = []
 $nBlkPos = 1
@@ -21,13 +22,13 @@ else
 	tVerb = sysargv[3]
 	if tVerb = "load"
 		try
-			? BlkDumpAll(BlkLoad(Read(sysargv[4])))
+			? BlkDumpAll(BlkLoad(Read(HaroNamed(sysargv[4], ["read"]))))
 		catch
 			? cCatchError
 		end
 	elseif tVerb = "fmt"
 		try
-			FWrite(stdout, BlkPrintC6(BlkLoad(Read(sysargv[4]))))
+			FWrite(stdout, BlkPrintC6(BlkLoad(Read(HaroNamed(sysargv[4], ["read"])))))
 		catch
 			? cCatchError
 		end
@@ -36,8 +37,8 @@ else
 			? "usage: block.haro same <a> <b>"
 		else
 			try
-				tA = BlkDumpAll(BlkLoad(Read(sysargv[4])))
-				tB = BlkDumpAll(BlkLoad(Read(sysargv[5])))
+				tA = BlkDumpAll(BlkLoad(Read(HaroNamed(sysargv[4], ["read"]))))
+				tB = BlkDumpAll(BlkLoad(Read(HaroNamed(sysargv[5], ["read"]))))
 				if tA = tB
 					? "same"
 				else
@@ -60,7 +61,7 @@ end
 # own names must not be those (haro.haro's note)
 func BlkRoundTrip(tPath)
 	try
-		tIn = Read(tPath)
+		tIn = Read(HaroNamed(tPath, ["read"]))
 		xA = BlkLoad(tIn)
 		tOut = BlkPrintC6(xA)
 		xB = BlkLoad(tOut)

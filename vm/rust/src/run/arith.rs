@@ -407,14 +407,17 @@ impl Machine {
                 };
                 // the text a program adds to itself grows where it is: `t += c` in a loop copies nothing
                 let alone = a == b && (l.count == 1 || flag & 3 == 2 && l.count == 2) && l.mark == Mark::Plain;
+                let outside = if planted("join") { l.outside } else { l.outside.or(y.outside()) };
                 if alone {
                     grow(l, y, more);
+                    let mut l = l;
+                    l.outside = outside;
                     return Ok(None);
                 }
                 let mut bytes = Vec::with_capacity(l.bytes.len() + more.len());
                 bytes.extend_from_slice(&l.bytes);
                 bytes.extend_from_slice(more);
-                Ok(Some(Value::text(bytes)))
+                Ok(Some(Value::came(bytes, outside)))
             }
             Value::Vec(mut l) => {
                 if compound {

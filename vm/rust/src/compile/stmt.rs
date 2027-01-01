@@ -318,6 +318,7 @@ impl<'t> Compiler<'t> {
             // the register of the answer is not given back: what follows a return is never reached, and Zig's haro numbers it so
             let t = self.tmp()?;
             self.expr(v, t)?;
+            self.answers_outside(t);
             self.leave_all(t)?;
             let ring = u8::from(!self.haro_node(n));
             self.emit(Op::ret, t, ring, 0, 0);
@@ -338,6 +339,14 @@ impl<'t> Compiler<'t> {
             }
             Ok(())
         })
+    }
+
+    /// what a definition whose header ends with `unjudged` answers came from outside
+    pub fn answers_outside(&mut self, t: u8) {
+        let n = self.cur().node;
+        if n.is(K::FunctionDefinition) && self.haro_node(n) && self.unjudged_row(n) {
+            self.emit(Op::bcall, t, t, 1, Builtin::unjudged1 as i32);
+        }
     }
 
     // ---- blocks

@@ -156,6 +156,7 @@ end
 #   ROOT_UNKNOWN     the sentence declares no root of that name
 #   PLACE_ESCAPES    the text leaves the root: a step back out of it, a rooted path, a drive, a share, a scheme
 #   PLACE_NAME       a name no place can hold: nothing, a control byte, a device, a trailing dot or blank, a colon, a wildcard
+#   ROOT_UNSET       v0.104: the variable or the argument that says where the root stands is not there
 # A root that says ANYWHERE has no folder to leave: it takes a rooted path and a drive, and allows read alone.
 
 func HaroPlaceOf(psDoors, ptRoot, ptText)
@@ -178,6 +179,7 @@ func HaroPlaceOf(psDoors, ptRoot, ptText)
 		for k = 1 to Len(xClauses)
 			tKey = Lower(xClauses[k][1])
 			if tKey = "at" tAt = xClauses[k][3][2] end
+			if tKey = "variable" or tKey = "argument" tAt = HaroRootFolder(ptRoot, tKey, xClauses[k][3][2]) end
 			if tKey = "anywhere" bAnywhere = (xClauses[k][3][2] = "yes") end
 			if tKey = "allows" vAllows = xClauses[k][3][2] end
 		end
@@ -361,6 +363,23 @@ class HaroPlace
 	end
 end
 
+# v0.104: the folder of a root that a variable of the environment or an argument of the command line names. The declaration says which, so the
+# person who starts the program chooses where the root stands, and nothing that is read later moves it. Asked at each place, as the folder of AT is
+func HaroRootFolder(ptRoot, ptKey, pxGiven)
+	tFolder = ""
+	tNone = ""
+	if ptKey = "variable"
+		tFolder = SysGet(pxGiven)
+		tNone = "where the variable " + pxGiven + " says, and it is not set"
+	else
+		iAt = Integer(pxGiven) + 2
+		if Len(sysargv) >= iAt tFolder = sysargv[iAt] end
+		tNone = "where the argument " + String(Integer(pxGiven)) + " of the command line says, and it is not given"
+	end
+	if tFolder = "" Raise("Error (ROOT_UNSET) : the root `" + ptRoot + "` stands " + tNone) end
+	return tFolder
+end
+
 # ---- v0.73: the invocation (doc/DOORS.md rung 2) ---------------------------------------------------------------------------------
 #
 # A sentence of doors declares commands: a program and the shapes of the arguments it may be given. HaroInvocationOf judges the
@@ -419,7 +438,9 @@ func HaroInvocationOf(psDoors, ptCommand, pxArguments)
 			if xDecls[i][1] != "ROOT" or xDecls[i][2] != tIn loop end
 			xClauses = xDecls[i][4]
 			for k = 1 to Len(xClauses)
-				if Lower(xClauses[k][1]) = "at" tFolder = HaroTrimSlash(xClauses[k][3][2]) end
+				tKey = Lower(xClauses[k][1])
+				if tKey = "at" tFolder = HaroTrimSlash(xClauses[k][3][2]) end
+				if tKey = "variable" or tKey = "argument" tFolder = HaroTrimSlash(HaroRootFolder(tIn, tKey, xClauses[k][3][2])) end
 			end
 		end
 		if tFolder = ""

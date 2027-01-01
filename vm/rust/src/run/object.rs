@@ -33,10 +33,26 @@ pub(super) fn extra_at(o: P<Obj>, name: &[u8]) -> Option<usize> {
     (0..x.items.len() / 2).map(|k| k * 2 + 1).find(|&k| super::map::is_named(x.items[k - 1], name))
 }
 
+/// The classes of a program that hold what was judged, and which of `JUDGED` each is. The file that the person who runs a court names is a place.
+/// A program may hold one of them twice: a court that stands in a folder of its own, beside its libraries, and loads a language whose court
+/// stands in Haro's.
+pub(super) fn judged_classes(classes: &[super::Class]) -> Vec<(u16, usize)> {
+    let which = |c: &super::Class| {
+        let name = if c.name.eq_ignore_ascii_case(b"harofile") { &b"haroplace"[..] } else { c.name.as_ref() };
+        JUDGED.iter().position(|n| name.eq_ignore_ascii_case(n))
+    };
+    let mut all: Vec<_> = classes.iter().enumerate().filter_map(|(i, c)| Some((i as u16, which(c)?))).collect();
+    if planted("judged-twice") {
+        let each = all.clone();
+        all.retain(|c| !each.iter().any(|d| d.1 == c.1 && d.0 > c.0));
+    }
+    all
+}
+
 impl Machine {
     pub(super) fn judged(&self, v: Value) -> Option<Judged> {
         let Value::Obj(o) = v else { return None };
-        let which = self.judged.iter().position(|c| *c == Some(o.class))?;
+        let which = self.judged.iter().find(|c| c.0 == o.class)?.1;
         Some([Judged::Sentence, Judged::Place, Judged::Invocation, Judged::Endpoint][which])
     }
 

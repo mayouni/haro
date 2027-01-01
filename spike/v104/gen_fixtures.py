@@ -14,7 +14,7 @@ S where the mark comes from, T how it travels, N what has none, D each door, P w
 H the word `unjudged` on a header, L the two new ways a root stands, C what `haro check` names from the file alone.
 
 A case may carry `args` (what follows the file on the command line), `stdin`, `env`, `engine` (it loads one of Softanza's libraries: not run
-where STZ_ENGINE_DIR names none), `runs`, `reads`, `absent` and `on` ("native": a door the browser build has not).
+where STZ_ENGINE_DIR names none), `lines` (the rows where `haro check` says haro/unjudged, and no other), `runs`, `reads`, `absent` and `on` ("native": a door the browser build has not).
 
   python spike/v104/gen_fixtures.py
 """
@@ -229,9 +229,49 @@ for cid, what, text, has, rc in CHECK:
     case(cid, 'check: ' + what, text or '? read(sysargv[3])\n', [h.replace('Error (', '').split(') : ')[1] for h in has] + (['haro/unjudged'] if has else ['0 error']), rc, files=NOTE,
          name=name, runs=[['check', name]], lacks=None if has else ['haro/unjudged'])
 
+# ---- written after the code, while its protections were switched off in turn -------------------------------------------------------------
+OWN_FILE = "a file is named here and no root judged it: declare a ROOT, and sDoors.Place(root, text) is the place"
+for k, (what, line, has) in enumerate([
+        ("called", 'print Read(HaroNamed(sysargv[3], ["read"]))', [OWN_FILE]),
+        ("called in an Eval's text", "tX = sysargv[3]\nEval('print Read(HaroNamed(tX, [\"read\"]))')", [OWN_FILE]),
+        ("called by its name", 'tF = "HaroNamed"\nhX = call tF(sysargv[3], ["read"])\nprint Read(hX)', ["Error (HARO_OWN_PLACE) : " + OWN_FILE])], 10):
+    case(f'P{k}', "HaroNamed, which makes a place for Haro's own courts from a file a person names, is theirs alone: " + what, NOTES + line + '\n', has, 1, files=NOTE,
+         args=['note.txt'], lacks=['notes/one.txt'])
+case('R08', 'the name of a function, in a .ring file', 'cF = sysargv[3]\ncall cF()\nfunc Shown\n\t? "ran"\n', ['ran'], name='main.ring', args=['Shown'], lacks=['UNJUDGED'])
+case('L11', 'the court of doors: ROOT_TWICE, AS (AT "x", ARGUMENT 1)', "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (AT \"x\", ARGUMENT 1, ALLOWS [read]) RATIONALE \"x\"'\nprint \"ran\"\n",
+     ['ROOT_TWICE'], 1, lacks=['\nran'])
+case('L12', 'the court of doors: ROOT_TWICE, AS (ANYWHERE yes, VARIABLE "X")', "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (ANYWHERE yes, VARIABLE \"X\") RATIONALE \"x\"'\nprint \"ran\"\n",
+     ['ROOT_TWICE'], 1, lacks=['\nran'])
+CRLF = chr(13) + chr(10)
+asked('web', "iOn = rpp_http_listen(Integer(sysargv[3]))\niGot = rpp_http_next(20000)\ntX = rpp_http_path()\nprint tX\n", cid='S13', what='what a web request asks for', args=['{port}'], on='native')
+cases[-1]['request'] = 'GET /note.txt HTTP/1.1' + CRLF + 'Host: x' + CRLF + CRLF
+cases[-1]['has'].insert(0, '/note.txt')
+asked('line', NOTES + "try\n\tMakeDir(sDoors.Place(\"notes\", sysargv[3]))\ncatch e\n\ttX = e.Message()\nend\n", cid='T32', what="what a built-in's refusal repeats of it", args=['one.txt/x'], files=NOTE)
+asked('file', 'load "old.ring"\ntX = Mixed("abc.txt", Read("note.txt"))\n', cid='G05', what='a letter of it that a .ring file writes into a text', files=dict(NOTE, **{'old.ring': 'func Mixed cText, cFrom\n\tcText[1] = cFrom[1]\n\treturn cText\n'}))
+INNER = """DEFINE LANGUAGE inner AS (VERSION "1.0", GRAMMAR "1.0", COURT "note.txt", EXTENSION ".inner") RATIONALE "x"
+DEFINE DECLARATION thing AS (VERB "THING", SEATS [kind: name]) RATIONALE "x"
+"""
+OUTER = """DEFINE LANGUAGE outer AS (VERSION "1.0", GRAMMAR "1.0", COURT "note.txt", EXTENSION ".outer") RATIONALE "x"
+DEFINE SENTENCE inner_file AS (OF "inner.haro", MESSAGE "MEMBER {name} names {value}, which cannot be read", REFUSED "MEMBER {name} is refused: {why}") RATIONALE "x"
+DEFINE DECLARATION member AS (VERB "MEMBER", SEATS [declaration: inner_file]) RATIONALE "x"
+"""
+MEMBER = {'note.txt': 'DEFINE MEMBER one AS (DECLARATION "one.inner") RATIONALE "x"\n', 'one.inner': 'DEFINE THING a AS (KIND lamp) RATIONALE "x"\n', 'inner.haro': INNER, 'outer.haro': OUTER}
+case('P13', "a sentence from outside that names another file: the court a program loaded reads none it names", 'load "outer.haro"\n' +
+     caught('sOne = outer.Judge(Read("note.txt"))\nprint "judged"'), ["came from a file, and no root judged it", 'UNJUDGED_DOOR'], files=MEMBER, lacks=['judged\n'])
+case('P14', "and reads the one that the program's own sentence names", 'load "outer.haro"\nsOne = outer.Judge(\'' + MEMBER['note.txt'].strip() + '\')\nprint "judged"\n', ['judged'], files=MEMBER)
+case('P15', "a program that holds Haro's libraries twice, its own copies and Haro's: a place of either is a place", 'load "judge_lib.haro"\nload "place_lib.haro"\n' + NOTES +
+     'print Read(HaroNamed(sysargv[3], ["read"]))\nprint Len(Read(sDoors.Place("notes", "one.txt")))\n', ['the first note', '\n15'], args=['notes/one.txt'], files=NOTE,
+     copies=['judge_lib.haro', 'place_lib.haro'], lacks=['UNJUDGED', 'Bad parameter'], on='native')
+LINES = open(os.path.join(HERE, 'lines.haro'), encoding='utf-8').read()
+case('C11', 'check: a file of every shape (lines.haro), each line that ends with `# yes` and no other', LINES, ['haro/unjudged'], 1, runs=[['check', 'main.haro']],
+     lines=[i for i, t in enumerate(LINES.split('\n'), 1) if t.endswith('# yes')])
+
 for c in cases:
     # a declaration's load asks for a second program, the forge: the browser build has a page for it, and the shim of these cases has none
-    if 'load "doors' in str(c['files']) .replace("\\'", "'") or 'signal.haro' in c['files']:
+    if 'load "doors' in str(c['files']) .replace("\\'", "'") or 'signal.haro' in c['files'] or 'outer.haro' in c['files']:
+        c['on'] = 'native'
+    # and it holds no reader of .ring files (D116)
+    if any(f.endswith('.ring') for f in c['files']):
         c['on'] = 'native'
 ids = [c['id'] for c in cases]
 assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]

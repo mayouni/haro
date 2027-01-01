@@ -7,10 +7,11 @@ use super::{At, Got, Machine, Next, Raise, Raised};
 use crate::op::Instr;
 use crate::page::{self, BROWSER};
 use crate::plant::planted;
-use crate::value::{List, P, Value, keep, release};
+use crate::value::{List, Outside, P, Value, keep, release};
 use crate::words;
 use std::collections::{HashMap, VecDeque};
 use std::ffi::{CStr, c_char, c_int, c_void};
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// the newest interface that this machine speaks
@@ -165,6 +166,8 @@ struct Slot {
     address: usize,
     /// how many times the slot was given back
     turn: u32,
+    /// where the first text from outside that the library was given for it came from
+    outside: Outside,
 }
 
 #[derive(Default)]
@@ -173,7 +176,12 @@ struct Handles {
     /// the slots given back, the first of them taken first
     free: VecDeque<u32>,
     of: HashMap<usize, u32>,
+    /// the slots that the library's function running now was given or made
+    met: Vec<u32>,
 }
+
+/// whether a library asked for a handle since the last call ended
+static MET: AtomicBool = AtomicBool::new(false);
 
 /// the bits of a number that say which turn of a slot it is
 const TURNS: u32 = 0xF_FFFF;
@@ -214,17 +222,39 @@ impl Handles {
                 self.slots.push(Slot::default());
                 self.slots.len() as u32 - 1
             });
-            self.slots[slot as usize].address = address;
+            self.slots[slot as usize] = Slot { address, outside: Outside::No, ..self.slots[slot as usize] };
             slot
         });
+        self.meet(slot);
         Handles::number(slot, self.slots[slot as usize].turn)
     }
 
     fn retire(&mut self, slot: u32) {
         let s = &mut self.slots[slot as usize];
         self.of.remove(&s.address);
-        *s = Slot { address: 0, turn: (s.turn + 1) & TURNS };
+        *s = Slot { turn: (s.turn + 1) & TURNS, ..Slot::default() };
         self.free.push_back(slot);
+    }
+
+    fn meet(&mut self, slot: u32) {
+        self.met.push(slot);
+        MET.store(true, Relaxed);
+    }
+
+    /// A call of a library ends: what it kept of a text from outside stands behind the handles it met, so each of them is marked, and a handle
+    /// that was marked before marks what the call answers
+    fn call_ends(&mut self, given: Outside) -> Outside {
+        let met = std::mem::take(&mut self.met);
+        let outside = met.iter().fold(given, |o, s| o.or(self.slots[*s as usize].outside));
+        if outside != Outside::No && !planted("handle") {
+            for s in &met {
+                let s = &mut self.slots[*s as usize].outside;
+                *s = s.or(outside);
+            }
+        }
+        self.met = met;
+        self.met.clear();
+        outside
     }
 }
 
@@ -233,7 +263,12 @@ extern "C" fn handle_store(p: Lists) -> f64 {
 }
 
 extern "C" fn handle_resolve(n: f64) -> Lists {
-    handles(|h| h.live(n)).map_or(std::ptr::null_mut(), |(_, a)| a as Lists)
+    let live = handles(|h| {
+        let live = h.live(n)?;
+        h.meet(live.0);
+        Some(live.1)
+    });
+    live.map_or(std::ptr::null_mut(), |a| a as Lists)
 }
 
 /// 0 a number never given, 1 one that holds, 2 one that was given back
@@ -481,6 +516,7 @@ impl Machine {
     fn given_call(&mut self, f: Native, given: std::ops::Range<usize>) -> Got<Value> {
         let mut args = [Passed::default(); MOST];
         let n = given.len();
+        let mut from = self.regs[given.clone()].iter().fold(Outside::No, |o, v| o.or(v.outside_within()));
         for (a, v) in args.iter_mut().zip(&self.regs[given]) {
             *a = match *v {
                 Value::Int(i) => Passed { bits: i.cast_unsigned(), tag: INT, len: 0 },
@@ -493,6 +529,12 @@ impl Machine {
         let mut out = Passed::default();
         // SAFETY: the library's function, given as many values as it is told of; the texts and lists among them stay in their registers
         let failed = unsafe { f(args.as_ptr(), n as u32, &raw mut out) } != 0;
+        if MET.swap(false, Relaxed) {
+            from = handles(|h| h.call_ends(from));
+        }
+        if planted("native") {
+            from = Outside::No;
+        }
         let text = || {
             if out.tag != STR || out.len == 0 {
                 return &[][..];
@@ -502,14 +544,23 @@ impl Machine {
         };
         if failed {
             self.said = text().to_vec();
+            self.said_from = from;
             self.native_failed = true;
             return Err(Raised);
         }
         Ok(match out.tag {
             INT | HANDLE => Value::Int(out.bits.cast_signed()),
             NUM => narrow(f64::from_bits(out.bits)),
-            LIST => list(out.bits as usize as Lists).map_or_else(|| Value::text(""), Value::Vec),
-            _ => Value::text(text()),
+            LIST => list(out.bits as usize as Lists).map_or_else(
+                || Value::text(""),
+                |mut l| {
+                    if from != Outside::No {
+                        l.mark_items(from);
+                    }
+                    Value::Vec(l)
+                },
+            ),
+            _ => Value::came(text(), from),
         })
     }
 

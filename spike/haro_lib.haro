@@ -55,6 +55,7 @@ load "cond_lib.haro"
 load "block_lib.haro"
 load "pattern_lib.haro"
 load "form_expand.haro"
+load "place_lib.haro"
 
 # ---- the closed menus -------------------------------------------------------
 
@@ -1855,10 +1856,11 @@ func StzuDeclare(tSrc)
 			xS = vSentences[i]
 			tPath = xS[2]
 			if $tStzuDir != "" tPath = $tStzuDir + "/" + tPath end
-			if not FExists(tPath)
+			xInnerFile = HaroNamed(tPath, ["read"])
+			if not FExists(xInnerFile)
 				StzuFail(xS[6], "SENTENCE " + xS[1] + ": '" + xS[2] + "' cannot be read from beside this declaration")
 			end
-			tInnerSrc = Read(tPath)
+			tInnerSrc = Read(xInnerFile)
 			xSaveToks = $xStzuToks
 			nSavePos = $nStzuPos
 			tSaveDir = $tStzuDir

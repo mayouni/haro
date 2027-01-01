@@ -7,6 +7,8 @@ use crate::builtin::{self, Builtin};
 use crate::kind::K;
 use crate::op::Op;
 use crate::plan::trim;
+use crate::plant::planted;
+use crate::run::outside::NAMED_WHY;
 use crate::tree::{NONE, Node};
 use crate::words;
 
@@ -111,6 +113,9 @@ impl<'t> Compiler<'t> {
             if b.cid.is_none() || method.is_some() {
                 return self.scoped(|c| c.brace_call(n, callee, args, b.reg, method, dst));
             }
+        }
+        if callee.eq_ignore_ascii_case(b"haronamed") && self.haro_node(n) && !self.beside_places(n) {
+            return self.refuse_word(callee, &format!("{NAMED_WHY}; written"), dst);
         }
         if self.eval.is_some() && self.eval_call(n, callee, node, dst)? {
             return Ok(());
@@ -478,6 +483,19 @@ impl<'t> Compiler<'t> {
         }
         self.load_text(dst, b"");
         Ok(())
+    }
+
+    /// whether a call stands in one of Haro's own programs: in the folder that holds the library of places
+    fn beside_places(&self, n: Node<'t>) -> bool {
+        let folder = |p: &str| {
+            let of = &p[..p.len() - basename(p).len()];
+            let of = if of.is_empty() { "." } else { of };
+            crate::kept::real(of)
+        };
+        let here = self.file_of(n.src()).and_then(|f| folder(self.files[f as usize].path));
+        // a program may hold that library twice: beside a court that stands in a folder of its own, and in Haro's, where doors is
+        let mut libraries = self.files.iter().filter(|f| basename(f.path).eq_ignore_ascii_case("place_lib.haro"));
+        planted("own-place") || here.is_some() && libraries.any(|f| folder(f.path) == here)
     }
 
     fn native_call(&mut self, n: Node<'t>, callee: &'t [u8], low: &[u8], args: Args<'t>, haro: bool, dst: u8) -> R {

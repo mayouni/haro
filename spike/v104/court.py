@@ -1,5 +1,5 @@
 """Haro v0.104 (HARO-UNJUDGED-01): every case of v104/fixtures.json -- on haro and on its checked build, the same bytes on both, and on haro.wasm under
-the shim a page uses (vm/wasm/run.mjs in Node), but for the cases that ask a door the browser build has not (`on` is "native").
+the shim a page uses (vm/wasm/run.mjs in Node), but for the cases that ask a door the browser build has not (`on` is "native"). Where a case has a `request`, someone asks its server for it, at the port that `{port}` stands for.
 
 A case's folder is runtime/v104/court/<build>/<id>/. A case passes when its last run's exit code is the fixture's (when it gives one), every `has` is in
 its output (standard output and standard error together), no `lacks` is, every file of `reads` is left with the text the fixture gives, and no file
@@ -15,9 +15,13 @@ name, where STZ_ENGINE_DIR names none.
 """
 import json
 import os
+import re
 import shutil
+import socket
 import subprocess
 import sys
+import threading
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPIKE = os.path.dirname(HERE)
@@ -43,6 +47,20 @@ def write(d, files):
         open(p, 'w', encoding='utf-8', newline='\n').write(text)
 
 
+def call(port, request):
+    """someone who asks the case's own server for a page, as soon as it listens"""
+    for _ in range(400):
+        try:
+            with socket.create_connection(('127.0.0.1', port), timeout=20) as s:
+                s.sendall(request.encode())
+                s.settimeout(20)
+                while s.recv(4096):
+                    pass
+            return
+        except OSError:
+            time.sleep(0.05)
+
+
 def judge(argv_of, tag, some):
     """argv_of(folder, args) -> the command of one run; -> {id: (passed, why, what it said and left)}"""
     out = {}
@@ -53,6 +71,8 @@ def judge(argv_of, tag, some):
         d = os.path.join(base, c['id'])
         os.makedirs(d)
         write(d, c['files'])
+        for rel in c.get('copies', []):   # a library of Haro's that the program holds a copy of
+            shutil.copy(os.path.join(SPIKE, rel), os.path.join(d, rel))
         env = dict(os.environ)
         for k in ('HARO_PATH', 'HARO_IMAGE', 'HARO_CLOCK_AGE', 'HARO_WHOLE_LOG', 'HARO_OUTSIDE_LOG', 'HARO_CASE_V104'):
             env.pop(k, None)
@@ -60,6 +80,12 @@ def judge(argv_of, tag, some):
         env.update(c.get('env', {}))
         try:
             for args in c['runs']:
+                if 'request' in c:
+                    with socket.socket() as s:
+                        s.bind(('127.0.0.1', 0))
+                        port = s.getsockname()[1]
+                    args = [a.replace('{port}', str(port)) for a in args]
+                    threading.Thread(target=call, args=(port, c['request']), daemon=True).start()
                 r = subprocess.run(argv_of(d, args), input=c.get('stdin', '').encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=d,
                                    timeout=300)
             said = (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n')
@@ -72,6 +98,10 @@ def judge(argv_of, tag, some):
             bad.append(f'ended with {rc}, not {c["exit"]}')
         if missing:
             bad.append('lacks ' + ', '.join(repr(m) for m in missing))
+        if 'lines' in c:
+            at = sorted({int(n) for n in re.findall(r'^\s+(\d+):\d+\s+\w+\s+haro/unjudged', said, re.M)})
+            if at != c['lines']:
+                bad.append(f'says it of the lines {at}, not {c["lines"]}')
         if any(x in said for x in c.get('lacks', [])):
             bad.append('holds what it must not')
         left = ''

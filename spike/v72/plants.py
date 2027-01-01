@@ -22,7 +22,7 @@ JLIB = os.path.join(SPIKE, 'judge_lib.haro')
 DOORS = os.path.join(SPIKE, 'doors.haro')
 OUT = os.path.join(ROOT, 'runtime', 'v72', 'plant-build')
 CACHE = os.path.join(ROOT, 'runtime', 'v72', 'plant-cache')
-BASE = os.path.join(ROOT, 'runtime', 'v72', 'build', 'bin', 'haro.exe')
+BASE = os.environ.get('HARO_VM') or os.path.join(ROOT, 'runtime', 'v72', 'build', 'bin', 'haro.exe')
 COURT = os.path.join(HERE, 'place_court.py')
 NEED_GB = 8.0
 
@@ -59,9 +59,9 @@ PLANTS = [
      [('        const a_place = std.ascii.eqlIgnoreCase(ci.name, "haroplace");', '        const a_place = ci.name.len == 0;')]),
     # the judge, in Haro
     ('J1', 'D15', 'a sentence of any language judges a place', JLIB,
-     [('\tif psDoors.Language() != "doors"\n', '\tif psDoors.Language() = ""\n')]),
+     [('\tif psDoors.Language() != "doors"\n\t\tRaise("Error (PLACE_NO_DOORS)', '\tif psDoors.Language() = ""\n\t\tRaise("Error (PLACE_NO_DOORS)')]),
     ('J2', 'D05', 'a root the sentence does not declare is taken', JLIB,
-     [('\tif not bFound\n', '\tif not bFound and ptRoot = ""\n')]),
+     [('\tif not bFound\n\t\tRaise("Error (ROOT_UNKNOWN)', '\tif not bFound and ptRoot = ""\n\t\tRaise("Error (ROOT_UNKNOWN)')]),
     ('J3', 'D03', 'a step back out of the root is taken', JLIB,
      [('\t\t\telseif not pbAnywhere\n', '\t\t\telseif not pbAnywhere and tSeg = ""\n')]),
     ('J4', 'D03', 'a drive is taken beneath a root', JLIB,

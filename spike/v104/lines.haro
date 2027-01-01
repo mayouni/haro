@@ -1,0 +1,111 @@
+# Every line that ends with `# yes` is refused when it is checked, and no other. What only some paths of the program give is not said.
+vArgs = sysargv
+tP = sysargv[3]
+if Len(tP) = 2
+	tP = "x"
+else
+	return
+end
+print Read(tP)
+tQ = SysGet("A")
+if Len(tQ) = 2
+	tQ = tQ + "b"
+else
+	tQ = "c" + tQ
+end
+print Read(tQ) # yes
+vL = Str2List(Read("a.txt"))
+print Read(vL[1]) # yes
+Add(vL, "x")
+print Read(vL[1])
+for vE in Dir("x")
+	print Read("x/" + vE[1]) # yes
+	print Read("x/" + String(vE[2]))
+end
+for tL in Str2List(Read("a"))
+	Remove(tL) # yes
+	tL = "a"
+	Remove(tL)
+end
+give tG
+Eval(tG) # yes
+call tG() 
+tR = Trim(SysGet("A")) else "b"
+print Read(tR)
+tS = SysGet("A") else SysGet("B")
+print Read(tS) # yes
+try
+	tS = "a"
+	print Read(tS)
+catch e
+	print Read(tS)
+end
+print Read(tS)
+tT = FGets(stdin, 20)
+print Read(Right(tT, 2)) # yes
+print Read(SubStr(tT, 2)) # yes
+print Read(String(SubStr(tT, "a")))
+tT += "z"
+print Read(tT) # yes
+FOpen("a", tT)
+Rename("a", tT) # yes
+while Len(tT) > 3
+	print Read(tT)
+	tT = "b"
+end
+print SysGet(SysGet("A")) # yes
+switch Len(tQ)
+case 1
+	tQ = "1"
+else
+	print 1
+end
+print Read(tQ)
+tU = SysGet("U")
+call tU(1) # yes
+oX = new Box
+hLib = LoadLib(SysGet("STZ_ENGINE_DIR") + "/a.dll") # yes
+print DirExists(SubStr(SysGet("A"), 1, 3)) # yes
+print Read(SysArgv[3]) # yes
+vW = WebWait("x")
+print Read(vW[1][2]) # yes
+if Len(tU) = 2 and Len(Read(tU)) = 2 # yes
+	print 1
+end
+func Asked(ptA) unjudged
+	return ptA
+end
+func Plain(ptA)
+	tP = Asked(ptA)
+	print Read(tP) # yes
+	tP = ptA
+	print Read(tP)
+	tV = sysargv[2]
+	print Read(tV)
+	return Lower(tP)
+end
+class Box
+	tName = Read(SysGet("B")) # yes
+	def Load
+		tName = SysGet("X")
+		print Read(tName) # yes
+		This.Change()
+		print Read(tName)
+		Change()
+		print Read(tName)
+	end
+	def Change
+		tName = "a"
+	end
+	def Read2(tX)
+		print Read(tX)
+	end
+end
+class Own
+	def Read(tX)
+		print 1
+	end
+	def Go
+		print Read(SysGet("X"))
+	end
+end

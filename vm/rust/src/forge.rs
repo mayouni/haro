@@ -13,9 +13,9 @@ use crate::sugar::declared_version;
 use crate::words;
 use std::cell::RefCell;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{self, Command, Stdio};
 use std::rc::Rc;
-use std::{env, fs};
+use std::{env, fs, io};
 
 /// The forge's folder: HARO_HOME, or `spike` three folders above this haro, which is a build in Haro's own repository.
 pub fn home(exe: &str) -> Option<String> {
@@ -85,6 +85,38 @@ fn answer(home: &str, args: &[&str], most: usize, kept: &str) -> Option<Vec<u8>>
     (o.stdout.len() <= most && o.stderr.len() <= most).then_some(o.stdout)
 }
 
+/// whether what is kept is written beside its place first: another program that starts at the same moment may be reading it. A page runs one program.
+fn beside() -> bool {
+    !page::BROWSER && !planted("forge-beside")
+}
+
+/// A kept file, whole at every moment; one that holds these bytes already is left as it is.
+fn put(file: &str, bytes: &[u8]) -> io::Result<()> {
+    if !beside() {
+        return fs::write(file, bytes);
+    }
+    let there = || fs::read(file).is_ok_and(|b| b == bytes);
+    if there() {
+        return Ok(());
+    }
+    let own = format!("{file}.{}", process::id());
+    let done = fs::write(&own, bytes).and_then(|()| fs::rename(&own, file));
+    let _ = done.is_err() && fs::remove_file(&own).is_ok();
+    done.or_else(|e| if there() { Ok(()) } else { Err(e) })
+}
+
+/// The folder a court was forged into takes its place; where another program put it there meanwhile, its files do, the mark last.
+fn settle(own: &str, out: &str) -> io::Result<()> {
+    if own == out || fs::rename(own, out).is_ok() {
+        return Ok(());
+    }
+    let mut names: Vec<_> = fs::read_dir(own)?.filter_map(|e| e.ok()?.file_name().into_string().ok()).collect();
+    names.sort_by_key(|n| n == "LANGUAGE");
+    let moved = names.iter().try_for_each(|n| put(&join(&[out, n]), &fs::read(join(&[own, n]))?));
+    let _ = fs::remove_dir_all(own);
+    moved
+}
+
 fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u32)> {
     let no = |why: &str| (format!("{why}; written"), 1);
     if page::BROWSER && !page::held() {
@@ -107,9 +139,10 @@ fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u3
     let again = env::var_os("HARO_NOCACHE").is_some_and(|v| !v.is_empty());
     let mut lang = if again { String::new() } else { fs::read_to_string(&mark).unwrap_or_default().trim().to_string() };
     if lang.is_empty() {
-        fs::create_dir_all(&out).map_err(|_| no("no folder to forge into"))?;
+        let own = if beside() { format!("{out}.{}", process::id()) } else { out.clone() };
+        fs::create_dir_all(&own).map_err(|_| no("no folder to forge into"))?;
         let forge = if page::BROWSER { join(&[&home, "forge.haro"]) } else { "forge.haro".into() };
-        let said = answer(&home, &[&forge, &real(path), &out], MOST, &join(&[&out, "forge.out"])).ok_or_else(|| no("the forge could not be run on this declaration"))?;
+        let said = answer(&home, &[&forge, &real(path), &own], MOST, &join(&[&own, "forge.out"])).ok_or_else(|| no("the forge could not be run on this declaration"))?;
         let said = String::from_utf8_lossy(&said);
         let line = said.trim().lines().next().unwrap_or_default().trim();
         let Some(rest) = line.strip_prefix("forged ") else {
@@ -117,11 +150,13 @@ fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u3
             let place = line.split_once("(line ").and_then(|x| x.1.split_once("): "));
             let (row, said) = place.map_or((1, line), |(n, said)| (n.parse().unwrap_or(1), said));
             let said = if said.is_empty() { "the forge answered nothing" } else { said };
+            let _ = own != out && fs::remove_dir_all(&own).is_ok();
             return Err((format!("the meta-court refuses this declaration -- {said}; written"), row));
         };
         lang = rest.split(':').next().unwrap_or_default().into();
         // a court that is forged and cannot be marked is forged again by the next run
-        let _ = fs::write(&mark, &lang);
+        let _ = fs::write(join(&[&own, "LANGUAGE"]), &lang);
+        settle(&own, &out).map_err(|_| no("the court could not be kept where it is forged"))?;
     }
     let whole = |folder: &str, file: &str| format!("{folder}/{file}").replace('\\', "/");
     let version = String::from_utf8_lossy(declared_version(declaration));
@@ -152,7 +187,7 @@ fn verdict(lang: &str, court: &Forged, text: &[u8]) -> Option<String> {
         return no("this haro starts no court where no program can be started (a browser)");
     }
     let file = join(&[&court.out, &format!("literal-{:016x}.{lang}", kept::sum(text))]);
-    if fs::write(&file, [text, b"\n"].concat()).is_err() {
+    if put(&file, &[text, b"\n"].concat()).is_err() {
         return no("the literal could not be given to its court");
     }
     let program = join(&[&court.out, &format!("{lang}_court.haro")]);

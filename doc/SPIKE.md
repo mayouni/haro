@@ -1982,6 +1982,31 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-fourth rung -- Haro v0.104, text from outside is judged before it acts -- 2027-01-01, built, not installed
+
+HARO-UNJUDGED-01 (D150, HF-234 to HF-236), `doc/DOORS.md` rung 4, on the Principal's "Push, then go on". The first rung written in Rust alone.
+
+    v104/gen_fixtures.py       writes the cases: 133 cases, 120 of them before any code (c73bdab)
+    v104/fixtures.json         the cases
+    v104/lines.haro            one file of every shape, for `haro check`: the lines it must name say so
+    v104/court.py              on haro and its checked build, the same bytes, and on haro.wasm
+    v104/together/court.py     programs that forge one declaration at the same moment
+    v104/plants.py             33 protections switched off in turn
+    v104/time/timing.py        seven programs, before and after
+    v104/estate.py             what the rule asks of every repository of this machine
+    vm/rust/src/run/outside.rs    the doors, what carries the mark, the two refusals, the log
+    vm/rust/src/check/outside.rs  haro/unjudged
+    vm/rust/src/value.rs          the mark, beside a text's bytes
+    spike/judge_lib.haro, doors.haro   the four ways a root stands, `load`
+    spike/place_lib.haro          a file that the person who runs a court names
+
+- **Results.** 219 of 219 answers as written: 133 cases on haro and on its checked build, the same bytes, and 86 of them on haro.wasm. The plants: each protection switched off fails the cases it exists for. Programs that start together: 96 of 96 on both builds.
+- **The guard.** On the builds of 2027-01-01 11:18: 110 stages owned, 110 run, 0 failed, 534 s on four lanes, nothing else heavy beside it. Five checks in it are named NOT RUN or SKIPPED until their desks have converted a program: the live gate of stage 24 and E05 of stage 106 (Softanza's loader), W07, W08 and W11 of stage 88 (Aicha). With the refusals off E05 and W11 pass, so nothing but the rule stops them.
+- **Speed**: within 5 in 100 of v0.103 on six programs of seven, 13 in 100 slower on built-ins that answer a part of a text (HF-234).
+- **Counted**: 351 lines in 228 files of 1,531 by `haro check`, and 426 places in Softanza by running its tests (HF-234). One function of Softanza, which finds its engine, is behind most of them.
+- **The libraries run on the shared v0.103**, which reads them from this repository's working tree: 108 stages asked there with them (not 23, which runs no haro, nor 110, this rung's own), 101 pass. Six of the seven others ask for this version's own answers: its number (100, 107, 108, 109) and a library loaded from a judged place (67, 106). The seventh, 55, compares the commit that the program names with this repository's.
+- **Not installed.** The builds stand in `runtime/v104/`. It waits for the desks whose programs meet the refusal (D150), and for the Principal's word.
+
 ## The hundred-and-third rung -- Haro v0.103, a decimal and the float nearest it -- 2026-12-28, built, not installed
 
 HARO-FLOATDECIMAL-01 (D134, HF-212), on the Principal's "Fix it".

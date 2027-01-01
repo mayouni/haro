@@ -160,6 +160,12 @@ def judge_stzu(exe, label, fixtures=STZU_FIXTURES):
     return failed, outputs
 
 
+def why(p):
+    """the last line a check wrote before it ended with an error: an ending alone names nothing"""
+    said = p.stderr.decode('utf-8', 'replace').strip() if isinstance(p.stderr, bytes) else (p.stderr or '').strip()
+    return ' -- ' + said.split('\n')[-1].strip()[:300] if said else ''
+
+
 def stage1():
     failures = 0
     for label, fixtures in (('v0.1, the pinned judge', STZU_FIXTURES), ('v0.2, the WORLD and REFINE seats', STZU2_FIXTURES),
@@ -2948,7 +2954,7 @@ def stage20():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL n_check.py exited {p.returncode}')
+        print(f'  FAIL n_check.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL the drawn N letter -- PLANTED')
@@ -2972,7 +2978,7 @@ def stage21():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL charter_scans.py exited {p.returncode}')
+        print(f'  FAIL charter_scans.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL the v0.3 scans -- PLANTED')
@@ -2999,7 +3005,7 @@ def stage22():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL l1_check.py exited {p.returncode}')
+        print(f'  FAIL l1_check.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL the program graph -- PLANTED')
@@ -3026,7 +3032,7 @@ def stage23():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL ids_check.py exited {p.returncode}')
+        print(f'  FAIL ids_check.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL node identity -- PLANTED')
@@ -3053,7 +3059,7 @@ def stage24():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL refine_check.py exited {p.returncode}')
+        print(f'  FAIL refine_check.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL refinement over the program graph -- PLANTED')
@@ -3079,7 +3085,7 @@ def stage25():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL face_check.py exited {p.returncode}')
+        print(f'  FAIL face_check.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL a second face -- PLANTED')
@@ -3105,7 +3111,7 @@ def stage26():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL face_read_check.py exited {p.returncode}')
+        print(f'  FAIL face_read_check.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL the reader of the face -- PLANTED')
@@ -3130,7 +3136,7 @@ def stage27():
             print(line)
     if p.returncode != 0:
         failures += 1
-        print(f'  FAIL grammar_court.py exited {p.returncode}')
+        print(f'  FAIL grammar_court.py exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL the grammars -- PLANTED')
@@ -3171,7 +3177,7 @@ def stage28():
                 print(line)
         if p.returncode != 0:
             failures += 1
-            print(f'  FAIL {label} exited {p.returncode}')
+            print(f'  FAIL {label} exited {p.returncode}{why(p)}')
     if PLANT:
         failures += 1
         print('  FAIL the body grammar of an agent -- PLANTED')
@@ -4430,7 +4436,7 @@ def stage88():
     p = subprocess.run([sys.executable, V83_COURT] + (['--plant'] if PLANT else []), capture_output=True, cwd=HERE, timeout=3600)
     out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
     for line in out.splitlines():
-        if ' FAIL ' in line + ' ' or ' SKIPPED ' in line + ' ' or line.startswith('v0.83:'):
+        if ' FAIL ' in line + ' ' or ' SKIPPED ' in line + ' ' or ' NOT RUN ' in line + ' ' or line.startswith('v0.83:'):
             print('  ' + line)
     if p.returncode != 0:
         print(f'  FAIL the v0.83 court exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
@@ -4801,6 +4807,27 @@ def stage109():
         print((p.stdout + p.stderr).decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10)).rstrip()[:2000])
         bad = bad or p.returncode
     return 1 if bad else 0
+
+
+V104_COURT = os.path.join(HERE, 'v104', 'court.py')
+
+
+def stage110():
+    """Haro v0.104 (D150): a text from outside carries where it came from, and a .haro file refuses it at a door and as code until a root or a
+    language has judged it (HARO-UNJUDGED-01). v104/court.py on haro, its checked build and haro.wasm, the same bytes from the first two; and
+    v104/together/court.py, programs that start together (HARO-FORGERACE-01)."""
+    print("stage 110 -- text from outside, judged or refused: v104/court.py on haro, its checked build and the browser's")
+    failed = 0
+    for court, last in ((V104_COURT, 'v0.104:'), (os.path.join(HERE, 'v104', 'together', 'court.py'), 'v0.104, together:')):
+        p = subprocess.run([sys.executable, court] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+        out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+        for line in out.splitlines():
+            if ' FAIL ' in line + ' ' or line.startswith(('FAIL', 'NOT RUN', last)):
+                print('  ' + line[:400])
+        if p.returncode != 0:
+            print(f'  FAIL {os.path.relpath(court, HERE)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+            failed = 1
+    return failed
 
 
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
@@ -5196,5 +5223,7 @@ if __name__ == '__main__':
         failures += stage108()
     if stage in (None, 109) and os.path.exists(V103_COURT):
         failures += stage109()
+    if stage in (None, 110) and os.path.exists(V104_COURT):
+        failures += stage110()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

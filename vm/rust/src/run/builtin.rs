@@ -1,11 +1,11 @@
 //! The built-ins: what each of them asks of its arguments before it begins, and where it is written.
-use super::object::Judged;
+use super::outside::{CARRIES, IS_A_DOOR};
 use super::words::{BADPARAM, R51};
 use super::{At, Got, Machine, Next, Raise};
 use crate::builtin::Builtin as B;
 use crate::op::Instr;
 use crate::plant::planted;
-use crate::value::{Value, release};
+use crate::value::{Outside, Value, release};
 use crate::words;
 
 /// The arguments that count, place or number something: a `.haro` file gives them an integer. The built-in as the report spells it, what
@@ -35,17 +35,6 @@ const fn whole_arguments(b: B) -> &'static [(&'static str, &'static str, u8)] {
         B::int2bytes => &[("Int2Bytes", "number", 0)],
         B::syssleep => &[("SysSleep", "milliseconds", 0)],
         _ => &[],
-    }
-}
-
-/// what a place must allow for a built-in to take it
-const fn asked_of_a_place(b: B) -> Option<&'static str> {
-    match b {
-        B::readf | B::fexists | B::direxists => Some("read"),
-        B::dir => Some("list"),
-        B::writef | B::makedir1 => Some("write"),
-        B::removefile => Some("remove"),
-        _ => None,
     }
 }
 
@@ -110,27 +99,37 @@ impl Machine {
         let Some(&b) = B::ALL.get(i.d as usize) else { return self.raise(BADPARAM) };
         #[cfg(feature = "plants")]
         crate::plant::seen("built-in", 512 + b as usize, || format!("{b:?}"));
-        match self.called(at, b, base as usize + usize::from(i.b), i.c, i.a) {
+        let (a, argc) = (base as usize + usize::from(i.b), i.c);
+        // what a text from outside is given to answers such a text
+        let from = if CARRIES[b as usize] { self.answers_from(b, a, argc) } else { Outside::No };
+        match self.does(at, b, a, argc, i.a) {
             Ok(Some(v)) => {
-                self.set(at, i.a, v);
+                self.set(at, i.a, if from == Outside::No { v } else { v.marked(from) });
                 Next::Go
             }
             Ok(None) => Next::Go,
-            Err(_) => Raise,
+            Err(_) => {
+                self.repeats(a, argc);
+                Raise
+            }
         }
     }
 
+    /// a refusal may repeat what the built-in was given
+    #[cold]
+    #[inline(never)]
+    fn repeats(&mut self, a: usize, argc: u8) {
+        self.said_from = self.regs[a..a + usize::from(argc)].iter().fold(Outside::No, |o, v| o.or(v.outside_within()));
+    }
+
     /// None when the answer is where it goes already
-    fn called(&mut self, at: At, b: B, a: usize, argc: u8, to: u8) -> Got<Option<Value>> {
+    #[inline(always)]
+    fn does(&mut self, at: At, b: B, a: usize, argc: u8, to: u8) -> Got<Option<Value>> {
         for (name, arg, slot) in whole_arguments(b) {
             self.integer(at.pc, at.depth, name, arg, *slot, self.regs[a + usize::from(*slot)])?;
         }
-        if let Some(need) = asked_of_a_place(b)
-            && argc > 0
-            && self.is(self.regs[a], Judged::Place)
-        {
-            let path = self.place_door(self.regs[a], need)?;
-            self.set_at(a as u32, path);
+        if IS_A_DOOR[b as usize] {
+            self.at_a_door(at, b, a, argc)?;
         }
         if let Err(said) = self.numbers_fit(b, a) {
             // a text is asked for before the number beside it
@@ -176,6 +175,7 @@ impl Machine {
             B::isfreebsd => Value::Int(i64::from(cfg!(target_os = "freebsd"))),
             B::isunix => Value::Int(i64::from(!cfg!(windows))),
             B::version => Value::text("1.27"),
+            B::unjudged1 => x.marked(Outside::Func),
             B::cmdguard1 => {
                 if x.bytes().is_none() || planted("command") {
                     return Ok(None);
@@ -210,7 +210,7 @@ impl Machine {
                 self.flush();
                 std::process::exit(0);
             }
-            B::giveline => Value::text(self.give_line()?),
+            B::giveline => Value::came(self.give_line()?, Outside::Input),
             B::tui_init | B::tui_done | B::tui_size | B::tui_key => self.console_builtin(b),
             B::web_serve | B::web_wait | B::web_done | B::web_bye => return self.web_builtin(b, x).map(Some),
             B::admitstate0 => return self.admit_state(None).map(Some),

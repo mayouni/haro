@@ -91,7 +91,7 @@ func NarSays(tKind)
 	return ""
 end
 func NarrateRun(tFile)
-	tSrc = Read(tFile)
+	tSrc = Read(CtFile(tFile))
 	CtSetCode("PARSE", [])
 	tErr = ""
 	xDecls = ""
@@ -219,7 +219,7 @@ func NarTellRun(tFile, tAlg, tRec)
 	tErr = ""
 	xDecls = ""
 	try
-		xDecls = CtDeclare(Read(tFile))
+		xDecls = CtDeclare(Read(CtFile(tFile)))
 	catch
 		tErr = cCatchError
 	end
@@ -276,7 +276,7 @@ func NarTellAsk(tFile, tQ, tRows)
 	tErr = ""
 	xDecls = ""
 	try
-		xDecls = CtDeclare(Read(tFile))
+		xDecls = CtDeclare(Read(CtFile(tFile)))
 	catch
 		tErr = cCatchError
 	end

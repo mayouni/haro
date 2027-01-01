@@ -1,0 +1,47 @@
+# place_lib.haro -- a file that the person who runs a court, the meta-court or the forge names (v0.104).
+#
+# Those programs are Haro's own. None of them can load the language of doors, whose court they are, so no root judges what they are asked to read:
+# HaroNamed does, and a door takes what it answers as it takes a place. Every other program declares its roots: the compiler refuses it this name
+# (HARO_OWN_PLACE), and makes a HaroFile from this file alone.
+#
+# It is a class of its own, and not HaroPlace, because these libraries run on the haro before v0.104 too. There a program may hold HaroPlace once,
+# and a court that stands in a folder of its own, beside its libraries, would hold it twice as soon as it loads doors.
+
+# a text that a door takes is given back as it is: the program's own, and on a haro before v0.104 every text
+func HaroNamed(ptPath, pvAllows)
+	bTaken = true
+	try
+		FExists(ptPath)
+	catch e
+		bTaken = false
+	end
+	if bTaken return ptPath end
+	return new HaroFile(ptPath, pvAllows)
+end
+
+# its attributes are HaroPlace's, in their order: a door reads them there
+class HaroFile
+	tRoot = "named"
+	tAt = ""
+	tPath = ""
+	vAllows = []
+	bFixed = false
+
+	def init(ptPath, pvAllows)
+		tPath = ptPath
+		vAllows = pvAllows
+		bFixed = true
+	end
+
+	def Root
+		return tRoot
+	end
+
+	def Path
+		return tPath
+	end
+
+	def Allows
+		return vAllows
+	end
+end

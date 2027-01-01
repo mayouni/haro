@@ -19,6 +19,7 @@ mod lists;
 mod map;
 mod numbers;
 mod object;
+pub mod outside;
 pub mod program;
 mod reflect;
 pub(crate) mod resident;
@@ -33,7 +34,7 @@ mod words;
 use crate::op::{Instr, Op};
 use crate::page::Wait;
 use crate::plant::planted;
-use crate::value::{List, NIL, NONE, Nothing, Obj, P, Value, keep, release, release_cold};
+use crate::value::{List, NIL, NONE, Nothing, Obj, Outside, P, Value, keep, release, release_cold};
 use program::{Class, Function, Method, NO_FN, Program, UNCHECKED};
 use std::collections::{HashMap, HashSet};
 use words::{BADPARAM, R2, R4, WAIT_IN_EVAL};
@@ -175,13 +176,15 @@ pub struct Machine {
     main: u32,
     haro: bool,
     /// the classes that hold a judged thing: a sentence, a place, an invocation and an endpoint
-    judged: [Option<u16>; 4],
+    judged: Vec<(u16, usize)>,
     name_places: Option<HashMap<Vec<u8>, u32>>,
     function_places: Option<HashMap<Vec<u8>, u32>>,
 
     // ---- the state of a run
     /// what the instruction that raised says
     said: Vec<u8>,
+    /// where what it quotes came from
+    said_from: Outside,
     /// its report is the words alone
     bare: bool,
     native_failed: bool,
@@ -204,6 +207,8 @@ pub struct Machine {
     /// a list literal takes what `Ref` gave
     pins: bool,
     letters: [Option<Value>; 256],
+    /// see `Machine::letter_of`
+    outside_letters: Vec<Option<Value>>,
     /// the places a float of `.ring` code is written with
     decimals: usize,
     args: Vec<String>,
@@ -232,6 +237,9 @@ pub struct Machine {
     /// see `Machine::log_whole`
     whole_log: Option<std::ffi::OsString>,
     whole_seen: HashSet<(u32, u8)>,
+    /// see `outside.rs`
+    outside_log: Option<std::ffi::OsString>,
+    outside_seen: HashSet<(u32, u8)>,
 }
 
 /// when a run is stopped, `HARO_WATCHDOG` seconds from now, in the clock's milliseconds
@@ -268,7 +276,7 @@ impl Machine {
         let strict = p.file_names.iter().map(|f| f.ends_with(b".haro")).collect();
         let registers = vec![NIL; REGISTERS + MARGIN].into_boxed_slice();
         let watchdog = ends_at();
-        let judged = program::JUDGED.map(|n| p.classes.iter().rposition(|c| c.name.eq_ignore_ascii_case(n)).map(|i| i as u16));
+        let judged = object::judged_classes(&p.classes);
         Machine {
             code: p.code,
             regs: registers.try_into().expect("the registers are counted above"),
@@ -303,6 +311,7 @@ impl Machine {
             name_places: None,
             function_places: None,
             said: Vec::new(),
+            said_from: Outside::No,
             bare: false,
             native_failed: false,
             eval_refused: false,
@@ -319,6 +328,7 @@ impl Machine {
             evals: Vec::new(),
             pins: false,
             letters: [None; 256],
+            outside_letters: Vec::new(),
             decimals: 2,
             args,
             out: Vec::with_capacity(PRINTED),
@@ -339,6 +349,8 @@ impl Machine {
             stands: At { pc: 0, base: 0, depth: 0 },
             whole_log: std::env::var_os("HARO_WHOLE_LOG").filter(|p| !p.is_empty()),
             whole_seen: HashSet::new(),
+            outside_log: std::env::var_os("HARO_OUTSIDE_LOG").filter(|p| !p.is_empty()),
+            outside_seen: HashSet::new(),
         }
     }
 
@@ -610,6 +622,8 @@ impl Machine {
         if (at.depth as usize >= CALLS || base as usize + 64 > REGISTERS) && !planted("calls") {
             return self.raise(R4);
         }
+        #[cfg(feature = "plants")]
+        self.log_arguments(*at, base, entry);
         self.frames[at.depth as usize] = Frame { back: at.pc + 1, base: at.base, ..f };
         *at = At { pc: entry, base, depth: at.depth + 1 };
         Go
@@ -975,7 +989,7 @@ impl Machine {
                 if i.op == Op::sgetb {
                     self.set_plain(*at, i.a, Value::Int(i64::from(b)));
                 } else {
-                    let v = self.letter(b);
+                    let v = self.letter_of(b, t.outside);
                     self.set(*at, i.a, v);
                 }
                 go!()

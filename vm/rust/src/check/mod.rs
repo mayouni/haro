@@ -4,6 +4,7 @@
 pub mod census;
 pub mod facts;
 pub mod hook;
+pub mod outside;
 pub mod report;
 pub mod rules;
 pub mod shapes;

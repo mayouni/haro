@@ -242,8 +242,8 @@ func FormsPlainTwin(xSplit)
 	return tOut
 end
 func FormsReadNames(tPath)
-	if not FExists(tPath) CtFail(1, "no names file at '" + tPath + "'") end
-	tText = Read(tPath)
+	if not FExists(CtFile(tPath)) CtFail(1, "no names file at '" + tPath + "'") end
+	tText = Read(CtFile(tPath))
 	xOut = []
 	tL = ""
 	for i = 1 to Len(tText)

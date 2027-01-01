@@ -8,6 +8,7 @@
 
 load "cond_lib.haro"
 load "form_expand.haro"
+load "place_lib.haro"
 
 $xCondToks = []
 $nCondPos = 1
@@ -15,7 +16,7 @@ $nCondPos = 1
 if Len(sysargv) < 3
 	? "usage: cond_rt.haro <file>"
 else
-	CondRtRun(Read(sysargv[3]))
+	CondRtRun(Read(HaroNamed(sysargv[3], ["read"])))
 end
 
 func CondRtRun(tBody)

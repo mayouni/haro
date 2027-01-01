@@ -418,6 +418,7 @@ impl<'t> Compiler<'t> {
         self.temp = self.floor.max(self.bottom());
         let t = self.tmp()?;
         self.expr(e, t)?;
+        if self.eval.is_none() { self.answers_outside(t); }
         if self.eval.is_none() || !self.fin_regions.is_empty() { self.leave_all(t)?; }
         self.emit(if self.eval.is_some() { Op::halt } else { Op::ret }, t, 0, 0, 0);
         Ok(())

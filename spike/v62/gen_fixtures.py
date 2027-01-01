@@ -40,7 +40,9 @@ BOX = ['class Box', T + 'nVal = 1', 'end']
 
 
 def engine(dll):
-    return [f'LoadLib(SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/{dll}")']
+    # v0.104: the folder comes from the environment, so a root judges it
+    return ['load "doors.haro"', "sEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine of this machine\"'",
+            f'LoadLib(sEngine.Place("engine", "zig-out/bin/{dll}"))']
 
 
 CASES = [

@@ -16,6 +16,7 @@
 # (study/rebol/pattern.py) prints the same lines for the same cases: the court refuses a difference by name (D43).
 
 load "pattern_lib.haro"
+load "place_lib.haro"
 
 $xBlkToks = []
 $nBlkPos = 1
@@ -40,7 +41,7 @@ if Len(sysargv) < 4
 	? "usage: pattern.haro cases <file>"
 else
 	if sysargv[3] = "cases"
-		PatCases(Read(sysargv[4]))
+		PatCases(Read(HaroNamed(sysargv[4], ["read"])))
 	else
 		? "usage: pattern.haro cases <file>"
 	end
@@ -133,7 +134,7 @@ func PatOneCase(tId, xNames, vTexts, vSetN, vSetM, tStart, nInput, tInput, tFile
 		if nInput = 0
 			? tId + " declared"
 		else
-			if nInput = 2 tInput = Read(tFile) end
+			if nInput = 2 tInput = Read(HaroNamed(tFile, ["read"])) end
 			xR = PatRun(tStart, tInput)
 			tWhole = "0"
 			if xR[1] tWhole = "1" end

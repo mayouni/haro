@@ -96,7 +96,7 @@
    "run": {
     "refuses": [
      3,
-     "the court of doors refuses this literal -- ROOT_NOWHERE: ROOT a names no folder: give it AT, or say ANYWHERE for the files a person names; written",
+     "the court of doors refuses this literal -- ROOT_NOWHERE: ROOT a names no folder: give it AT, VARIABLE or ARGUMENT, or say ANYWHERE for the files a person names; written",
      "'DEFINE ROOT a AS (ALLOWS [read]) RATIONALE \"x\"'"
     ],
     "never": "before"
@@ -106,7 +106,7 @@
      "doors",
      "DEFINE ROOT a AS (ALLOWS [read]) RATIONALE \"x\"",
      "ROOT_NOWHERE",
-     "ROOT a names no folder: give it AT, or say ANYWHERE for the files a person names"
+     "ROOT a names no folder: give it AT, VARIABLE or ARGUMENT, or say ANYWHERE for the files a person names"
     ],
     [
      "doors",
@@ -124,7 +124,7 @@
      "doors",
      "DEFINE ROOT d AS (AT \"x\", ALLOWS [execute]) RATIONALE \"x\"",
      "UNKNOWN_PERMISSION",
-     "A root allows read, write, list or remove, not 'execute'"
+     "A root allows read, write, list, remove or load, not 'execute'"
     ]
    ],
    "check": {

@@ -6,7 +6,7 @@ use crate::c::{self, File};
 use crate::memory;
 use crate::number::EXACT;
 use crate::page::{self, Came, Wait};
-use crate::value::Value;
+use crate::value::{Outside, Value};
 
 const FILE: &str = "file";
 const POSITION: &str = "filepos";
@@ -28,6 +28,11 @@ fn open(path: &[u8], mode: &[u8]) -> File {
     }
     // SAFETY: both texts end with 0
     unsafe { c::fopen(p.as_ptr(), m.as_ptr()) }
+}
+
+/// where what is read of a file came from
+fn source(f: File) -> Outside {
+    if f == c::standard(0) { Outside::Input } else { Outside::File }
 }
 
 impl Machine {
@@ -109,12 +114,12 @@ impl Machine {
                 int(unsafe { c::fflush(f) })
             }
             B::fgetc if page::held() && f == c::standard(0) => match page::some(1, false) {
-                Came::Text(t) => Value::text(t),
+                Came::Text(t) => Value::came(t, Outside::Input),
                 Came::Nothing => return self.wait(Wait::Line),
                 Came::Ended => Value::Int(-1),
             },
             B::fgetc => match unsafe { c::fgetc(f) } {
-                ch @ 0.. => self.letter(ch as u8),
+                ch @ 0.. => self.letter_of(ch as u8, source(f)),
                 _ => Value::Int(-1),
             },
             B::ftell => Value::Int(c::tell(f)),
@@ -175,6 +180,7 @@ impl Machine {
     }
 
     fn read_part(&mut self, b: B, f: File, n: Value) -> Got<Value> {
+        let from = source(f);
         let Some(n) = n.float().filter(|_| n.is_number()) else { return self.bad() };
         if !(1.0..=2_147_483_647.0).contains(&n) {
             return self.fail("Buffer size must be >= 1");
@@ -184,7 +190,7 @@ impl Machine {
             // `FGets` reads one byte less than it is told, as C does
             let line = b == B::fgets;
             return match page::some(if line { n.max(2) - 1 } else { n }, line) {
-                Came::Text(t) => Ok(Value::text(t)),
+                Came::Text(t) => Ok(Value::came(t, from)),
                 Came::Nothing => self.wait(Wait::Line),
                 Came::Ended => Ok(Value::Int(0)),
             };
@@ -209,6 +215,6 @@ impl Machine {
             return Ok(Value::Int(0));
         }
         room.shrink_to_fit();
-        Ok(Value::text(room))
+        Ok(Value::came(room, from))
     }
 }

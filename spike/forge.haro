@@ -47,7 +47,7 @@ if Len(sysargv) < 4
 else
 	tInPath = sysargv[3]
 	tOutDir = sysargv[4]
-	tStzuText = Read(tInPath)
+	tStzuText = Read(HaroNamed(tInPath, ["read"]))
 	$tStzuDir = StzuDirOf(tInPath)
 	try
 		xForgedLang = StzuDeclare(tStzuText)
@@ -57,8 +57,8 @@ else
 		if Len(LangGet(xForgedLang, "declarations")) > 0 or Len(LangGet(xForgedLang, "expressions")) = 0
 			tCourtText = ForgeCourt(xForgedLang)
 			tGbnfText = ForgeGbnf(xForgedLang)
-			Write(tOutDir + "/" + tLangName + "_court.haro", tCourtText)
-			Write(tOutDir + "/" + tLangName + ".gbnf", tGbnfText)
+			Write(HaroNamed(tOutDir + "/" + tLangName + "_court.haro", ["write"]), tCourtText)
+			Write(HaroNamed(tOutDir + "/" + tLangName + ".gbnf", ["write"]), tGbnfText)
 			# a string first: a number on the left of + would read the string as a number (R41)
 			tForgedWhat = String(Len(LangGet(xForgedLang, "declarations"))) + " kinds, " +
 			  String(Len(LangGet(xForgedLang, "forms"))) + " forms, " + String(Len(LangGet(xForgedLang, "refusals"))) + " refusals -> " +
@@ -67,14 +67,14 @@ else
 		# v0.5: an EXPRESSION language is forged whole -- its court and its
 		# evaluator -- into <lang>_expr.haro, and its grammar into <lang>_expr.gbnf
 		if Len(LangGet(xForgedLang, "expressions")) > 0
-			Write(tOutDir + "/" + tLangName + "_expr.haro", ForgeExprCourt(xForgedLang))
-			Write(tOutDir + "/" + tLangName + "_expr.gbnf", ForgeExprGbnf(xForgedLang))
+			Write(HaroNamed(tOutDir + "/" + tLangName + "_expr.haro", ["write"]), ForgeExprCourt(xForgedLang))
+			Write(HaroNamed(tOutDir + "/" + tLangName + "_expr.gbnf", ["write"]), ForgeExprGbnf(xForgedLang))
 			if tForgedWhat != "" tForgedWhat += "; " end
 			tForgedWhat += String(Len(LangGet(xForgedLang, "expressions"))) + " expression(s) -> " + tLangName + "_expr.haro, " + tLangName + "_expr.gbnf"
 		end
 		# v0.7: an ASK's question grammar, for the decoder
 		if not IsEmpty(LangGet(xForgedLang, "ask"))
-			Write(tOutDir + "/" + tLangName + "_ask.gbnf", ForgeAskGbnf(xForgedLang))
+			Write(HaroNamed(tOutDir + "/" + tLangName + "_ask.gbnf", ["write"]), ForgeAskGbnf(xForgedLang))
 			if tForgedWhat != "" tForgedWhat += "; " end
 			tForgedWhat += "1 ask -> " + tLangName + "_ask.gbnf"
 		end
@@ -93,7 +93,7 @@ func ForgeCourtNamesAFile(ptCourt, ptSrc)
 	end
 	tPath = ptCourt
 	if $tStzuDir != "" tPath = $tStzuDir + "/" + ptCourt end
-	if not FExists(tPath)
+	if not FExists(HaroNamed(tPath, ["read"]))
 		StzuFail(nLine, 'COURT "' + ptCourt + '" names no file, read from the declaration' + "'s folder")
 	end
 end

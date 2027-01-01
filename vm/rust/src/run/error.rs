@@ -5,7 +5,7 @@ use crate::builtin::Builtin;
 use crate::compile::MAIN;
 use crate::op::{Instr, Op};
 use crate::plant::planted;
-use crate::value::{Mark, Origin, P, Text, Value, keep, release};
+use crate::value::{Mark, Origin, Outside, P, Text, Value, keep, release};
 use crate::words;
 
 impl Machine {
@@ -43,7 +43,9 @@ impl Machine {
         }
         let said = std::mem::take(&mut self.said);
         (self.native_failed, self.eval_refused) = (false, false);
-        let e = self.with_origin(Value::text(said), at, false);
+        let outside = std::mem::take(&mut self.said_from);
+        let outside = if planted("outside-error") { Outside::No } else { outside };
+        let e = self.with_origin(Value::came(said, outside), at, false);
         Some(self.land(at, at, e))
     }
 
@@ -143,7 +145,7 @@ impl Machine {
             t.mark = mark;
             return e;
         }
-        Value::Str(P::new(Text { bytes: t.bytes.clone(), count: 0, mark }))
+        Value::Str(P::new(Text { bytes: t.bytes.clone(), count: 0, outside: t.outside, mark }))
     }
 
     // ---- where an instruction stands
@@ -260,7 +262,7 @@ impl Machine {
         let v = self.regs[window as usize];
         let answer = match v {
             Value::Str(t) if i.b == 0 => match &t.mark {
-                Mark::Error(o) => self.error_answer(&t.bytes, o, &self.name(i.d).to_ascii_lowercase()),
+                Mark::Error(o) => self.error_answer(&t.bytes, o, &self.name(i.d).to_ascii_lowercase()).map(|v| v.marked(if planted("outside-message") { Outside::No } else { t.outside })),
                 _ => None,
             },
             _ => None,

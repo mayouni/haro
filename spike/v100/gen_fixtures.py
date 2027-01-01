@@ -7,8 +7,11 @@ the same bytes, and `prints`, `pages`, `exit` where the case states them. On the
 """
 import json
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'engine'))
+import build_web  # noqa: E402
 C = []
 
 
@@ -105,21 +108,25 @@ case('L08', 'a program that loads doors, Haro\'s standard language of what a pro
      DP, exit=0, has=['Dear bank, please confirm my order.\n', 'Error (PLACE_ESCAPES) : `../payroll.txt` leaves the root `letters`', 'Error (PLACE_NOT_ALLOWED) : the root `letters` does not allow write'])
 
 # ---- E: Softanza's engine in a page
-E2 = 'func Engine(ptName)\n\treturn LoadLib(SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/" + ptName + ".dll")\nend\nxLib = Engine("stz_graph")\nxG = StzEngineGraphCreate(1)\nfor tN in ["home", "shop", "port", "hill"]\n\tStzEngineGraphAddNode(xG, tN)\nend\nStzEngineGraphAddEdge(xG, "home", "shop", 1)\nStzEngineGraphAddEdge(xG, "shop", "port", 1)\nStzEngineGraphAddEdge(xG, "home", "hill", 1)\nStzEngineGraphAddEdge(xG, "hill", "port", 1)\nprint StzEngineGraphShortestPath(xG, "home", "port")\nprint StzEngineGraphPathExists(xG, "port", "home")\nprint StzEngineGraphHasCycle(xG)\nprint StzEngineGraphTopologicalSort(xG)\nprint StzEngineGraphReachable(xG, "shop")\nStzEngineGraphFree(xG)\n'
-E3 = 'func Engine(ptName)\n\treturn LoadLib(SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/" + ptName + ".dll")\nend\nfor tName in ["stz_stats", "stz_solver", "stz_number", "stz_numtheory", "stz_similarity"]\n\txLib = Engine(tName)\nend\nprint StzEngineSolverLinear(2, -8)\nprint StzEngineSolverClamp(12, 0, 10)\nxA = StzEngineBigIntFromString("123456789012345678901234567890")\nxB = StzEngineBigIntFromString("987654321098765432109876543210")\nxC = StzEngineBigIntMul(xA, xB)\nprint StzEngineBigIntToString(xC)\nprint StzEngineNumberIsPrime(1000003)\nxS = StzEngineStatsCreate([12, 15, 11, 18, 14])\nprint StzEngineStatsMean(xS)\nprint StzEngineStatsMedian(xS)\nprint StzEngineStatsStdDev(xS)\nprint StzEngineSimDotProduct3(1, 2, 3, 4, 5, 6)\n'
-E4 = 'xLib = LoadLib(SysGet("STZ_ENGINE_DIR") + "/zig-out/bin/stz_string.dll")\nxS = StzEngineString("dogs")\nprint StzEngineStringToUpper(xS)\nprint StzEngineStringLemmatized(xS, "english")\n'
+# v0.104: names read from a file are text from outside, so the program holds its own list of them
+NAMES = json.dumps([m[0] for m in build_web.MODULES])
+# v0.104: the folder of the engine comes from the environment, so a root judges it; a page names one, and holds the modules themselves
+FOLDER = ['STZ_ENGINE_DIR=/engine']
+E2 = 'load "doors.haro"\n\nsEngine = doors\'DEFINE ROOT engine AS (VARIABLE "STZ_ENGINE_DIR", ALLOWS [load]) RATIONALE "the engine of this machine"\'\nfunc Engine(psDoors, ptName)\n\treturn LoadLib(psDoors.Place("engine", "zig-out/bin/" + ptName + ".dll"))\nend\nxLib = Engine(sEngine, "stz_graph")\nxG = StzEngineGraphCreate(1)\nfor tN in ["home", "shop", "port", "hill"]\n\tStzEngineGraphAddNode(xG, tN)\nend\nStzEngineGraphAddEdge(xG, "home", "shop", 1)\nStzEngineGraphAddEdge(xG, "shop", "port", 1)\nStzEngineGraphAddEdge(xG, "home", "hill", 1)\nStzEngineGraphAddEdge(xG, "hill", "port", 1)\nprint StzEngineGraphShortestPath(xG, "home", "port")\nprint StzEngineGraphPathExists(xG, "port", "home")\nprint StzEngineGraphHasCycle(xG)\nprint StzEngineGraphTopologicalSort(xG)\nprint StzEngineGraphReachable(xG, "shop")\nStzEngineGraphFree(xG)\n'
+E3 = 'load "doors.haro"\n\nsEngine = doors\'DEFINE ROOT engine AS (VARIABLE "STZ_ENGINE_DIR", ALLOWS [load]) RATIONALE "the engine of this machine"\'\nfunc Engine(psDoors, ptName)\n\treturn LoadLib(psDoors.Place("engine", "zig-out/bin/" + ptName + ".dll"))\nend\nfor tName in ["stz_stats", "stz_solver", "stz_number", "stz_numtheory", "stz_similarity"]\n\txLib = Engine(sEngine, tName)\nend\nprint StzEngineSolverLinear(2, -8)\nprint StzEngineSolverClamp(12, 0, 10)\nxA = StzEngineBigIntFromString("123456789012345678901234567890")\nxB = StzEngineBigIntFromString("987654321098765432109876543210")\nxC = StzEngineBigIntMul(xA, xB)\nprint StzEngineBigIntToString(xC)\nprint StzEngineNumberIsPrime(1000003)\nxS = StzEngineStatsCreate([12, 15, 11, 18, 14])\nprint StzEngineStatsMean(xS)\nprint StzEngineStatsMedian(xS)\nprint StzEngineStatsStdDev(xS)\nprint StzEngineSimDotProduct3(1, 2, 3, 4, 5, 6)\n'
+E4 = 'load "doors.haro"\n\nsEngine = doors\'DEFINE ROOT engine AS (VARIABLE "STZ_ENGINE_DIR", ALLOWS [load]) RATIONALE "the engine of this machine"\'\nxLib = LoadLib(sEngine.Place("engine", "zig-out/bin/stz_string.dll"))\nxS = StzEngineString("dogs")\nprint StzEngineStringToUpper(xS)\nprint StzEngineStringLemmatized(xS, "english")\n'
 E5 = 'load "softanza/core/stkLib.haro"\noList = new stkList([3, 1, 2])\noList.Append(9)\nprint oList.Content()\nprint oList.Contains(2)\nprint oList.FindFirst(9)\noNum = new stkNumber("12.5")\nprint oNum.Content()\n'
 case('E01', 'haro names the modules of the engine it holds, the ones engine/build_web.py lists; each loads by its name and by the path a desktop\'s library has; '
      'a module it does not hold is refused, as a missing library is',
-     main('for tName in Str2List(Read("modules.txt"))\n\tif tName = "" loop end\n\txLib = LoadLib(tName)\n\txLib = LoadLib("C:/engine/zig-out/bin/" + tName + ".dll")\n'
+     main('for tName in ' + NAMES + '\n\txLib = LoadLib(tName)\n\txLib = LoadLib("C:/engine/zig-out/bin/" + tName + ".dll")\n'
           '\txLib = LoadLib("/engine/zig-out/lib/lib" + tName + ".so")\nend\nprint "all"\ntry\n\txLib = LoadLib("stz_window")\ncatch eWhy\n\tprint "refused"\nend\n'),
      ['page'], modules=True, has=['all\n', 'Library File : stz_window', 'refused\n'], exit=0)
 case('E02', 'a graph: its shortest path, its order, its cycle and what one node reaches, the same in a page as with the engine\'s library',
-     main(E2), DP, engine=True, exit=0, has=['home'])
+     main(E2), DP, engine=True, env=FOLDER, exit=0, has=['home'])
 case('E03', 'a solver, whole numbers of any length, a prime test, statistics and a dot product: the same in a page as with the engine\'s libraries',
-     main(E3), DP, engine=True, exit=0, has=['121932631137021795226185032733622923332237463801111263526900\n', '2.7386127875258306\n'])
+     main(E3), DP, engine=True, env=FOLDER, exit=0, has=['121932631137021795226185032733622923332237463801111263526900\n', '2.7386127875258306\n'])
 case('E04', 'a function whose dictionary a page is not given is refused by its name, at its line; the module\'s other functions answer',
-     main(E4), ['page'], has=['Line 4 ', 'stzenginestringlemmatized'], exit=1)
+     main(E4), ['page'], env=FOLDER, has=['Line 7 ', 'stzenginestringlemmatized'], exit=1)
 case('E05', 'Softanza\'s core library, read from its own files, loads in a page and answers as on a desktop',
      main(E5), DP, engine=True, core=True, exit=0, has=['true\n', '12.5\n'])
 case('E06', 'the build without the engine refuses each module, as a missing library is refused',

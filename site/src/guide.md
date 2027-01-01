@@ -93,6 +93,7 @@ It prints:
 
 - Text: `Len`, `Upper`, `Lower`, `Trim`, `Left(t, iCount)`, `Right(t, iCount)`, `SubStr(t, iStart, iCount)`. `SubStr(t, tPart)` gives the place of a part, and `SubStr(t, tOld, tNew)` changes one part for another. `nl` is the end of a line, and `Str2List(t)` gives the lines of a text.
 - Files: `Read(tPath)`, `Write(tPath, tText)`, `FExists(tPath)`, `Remove(tPath)`.
+- A path that a person, a file or an AI gives is judged before it is used. The program declares a folder in the language of doors, and `Read(sDoors.Place("notes", tGiven))` reads beneath that folder alone: {{site}}/learn-doors.html
 - `Raise("why")` raises an error. `try ... catch eName ... end` catches one: `eName.Message()` gives its words, and `eName.Code()` gives the code of a refusal of Haro's own. A `finally` part runs on every way out of the `try`.
 
 ## Read further

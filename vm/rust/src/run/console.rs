@@ -3,7 +3,7 @@ use super::{Got, Machine};
 use super::words::vector;
 use crate::builtin::Builtin as B;
 use crate::page::{self, Came, Wait};
-use crate::value::Value;
+use crate::value::{Outside, Value};
 use std::io::Read;
 use std::mem::ManuallyDrop;
 
@@ -237,8 +237,8 @@ impl Machine {
                 Value::Int(i64::from(begun.is_some()))
             }
             B::tui_size => vector(keys::size().map(Value::Int).to_vec()),
-            B::tui_key if self.console.is_some() => Value::text(keys::next()),
-            B::tui_key => Value::text(byte().map_or_else(Vec::new, |b| vec![b])),
+            B::tui_key if self.console.is_some() => Value::came(keys::next(), Outside::Input),
+            B::tui_key => Value::came(byte().map_or_else(Vec::new, |b| vec![b]), Outside::Input),
             _ => {
                 self.give_console_back();
                 Value::Int(0)

@@ -2,6 +2,7 @@
 //! a vector and an object are counted things on the heap, and the count is kept by whoever stores the value (`keep`, `release`), not by
 //! the value, so a copy of a register is a copy of 16 bytes.
 use crate::decimal::{self, Dec};
+use crate::plant::planted;
 use std::ops::{Deref, DerefMut};
 use std::ptr::NonNull;
 
@@ -102,7 +103,54 @@ pub const PINNED: u32 = 1 << 30;
 pub struct Text {
     pub bytes: Vec<u8>,
     pub count: u32,
+    pub outside: Outside,
     pub mark: Mark,
+}
+
+/// Where a text came from, when it is not the program's own (doc/DOORS.md, 3.7). It goes wherever the text goes, and no text loses it.
+/// A whole word: as one byte it left three of the text's bytes unwritten, and each new text cost 5 ns more, a copy waiting for what it read across them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(u32)]
+pub enum Outside {
+    #[default]
+    No,
+    File,
+    Line,
+    Env,
+    Input,
+    Child,
+    Folder,
+    Web,
+    Func,
+}
+
+impl Outside {
+    /// the first of two marks that are one from now on
+    #[inline(always)]
+    pub fn or(self, other: Outside) -> Outside {
+        if self == Outside::No { other } else { self }
+    }
+
+    /// itself, but for the source that a plant leaves out
+    #[inline(always)]
+    fn kept(self) -> Outside {
+        const PLANTS: [&str; 9] = ["", "from-file", "from-line", "from-env", "from-input", "from-child", "from-folder", "from-web", "from-func"];
+        if self != Outside::No && planted(PLANTS[self as usize]) { Outside::No } else { self }
+    }
+
+    pub fn said(self) -> &'static str {
+        match self {
+            Outside::No => "the program",
+            Outside::File => "a file",
+            Outside::Line => "the command line",
+            Outside::Env => "the environment",
+            Outside::Input => "the standard input",
+            Outside::Child => "a program that was run",
+            Outside::Folder => "a folder",
+            Outside::Web => "a web request",
+            Outside::Func => "a function declared unjudged",
+        }
+    }
 }
 
 /// What a text is beside its bytes
@@ -267,6 +315,22 @@ impl List {
         List::with(Vec::with_capacity(if n == 0 { 8 } else { n }))
     }
 
+    /// each text of a list that nothing else reads, marked
+    pub fn mark_items(&mut self, outside: Outside) {
+        for v in &mut self.items {
+            let new = v.marked_within(outside, 1);
+            let same = match (new, *v) {
+                (Value::Str(a), Value::Str(b)) => a == b,
+                (Value::Vec(a), Value::Vec(b)) => a == b,
+                _ => true,
+            };
+            if !same {
+                keep(new);
+                release(std::mem::replace(v, new));
+            }
+        }
+    }
+
     /// one more item, which the list holds from now on
     pub fn push(&mut self, v: Value) {
         keep(v);
@@ -282,7 +346,68 @@ impl Value {
 
     /// a constant of the program: never freed
     pub fn pinned(bytes: impl Into<Vec<u8>>, mark: Mark) -> Value {
-        Value::Str(P::new(Text { bytes: bytes.into(), count: PINNED, mark }))
+        Value::Str(P::new(Text { bytes: bytes.into(), count: PINNED, mark, ..Text::default() }))
+    }
+
+    /// a text nobody holds yet, that came from outside
+    pub fn came(bytes: impl Into<Vec<u8>>, outside: Outside) -> Value {
+        Value::Str(P::new(Text { bytes: bytes.into(), outside: outside.kept(), ..Text::default() }))
+    }
+
+    /// where a text came from; what is no text is the program's
+    #[inline(always)]
+    pub fn outside(self) -> Outside {
+        if let Value::Str(t) = self { t.outside } else { Outside::No }
+    }
+
+    /// where the first text of a value that came from outside came from, in a list however deep
+    pub fn outside_within(self) -> Outside {
+        match self {
+            Value::Str(t) => t.outside,
+            Value::Vec(l) => l.items.iter().map(|v| v.outside_within()).find(|o| *o != Outside::No).unwrap_or_default(),
+            _ => Outside::No,
+        }
+    }
+
+    /// The value with each of its texts marked. What nobody holds yet is marked where it is; what is held, a constant or a list of the
+    /// program's, stays as it was, and the answer is another.
+    #[cold]
+    #[inline(never)]
+    pub fn marked(self, outside: Outside) -> Value {
+        self.marked_within(outside.kept(), 0)
+    }
+
+    /// `own` is the count of a thing that nothing else holds
+    fn marked_within(self, outside: Outside, own: u32) -> Value {
+        if outside == Outside::No {
+            return self;
+        }
+        match self {
+            Value::Str(mut t) if t.outside == Outside::No && !self.is_choice() => {
+                if t.count <= own {
+                    t.outside = outside;
+                    return self;
+                }
+                let mark = if let Mark::Error(o) = &t.mark {
+                    keep(o.cause);
+                    Mark::Error(o.clone())
+                } else {
+                    Mark::Plain
+                };
+                Value::Str(P::new(Text { bytes: t.bytes.clone(), count: 0, outside, mark }))
+            }
+            Value::Vec(l) if !l.closure => {
+                let mut l = l;
+                if l.count > own {
+                    let mut new = List { closure: false, map: l.map, ..List::default() };
+                    l.items.iter().for_each(|v| new.push(*v));
+                    l = P::new(new);
+                }
+                l.mark_items(outside);
+                Value::Vec(l)
+            }
+            v => v,
+        }
     }
 
     /// whether it is one of the counted things

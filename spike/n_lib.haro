@@ -316,8 +316,8 @@ func NatPath(tRel)
 end
 # [read?, [[s, p, o], ...]]
 func NatReadWorld(tPath)
-	if not FExists(tPath) return [false, []] end
-	xLines = NatLines(Read(tPath))
+	if not FExists(CtFile(tPath)) return [false, []] end
+	xLines = NatLines(Read(CtFile(tPath)))
 	tSection = ""
 	vTriples = []
 	for i = 1 to Len(xLines)
@@ -1192,7 +1192,7 @@ func NatMain(tVerb)
 		return
 	end
 	try
-		xDecls = CtDeclare(Read(sysargv[4]))
+		xDecls = CtDeclare(Read(CtFile(sysargv[4])))
 		xN = NatBuild(xDecls)
 		if tVerb = "examples"
 			? NatJsonExamples(xN)

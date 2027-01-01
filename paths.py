@@ -130,6 +130,16 @@ def need_ringpp():
     return RINGPP
 
 
+def waits_for_its_desk(said, folder):
+    """v0.104: another desk's program, run by a check at the commit it pins, may still give a door a text from outside, which this haro refuses until that
+    desk has converted it. -> the refusal and its place, for a check to name what it does NOT run; None when `said` holds no such refusal in `folder`."""
+    import re
+    m = re.search(r'Line (\d+) Error \((UNJUDGED_\w+)\) : (.*?)(?:, and no root judged it| -- |\n)[^\n]*\n(?:[^\n]*? )?in file ([^\n]*)', said.replace('\r\n', '\n'), re.S | re.I)
+    if not m or folder.replace('\\', '/').lower() not in m[4].replace('\\', '/').lower():
+        return None
+    return '%s at %s:%s: %s; it waits for that desk (HARO-UNJUDGED-01)' % (m[2], os.path.basename(m[4].strip()), m[1], m[3])
+
+
 def need_bins():
     """Stop when the VM or its checked build is missing, naming which and how to build it."""
     for name, p, how in (('the Haro VM', HARO_VM, 'cargo build --release --bin haro in vm/rust, then HARO_VM=<path>'),

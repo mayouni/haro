@@ -92,6 +92,7 @@
 
 load "cond_lib.haro"
 load "block_lib.haro"
+load "place_lib.haro"
 # expr_lib.haro is loaded by the GENERATED court, and only when its language
 # declares an EXPRESSION (forge.haro): a court carries what its language says,
 # and the machine court's edit-to-verdict stays under its 100 ms target
@@ -228,7 +229,8 @@ end
 func CtAuditWrite(tVerdict, tStage, tCode)
 	if $tCourtAuditFile = "" return end
 	tOld = ""
-	if FExists($tCourtAuditFile) tOld = Read($tCourtAuditFile) end
+	xAudit = HaroNamed($tCourtAuditFile, ["read", "write"])
+	if FExists(xAudit) tOld = Read(xAudit) end
 	nEv = 0
 	for i = 1 to Len(tOld)
 		if tOld[i] = Char(10) nEv++ end
@@ -247,7 +249,7 @@ func CtAuditWrite(tVerdict, tStage, tCode)
 	        ', "from": ' + CtJson(tFromA) + ', "to": ' + CtJson(tToA) + ', "author": ' + CtJson(xP[5]) +
 	        ', "posture": ' + CtJson(xP[6]) + ', "verdict": ' + CtJson(tVerdict) + ', "stage": ' + CtJson(tStage) +
 	        ', "code": ' + CtJson(tCode) + '}'
-	Write($tCourtAuditFile, tOld + tLine + Char(10))
+	Write(xAudit, tOld + tLine + Char(10))
 end
 # a REFUSAL category's code, codes per NAMED word and cites
 func CtRefusalRow(tCategory)
@@ -523,7 +525,7 @@ func CtDiagnosticsJson(vDiags)
 	return tC + ']}'
 end
 func CtDiagnose(tFile, tWorldPath)
-	return CtDiagnoseText(Read(tFile), tFile, tWorldPath)
+	return CtDiagnoseText(Read(CtFile(tFile)), tFile, tWorldPath)
 end
 # v0.70: the same verdict on a text a program holds (judge_lib.haro); tFile is the name its findings carry
 func CtDiagnoseText(tSrc, tFile, tWorldPath)
@@ -611,12 +613,14 @@ func CtJudgeSentence(xDecl, xSeat, xClause)
 	if IsEmpty(xSK) CtFail(xClause[2], "Clause " + xClause[1] + " names a SENTENCE the court does not carry") end
 	tPath = tRel
 	if $tCourtDir != "" tPath = $tCourtDir + "/" + tRel end
-	if tRel = "" or not FExists(tPath)
+	bThere = false
+	if tRel != "" bThere = FExists(CtFile(tPath)) end
+	if not bThere
 		tMsg = xSK[3]
 		if tMsg = "" tMsg = "{VERB} {name} names {value}, which cannot be read from beside this file" end
 		CtFail(xClause[2], CtFill(tMsg, xDecl, tRel))
 	end
-	tText = Read(tPath)
+	tText = Read(CtFile(tPath))
 	xSnap = CtSnapshot()
 	CtUseLanguage(xSK[2])
 	$tCourtDir = CtDirOf(tPath)
@@ -1877,8 +1881,8 @@ func CtRefuse(tStage, tCode, tMsg, tFile, nLine, xCites, tWhy, tTodo)
 	CtAuditWrite("refused", tStage, tCode)
 end
 func CtRefine(tFile, tRfnFile)
-	tSrc = Read(tFile)
-	tRfn = Read(tRfnFile)
+	tSrc = Read(CtFile(tFile))
+	tRfn = Read(CtFile(tRfnFile))
 
 	# the refinement sentence, parsed by this court with the rfn tables
 	xSaveKinds = $xCourtKinds
@@ -2083,14 +2087,14 @@ func CtRefine(tFile, tRfnFile)
 	end
 
 	# admitted: the refined text, and its inverse, written beside the file
-	Write(tFile + ".refined", tRefined)
+	Write(HaroNamed(tFile + ".refined", ["write"]), tRefined)
 	tRevert = "DEFINE REFINE revert_of_" + xR[2] + " AS (" + Char(10) +
 	          '  TARGET "' + tTarget + '", KIND ' + CtClauseText(xR, "KIND") + ',' + Char(10) +
 	          '  FROM "' + tTo + '", TO "' + tFrom + '",' + Char(10) +
 	          '  AUTHOR "' + tAuthor + '", POSTURE ' + tPosture + ',' + Char(10) +
 	          '  REASON "the inverse of ' + xR[2] + ', computed before it landed"' + Char(10) +
 	          ') RATIONALE "A revert is its own event; nothing is erased"' + Char(10)
-	Write(tFile + ".revert.rfn", tRevert)
+	Write(HaroNamed(tFile + ".revert.rfn", ["write"]), tRevert)
 	# v0.25: a personal point's values are not spoken (W4.4); the inverse beside the file keeps them, as the file does
 	tShownA = tFrom + " -> " + tTo
 	if CtIsPersonal(tPointName) tShownA = "[personal] -> [personal]" end
@@ -2240,6 +2244,12 @@ func CtIsTheProgram
 	if tDir != "" tGiven = SubStr(tGiven, Len(tDir) + 2, Len(tGiven) - Len(tDir) - 1) end
 	return Lower(tGiven) = Lower($vCourtLangs[1][1]) + "_court.haro"
 end
+# v0.104: a file to read. The court that is the program reads what the person who runs it names, and what that file names. A court that a
+# program loaded judges texts: what the program's own text names is read, and a text from outside names nothing here (UNJUDGED_DOOR)
+func CtFile(tPath)
+	if CtIsTheProgram() return HaroNamed(tPath, ["read"]) end
+	return tPath
+end
 func CtMain
 	# v0.70, v0.75: a court that is not the program is a type's checker and has no main
 	if not CtIsTheProgram() return end
@@ -2255,7 +2265,7 @@ func CtMain
 		# resolves against it; without one, a sentence that holds SYMBOL seats is
 		# judged alone and the last line says so, a warning (C2's "undecidable
 		# without more input"), never a refusal
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			# v0.17: `surfaces` asks each surface's own court to judge its queries (a language that is understood)
 			if not IsEmpty($xCourtUnderstand) and Len(sysargv) >= 5
@@ -2288,7 +2298,7 @@ func CtMain
 		? CtDiagnosticsJson(CtDiagnose(sysargv[4], tWorldPath))
 	elseif tVerb = "world"
 		# v0.10: the sentence's own C1 rows, as JSON
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			xDecls = CtDeclare(tSrc)
 			xWRows = CtWorldRows(xDecls, CtWorldStem(sysargv[4]) + $tCourtExt)
@@ -2313,10 +2323,10 @@ func CtMain
 		tAuditPath = sysargv[4] + ".audit"
 		if not CtUnderArticle("visible_state")
 			? "no audit chain: " + $tCourtLang + " is under no visible_state"
-		elseif not FExists(tAuditPath)
+		elseif not FExists(CtFile(tAuditPath))
 			? "no audit chain yet: " + tAuditPath + " does not exist"
 		else
-			tAuditText = Read(tAuditPath)
+			tAuditText = Read(CtFile(tAuditPath))
 			nAuditEvents = 0
 			tAuditLine = ""
 			for i = 1 to Len(tAuditText)
@@ -2337,7 +2347,7 @@ func CtMain
 			? "usage: <court>.haro eval <file" + $tCourtExt + "> <decl> <seat> <json>"
 			return
 		end
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			xDecls = CtDeclare(tSrc)
 			xRecord = ExJsonParse(sysargv[7])
@@ -2354,7 +2364,7 @@ func CtMain
 			? "usage: <court>.haro walk <file" + $tCourtExt + "> <name> <json>"
 			return
 		end
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			xDecls = CtDeclare(tSrc)
 			xRecord = ExJsonParse(sysargv[6])
@@ -2368,7 +2378,7 @@ func CtMain
 			? "usage: <court>.haro run <file" + $tCourtExt + "> <algorithm> <record json>"
 			return
 		end
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			xDecls = CtDeclare(tSrc)
 			if IsEmpty($xCourtRun) CtFail(1, "this language declares no RUN, so nothing in it runs") end
@@ -2417,7 +2427,7 @@ func CtMain
 		end
 	elseif tVerb = "family"
 		# v0.12: the members of every declared family, generated from the FORMS
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			xDecls = CtDeclare(tSrc)
 			if IsEmpty($xCourtFormset) CtFail(1, "this language declares no FORMS, so it spells no family") end
@@ -2431,7 +2441,7 @@ func CtMain
 			? "usage: <court>.haro spellings <file" + $tCourtExt + "> <names.txt>"
 			return
 		end
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			xDecls = CtDeclare(tSrc)
 			if IsEmpty($xCourtFormset) CtFail(1, "this language declares no FORMS, so it judges no spelling") end
@@ -2449,7 +2459,7 @@ func CtMain
 			? "usage: <court>.haro ask <file" + $tCourtExt + "> <question> <rows json>"
 			return
 		end
-		tSrc = Read(sysargv[4])
+		tSrc = Read(CtFile(sysargv[4]))
 		try
 			xDecls = CtDeclare(tSrc)
 			if IsEmpty($xCourtAsk) CtFail(1, "this language declares no ASK, so it answers no question") end

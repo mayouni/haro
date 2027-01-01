@@ -467,7 +467,7 @@
    "id": "E01",
    "what": "haro names the modules of the engine it holds, the ones engine/build_web.py lists; each loads by its name and by the path a desktop's library has; a module it does not hold is refused, as a missing library is",
    "files": {
-    "main.haro": "for tName in Str2List(Read(\"modules.txt\"))\n\tif tName = \"\" loop end\n\txLib = LoadLib(tName)\n\txLib = LoadLib(\"C:/engine/zig-out/bin/\" + tName + \".dll\")\n\txLib = LoadLib(\"/engine/zig-out/lib/lib\" + tName + \".so\")\nend\nprint \"all\"\ntry\n\txLib = LoadLib(\"stz_window\")\ncatch eWhy\n\tprint \"refused\"\nend\n"
+    "main.haro": "for tName in [\"stk_string\", \"stz_string\", \"stz_regex\", \"stz_unicode\", \"stz_text\", \"stz_similarity\", \"stz_natlang\", \"stz_pattern\", \"stz_stringart\", \"stz_number\", \"stz_arith\", \"stz_numtheory\", \"stz_intseq\", \"stz_bits\", \"stz_random\", \"stz_solver\", \"stz_constraint\", \"stz_list\", \"stz_hashmap\", \"stz_sequence\", \"stz_splitter\", \"stz_table\", \"stz_csv\", \"stz_json\", \"stz_html\", \"stz_url\", \"stz_uuid\", \"stz_datetime\", \"stz_timeline\", \"stz_statemachine\", \"stz_histogram\", \"stz_validator\", \"stz_relations\", \"stz_geo\", \"stz_graph\", \"stz_stats\", \"stz_gridnav\", \"stz_display\", \"stz_bytes\", \"stz_value\"]\n\txLib = LoadLib(tName)\n\txLib = LoadLib(\"C:/engine/zig-out/bin/\" + tName + \".dll\")\n\txLib = LoadLib(\"/engine/zig-out/lib/lib\" + tName + \".so\")\nend\nprint \"all\"\ntry\n\txLib = LoadLib(\"stz_window\")\ncatch eWhy\n\tprint \"refused\"\nend\n"
    },
    "on": [
     "page"
@@ -484,13 +484,16 @@
    "id": "E02",
    "what": "a graph: its shortest path, its order, its cycle and what one node reaches, the same in a page as with the engine's library",
    "files": {
-    "main.haro": "func Engine(ptName)\n\treturn LoadLib(SysGet(\"STZ_ENGINE_DIR\") + \"/zig-out/bin/\" + ptName + \".dll\")\nend\nxLib = Engine(\"stz_graph\")\nxG = StzEngineGraphCreate(1)\nfor tN in [\"home\", \"shop\", \"port\", \"hill\"]\n\tStzEngineGraphAddNode(xG, tN)\nend\nStzEngineGraphAddEdge(xG, \"home\", \"shop\", 1)\nStzEngineGraphAddEdge(xG, \"shop\", \"port\", 1)\nStzEngineGraphAddEdge(xG, \"home\", \"hill\", 1)\nStzEngineGraphAddEdge(xG, \"hill\", \"port\", 1)\nprint StzEngineGraphShortestPath(xG, \"home\", \"port\")\nprint StzEngineGraphPathExists(xG, \"port\", \"home\")\nprint StzEngineGraphHasCycle(xG)\nprint StzEngineGraphTopologicalSort(xG)\nprint StzEngineGraphReachable(xG, \"shop\")\nStzEngineGraphFree(xG)\n"
+    "main.haro": "load \"doors.haro\"\n\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine of this machine\"'\nfunc Engine(psDoors, ptName)\n\treturn LoadLib(psDoors.Place(\"engine\", \"zig-out/bin/\" + ptName + \".dll\"))\nend\nxLib = Engine(sEngine, \"stz_graph\")\nxG = StzEngineGraphCreate(1)\nfor tN in [\"home\", \"shop\", \"port\", \"hill\"]\n\tStzEngineGraphAddNode(xG, tN)\nend\nStzEngineGraphAddEdge(xG, \"home\", \"shop\", 1)\nStzEngineGraphAddEdge(xG, \"shop\", \"port\", 1)\nStzEngineGraphAddEdge(xG, \"home\", \"hill\", 1)\nStzEngineGraphAddEdge(xG, \"hill\", \"port\", 1)\nprint StzEngineGraphShortestPath(xG, \"home\", \"port\")\nprint StzEngineGraphPathExists(xG, \"port\", \"home\")\nprint StzEngineGraphHasCycle(xG)\nprint StzEngineGraphTopologicalSort(xG)\nprint StzEngineGraphReachable(xG, \"shop\")\nStzEngineGraphFree(xG)\n"
    },
    "on": [
     "desk",
     "page"
    ],
    "engine": true,
+   "env": [
+    "STZ_ENGINE_DIR=/engine"
+   ],
    "exit": 0,
    "has": [
     "home"
@@ -500,13 +503,16 @@
    "id": "E03",
    "what": "a solver, whole numbers of any length, a prime test, statistics and a dot product: the same in a page as with the engine's libraries",
    "files": {
-    "main.haro": "func Engine(ptName)\n\treturn LoadLib(SysGet(\"STZ_ENGINE_DIR\") + \"/zig-out/bin/\" + ptName + \".dll\")\nend\nfor tName in [\"stz_stats\", \"stz_solver\", \"stz_number\", \"stz_numtheory\", \"stz_similarity\"]\n\txLib = Engine(tName)\nend\nprint StzEngineSolverLinear(2, -8)\nprint StzEngineSolverClamp(12, 0, 10)\nxA = StzEngineBigIntFromString(\"123456789012345678901234567890\")\nxB = StzEngineBigIntFromString(\"987654321098765432109876543210\")\nxC = StzEngineBigIntMul(xA, xB)\nprint StzEngineBigIntToString(xC)\nprint StzEngineNumberIsPrime(1000003)\nxS = StzEngineStatsCreate([12, 15, 11, 18, 14])\nprint StzEngineStatsMean(xS)\nprint StzEngineStatsMedian(xS)\nprint StzEngineStatsStdDev(xS)\nprint StzEngineSimDotProduct3(1, 2, 3, 4, 5, 6)\n"
+    "main.haro": "load \"doors.haro\"\n\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine of this machine\"'\nfunc Engine(psDoors, ptName)\n\treturn LoadLib(psDoors.Place(\"engine\", \"zig-out/bin/\" + ptName + \".dll\"))\nend\nfor tName in [\"stz_stats\", \"stz_solver\", \"stz_number\", \"stz_numtheory\", \"stz_similarity\"]\n\txLib = Engine(sEngine, tName)\nend\nprint StzEngineSolverLinear(2, -8)\nprint StzEngineSolverClamp(12, 0, 10)\nxA = StzEngineBigIntFromString(\"123456789012345678901234567890\")\nxB = StzEngineBigIntFromString(\"987654321098765432109876543210\")\nxC = StzEngineBigIntMul(xA, xB)\nprint StzEngineBigIntToString(xC)\nprint StzEngineNumberIsPrime(1000003)\nxS = StzEngineStatsCreate([12, 15, 11, 18, 14])\nprint StzEngineStatsMean(xS)\nprint StzEngineStatsMedian(xS)\nprint StzEngineStatsStdDev(xS)\nprint StzEngineSimDotProduct3(1, 2, 3, 4, 5, 6)\n"
    },
    "on": [
     "desk",
     "page"
    ],
    "engine": true,
+   "env": [
+    "STZ_ENGINE_DIR=/engine"
+   ],
    "exit": 0,
    "has": [
     "121932631137021795226185032733622923332237463801111263526900\n",
@@ -517,13 +523,16 @@
    "id": "E04",
    "what": "a function whose dictionary a page is not given is refused by its name, at its line; the module's other functions answer",
    "files": {
-    "main.haro": "xLib = LoadLib(SysGet(\"STZ_ENGINE_DIR\") + \"/zig-out/bin/stz_string.dll\")\nxS = StzEngineString(\"dogs\")\nprint StzEngineStringToUpper(xS)\nprint StzEngineStringLemmatized(xS, \"english\")\n"
+    "main.haro": "load \"doors.haro\"\n\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine of this machine\"'\nxLib = LoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\nxS = StzEngineString(\"dogs\")\nprint StzEngineStringToUpper(xS)\nprint StzEngineStringLemmatized(xS, \"english\")\n"
    },
    "on": [
     "page"
    ],
+   "env": [
+    "STZ_ENGINE_DIR=/engine"
+   ],
    "has": [
-    "Line 4 ",
+    "Line 7 ",
     "stzenginestringlemmatized"
    ],
    "exit": 1

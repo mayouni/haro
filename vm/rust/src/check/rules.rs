@@ -132,6 +132,9 @@ pub const BARE_CALL: Rule = rule(Error, "haro/bare-name", "");
 pub const INTEGER_EXPECTED: Rule = rule(Error, "haro/integer-expected",
     "In a .haro file this argument takes an integer, whatever the number's value: Floor(x) or Ceil(x) cut a fraction, Integer(x) takes a decimal \
      or a float that is whole.");
+pub const UNJUDGED: Rule = rule(Error, "haro/unjudged",
+    "In a .haro file a text that came from outside the program directs no door and runs as no code, and the run refuses it at this line. Declare \
+     where such a text may lead (load \"doors.haro\", a ROOT) and give the door the place, or the language that judges it and use its sentence.");
 pub const HINTS_IN_ANOTHER: Rule = rule(Note, "haro/type-hints-missing",
     "The return annotation is not parsed away like the parameter types are — it is an ordinary read of a global that typehints.ring defines. This \
      is only safe if the file is always loaded from one that has already loaded it. Another file in this run does load it, so this is advisory. \

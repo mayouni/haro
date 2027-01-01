@@ -5,7 +5,7 @@ use super::{Got, Machine};
 use crate::plant::planted;
 use crate::builtin::Builtin as B;
 use crate::c;
-use crate::value::Value;
+use crate::value::{Outside, Value};
 use crate::words;
 use std::fs;
 use std::io::Read;
@@ -52,7 +52,7 @@ impl Machine {
     #[inline(never)]
     pub(super) fn folder_builtin(&mut self, b: B, x: Value, y: Value) -> Got<Value> {
         match b {
-            B::sysargv => return Ok(vector(self.args.iter().map(|a| Value::text(a.as_bytes())).collect())),
+            B::sysargv => return Ok(vector(self.args.iter().enumerate().map(|(i, a)| Value::came(a.as_bytes(), if i < 2 { Outside::No } else { Outside::Line })).collect())),
             B::filename => return Ok(Value::text(self.args.get(1).map_or("", |a| a))),
             B::currentdir => return Ok(std::env::current_dir().map_or_else(|_| Value::text(""), |p| shown(&p))),
             B::exefilename => return Ok(std::env::current_exe().map_or_else(|_| Value::text(""), |p| shown(&p))),
@@ -72,7 +72,7 @@ impl Machine {
             let name = c::text(t, 1024);
             let value = y.bytes();
             if b == B::sysget {
-                return Ok(Value::text(name.and_then(|n| c::variable(&n)).unwrap_or_default()));
+                return Ok(Value::came(name.and_then(|n| c::variable(&n)).unwrap_or_default(), Outside::Env));
             }
             let set = match (name, value) {
                 (_, None) if b == B::sysset => return self.bad(),
@@ -102,7 +102,7 @@ impl Machine {
                 let Some(mut f) = there.and_then(|p| fs::File::open(p).ok()) else { return self.fail(R35) };
                 let mut out = Vec::new();
                 let _ = f.read_to_end(&mut out);
-                Ok(Value::text(out))
+                Ok(Value::came(out, Outside::File))
             }
             B::writef => {
                 let Some(what) = y.bytes() else { return self.bad() };
@@ -132,7 +132,7 @@ impl Machine {
                 let Some(d) = folder.and_then(|p| fs::read_dir(p).ok()) else { return self.fail("Error, Couldn't open the directory") };
                 let row = |e: fs::DirEntry| {
                     let folder = e.file_type().is_ok_and(|t| t.is_dir());
-                    vector(vec![Value::text(e.file_name().as_encoded_bytes()), Value::Int(i64::from(folder))])
+                    vector(vec![Value::came(e.file_name().as_encoded_bytes(), Outside::Folder), Value::Int(i64::from(folder))])
                 };
                 Ok(vector(d.map_while(Result::ok).map(row).collect()))
             }

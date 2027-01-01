@@ -2,7 +2,7 @@
 use super::words::BADPARAM;
 use super::{Got, Machine};
 use crate::plant::planted;
-use crate::value::Value;
+use crate::value::{Outside, Value};
 use crate::words;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
@@ -205,13 +205,13 @@ impl Machine {
 
     /// a part of the request that waits for its answer
     pub(super) fn http_part(&self, part: fn(&Request) -> &Vec<u8>) -> Value {
-        Value::text(self.server.asked.as_ref().map_or(&b""[..], |(_, r)| part(r)))
+        Value::came(self.server.asked.as_ref().map_or(&b""[..], |(_, r)| part(r)), Outside::Web)
     }
 
     pub(super) fn http_header(&mut self, v: &[Value]) -> Got<Value> {
         let [Value::Str(name)] = v else { return self.failed("rpp_http_header") };
         let found = self.server.asked.as_ref().and_then(|(_, r)| header(&r.head, &name.bytes));
-        Ok(Value::text(found.unwrap_or_default()))
+        Ok(Value::came(found.unwrap_or_default(), Outside::Web))
     }
 
     pub(super) fn http_reply(&mut self, v: &[Value]) -> Got<Value> {

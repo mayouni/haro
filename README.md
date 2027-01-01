@@ -22,7 +22,7 @@ archive holds the `haro` binary, its LICENSE (MIT) and THIRD-PARTY-NOTICES.txt, 
     cd vm/rust && cargo build --release --bin haro                      the Haro VM            runtime/rust/target/<target>/release/haro.exe
     cd vm/rust && cargo build --profile checked --bin haro              its checked build      runtime/rust/target/<target>/checked/haro.exe
     cd vm/rust && cargo build --profile page --target wasm32-wasip1     Haro for a browser     haro.wasm; vm/wasm/haro-web.js holds it in a page
-    python spike/haro_forge.py                                          the guard: every rung's court on both builds (109 stages)
+    python spike/haro_forge.py                                          the guard: every rung's court on both builds (110 stages)
     python spike/guard_lanes.py                                         the same stages, side by side in four lanes
     python spike/haro_forge.py --stage=N                                one stage
     python spike/haro_forge.py --plant                                  must FAIL: a check that cannot fail is no check
@@ -38,13 +38,13 @@ before its code, and every protection is switched off in turn to show the court 
 
     CLAUDE.md        the brief, and what is where
     doc/             the design documents:
-      CHARTER.md       the charter: the alphabet, the decisions (D1-D149), the amendments
+      CHARTER.md       the charter: the alphabet, the decisions (D1-D150), the amendments
       PRINCIPLES.md    the founding principles;  GRAMMAR-SKETCH.md  the first grammar
       TYPES.md         Haro's types, rung by rung;  NUMBERS.md  its numbers;  SG1.md  the system grain
       PROOF.md         proof in Haro: the court is the kernel, three verdicts, the order of its rungs
       DOORS.md         what a door takes: a place, an endpoint or an invocation, judged against a program's declared roots, peers and commands
       SPIKE.md         every rung, one section each, and what comes next
-      FINDINGS.md      HF-1 to HF-233, each one measured
+      FINDINGS.md      HF-1 to HF-236, each one measured
       CODEGRAPH.md     the code-graph memo;  BLOCKS.md  one format and pattern rules
     vm/NOTES.md      the VM and its compiler
     spike/           the meta-court, the forge, the courts, each rung's fixtures and grammar

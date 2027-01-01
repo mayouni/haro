@@ -127,6 +127,9 @@ fifteen lines become this one declaration in the court library and one judged re
 - It is refused at `Eval` and its kin (UNJUDGED_RUN), at a door (UNJUDGED_DOOR), and at a parameter not declared `unjudged`
   (UNJUDGED_ARGUMENT).
 
+**BUILT 2027-01-01 as v0.104 (D150, `spike/v104/GRAMMAR.md`)**, but for UNJUDGED_ARGUMENT, whose numbers are with the Principal
+(HARO-UNJUDGED-02). A root stands `AT` a folder, where a `VARIABLE` or an `ARGUMENT` says, or `ANYWHERE`, and may allow `load`.
+
 ## 4. The order of rungs proposed
 
 | rung | what | converts |
@@ -134,7 +137,7 @@ fifteen lines become this one declaration in the court library and one judged re
 | 1 | the standard language of doors; ROOT and the place; the filesystem doors take a place -- **built, v0.72** | nothing yet refused |
 | 2 | COMMAND and the invocation; a child is run from a vector -- **built, v0.73**; the refusal of a command line built as text is a step of its own; **v0.74** built what it waited for, `MakeDir` and a run answered whole (`hCall.Run()`); **v0.75** built the refusal, and takes its place in the shared runtime when stzlib's 11 lines are converted | Haro's run of a program (converted, v0.75) and stzlib's 11 lines |
 | 3 | PEER and the endpoint, judged by Haro and held by the engine -- **built, v0.76**: the declaration, the judge and the value; the engine's wrappers read its parts | with stzlib's engine desk |
-| 4 | `unjudged`, whole: the mark, where it ends, its three refusals | Haro's 15 reads; stzlib's 19 uses of the command line, counted and sent first |
+| 4 | `unjudged`, whole: the mark, where it ends, its refusals -- **built, v0.104**, without UNJUDGED_ARGUMENT, which is put to the Principal; it takes its place in the shared runtime when the desks it names are converted | Haro's 15 reads; stzlib's 19 uses of the command line, counted and sent first |
 | 5 | `of` on an attribute, and handles written with `of` | -- |
 
 Each takes the next free number when it starts.

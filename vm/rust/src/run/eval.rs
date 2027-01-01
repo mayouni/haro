@@ -126,6 +126,7 @@ impl Machine {
     #[inline(never)]
     pub(super) fn eval_builtin(&mut self, at: At, x: Value) -> Got<Value> {
         let Some(text) = x.bytes() else { return self.bad() };
+        self.run_as_code(at, x.outside())?;
         self.evals.push((at.pc, at.depth));
         let r = self.eval(at, text);
         self.evals.pop();

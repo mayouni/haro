@@ -18,8 +18,8 @@ func CtSymbolByName(tName)
 	return ""
 end
 func CtWorldLoad(tPath)
-	if not FExists(tPath) CtFail(1, "no world artifact at '" + tPath + "'") end
-	xW = ExJsonParse(Read(tPath))
+	if not FExists(CtFile(tPath)) CtFail(1, "no world artifact at '" + tPath + "'") end
+	xW = ExJsonParse(Read(CtFile(tPath)))
 	if not ExIsObj(xW) CtFail(1, "'" + tPath + "' is not a C1 world: not a JSON object") end
 	xGot = ExObjGet(xW, "symbols")
 	if not xGot[1] CtFail(1, "'" + tPath + "' has no symbols table; it is not a C1 world") end
