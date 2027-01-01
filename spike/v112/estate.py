@@ -93,9 +93,11 @@ def main():
         count += len(files)
         n = {k: here[k] for k in ('opens none', 'opens a door', 'only the run knows', 'not compiled')}
         print(f'{repo:16} {(sha or git(at, "rev-parse", "HEAD"))[:9]} {len(files):5} files, {time.time() - t:4.0f} s; functions: {n}', flush=True)
-    for f, (was, now) in parted[:8]:
+    for f, (was, now) in parted:
         a, b = was[1].split('\n'), now[1].split('\n')
-        print('PARTED', f, was[0], now[0], [x for x in b if x not in a][:4], [x for x in a if x not in b][:4])
+        print('PARTED', f, was[0], now[0])
+        for these, other, mark in ((b, a, '+'), (a, b, '-')):
+            print(''.join(f'  {mark} {x.strip()[:170]}\n' for x in these if x not in other), end='')
     print(f'all: {count} files, {len(parted)} of which the two say another thing, {len(slow)} not answered in time')
     print('functions: ' + ', '.join(f'{k} {v}' for k, v in total.most_common()))
     return 1 if parted or slow else 0

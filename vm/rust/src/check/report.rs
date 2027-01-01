@@ -120,6 +120,8 @@ fn of_program(root: &str, asked: &Asked) -> i32 {
         if !planted("library-names") {
             whole.add(l.funcs.iter().map(|f| f.name.rsplit(|b| *b == b'.').next().unwrap_or(f.name)));
         }
+        whole.bare.extend(l.funcs.iter().filter(|f| f.owner.is_none()).map(|f| f.name.to_ascii_lowercase()));
+        whole.bare.extend(l.classes.iter().map(|c| c.name.to_ascii_lowercase()));
         whole.add(l.globals.iter().copied());
         whole.add_classes(l.classes.iter().map(|c| c.name));
     }

@@ -94,6 +94,8 @@ A `while` whose measure goes down at every turn ends too. Saying so is a later f
   a new method that a total function may find by its name; otherwise the file is refused and the program goes on as it was (K09 to K15).
 - **`haro check`** names a refusal as an error, at the run's line. It warns of a door that is named and that nothing needs (`haro/door-unused`), and is silent
   where the run alone knows (C01 to C06).
+- **A method with a built-in's name** takes its place in its class and in braces alone: outside them `haro check` speaks of the built-in, for a text from outside
+  that directs a door (`haro/unjudged`, v0.104) and for what a built-in answers (`haro/no-coercion`), on a kept library too (C11 to C15).
 - **`haro check --facts`** gives each function what it says, `"uses"` and `"total"`, and what it is known to reach, `"reaches"`, whether it says so or not. Where
   that is not known the field is absent, and `"reaches_open"` says why and at which line (C07 to C10). A promise that is refused is no fact.
 - **`haro fmt`** leaves the header as it is (F19).

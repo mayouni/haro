@@ -3425,6 +3425,110 @@
    ]
   },
   {
+   "id": "C11",
+   "what": "a class has a method of a door's name: the door outside it is named, and the method in it is not",
+   "files": {
+    "main.haro": "Write(SysGet(\"NONE_V112\"), \"x\")\nclass Copy\n\tiSize = 1\n\tdef Write(piTo, piFrom = 1)\n\t\treturn piTo\n\tend\n\tdef Go\n\t\treturn Write(SysGet(\"NONE_V112\"), 2)\n\tend\n\tdef Len(piOf)\n\t\treturn \"a\"\n\tend\n\tdef Long\n\t\treturn \"b\" + Len(3)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1:7  error  haro/unjudged",
+    "1 error, 0 warn"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C12",
+   "what": "a program that loads its doors: the same",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nWrite(SysGet(\"NONE_V112\"), \"x\")\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2:7  error  haro/unjudged",
+    "1 error, 0 warn"
+   ],
+   "exit": 1,
+   "on": "native"
+  },
+  {
+   "id": "C13",
+   "what": "on a kept library that has such a class: the same",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nWrite(SysGet(\"NONE_V112\"), \"x\")\n",
+    "lib.haro": "class Copy\n\tiSize = 1\n\tdef Write(piTo, piFrom = 1)\n\t\treturn piTo\n\tend\n\tdef Go\n\t\treturn Write(SysGet(\"NONE_V112\"), 2)\n\tend\n\tdef Len(piOf)\n\t\treturn \"a\"\n\tend\n\tdef Long\n\t\treturn \"b\" + Len(3)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "2:7  error  haro/unjudged",
+    "1 error, 0 warn"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "C14",
+   "what": "a function of its name takes its place everywhere",
+   "files": {
+    "main.haro": "Write(SysGet(\"NONE_V112\"), \"x\")\n\nfunc Write(ptTo, ptWhat)\n\tprint ptWhat\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "haro/builtin-replaced",
+    "0 error, 1 warn"
+   ],
+   "exit": 0,
+   "lacks": [
+    "haro/unjudged"
+   ]
+  },
+  {
+   "id": "C15",
+   "what": "what a built-in answers is known beside a method of its name",
+   "files": {
+    "main.haro": "print \"a\" + Len(\"b\")\nclass Copy\n\tiSize = 1\n\tdef Write(piTo, piFrom = 1)\n\t\treturn piTo\n\tend\n\tdef Go\n\t\treturn Write(SysGet(\"NONE_V112\"), 2)\n\tend\n\tdef Len(piOf)\n\t\treturn \"a\"\n\tend\n\tdef Long\n\t\treturn \"b\" + Len(3)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1:",
+    "1 error, 0 warn"
+   ],
+   "exit": 1
+  },
+  {
    "id": "U41",
    "what": "the run says the first refusal of a function, its doors before its end",
    "files": {

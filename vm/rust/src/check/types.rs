@@ -474,7 +474,7 @@ impl<'a, 't> Types<'a, 't> {
             Some(Reached::Nothing) => match here() {
                 Some(f) if unjudged(self.file, f) => Called::Unjudged,
                 Some(_) => Called::Other,
-                None if self.defined(name) == Some(true) => Called::Other,
+                None if self.whole.bare.contains(&low) || planted("check-method") && self.defined(name) == Some(true) => Called::Other,
                 None => Called::Builtin,
             },
             _ => Called::Other,
@@ -483,7 +483,7 @@ impl<'a, 't> Types<'a, 't> {
 
     // ---- a .haro file shows the types of what it writes
 
-    /// whether the program defines a function or a class of this name; None when that is not known
+    /// whether the program defines a function, a method or a class of this name; None when that is not known
     fn defined(&self, name: &[u8]) -> Option<bool> {
         let names = self.whole.reads.as_ref().map(|r| &r.defined).or(self.whole.reach.as_ref().map(|r| &r.defined))?;
         Some(names.contains(&name.to_ascii_lowercase()))
@@ -498,7 +498,10 @@ impl<'a, 't> Types<'a, 't> {
                 let name = n.named_kid(0).filter(|c| c.is(K::Identifier))?.text();
                 let (l, first) = ONE_ANSWER.iter().find_map(|(l, all)| Some((*l, one_of_at(name, all)? == 0)))?;
                 let converts = first && b"idft".contains(&l);
-                self.defined(name).map_or(converts, |d| !d).then_some(l)
+                // a method takes the built-in's place in its class and in braces alone
+                let here = above(n).any(|k| matches!(k.kind(), K::ClassDefinition | K::BraceExpression)) || planted("check-method");
+                let replaced = self.whole.bare.contains(&name.to_ascii_lowercase());
+                (!replaced && self.defined(name).map_or(converts, |d| !d || !here)).then_some(l)
             }
             _ => literal_letter(n).filter(|l| b"tidfb".contains(l)),
         }

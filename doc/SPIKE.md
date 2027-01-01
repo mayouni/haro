@@ -1989,7 +1989,7 @@ HARO-USES-01 (D158, HF-241, HF-242), the first rung of `doc/PROOF.md` section 6 
     v112/gen_fixtures.py           writes the cases: 177, 152 of them before any code (8f9e818)
     v112/court.py                  on haro and its checked build, the same bytes, and on haro.wasm
     v112/twin.py                   programs made at random, whose promises are judged a second time by another method
-    v112/plants.py                 forty-three protections switched off in turn
+    v112/plants.py                 forty-four protections switched off in turn
     v112/estate.py                 that no program written before hears anything new, and which doors their functions reach
     vm/rust/src/promise.rs         the nine doors, which built-in opens which, and which of them wait for someone outside
     vm/rust/src/compile/promise.rs the compiler asks its own code, once every function is written
@@ -2007,6 +2007,7 @@ HARO-USES-01 (D158, HF-241, HF-242), the first rung of `doc/PROOF.md` section 6 
 - **The guard.** 118 stages pass on these builds (545 s in four lanes). The cases of v0.94, v0.101, v0.102 and v0.103 that hold the version's own number say 0.112.
 - **Speed**: the processor at full speed (84 ms), v0.108 and then v0.112, the best of seven runs: five million calls 120 and 119 ms, a list turned over fifty times 139 and 127, three million calls of a method that two classes have 91 and 92, a door opened 300,000 times 407 and 410, Softanza's whole library compiled and started 4,368 and 4,321. With the promises written: 120, 144, 92 and 443. What a promise costs is asked at a door and before a loop.
 - **Not installed.** The builds stand in `runtime/v112/`, and `runtime/v112/env.sh` names them. It changes no library in `spike/`, and none there may write the new words before it is installed.
+- **The check, repaired the same evening** (HF-243): `haro check` was silent where a method has a built-in's name. Found by counting Softanza again after its first desk converted its files (HARO-UNJUDGED-01). Five cases (C11 to C15, 182 in all, 332 runs with haro.wasm), four of which failed before, and a forty-fourth protection, `check-method`. The 1,595 programs of the older comparison of the check (`spike/rust/u5`), asked of v0.108 and v0.112: the same words but for the facts that v0.112 added, its own cases, and v0.104's file of every shape, where `--closed` passed over 14 lines and passes over none now. The guard: 118 stages pass (594 s in four lanes). Counted again with it, for the conversions that v0.104 waits for: 182 lines in 71 files of 1,660, 52 of them in Softanza. The builds in `runtime/v112/` are made again with it.
 - **Left**: what D158 names; HF-242; the loop of HF-241 outside a total function.
 
 ## The hundred-and-eleventh rung -- Haro v0.111, a question about a very large sentence -- 2027-01-01, libraries alone
@@ -2042,7 +2043,7 @@ HARO-DECISIONS-01 (D99, D156), on the Principal's "Push, then go on".
     v110/gen_fixtures.py       writes the cases: 93, 80 of them before any code (6a1ccca)
     v110/court.py              on haro and its checked build, the same bytes; it runs them with v0.108's own court
     v110/twin.py               problems made at random, solved by haro and by trying every choice there is
-    v110/plants.py             forty-three protections switched off in turn, and four wrong answers of the solver
+    v110/plants.py             forty-four protections switched off in turn, and four wrong answers of the solver
     solve_lib.haro             the search: what the solver is given, what it found, and what each solution is asked
     haro_lib.haro, forge.haro  DECISION, a RULE that says NEVER, and a WORLD's SECONDS
     rule_lib.haro              a decision and a NEVER judged; what rests on a decision; no decision from what it gives

@@ -588,7 +588,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
 decisions, D1 to D158; section 15 the v0.3 amendments), `PRINCIPLES.md`,
-`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-242, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
+`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-243, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **Haro is written in Rust, and the shared haro.exe is that program since 2027-01-01 08:29:50** (D148, D149; HARO-RUSTSWITCH-01). No Zig is written in this repository since
@@ -924,7 +924,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
-  **v0.112 is built and NOT installed** (D158, HF-241, HF-242, stage 118; `doc/PROOF.md` section 6, HARO-USES-01): a function says on its header's line which doors it
+  **v0.112 is built and NOT installed** (D158, HF-241 to HF-243, stage 118; `doc/PROOF.md` section 6, HARO-USES-01): a function says on its header's line which doors it
   uses and that it ends, `func Mean(pvMarks) uses [] total`, `def Save(ptText) uses [filesystem, clock]` (after `of`, `maybe` and `unjudged`; the nine doors of D51;
   `uses []` for none). What the text shows is refused when compiling, `DOOR_NOT_DECLARED` and `MAY_NOT_END`, with the way down to the door, and `haro check` says it;
   what only the run knows is an error that a `try` catches, before the door opens. A function that says nothing is held to nothing. `total`: no `while`, no way back to
@@ -932,6 +932,8 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   (D108). `spike/v112/twin.py` judges random programs a second time: run it after any change to `vm/rust/src/{,compile/,run/}promise.rs`. Its builds stand in
   `runtime/v112/`, and `runtime/v112/env.sh` names them. It holds v0.104 to v0.108: the six are installed together, on the Principal's word. **No library of `spike/`
   writes `uses` or `total` before that**: the shared v0.103 reads them, and refuses the two words.
+  **Count what v0.104 refuses with v0.112's `haro check`, never with v0.104's** (HF-243): v0.104's is silent on a library that `haro prefix` keeps, and every version
+  from v0.104 to v0.108 is silent about a `Write` in a program that loads a declaration, since v0.111's `part_lib` has a method of that name. 182 lines are left (2027-01-01).
   **v0.111 is built, of libraries alone: it serves the shared v0.103 already, with nothing to install** (D157, HF-240, stage 117; HARO-LARGEMAP-01): where all that
   the rules say of a sentence would pass its `BUDGET`, or a million facts, a question that names a value is answered from that value: `sMap.Ask("way(t1, Where)")`,
   `sMap.Ask("way(Where, t1)")`, `Holds` and `Why`, on a map of 20,000 towns as on a map of ten. Nothing new is written. `spike/part_lib.haro` writes the rules again

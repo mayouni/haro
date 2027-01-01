@@ -35,6 +35,8 @@ pub struct Whole<'t> {
     pub hints_loaded: bool,
     /// each function a file defines once, with the path of that file, when the names are closed; None for one that two files define
     pub others: HashMap<Vec<u8>, Option<(&'t str, Sig<'t>)>>,
+    /// the functions and the classes, which a call by a bare name reaches outside a class; a method is none
+    pub bare: Names,
 }
 
 const NOT_READ: &str = "a loaded file could not be read";
@@ -84,6 +86,10 @@ impl<'t> Whole<'t> {
             v.globals.extend(evals(f.root.src()).0);
         }
         v.defined.clone_from(&r.defined);
+        let mut bare = r.classes.clone();
+        for n in files.iter().flat_map(|f| f.root.named_kids()).filter(|n| n.is(K::FunctionDefinition)) {
+            bare.extend(n.field(F::Name).map(|x| x.text().to_ascii_lowercase()));
+        }
         let mut others = HashMap::new();
         for f in files.iter().filter(|f| closed && !f.root.has_error()) {
             for s in top_sigs(f) {
@@ -92,7 +98,7 @@ impl<'t> Whole<'t> {
             }
         }
         let hints_loaded = files.iter().any(|f| names_hints(f.root.src()));
-        Whole { reach: reach.then_some(r), reads: reads.then_some(v), reason, closed, hints_loaded, others }
+        Whole { reach: reach.then_some(r), reads: reads.then_some(v), reason, closed, hints_loaded, others, bare }
     }
 
     /// The program stands on a kept library, whose files are not read again: what they do that keeps a rule from looking counts as the program's own.
