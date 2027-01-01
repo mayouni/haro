@@ -1,0 +1,2939 @@
+{
+ "format": "haro-v112/1",
+ "cases": [
+  {
+   "id": "U01",
+   "what": "a door that the function does not name",
+   "files": {
+    "main.haro": "print \"before\"\nSave(\"a\")\n\nfunc Save(ptText) uses [clock]\n\tprint \"inside\"\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before",
+    "Line 6 Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [clock], and Write needs filesystem; written `Write`, line 6 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "inside"
+   ],
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "U02",
+   "what": "a door that it names",
+   "files": {
+    "main.haro": "Save(\"a\")\nprint Read(\"kept.txt\")\n\nfunc Save(ptText) uses [filesystem]\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "U03",
+   "what": "a function that reaches no door says so, and one is found",
+   "files": {
+    "main.haro": "print Now()\n\nfunc Now uses []\n\treturn Clock()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Now` uses [], and Clock needs clock; written `Clock`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U04",
+   "what": "through another function: the way there is said",
+   "files": {
+    "main.haro": "Save(\"a\")\n\nfunc Save(ptText) uses []\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 4 Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [], and `Keep` needs filesystem: Write, line 7 of main.haro; written `Keep`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "U05",
+   "what": "through two",
+   "files": {
+    "main.haro": "Save(\"a\")\n\nfunc Save(ptText) uses [clock]\n\tStore(ptText)\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [clock], and `Store` needs filesystem: `Keep`, then Write, line 10 of main.haro; written `Store`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U06",
+   "what": "a function that says what it uses answers for what it calls",
+   "files": {
+    "main.haro": "Save(\"a\")\n\nfunc Save(ptText) uses []\n\tKeep(ptText)\nend\nfunc Keep(ptText) uses [filesystem]\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [], and `Keep` uses [filesystem]; written `Keep`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U07",
+   "what": "a method of one class alone, called by its name",
+   "files": {
+    "main.haro": "Save(new Store, \"a\")\n\nfunc Save(poStore, ptText) uses []\n\tpoStore.Keep(ptText)\nend\nclass Store\n\tiCount = 0\n\tdef Keep(ptText)\n\t\tWrite(\"kept.txt\", ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [], and `Store.Keep` needs filesystem: Write, line 9 of main.haro; written `Keep`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U08",
+   "what": "a method says what it uses",
+   "files": {
+    "main.haro": "oStore = new Store\noStore.Keep(\"a\")\n\nclass Store\n\tiCount = 0\n\tdef Keep(ptText) uses [clock]\n\t\tWrite(\"kept.txt\", ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 7 Haro refused this statement (DOOR_NOT_DECLARED -- `Store.Keep` uses [clock], and Write needs filesystem"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U09",
+   "what": "the first values of a class and its init",
+   "files": {
+    "main.haro": "oStore = Made()\n\nfunc Made uses []\n\treturn new Store(\"a\")\nend\nclass Store\n\ttAt = Time()\n\tdef init(ptName)\n\t\ttAt = ptName\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Made` uses [], and `Store` needs clock: Time, line 7 of main.haro; written `Store`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U11",
+   "what": "FExists is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint FExists(\"note.txt\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and FExists needs filesystem; written `FExists`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U12",
+   "what": "Dir is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tvNames = Dir(\".\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and Dir needs filesystem; written `Dir`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U13",
+   "what": "FOpen is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\thFile = FOpen(\"note.txt\", \"r\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and FOpen needs filesystem; written `FOpen`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U14",
+   "what": "Remove is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tRemove(\"note.txt\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and Remove needs filesystem; written `Remove`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U15",
+   "what": "Rename is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tRename(\"note.txt\", \"new.txt\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and Rename needs filesystem; written `Rename`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U16",
+   "what": "MakeDir is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tMakeDir(\"new\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and MakeDir needs filesystem; written `MakeDir`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U17",
+   "what": "CurrentDir is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint CurrentDir()\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and CurrentDir needs filesystem; written `CurrentDir`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U18",
+   "what": "TempName is a door of filesystem",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint TempName()\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and TempName needs filesystem; written `TempName`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U19",
+   "what": "SysGet is a door of environment",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint SysGet(\"PATH\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and SysGet needs environment; written `SysGet`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U20",
+   "what": "SysSet is a door of environment",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tSysSet(\"HARO_CASE_V112\", \"1\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and SysSet needs environment; written `SysSet`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U21",
+   "what": "System is a door of process",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tSystem(\"echo a\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and System needs process; written `System`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U22",
+   "what": "SystemCmd is a door of process",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint SystemCmd(\"echo a\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and SystemCmd needs process; written `SystemCmd`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U23",
+   "what": "LoadLib is a door of dynamic_load",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\thLib = LoadLib(\"none.dll\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and LoadLib needs dynamic_load; written `LoadLib`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U24",
+   "what": "StzEngineNone is a door of dynamic_load",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint StzEngineNone(1)\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and StzEngineNone needs dynamic_load; written `StzEngineNone`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U25",
+   "what": "Date is a door of clock",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint Date()\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and Date needs clock; written `Date`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U26",
+   "what": "SysSleep is a door of clock",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tSysSleep(1)\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and SysSleep needs clock; written `SysSleep`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U27",
+   "what": "Random is a door of clock",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint Random(10)\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and Random needs clock; written `Random`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U28",
+   "what": "WebServe is a door of network",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tWebServe(8080)\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and WebServe needs network; written `WebServe`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U29",
+   "what": "rpp_http_path is a door of network",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint rpp_http_path()\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and rpp_http_path needs network; written `rpp_http_path`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "reads": {
+    "note.txt": "the first note"
+   }
+  },
+  {
+   "id": "U30",
+   "what": "what is no door: what a program prints, its own line of words, the number of a day, a seed",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tprint \"a\"\n\tFWrite(stdout, \"b\" + nl)\n\tFWrite(stderr, \"c\" + nl)\n\tprint Len(sysargv) > 1\n\tprint AddDays(\"01/01/2027\", 1)\n\tSRandom(5)\n\tprint IsWindows() or true\n\tprint Upper(\"d\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\nb\n",
+    "true\n02/01/2027\ntrue\nD\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "U31",
+   "what": "a file that is given open is the filesystem's",
+   "files": {
+    "main.haro": "hFile = FOpen(\"note.txt\", \"r\")\nprint First(hFile)\n\nfunc First(phFile) uses []\n\treturn FGets(phFile, 50)\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `First` uses [], and FGets needs filesystem; written `FGets`, line 5 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U32",
+   "what": "a statement that is never reached counts: the text is what is promised",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tif false\n\t\tRemove(\"note.txt\")\n\tend\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and Remove needs filesystem; written `Remove`, line 5 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U33",
+   "what": "two doors, one of them named",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses [clock]\n\tprint Len(Date())\n\tprint Read(\"note.txt\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [clock], and Read needs filesystem; written `Read`, line 5 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U34",
+   "what": "both named",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses [clock, filesystem]\n\tprint Len(Date())\n\tprint Read(\"note.txt\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "10\nthe first note\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "U35",
+   "what": "functions that call each other and reach no door",
+   "files": {
+    "main.haro": "print Even(10)\n\nfunc Even(piN) uses []\n\tif piN = 0 return true end\n\treturn Odd(piN - 1)\nend\nfunc Odd(piN)\n\tif piN = 0 return false end\n\treturn Even(piN - 1)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "U36",
+   "what": "a function that says nothing is held to nothing",
+   "files": {
+    "main.haro": "Save(\"a\")\nprint Read(\"kept.txt\")\n\nfunc Save(ptText)\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "U37",
+   "what": "a method of a parent, called on a child",
+   "files": {
+    "main.haro": "oBox = new Box\noBox.Save(\"a\")\n\nclass Box from Store\n\tiSize = 1\n\tdef Save(ptText) uses []\n\t\tKeep(ptText)\n\tend\nend\nclass Store\n\tiCount = 0\n\tdef Keep(ptText)\n\t\tWrite(\"kept.txt\", ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Box.Save` uses [], and `Store.Keep` needs filesystem: Write, line 13 of main.haro; written `Keep`, line 7 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U38",
+   "what": "super",
+   "files": {
+    "main.haro": "oBox = new Box\noBox.Keep(\"a\")\n\nclass Box from Store\n\tiSize = 1\n\tdef Keep(ptText) uses []\n\t\tsuper.Keep(ptText)\n\tend\nend\nclass Store\n\tiCount = 0\n\tdef Keep(ptText)\n\t\tWrite(\"kept.txt\", ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Box.Keep` uses [], and `Store.Keep` needs filesystem: Write, line 13 of main.haro"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U39",
+   "what": "in another file",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nSave(\"a\")\n\nfunc Save(ptText) uses []\n\tKeep(ptText)\nend\n",
+    "lib.haro": "func Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [], and `Keep` needs filesystem: Write, line 2 of lib.haro; written `Keep`, line 5 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U40",
+   "what": "what stands before the call is not run: the function is refused where it begins",
+   "files": {
+    "main.haro": "try\n\tSave(\"a\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Save(ptText) uses []\n\tprint \"inside\"\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DOOR_NOT_DECLARED -- `Save` uses []",
+    "after\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "inside"
+   ]
+  },
+  {
+   "id": "R01",
+   "what": "a method that two classes have: the one that opens no door runs",
+   "files": {
+    "main.haro": "Save(new Memory, \"a\")\n\nfunc Save(poStore, ptText) uses []\n\tpoStore.Keep(ptText)\n\tprint \"kept\"\nend\nclass Memory\n\ttHeld = \"\"\n\tdef Keep(ptText)\n\t\ttHeld = ptText\n\tend\nend\nclass Disk\n\tiCount = 0\n\tdef Keep(ptText)\n\t\tWrite(\"kept.txt\", ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "kept\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "R02",
+   "what": "and the one that opens one is refused before it opens",
+   "files": {
+    "main.haro": "try\n\tSave(new Disk, \"a\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Save(poStore, ptText) uses []\n\tpoStore.Keep(ptText)\n\tprint \"kept\"\nend\nclass Memory\n\ttHeld = \"\"\n\tdef Keep(ptText)\n\t\ttHeld = ptText\n\tend\nend\nclass Disk\n\tiCount = 0\n\tdef Keep(ptText)\n\t\tWrite(\"kept.txt\", ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DOOR_NOT_DECLARED: Error (DOOR_NOT_DECLARED) : `Save` uses [], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "kept\n"
+   ],
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "R03",
+   "what": "a function that a value names",
+   "files": {
+    "main.haro": "try\n\tGo(\"Keep\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(ptName) uses [clock]\n\tcall ptName(\"a\")\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [clock], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "R04",
+   "what": "a function written in place and given",
+   "files": {
+    "main.haro": "try\n\txWrite = func(ptText) { Write(\"kept.txt\", ptText) }\n\tGo(xWrite)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(pxDo) uses []\n\tcall pxDo(\"a\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "R05",
+   "what": "an Eval",
+   "files": {
+    "main.haro": "try\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go uses []\n\tEval(\"Write('kept.txt', 'a')\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "R06",
+   "what": "an Eval of what opens no door",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tEval(\"print 1 + 2\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "R07",
+   "what": "through functions that say nothing, from below an Eval",
+   "files": {
+    "main.haro": "try\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go uses [clock]\n\tEval(\"Store('a')\")\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [clock], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "R08",
+   "what": "the one nearest the door is named",
+   "files": {
+    "main.haro": "try\n\tOuter()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Outer uses []\n\ttName = \"Inner\"\n\tcall tName()\nend\nfunc Inner uses [clock]\n\tEval(\"Write('kept.txt', 'a')\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Inner` uses [clock], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "R09",
+   "what": "one further up is held too: what is called may open no more than each of them says",
+   "files": {
+    "main.haro": "try\n\tOuter()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Outer uses []\n\ttName = \"Inner\"\n\tcall tName()\nend\nfunc Inner uses [filesystem]\n\tWrite(\"kept.txt\", \"a\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Outer` uses [], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "R10",
+   "what": "after the function has answered, the program opens what it likes",
+   "files": {
+    "main.haro": "Go()\nWrite(\"kept.txt\", \"a\")\nprint Read(\"kept.txt\")\n\nfunc Go uses []\n\tEval(\"print 1\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\na\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "R11",
+   "what": "and after an error left it",
+   "files": {
+    "main.haro": "try\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint Read(\"note.txt\")\n\nfunc Go uses []\n\tEval(\"Raise('out')\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "the first note\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "R12",
+   "what": "a method that a program gives to an object",
+   "files": {
+    "main.haro": "try\n\toThing = new Thing\n\tAddMethod(oThing, \"Late\", \"Keep\")\n\tGo(oThing)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(poThing) uses []\n\tpoThing.Late(\"a\")\nend\nclass Thing\n\tiSize = 1\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "R13",
+   "what": "an object's own way to read an attribute",
+   "files": {
+    "main.haro": "try\n\tprint Go(new Thing)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(poThing) uses []\n\treturn poThing.tName\nend\nclass Thing\n\ttName = \"a\"\n\tdef GetTName\n\t\treturn Read(\"note.txt\")\n\tend\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and Read needs filesystem\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "R14",
+   "what": "the standard output in a name is no file",
+   "files": {
+    "main.haro": "Go(new Plain, stdout)\n\nfunc Go(poOut, phOut) uses []\n\tpoOut.Say(phOut)\nend\nclass Plain\n\tiSize = 1\n\tdef Say(phOut)\n\t\tFWrite(phOut, \"said\" + nl)\n\tend\nend\nclass Quiet\n\tiSize = 1\n\tdef Say(phOut)\n\t\tiSize = 2\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "said\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "R15",
+   "what": "a library's function, by an Eval",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine\"'\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\ntry\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go uses []\n\tEval(\"StzEngineStringFree(0)\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and StzEngineStringFree needs dynamic_load\nafter\n"
+   ],
+   "exit": 0,
+   "engine": true,
+   "on": "native"
+  },
+  {
+   "id": "E01",
+   "what": "a count of a list",
+   "files": {
+    "main.haro": "print Sum([1, 2, 3])\n\nfunc Sum(pvNumbers) total\n\tiSum = 0\n\tfor i = 1 to Len(pvNumbers)\n\t\tiSum = iSum + pvNumbers[i]\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "6\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E02",
+   "what": "the items of a list, the keys of a map, the letters of a text",
+   "files": {
+    "main.haro": "print Go([1, 2], [\"ada\": 36], \"ab\")\n\nfunc Go(pvN, pmAges, ptText) total\n\tiSum = 0\n\tfor xN in pvN\n\t\tiSum = iSum + xN\n\tend\n\tfor xK in Keys(pmAges)\n\t\tiSum = iSum + Len(xK)\n\tend\n\tfor tC in ptText\n\t\tiSum = iSum + Ascii(tC)\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "201\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E03",
+   "what": "a while",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\twhile piN > 0\n\t\tpiN = piN - 1\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 4 Haro refused this statement (MAY_NOT_END -- `Go` is total, and a `while` may turn for ever -- a `for` counts its turns; written `while`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E04",
+   "what": "a do",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\tdo\n\t\tpiN = piN - 1\n\tagain piN > 0\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and a `do` may turn for ever -- a `for` counts its turns; written `do`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E05",
+   "what": "a count that is written in its own turns",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\tfor iK = 1 to piN\n\t\tiK = 1\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and writes the count of its own `for`; written `iK`, line 5 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E06",
+   "what": "and by `+=`",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\tfor iK = 1 to piN\n\t\tif piN = 2\n\t\t\tiK += 1\n\t\tend\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and writes the count of its own `for`; written `iK`, line 6 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E07",
+   "what": "and by `++`",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\tfor iK = 1 to piN\n\t\tif piN = 2\n\t\t\tiK++\n\t\tend\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and writes the count of its own `for`; written `iK`, line 6 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E08",
+   "what": "the same name after its loop is a name",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\tfor iK = 1 to piN\n\t\tiLast = iK\n\tend\n\tiK = 7\n\treturn iLast + iK\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "10\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E09",
+   "what": "a function that calls itself",
+   "files": {
+    "main.haro": "print Fact(5)\n\nfunc Fact(piN) total\n\tif piN < 2 return 1 end\n\treturn piN * Fact(piN - 1)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Fact` is total, and calls itself; written `Fact`, line 5 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E10",
+   "what": "two that call each other",
+   "files": {
+    "main.haro": "print Even(5)\n\nfunc Even(piN) total\n\tif piN = 0 return true end\n\treturn Odd(piN - 1)\nend\nfunc Odd(piN) total\n\tif piN = 0 return false end\n\treturn Even(piN - 1)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Even` is total, and comes back to itself through `Odd`; written `Odd`, line 5 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E11",
+   "what": "a call of one that is not total",
+   "files": {
+    "main.haro": "print Sum([1])\n\nfunc Sum(pvN) total\n\treturn Deep(pvN)\nend\nfunc Deep(pvN)\n\treturn Len(pvN)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Sum` is total, and `Deep` is not: write `total` after its header, line 6 of main.haro; written `Deep`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E12",
+   "what": "a call of one that is",
+   "files": {
+    "main.haro": "print Sum([1])\n\nfunc Sum(pvN) total\n\treturn Deep(pvN)\nend\nfunc Deep(pvN) total\n\treturn Len(pvN)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E13",
+   "what": "a method that several classes have: each of them is total",
+   "files": {
+    "main.haro": "print Size(new Box)\n\nfunc Size(poAny) total\n\treturn poAny.Area()\nend\nclass Box\n\tiSide = 2\n\tdef Area total\n\t\treturn iSide * iSide\n\tend\nend\nclass Poll\n\tiTurns = 2\n\tdef Area\n\t\treturn iTurns\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Size` is total, and `Poll.Area` is not: write `total` after its header, line 14 of main.haro; written `Area`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E14",
+   "what": "and then it is kept",
+   "files": {
+    "main.haro": "print Size(new Box)\n\nfunc Size(poAny) total\n\treturn poAny.Area()\nend\nclass Box\n\tiSide = 2\n\tdef Area total\n\t\treturn iSide * iSide\n\tend\nend\nclass Poll\n\tiTurns = 2\n\tdef Area total\n\t\treturn iTurns\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E15",
+   "what": "a child's method takes its parent's place",
+   "files": {
+    "main.haro": "oKid = new Child\n\nclass Parent\n\tiSize = 1\n\tdef Go total\n\t\treturn Step()\n\tend\n\tdef Step total\n\t\treturn 1\n\tend\nend\nclass Child from Parent\n\tiMore = 1\n\tdef Step\n\t\treturn 2\n\tend\nend\nprint oKid.Go()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Parent.Go` is total, and `Child.Step` is not: write `total` after its header, line 14 of main.haro; written `Step`, line 6 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E16",
+   "what": "an object is made: its first values and its init",
+   "files": {
+    "main.haro": "oPoint = Made(4)\nprint oPoint.iX\n\nfunc Made(piX) total\n\treturn new Point(piX)\nend\nclass Point\n\tiX = Zero()\n\tdef init(piX) total\n\t\tiX = piX\n\tend\nend\nfunc Zero total\n\treturn 0\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E17",
+   "what": "an init that is not total",
+   "files": {
+    "main.haro": "oPoint = Made(4)\n\nfunc Made(piX) total\n\treturn new Point(piX)\nend\nclass Point\n\tiX = 0\n\tdef init(piX)\n\t\tiX = piX\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Made` is total, and `Point.init` is not: write `total` after its header, line 8 of main.haro; written `init`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E18",
+   "what": "a first value that is not",
+   "files": {
+    "main.haro": "oPoint = Made()\n\nfunc Made total\n\treturn new Point\nend\nclass Point\n\tiX = Zero()\nend\nfunc Zero\n\treturn 0\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Made` is total, and `Zero`, which the first values of `Point` call, is not: write `total` after its header, line 9 of main.haro; written `Point`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E19",
+   "what": "give waits for someone outside",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go total\n\tgive tName\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and give waits for someone outside the program; written `give`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E20",
+   "what": "WebWait waits for someone outside",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go total\n\tWebWait(100)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and WebWait waits for someone outside the program; written `WebWait`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E21",
+   "what": "System waits for someone outside",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go total\n\tSystem(\"echo a\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and System waits for someone outside the program; written `System`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E22",
+   "what": "TUIKey waits for someone outside",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go total\n\tiKey = TUIKey()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and TUIKey waits for someone outside the program; written `TUIKey`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E23",
+   "what": "an Eval",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go total\n\tEval(\"print 1\")\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and Eval runs a text that only the run knows; written `Eval`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E24",
+   "what": "a function that a value names",
+   "files": {
+    "main.haro": "Go(\"Say\")\n\nfunc Go(ptName) total\n\tcall ptName()\nend\nfunc Say total\n\tprint \"said\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and `call` runs a function that only the run knows; written `call`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E25",
+   "what": "a loaded library's function",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go total\n\tprint StzEngineNone(1)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and StzEngineNone is of a loaded library, which Haro does not read; written `StzEngineNone`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E26",
+   "what": "try, using, a switch, a raise that ends it",
+   "files": {
+    "main.haro": "try\n\tGo(0)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nprint Go(2)\n\nfunc Go(piN) total\n\ttry\n\t\tif piN = 0 Raise(\"none\") end\n\tfinally\n\t\tprint \"left\"\n\tend\n\tswitch piN\n\tcase 2\n\t\treturn \"two\"\n\telse\n\t\treturn \"more\"\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "left\n",
+    "none\nafter\nleft\ntwo\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E27",
+   "what": "both promises",
+   "files": {
+    "main.haro": "print Area(3)\n\nfunc Area(piSide) uses [] total\n\treturn piSide * piSide\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "9\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E28",
+   "what": "a program that gives its objects other methods as it runs",
+   "files": {
+    "main.haro": "oBox = new Box\nAddMethod(oBox, \"Area\", \"Other\")\nprint Size(oBox)\n\nfunc Size(poBox) total\n\treturn poBox.Area()\nend\nfunc Other total\n\treturn 1\nend\nclass Box\n\tiSide = 2\n\tdef Area total\n\t\treturn iSide\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Size` is total, and AddMethod, line 2 of main.haro, may give an object another `Area`; written `Area`, line 6 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E29",
+   "what": "an object's operator that is not total",
+   "files": {
+    "main.haro": "try\n\tprint Twice(new Money)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Twice(poMoney) total\n\treturn poMoney + 1\nend\nclass Money\n\tiCents = 2\n\tdef operator(ptSign, pxWith)\n\t\treturn iCents + pxWith\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Twice` is total, and `Money.operator` is not\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E30",
+   "what": "and one that is",
+   "files": {
+    "main.haro": "print Twice(new Money)\n\nfunc Twice(poMoney) total\n\treturn poMoney + 1\nend\nclass Money\n\tiCents = 2\n\tdef operator(ptSign, pxWith) total\n\t\treturn iCents + pxWith\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E31",
+   "what": "an object's own way to read an attribute",
+   "files": {
+    "main.haro": "try\n\tprint Go(new Thing)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(poThing) total\n\treturn poThing.tName\nend\nclass Thing\n\ttName = \"a\"\n\tdef GetTName\n\t\treturn \"b\"\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Go` is total, and `Thing.GetTName` is not\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E32",
+   "what": "three that come back",
+   "files": {
+    "main.haro": "A1()\n\nfunc A1 total\n\tB1()\nend\nfunc B1 total\n\tC1()\nend\nfunc C1 total\n\tA1()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `A1` is total, and comes back to itself through `B1`, `C1`; written `B1`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E33",
+   "what": "one that calls a pair is no part of it",
+   "files": {
+    "main.haro": "print Top()\n\nfunc Top total\n\treturn Low(1) + Low(2)\nend\nfunc Low(piN) total\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E34",
+   "what": "a while in a function that says nothing is the program's own affair",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN)\n\twhile piN > 0\n\t\tpiN = piN - 1\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "MAY_NOT_END"
+   ]
+  },
+  {
+   "id": "L01",
+   "what": "a count with a float",
+   "files": {
+    "main.haro": "try\n\tprint Count(9007199254740990.0f, 9007199254741000.0f)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Count(pxFrom, pxTo) total\n\tiTurns = 0\n\tfor i = pxFrom to pxTo\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Count` is total, and a `for` that counts with a float may never reach its end\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L02",
+   "what": "with integers, and with decimals",
+   "files": {
+    "main.haro": "print Count(1, 3)\nprint Count(0.5, 2.5)\n\nfunc Count(pxFrom, pxTo) total\n\tiTurns = 0\n\tfor i = pxFrom to pxTo\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L03",
+   "what": "its end is a float",
+   "files": {
+    "main.haro": "try\n\tprint Count(1, 3.0f)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Count(pxFrom, pxTo) total\n\tiTurns = 0\n\tfor i = pxFrom to pxTo\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Count` is total"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L04",
+   "what": "its step is a float",
+   "files": {
+    "main.haro": "try\n\tGo(0.5f)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(pxStep) total\n\tfor x = 1 to 2 step pxStep\n\t\tprint \"turn\"\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Go` is total, and a `for` that counts with a float"
+   ],
+   "exit": 0,
+   "lacks": [
+    "turn"
+   ]
+  },
+  {
+   "id": "L05",
+   "what": "a step of nothing turns no time",
+   "files": {
+    "main.haro": "Go(0)\n\nfunc Go(pxStep) total\n\tfor i = 1 to 2 step pxStep\n\t\tprint \"turn\"\n\tend\n\tprint \"done\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "done\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L06",
+   "what": "a list that grows under its own loop",
+   "files": {
+    "main.haro": "try\n\tprint Grow([1, 2])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Grow(pvL) total\n\tfor xX in pvL\n\t\tpvL + 9\n\tend\n\treturn Len(pvL)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Grow` is total, and the list of its `for` grew while it was turned over\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L07",
+   "what": "grown by what it calls",
+   "files": {
+    "main.haro": "try\n\tprint Go([1, 2])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(pvL) total\n\tfor xX in pvL\n\t\tMore(pvL)\n\tend\n\treturn Len(pvL)\nend\nfunc More(pvL) total\n\tpvL + 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Go` is total, and the list of its `for` grew"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L08",
+   "what": "a list that is made shorter, or changed where it is",
+   "files": {
+    "main.haro": "print Go([1, 2, 3, 4])\n\nfunc Go(pvL) total\n\tiTurns = 0\n\tfor xX in pvL\n\t\tiTurns = iTurns + 1\n\t\tDel(pvL, Len(pvL))\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L09",
+   "what": "another list grows",
+   "files": {
+    "main.haro": "print Len(Twice([1, 2, 3]))\n\nfunc Twice(pvL) total\n\tvNew = []\n\tfor xX in pvL\n\t\tvNew + (xX * 2)\n\tend\n\treturn vNew\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L10",
+   "what": "the standard input in a name",
+   "files": {
+    "main.haro": "try\n\tprint Ask(stdin)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Ask(phIn) total\n\treturn FGets(phIn, 50)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Ask` is total, and FGets waits for someone outside the program\nafter\n"
+   ],
+   "exit": 0,
+   "stdin": "ada\n"
+  },
+  {
+   "id": "L11",
+   "what": "and where it is written",
+   "files": {
+    "main.haro": "print Ask()\n\nfunc Ask total\n\treturn FGets(stdin, 50)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Ask` is total, and FGets waits for someone outside the program; written `FGets`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "stdin": "ada\n"
+  },
+  {
+   "id": "L12",
+   "what": "a file is read to its end",
+   "files": {
+    "main.haro": "print First(\"note.txt\")\n\nfunc First(ptName) uses [filesystem] total\n\thFile = FOpen(ptName, \"r\")\n\ttLine = FGets(hFile, 50)\n\tFClose(hFile)\n\treturn tLine\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "the first note\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L13",
+   "what": "a loop that is left, one in another, and the next turn",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\tiSum = 0\n\tfor i = 1 to piN\n\t\tfor j = i to piN step 2\n\t\t\tif j = 2 loop end\n\t\t\tiSum = iSum + j\n\t\tend\n\t\tif i = 2 exit end\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L14",
+   "what": "a float counts where nothing is promised",
+   "files": {
+    "main.haro": "print Count(1.0f, 3.0f)\n\nfunc Count(pxFrom, pxTo)\n\tiTurns = 0\n\tfor i = pxFrom to pxTo\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "F01",
+   "what": "a door that is none of the nine",
+   "files": {
+    "main.haro": "print \"a\"\n\nfunc Go uses [disk]\n\tprint \"b\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DOOR_UNKNOWN -- a door is filesystem, process, network, environment, dynamic_load, gpio, threads, clock or inference; written `disk`",
+    "line 3 of main.haro"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\na\n"
+   ]
+  },
+  {
+   "id": "F02",
+   "what": "a door in another case",
+   "files": {
+    "main.haro": "func Go uses [Clock]\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DOOR_UNKNOWN -- a door is filesystem, process, network, environment, dynamic_load, gpio, threads, clock or inference; written `Clock`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F03",
+   "what": "a door twice",
+   "files": {
+    "main.haro": "func Go uses [clock, clock]\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a door is named once; written `clock`, line 1 of main.haro"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F04",
+   "what": "no list",
+   "files": {
+    "main.haro": "func Go uses clock\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written `uses`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F05",
+   "what": "no list at all",
+   "files": {
+    "main.haro": "func Go uses\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written `uses`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F06",
+   "what": "a comma at its end",
+   "files": {
+    "main.haro": "func Go uses [clock,]\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written `uses`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F07",
+   "what": "no comma",
+   "files": {
+    "main.haro": "func Go uses [clock filesystem]\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written `uses`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F08",
+   "what": "a list that is not closed",
+   "files": {
+    "main.haro": "func Go uses [clock\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written `uses`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F09",
+   "what": "the order is one",
+   "files": {
+    "main.haro": "func Go total uses [clock]\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a header ends with `of`, `maybe`, `unjudged`, `uses [...]` and `total`, in this order; written `uses`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F10",
+   "what": "the order is one: maybe stands before",
+   "files": {
+    "main.haro": "func Go uses [clock] maybe\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a header ends with `of`, `maybe`, `unjudged`, `uses [...]` and `total`, in this order; written `maybe`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F11",
+   "what": "a word twice",
+   "files": {
+    "main.haro": "func Go total total\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a header ends with `of`, `maybe`, `unjudged`, `uses [...]` and `total`, in this order; written `total`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F12",
+   "what": "every word of a header",
+   "files": {
+    "main.haro": "print Len(Go() else \"\")\n\nfunc Go maybe unjudged uses [filesystem] total\n\treturn Read(\"note.txt\")\nend\n",
+    "note.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "14\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "F13",
+   "what": "blanks, a comment, a parameter list and a default",
+   "files": {
+    "main.haro": "print Go(2)\n\nfunc Go(piN, piMore = 1)   uses [ filesystem,clock ]   total   # what it says\n\treturn piN + piMore\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "F14",
+   "what": "functions, methods and names called Uses and Total",
+   "files": {
+    "main.haro": "print Total([1, 2])\noBag = new Bag\nprint oBag.Uses()\niTotal = 5\ntUses = \"u\"\nprint tUses + String(iTotal)\n\nfunc Total(pvN)\n\treturn Len(pvN)\nend\nclass Bag\n\tiTotal = 7\n\tdef Uses\n\t\treturn iTotal\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2\n7\nu5\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "F15",
+   "what": "a word that is none of them",
+   "files": {
+    "main.haro": "func Go() pure\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a definition's body starts on the line after its header; written `Go`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F16",
+   "what": "the statement of a body on the header's line",
+   "files": {
+    "main.haro": "func Go total print \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a definition's body starts on the line after its header; written `Go`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F17",
+   "what": "a header that holds them over two lines",
+   "files": {
+    "main.haro": "func Go uses [clock,\n\tfilesystem]\n\tprint \"b\"\nend\nGo()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written `uses`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "F18",
+   "what": "a method, a name that is given by a caller's words, a maybe",
+   "files": {
+    "main.haro": "oShop = new Shop\nprint oShop.Find(Name: \"a\") else \"none\"\n\nclass Shop\n\ttKey = \"k\"\n\tdef Find(ptName) maybe uses [] total\n\t\tif ptName = tKey return tKey end\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "none\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "F19",
+   "what": "haro fmt leaves the header as it is",
+   "files": {
+    "main.haro": "func Go uses [clock] total\nprint \"b\"\nend\n"
+   },
+   "runs": [
+    [
+     "fmt",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "func Go uses [clock] total\n\tprint \"b\"\nend\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "J01",
+   "what": "a language judges a text in a function that opens no door and ends",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nprint Lamp(`DEFINE LAMP go AS (SHOWS green) RATIONALE \"go\"`)\n\nfunc Lamp(ptText) uses [] total\n\tsLamp = signal.Judge(ptText)\n\treturn Len(sLamp.Text())\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU colour AS (\n  WORDS [red, green], MESSAGE \"a lamp is red or green\", CODE \"UNKNOWN_COLOUR\"\n) RATIONALE \"The colours\"\n\nDEFINE DECLARATION lamp AS (\n  VERB \"LAMP\", SEATS [shows: colour]\n) RATIONALE \"A lamp\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "46\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "J02",
+   "what": "a root's folder is the declaration's own affair; the file is the function's",
+   "files": {
+    "main.haro": "load \"doors.haro\"\n$sDoors = doors'\nDEFINE ROOT notes AS (VARIABLE \"HARO_NOTES_V112\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\nprint First(\"one.txt\")\n\nfunc First(ptName) uses [filesystem] total\n\treturn Read($sDoors.Place(\"notes\", ptName))\nend\n",
+    "notes/one.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "the first note\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ],
+   "env": {
+    "HARO_NOTES_V112": "notes"
+   },
+   "on": "native"
+  },
+  {
+   "id": "J03",
+   "what": "what a declared command starts is a process",
+   "files": {
+    "main.haro": "load \"doors.haro\"\n$sDoors = doors'\nDEFINE ROOT notes AS (VARIABLE \"HARO_NOTES_V112\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\nprint Ran(\"version\")\n\nfunc Ran(ptWord) uses []\n\thCall = $sDoors.Invocation(\"me\", [ptWord])\n\trRun = hCall.Run()\n\treturn rRun.iCode\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Ran` uses [], and Run needs process; written `Run`, line 11 of main.haro)"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_NOTES_V112": "notes"
+   },
+   "on": "native"
+  },
+  {
+   "id": "J04",
+   "what": "and is declared as one",
+   "files": {
+    "main.haro": "load \"doors.haro\"\n$sDoors = doors'\nDEFINE ROOT notes AS (VARIABLE \"HARO_NOTES_V112\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\nprint Ran(\"version\")\n\nfunc Ran(ptWord) uses [process]\n\thCall = $sDoors.Invocation(\"me\", [ptWord])\n\trRun = hCall.Run()\n\treturn rRun.iCode\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ],
+   "env": {
+    "HARO_NOTES_V112": "notes"
+   },
+   "on": "native"
+  },
+  {
+   "id": "J05",
+   "what": "another program may never end",
+   "files": {
+    "main.haro": "load \"doors.haro\"\n$sDoors = doors'\nDEFINE ROOT notes AS (VARIABLE \"HARO_NOTES_V112\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\nprint Ran(\"version\")\n\nfunc Ran(ptWord) uses [process] total\n\thCall = $sDoors.Invocation(\"me\", [ptWord])\n\trRun = hCall.Run()\n\treturn rRun.iCode\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Ran` is total, and Run waits for someone outside the program; written `Run`, line 11 of main.haro)"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_NOTES_V112": "notes"
+   },
+   "on": "native"
+  },
+  {
+   "id": "J06",
+   "what": "a place is made by an Eval, and its file is a door",
+   "files": {
+    "main.haro": "load \"doors.haro\"\n$sDoors = doors'\nDEFINE ROOT notes AS (VARIABLE \"HARO_NOTES_V112\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\ntry\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go uses []\n\tEval(\"print Read($sDoors.Place('notes', 'one.txt'))\")\nend\n",
+    "notes/one.txt": "the first note"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and Read needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOTES_V112": "notes"
+   },
+   "on": "native"
+  },
+  {
+   "id": "J07",
+   "what": "a file called as a library of Haro is a program's file",
+   "files": {
+    "main.haro": "load \"judge_lib.haro\"\nGo()\n\nfunc Go uses []\n\tHaroKeep(\"a\")\nend\n",
+    "judge_lib.haro": "func HaroKeep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n",
+    "place_lib.haro": "func HaroNothing\n\treturn 0\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and `HaroKeep` needs filesystem: Write, line 2 of judge_lib.haro"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "K01",
+   "what": "run from its kept image",
+   "files": {
+    "main.haro": "try\n\tGo(\"Keep\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nprint Mean([2, 4])\n\nfunc Go(ptName) uses [clock]\n\tcall ptName(\"a\")\nend\nfunc Mean(pvN) total\n\tiSum = 0\n\tfor xN in pvN\n\t\tiSum = iSum + xN\n\tend\n\treturn Floor(iSum / Len(pvN))\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept image",
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [clock], and Write needs filesystem\nafter\n3\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null,
+    "HARO_PATH": "1"
+   },
+   "on": "native",
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "K02",
+   "what": "a refusal, run from its kept image",
+   "files": {
+    "main.haro": "print \"before\"\nSave(\"a\")\n\nfunc Save(ptText) uses [clock]\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept image",
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [clock], and `Keep` needs filesystem: Write, line 8 of main.haro; written `Keep`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_NOIMAGE": null,
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K03",
+   "what": "on a kept library: the way there is said in the same words",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nSave(\"a\")\n\nfunc Save(ptText) uses []\n\tStore(ptText)\nend\n",
+    "lib.haro": "func Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Stamp uses [clock]\n\treturn Date()\nend\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Loose(piN)\n\treturn piN\nend\nclass Disk\n\tiCount = 0\n\tdef Save(ptText)\n\t\tStore(ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Save` uses [], and `Store` needs filesystem: `Keep`, then Write, line 2 of lib.haro; written `Store`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K04",
+   "what": "on a kept library: a method of it",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nGo(new Disk)\n\nfunc Go(poDisk) uses [clock]\n\tpoDisk.Save(\"a\")\nend\n",
+    "lib.haro": "func Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Stamp uses [clock]\n\treturn Date()\nend\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Loose(piN)\n\treturn piN\nend\nclass Disk\n\tiCount = 0\n\tdef Save(ptText)\n\t\tStore(ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [clock], and `Disk.Save` needs filesystem: `Store`, then `Keep`, then Write, line 2 of lib.haro; written `Save`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K05",
+   "what": "on a kept library: what its functions promise",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Go(5)\n\nfunc Go(piN) total\n\treturn Half(piN)\nend\n",
+    "lib.haro": "func Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Stamp uses [clock]\n\treturn Date()\nend\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Loose(piN)\n\treturn piN\nend\nclass Disk\n\tiCount = 0\n\tdef Save(ptText)\n\t\tStore(ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "2\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K06",
+   "what": "on a kept library: what they do not",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Go(5)\n\nfunc Go(piN) total\n\treturn Loose(piN)\nend\n",
+    "lib.haro": "func Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Stamp uses [clock]\n\treturn Date()\nend\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Loose(piN)\n\treturn piN\nend\nclass Disk\n\tiCount = 0\n\tdef Save(ptText)\n\t\tStore(ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and `Loose` is not: write `total` after its header, line 13 of lib.haro; written `Loose`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K07",
+   "what": "on a kept library: a door of it, refused when running",
+   "files": {
+    "main.haro": "load \"lib.haro\"\ntry\n\tGo(\"Store\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(ptName) uses []\n\tcall ptName(\"a\")\nend\n",
+    "lib.haro": "func Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Stamp uses [clock]\n\treturn Date()\nend\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Loose(piN)\n\treturn piN\nend\nclass Disk\n\tiCount = 0\n\tdef Save(ptText)\n\t\tStore(ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "absent": [
+    "kept.txt"
+   ],
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K08",
+   "what": "a library whose own function is refused",
+   "files": {
+    "main.haro": "load \"lib.haro\"\ntry\n\tSave(\"a\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n",
+    "lib.haro": "func Save(ptText) uses []\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "DOOR_NOT_DECLARED -- `Save` uses [], and Write needs filesystem; written `Write`, line 2 of lib.haro",
+    "after\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K09",
+   "what": "a resident: a file that joins it keeps its promises",
+   "files": {
+    "main.haro": "print \"here\"\n",
+    "then.haro": "try\n\tGo(\"Keep2\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(ptName) uses [clock]\n\tcall ptName(\"a\")\nend\nfunc Keep2(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [clock], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "on": "native",
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "G01",
+   "what": "a door of a .ring file counts",
+   "files": {
+    "main.haro": "load \"old.ring\"\nGo()\n\nfunc Go uses []\n\tOldKeep(\"a\")\nend\n",
+    "old.ring": "func OldKeep cText\n\twrite(\"kept.txt\", cText)\n\nfunc OldPlain n\n\treturn n + 1\n\nfunc Uses(cActor, cTool)\n\treturn cActor + cTool\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and `OldKeep` needs filesystem: write, line 2 of old.ring; written `OldKeep`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "on": "native"
+  },
+  {
+   "id": "G02",
+   "what": "a .ring file promises no end",
+   "files": {
+    "main.haro": "load \"old.ring\"\nprint Go()\n\nfunc Go total\n\treturn OldPlain(1)\nend\n",
+    "old.ring": "func OldKeep cText\n\twrite(\"kept.txt\", cText)\n\nfunc OldPlain n\n\treturn n + 1\n\nfunc Uses(cActor, cTool)\n\treturn cActor + cTool\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Go` is total, and `OldPlain` is of old.ring: a .ring file is outside this promise; written `OldPlain`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "on": "native"
+  },
+  {
+   "id": "G03",
+   "what": "and is read as it was",
+   "files": {
+    "main.haro": "load \"old.ring\"\nprint Uses(\"a\", \"b\")\nprint Go()\n\nfunc Go uses []\n\treturn OldPlain(1)\nend\n",
+    "old.ring": "func OldKeep cText\n\twrite(\"kept.txt\", cText)\n\nfunc OldPlain n\n\treturn n + 1\n\nfunc Uses(cActor, cTool)\n\treturn cActor + cTool\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ab\n2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "G04",
+   "what": "a .ring file calls a function that says what it uses",
+   "files": {
+    "main.haro": "load \"old.ring\"\ntry\n\tOldGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go(ptName) uses []\n\tcall ptName(\"a\")\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n",
+    "old.ring": "func OldGo\n\tGo(\"Keep\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and Write needs filesystem\nafter\n"
+   ],
+   "exit": 0,
+   "on": "native",
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "C01",
+   "what": "a refusal is an error, at the run's line and in its words",
+   "files": {
+    "main.haro": "Save(\"a\")\n\nfunc Save(ptText) uses [clock]\n\tprint Len(Date())\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "5:",
+    "error  haro/refused-form",
+    "DOOR_NOT_DECLARED -- `Save` uses [clock], and Write needs filesystem; written `Write`",
+    "1 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C02",
+   "what": "and so is a function that may not end",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN) total\n\twhile piN > 0\n\t\tpiN = piN - 1\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4:",
+    "error  haro/refused-form",
+    "MAY_NOT_END -- `Go` is total",
+    "1 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C03",
+   "what": "a door that is named and never reached",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses [clock, network]\n\tprint Len(Date())\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3:",
+    "haro/door-unused",
+    "`Go` uses network, and nothing it calls needs it",
+    "0 error, 1 warn"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C04",
+   "what": "nothing is said where the run alone knows",
+   "files": {
+    "main.haro": "Go(\"Say\")\n\nfunc Go(ptName) uses [network]\n\tcall ptName()\nend\nfunc Say\n\tprint \"a\"\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error, 0 warn"
+   ],
+   "exit": 0,
+   "lacks": [
+    "door-unused"
+   ]
+  },
+  {
+   "id": "C05",
+   "what": "nothing is said of a program that keeps its promises",
+   "files": {
+    "main.haro": "print Mean([2, 4])\n\nfunc Mean(pvN) uses [] total\n\tiSum = 0\n\tfor xN in pvN\n\t\tiSum = iSum + xN\n\tend\n\treturn Floor(iSum / Len(pvN))\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error, 0 warn"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C06",
+   "what": "on a kept library, the same",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nSave(\"a\")\n\nfunc Save(ptText) uses []\n\tStore(ptText)\nend\n",
+    "lib.haro": "func Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\nfunc Store(ptText)\n\tKeep(ptText)\nend\nfunc Stamp uses [clock]\n\treturn Date()\nend\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Loose(piN)\n\treturn piN\nend\nclass Disk\n\tiCount = 0\n\tdef Save(ptText)\n\t\tStore(ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DOOR_NOT_DECLARED -- `Save` uses [], and `Store` needs filesystem: `Keep`, then Write, line 2 of lib.haro; written `Store`",
+    "1 error"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "C07",
+   "what": "the facts: what a function says",
+   "files": {
+    "main.haro": "Go(\"Keep\")\n\nfunc Go(ptName) uses [clock, filesystem]\n\tcall ptName(\"a\")\nend\nfunc Mean(pvN) uses [] total\n\treturn Len(pvN)\nend\nfunc Deep(ptText)\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "--facts",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "\"name\": \"Go\"",
+    "\"uses\": [\"filesystem\", \"clock\"]",
+    "\"name\": \"Mean\"",
+    "\"uses\": [], \"total\": true"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C08",
+   "what": "the facts: what is known to be reached, whether or not it is said",
+   "files": {
+    "main.haro": "Go(\"Keep\")\n\nfunc Go(ptName) uses [clock, filesystem]\n\tcall ptName(\"a\")\nend\nfunc Mean(pvN) uses [] total\n\treturn Len(pvN)\nend\nfunc Deep(ptText)\n\tKeep(ptText)\nend\nfunc Keep(ptText)\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "--facts",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "\"name\": \"Deep\"",
+    "\"reaches\": [\"filesystem\"]",
+    "\"reaches\": []"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C09",
+   "what": "the facts: what is not known has no such field, and says why",
+   "files": {
+    "main.haro": "Go(\"Say\")\n\nfunc Go(ptName)\n\tcall ptName()\nend\nfunc Say\n\tprint \"a\"\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "--facts",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "\"reaches_open\": {\"why\": \"`call` runs a function that only the run knows\", \"line\": 4}",
+    "\"reaches\": []"
+   ],
+   "exit": 0,
+   "lacks": [
+    "\"total\"",
+    "\"uses\""
+   ]
+  },
+  {
+   "id": "C10",
+   "what": "the facts: a promise that is refused is no fact",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses [] total\n\tprint Date()\n\twhile true\n\t\tprint \"a\"\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "--facts",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "\"reaches\": [\"clock\"]"
+   ],
+   "exit": 0,
+   "lacks": [
+    "\"total\": true",
+    "\"uses\": []"
+   ]
+  },
+  {
+   "id": "U41",
+   "what": "the run says the first refusal of a function, its doors before its end",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses [] total\n\twhile true\n\t\tprint Date()\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and Date needs clock"
+   ],
+   "exit": 1
+  }
+ ]
+}
