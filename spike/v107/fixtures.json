@@ -1,0 +1,1407 @@
+{
+ "version": "0.107",
+ "task": "HARO-STANDINROOT-01",
+ "law": "Haro v0.107 (D124 (a) to (c); doc/DOORS.md rung 7): a test gives a program a folder in place of a root. The fixtures, written before any code.",
+ "cases": [
+  {
+   "id": "F01",
+   "what": "a place beneath the root is a place beneath the folder that stands in",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\nprint Read(sDoors.Place(\"data\", \"sub/b.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\ngiven below\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F02",
+   "what": "what is written goes there, and the program's own folder is as it was",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nWrite(sDoors.Place(\"data\", \"a.txt\"), \"new\")\nWrite(sDoors.Place(\"data\", \"c.txt\"), \"made\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "after": {
+    "tests/day1/a.txt": "new",
+    "tests/day1/c.txt": "made",
+    "data/a.txt": "real",
+    "data/c.txt": null
+   }
+  },
+  {
+   "id": "F03",
+   "what": "every door of a file goes there",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nfunc At(ptText) of place\n\treturn sDoors.Place(\"data\", ptText)\nend\nprint FExists(At(\"a.txt\"))\nprint FExists(At(\"only-real.txt\"))\nprint DirExists(At(\"sub\"))\nprint Len(Dir(At(\".\")))\nRename(At(\"a.txt\"), At(\"z.txt\"))\nMakeDir(At(\"new/deep\"))\nhF = FOpen(At(\"new/deep/f.txt\"), \"w\")\nFWrite(hF, \"line\")\nFClose(hF)\nRemove(At(\"sub/b.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "true\nfalse\ntrue\n2\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "after": {
+    "tests/day1/z.txt": "given",
+    "tests/day1/a.txt": null,
+    "tests/day1/new/deep/f.txt": "line",
+    "tests/day1/sub/b.txt": null,
+    "data/a.txt": "real",
+    "data/new/deep/f.txt": null
+   }
+  },
+  {
+   "id": "F04",
+   "what": "a place says where it stands, which is where the door opens",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint sDoors.Place(\"data\", \"sub/b.txt\").Path()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "tests/day1/sub/b.txt\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F05",
+   "what": "what may be done there is what the program's root allows",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read]) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\ntry\n\tWrite(sDoors.Place(\"data\", \"a.txt\"), \"new\")\ncatch e\n\tprint e.Message()\nend\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\nError (PLACE_NOT_ALLOWED) : the root `data` does not allow write\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "after": {
+    "tests/day1/a.txt": "given",
+    "data/a.txt": "real"
+   }
+  },
+  {
+   "id": "F06",
+   "what": "a path that leaves it is refused, in the same words",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\ntry\n\tprint Read(sDoors.Place(\"data\", \"../../data/a.txt\"))\ncatch e\n\tprint e.Message()\nend\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "Error (PLACE_ESCAPES) : `../../data/a.txt` leaves the root `data`\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F07",
+   "what": "so is a link that leads out of it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\ntry\n\tprint Read(sDoors.Place(\"data\", \"way_out/a.txt\"))\ncatch e\n\tprint e.Code()\nend\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "PLACE_ESCAPES\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "link": [
+    "tests/day1/way_out",
+    "data"
+   ]
+  },
+  {
+   "id": "F08",
+   "what": "a root whose folder is a path in full",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"<case>/tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"<case>/tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F09",
+   "what": "a folder named with the strokes of Windows, and one at its end",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\nprint sDoors.Place(\"data\", \"a.txt\").Path()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests\\day1\\\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\ntests/day1/a.txt\n",
+   "err": "stand-in: ROOT data AT \"tests\\day1\\\"\n",
+   "exit": 0,
+   "on": "windows"
+  },
+  {
+   "id": "F10",
+   "what": "a folder that is not there yet: the run says so, and the program makes it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\nMakeDir(sDoors.Place(\"data\", \".\"))\nWrite(sDoors.Place(\"data\", \"a.txt\"), \"first\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/none\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "false\n",
+   "err": "stand-in: ROOT data AT \"tests/none\", where no folder is yet\n",
+   "exit": 0,
+   "after": {
+    "tests/none/a.txt": "first",
+    "data/a.txt": "real"
+   }
+  },
+  {
+   "id": "F11",
+   "what": "a file stands where the folder should: no folder is there",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint FExists(sDoors.Place(\"data\", \"x\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"data/a.txt\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "false\n",
+   "err": "stand-in: ROOT data AT \"data/a.txt\", where no folder is yet\n",
+   "exit": 0
+  },
+  {
+   "id": "F12",
+   "what": "two roots, a folder for each",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"\nDEFINE ROOT logs AS (AT \"logs\", ALLOWS [read, write]) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\nWrite(sDoors.Place(\"logs\", \"l.txt\"), \"said\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\nDEFINE ROOT logs AS (AT \"tests/day1/sub\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: ROOT logs AT \"tests/day1/sub\"\n",
+   "exit": 0,
+   "after": {
+    "tests/day1/sub/l.txt": "said",
+    "logs/l.txt": null
+   }
+  },
+  {
+   "id": "F13",
+   "what": "a clock and a folder",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Date()\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE CLOCK day AS (AT \"1999-05-05 00:00:00 UTC\") RATIONALE \"A test\"\nDEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "05/05/1999\ngiven\n",
+   "err": "stand-in: CLOCK day AT \"1999-05-05 00:00:00 UTC\", OFFSET 0, STEP 0\nstand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F14",
+   "what": "in an Eval, in a function of a library, and in the doors a library declares",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nload \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nEval('print Read(sDoors.Place(\"data\", \"a.txt\"))')\nprint Theirs()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "lib.haro": "load \"doors.haro\"\nsLibDoors = doors'DEFINE ROOT data AS (AT \"elsewhere\") RATIONALE \"x\"'\nfunc Theirs\n\treturn Read(sLibDoors.Place(\"data\", \"sub/b.txt\"))\nend\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\ngiven below\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F15",
+   "what": "doors that are judged as the program runs",
+   "files": {
+    "main.haro": "load \"doors.haro\"\ntRoot = \"data\"\nsDoors = doors.Judge('DEFINE ROOT ' + tRoot + ' AS (AT \"data\") RATIONALE \"x\"')\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F16",
+   "what": "a name whose only difference is a letter is another root",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data2 AS (AT \"data\") RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data2\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: ROOT data2 by Read, line 3 of main.haro\nstand-in: ROOT data was never asked for\n",
+   "exit": 0
+  },
+  {
+   "id": "F17",
+   "what": "a .ring file that calls a library of Haro",
+   "files": {
+    "main.ring": "load \"lib.haro\"\n? Theirs()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "lib.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nfunc Theirs\n\treturn Read(sDoors.Place(\"data\", \"a.txt\"))\nend\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.ring"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "F18",
+   "what": "a folder whose name holds a blank, a letter with an accent and a sign of a shell",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "tests/jour é & 1/a.txt": "there",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/jour é & 1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "there\n",
+   "err": "stand-in: ROOT data AT \"tests/jour é & 1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "A01",
+   "what": "a root that a variable names, which is not set",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (VARIABLE \"HARO_CASE_DATA\", ALLOWS [read]) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "A02",
+   "what": "and one that is set: the folder that stands in is the one",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (VARIABLE \"HARO_CASE_DATA\", ALLOWS [read]) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "env": {
+    "HARO_CASE_DATA": "data"
+   }
+  },
+  {
+   "id": "A03",
+   "what": "a root that an argument names, which is not given",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (ARGUMENT 1) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "A04",
+   "what": "a root that is ANYWHERE has no folder that another stands in for",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (ANYWHERE yes) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"data/a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 1,
+   "has": [
+    "Error (STANDIN_ANYWHERE) : the root `data` says ANYWHERE, and has no folder that another stands in for: the run names its files itself"
+   ],
+   "lacks": [
+    "real"
+   ]
+  },
+  {
+   "id": "A05",
+   "what": "an unset variable is refused as it was, without a stand-in",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (VARIABLE \"HARO_CASE_DATA\", ALLOWS [read]) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "",
+   "exit": 1,
+   "has": [
+    "ROOT_UNSET"
+   ]
+  },
+  {
+   "id": "C01",
+   "what": "a command that stands in the root stands in the folder, and a place it is given is a path of it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"\nDEFINE ROOT here AS (AT \".\", ALLOWS [read, load]) RATIONALE \"The folder of the program\"\nDEFINE COMMAND other AS (ITSELF yes, TAKES [place, place], IN data) RATIONALE \"Another program\"\nDEFINE COMMAND plain AS (ITSELF yes, TAKES [place, place]) RATIONALE \"Another program\"'\nrRun = sDoors.Invocation(\"other\", [sDoors.Place(\"here\", \"child.haro\"), sDoors.Place(\"data\", \"a.txt\")]).Run()\nprint rRun.tOutput\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "child.haro": "tAll = CurrentDir()\nprint Right(tAll, 4)\nprint Read(SysArgv[3])\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "day1\ngiven\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "C02",
+   "what": "and one that stands where the program does",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"\nDEFINE ROOT here AS (AT \".\", ALLOWS [read, load]) RATIONALE \"The folder of the program\"\nDEFINE COMMAND other AS (ITSELF yes, TAKES [place, place], IN data) RATIONALE \"Another program\"\nDEFINE COMMAND plain AS (ITSELF yes, TAKES [place, place]) RATIONALE \"Another program\"'\nrRun = sDoors.Invocation(\"plain\", [sDoors.Place(\"here\", \"child.haro\"), sDoors.Place(\"data\", \"a.txt\")]).Run()\nprint rRun.tOutput\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "child.haro": "print SysArgv[3]\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "tests/day1/a.txt\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "C03",
+   "what": "a run that reads its input from a place reads it there",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"\nDEFINE ROOT here AS (AT \".\", ALLOWS [read, load]) RATIONALE \"The folder of the program\"\nDEFINE COMMAND other AS (ITSELF yes, TAKES [place, place], IN data) RATIONALE \"Another program\"\nDEFINE COMMAND plain AS (ITSELF yes, TAKES [place, place]) RATIONALE \"Another program\"'\nrRun = sDoors.Invocation(\"plain\", [sDoors.Place(\"here\", \"child.haro\"), sDoors.Place(\"data\", \"a.txt\")]).RunReading(sDoors.Place(\"data\", \"a.txt\"))\nprint rRun.tOutput\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "child.haro": "print FGets(stdin, 5)\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "C04",
+   "what": "a program started by this one has its own doors, and no stand-in",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"\nDEFINE ROOT here AS (AT \".\", ALLOWS [read, load]) RATIONALE \"The folder of the program\"\nDEFINE COMMAND other AS (ITSELF yes, TAKES [place, place], IN data) RATIONALE \"Another program\"\nDEFINE COMMAND plain AS (ITSELF yes, TAKES [place, place]) RATIONALE \"Another program\"'\nrRun = sDoors.Invocation(\"plain\", [sDoors.Place(\"here\", \"child.haro\"), sDoors.Place(\"data\", \"a.txt\")]).Run()\nprint rRun.tOutput\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "child.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "S01",
+   "what": "a path that the program wrote itself goes where it says, and the run says so when it ends",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\nprint Read(\"data/a.txt\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\nreal\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 4 of main.haro\n",
+   "exit": 0
+  },
+  {
+   "id": "S02",
+   "what": "a root with no stand-in, by each door and line that reached it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"\nDEFINE ROOT logs AS (AT \"logs\", ALLOWS [read, write]) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\nWrite(sDoors.Place(\"logs\", \"l.txt\"), \"said\")\nprint Read(sDoors.Place(\"logs\", \"l.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "logs/l.txt": "",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\nsaid\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: ROOT logs by Write, line 5 of main.haro\nstand-in: reached outside: ROOT logs by Read, line 6 of main.haro\n",
+   "exit": 0
+  },
+  {
+   "id": "S03",
+   "what": "a line that reaches outside a thousand times is said once, with the first path",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\niSum = 0\nfor i = 1 to 1000\n\tif FExists(\"none\" + i) iSum++ end\nend\nprint iSum\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "0\ntrue\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: FExists \"none1\", line 5 of main.haro\n",
+   "exit": 0
+  },
+  {
+   "id": "S04",
+   "what": "a run that ends by an error says it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(\"data/a.txt\")\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\nprint 1 / 0\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\ngiven\n\nLine 5 Error (R1) : Can't divide by zero \nin file main.haro ",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 3 of main.haro\n",
+   "exit": 1
+  },
+  {
+   "id": "S05",
+   "what": "and one that raises",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(\"data/a.txt\")\nRaise(\"enough\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 3 of main.haro\nstand-in: ROOT data was never asked for\n",
+   "exit": 1,
+   "has": [
+    "enough"
+   ]
+  },
+  {
+   "id": "S06",
+   "what": "and one that ends by Shutdown, with its number",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(\"data/a.txt\")\nShutdown(3)\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 3 of main.haro\nstand-in: ROOT data was never asked for\n",
+   "exit": 3
+  },
+  {
+   "id": "S07",
+   "what": "and one that says Bye",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(\"data/a.txt\")\nbye\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 3 of main.haro\nstand-in: ROOT data was never asked for\n",
+   "exit": 0
+  },
+  {
+   "id": "S08",
+   "what": "and one that spends its steps",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(\"data/a.txt\")\nwhile true\nend\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "--steps",
+     "2000000",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 3 of main.haro\nstand-in: ROOT data was never asked for\n",
+   "exit": 1,
+   "has": [
+    "STEP_LIMIT"
+   ]
+  },
+  {
+   "id": "S09",
+   "what": "a clock alone asks nothing of the files",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(\"data/a.txt\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE CLOCK day AS (AT \"1999-05-05 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: CLOCK day AT \"1999-05-05 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0
+  },
+  {
+   "id": "S10",
+   "what": "twenty lines at most, and how many more",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\nFExists(\"n1\")\nFExists(\"n2\")\nFExists(\"n3\")\nFExists(\"n4\")\nFExists(\"n5\")\nFExists(\"n6\")\nFExists(\"n7\")\nFExists(\"n8\")\nFExists(\"n9\")\nFExists(\"n10\")\nFExists(\"n11\")\nFExists(\"n12\")\nFExists(\"n13\")\nFExists(\"n14\")\nFExists(\"n15\")\nFExists(\"n16\")\nFExists(\"n17\")\nFExists(\"n18\")\nFExists(\"n19\")\nFExists(\"n20\")\nFExists(\"n21\")\nFExists(\"n22\")\nFExists(\"n23\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "true\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: FExists \"n1\", line 4 of main.haro\nstand-in: reached outside: FExists \"n2\", line 5 of main.haro\nstand-in: reached outside: FExists \"n3\", line 6 of main.haro\nstand-in: reached outside: FExists \"n4\", line 7 of main.haro\nstand-in: reached outside: FExists \"n5\", line 8 of main.haro\nstand-in: reached outside: FExists \"n6\", line 9 of main.haro\nstand-in: reached outside: FExists \"n7\", line 10 of main.haro\nstand-in: reached outside: FExists \"n8\", line 11 of main.haro\nstand-in: reached outside: FExists \"n9\", line 12 of main.haro\nstand-in: reached outside: FExists \"n10\", line 13 of main.haro\nstand-in: reached outside: FExists \"n11\", line 14 of main.haro\nstand-in: reached outside: FExists \"n12\", line 15 of main.haro\nstand-in: reached outside: FExists \"n13\", line 16 of main.haro\nstand-in: reached outside: FExists \"n14\", line 17 of main.haro\nstand-in: reached outside: FExists \"n15\", line 18 of main.haro\nstand-in: reached outside: FExists \"n16\", line 19 of main.haro\nstand-in: reached outside: FExists \"n17\", line 20 of main.haro\nstand-in: reached outside: FExists \"n18\", line 21 of main.haro\nstand-in: reached outside: FExists \"n19\", line 22 of main.haro\nstand-in: reached outside: FExists \"n20\", line 23 of main.haro\nstand-in: reached outside: 3 more lines of the program\n",
+   "exit": 0
+  },
+  {
+   "id": "S11",
+   "what": "a program that declares no doors reaches everything outside",
+   "files": {
+    "main.haro": "print Read(\"data/a.txt\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 1 of main.haro\nstand-in: ROOT data was never asked for\n",
+   "exit": 0
+  },
+  {
+   "id": "S12",
+   "what": "in a library, its file is named",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Theirs()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "lib.haro": "func Theirs\n\treturn Read(\"data/a.txt\")\nend\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 2 of lib.haro\nstand-in: ROOT data was never asked for\n",
+   "exit": 0
+  },
+  {
+   "id": "S13",
+   "what": "both paths of a Rename",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nRename(\"data/a.txt\", \"data/b.txt\")\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "true\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Rename \"data/a.txt\", line 3 of main.haro\nstand-in: reached outside: Rename \"data/b.txt\", line 3 of main.haro\n",
+   "exit": 0
+  },
+  {
+   "id": "S14",
+   "what": "the variables of the environment are no file",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint SysGet(\"HARO_CASE_NONE\") = \"\"\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "true\ntrue\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "S15",
+   "what": "what a caught refusal stopped was not reached",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read]) RATIONALE \"x\"\nDEFINE ROOT logs AS (AT \"logs\", ALLOWS [read]) RATIONALE \"x\"'\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\ntry\n\tWrite(sDoors.Place(\"logs\", \"a.txt\"), \"x\")\ncatch e\n\tprint e.Code()\nend\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "true\nPLACE_NOT_ALLOWED\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "S16",
+   "what": "a path that holds the end of a line is said on one",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint FExists(\"a\" + Char(10) + \"b\")\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "false\ntrue\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: FExists \"a?b\", line 3 of main.haro\n",
+   "exit": 0
+  },
+  {
+   "id": "N01",
+   "what": "a root with no folder",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS () RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- REQUIRED: AT is required on ROOT data\n",
+   "exit": 2
+  },
+  {
+   "id": "N02",
+   "what": "an empty one",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- STANDIN_FOLDER: ROOT data stands AT \"\", and a folder is named by a text with no sign of control in it\n",
+   "exit": 2
+  },
+  {
+   "id": "N03",
+   "what": "what it allows is no word of a stand-in: the program's root says it",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"x\", ALLOWS [read]) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- UNKNOWN_CLAUSE: Unknown clause 'ALLOWS' for ROOT: allowed are AT\n",
+   "exit": 2
+  },
+  {
+   "id": "N04",
+   "what": "two folders for one root",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\nDEFINE ROOT data AS (AT \"data\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- DUPLICATE_NAME: 'data' is already declared (line 1); one namespace, no duplicates\n",
+   "exit": 2
+  },
+  {
+   "id": "N05",
+   "what": "a tab in its name",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"a\tb\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- STANDIN_FOLDER: ROOT data stands AT \"a?b\", and a folder is named by a text with no sign of control in it\n",
+   "exit": 2
+  },
+  {
+   "id": "N06",
+   "what": "two clocks, among folders",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\nDEFINE CLOCK one AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"x\"\nDEFINE CLOCK two AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"x\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- STANDIN_TWICE: it declares two clocks, one and two, and a run has one\n",
+   "exit": 2
+  },
+  {
+   "id": "N07",
+   "what": "a second declaration that is wrong, after one that is right",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\nDEFINE CLOCK one AS (AT \"yesterday\") RATIONALE \"x\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK one stands AT \"yesterday\", and an instant is written 2026-01-01 00:00:00 UTC, in the years 1900 to 9999\n",
+   "exit": 2
+  },
+  {
+   "id": "N08",
+   "what": "a root that a variable names: a stand-in is a folder, said",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (VARIABLE \"X\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- UNKNOWN_CLAUSE: Unknown clause 'VARIABLE' for ROOT: allowed are AT\n",
+   "exit": 2
+  },
+  {
+   "id": "N09",
+   "what": "a tab in the instant of a clock, and the refusal is whole",
+   "files": {
+    "main.haro": "print 1\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE CLOCK one AS (AT \"2026\t\") RATIONALE \"x\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK one stands AT \"2026?\", and an instant is written 2026-01-01 00:00:00 UTC, in the years 1900 to 9999\n",
+   "exit": 2
+  },
+  {
+   "id": "P01",
+   "what": "a program that asks is refused when it is compiled",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint HaroStandsIn()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": null,
+   "exit": 1,
+   "has": [
+    "what stands in for a root is asked by the judge of places alone"
+   ]
+  },
+  {
+   "id": "P02",
+   "what": "so is one that asks by the name in a text",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\ntAsk = \"HaroStandsIn\"\nprint call tAsk()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": null,
+   "exit": 1,
+   "has": [
+    "what stands in for a root is asked by the judge of places alone"
+   ]
+  },
+  {
+   "id": "P03",
+   "what": "and in an Eval",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nEval(\"print HaroStandsIn()\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": null,
+   "exit": 1,
+   "has": [
+    "what stands in for a root is asked by the judge of places alone"
+   ]
+  },
+  {
+   "id": "P04",
+   "what": "a test written in Haro judges the text, and its own doors are its own",
+   "files": {
+    "main.haro": "load \"standins.haro\"\nload \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nsDay = standins'DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"'\nprint sDay.Text()\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\nreal\n",
+   "err": "",
+   "exit": 0
+  },
+  {
+   "id": "K01",
+   "what": "a program kept from a run with a stand-in has none in a run without",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "",
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null
+   }
+  },
+  {
+   "id": "K02",
+   "what": "and the other way",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null
+   }
+  },
+  {
+   "id": "K03",
+   "what": "on a library that is kept",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Theirs()\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "lib.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nfunc Theirs\n\treturn Read(sDoors.Place(\"data\", \"a.txt\"))\nend\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null
+   }
+  },
+  {
+   "id": "K04",
+   "what": "without a stand-in nothing is said and nothing changes",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\nprint Read(\"data/a.txt\")\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "real\nreal\n",
+   "err": "",
+   "exit": 0
+  }
+ ]
+}
