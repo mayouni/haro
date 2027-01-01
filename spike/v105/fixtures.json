@@ -1,0 +1,1277 @@
+{
+ "version": "0.105",
+ "task": "HARO-OFHOLDS-01",
+ "law": "D83 (5), (8); D88; D55 T2 and T7; doc/DOORS.md rung 5",
+ "cases": [
+  {
+   "id": "A01",
+   "what": "an attribute of a sentence takes one of its language",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\nprint oPost.sLamp\noPost.Turn(signal'DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"')\nprint oPost.sLamp\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\nDEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A02",
+   "what": "a sentence of another language is refused in a method, by the attribute's bare name and by `this`, and the attribute keeps what it held",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\ntry\n\toOther = new Post(gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"')\ncatch e\n\tprint e.Message()\nend\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\ntry\n\toPost.Turn(gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"')\ncatch e\n\tprint e.Message()\nend\nprint oPost.sLamp\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A03",
+   "what": "it is refused from outside the class, and the attribute keeps what it held",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\ntry\n\toPost.sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\nprint oPost.sLamp\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A04",
+   "what": "it is refused in braces",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\ntry\n\toPost { sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"' }\ncatch e\n\tprint e.Message()\nend\nprint oPost.sLamp\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A05",
+   "what": "a record's field: when it is built, by place and by name, and when it is written",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\nrA = Sight(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"', 3)\nprint rA.sLamp\ntry\n\trB = Sight(gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"', 3)\ncatch e\n\tprint e.Message()\nend\ntry\n\trB = Sight(Age: 3, Lamp: gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"')\ncatch e\n\tprint e.Message()\nend\ntry\n\trA.sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\nprint rA.sLamp\nrecord Sight\n\tsLamp of signal\n\tiAge\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A06",
+   "what": "its first value stands after it",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post\nprint oPost.sLamp\ntry\n\toPost.sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\nclass Post\n\tsLamp of signal = signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"'\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A07",
+   "what": "a first value of another language is refused when an object is made",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\ntry\n\toPost = new Post\ncatch e\n\tprint e.Message()\nend\nclass Post\n\tsLamp of signal = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A08",
+   "what": "SetAttribute is asked the same",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\ntry\n\tSetAttribute(oPost, \"sLamp\", gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"')\ncatch e\n\tprint e.Message()\nend\nprint oPost.sLamp\nSetAttribute(oPost, \"sLamp\", signal'DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"')\nprint oPost.sLamp\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\nDEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A09",
+   "what": "an attribute that may hold none",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post\nprint oPost.Said()\noPost.Turn(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\nprint oPost.Said()\ntry\n\toPost.Turn(gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"')\ncatch e\n\tprint e.Message()\nend\nclass Post\n\tsLamp of signal = none maybe\n\tdef Turn(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Said\n\t\tsOne = sLamp else signal'DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"'\n\t\treturn sOne.Text()\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A10",
+   "what": "a class that comes from another holds what that one declares",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Tall(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\ntry\n\toPost.sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\ntry\n\toPost.Turn(gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"')\ncatch e\n\tprint e.Message()\nend\ntry\n\toPost.Lower(gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"')\ncatch e\n\tprint e.Message()\nend\nprint oPost.sLamp\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\nclass Tall from Post\n\tdef Lower(psAny)\n\t\tsLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A11",
+   "what": "an object whose class is known only when the program runs",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\nvAll = [oPost]\ntry\n\tvAll[1].sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\ntry\n\tAny(oPost).sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\nprint oPost.sLamp\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A12",
+   "what": "two classes give one name to sentences of two languages",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\noDoor = new Door\noDoor.sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\nprint oDoor.sLamp.Language()\ntry\n\toDoor.sLamp = signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\ntry\n\toPost.sLamp = gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\nclass Door\n\tsLamp of gate\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gate\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of gate, and is given a sentence of signal\nError (SENTENCE_OF_ANOTHER) : `sLamp` is a sentence of signal, and is given a sentence of gate\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A13",
+   "what": "a text is none of its language: the letter says so",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Post(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\ntry\n\toPost.sLamp = Any(\"green\")\ncatch e\n\tprint e.Message()\nend\ntry\n\toPost.Turn(Any(\"green\"))\ncatch e\n\tprint e.Message()\nend\nprint oPost.sLamp\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `sLamp` is lettered s",
+    "DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "A14",
+   "what": "an answer that may be none",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\nprint Lamp(\"\") else signal'DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"'\nprint Lamp(\"green\") else signal'DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"'\ntry\n\tprint Lamp(\"gate\") else signal'DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"'\ncatch e\n\tprint e.Message()\nend\nfunc Lamp(ptWant) of signal maybe\n\tif ptWant = \"\" return none end\n\tif ptWant = \"gate\" return gate'DEFINE GATE east AS (STATE shut) RATIONALE \"x\"' end\n\treturn signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"'\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"\nDEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\nError (SENTENCE_OF_ANOTHER) : `Lamp` answers a sentence of signal, and answers a sentence of gate\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "K01",
+   "what": "an attribute of a choice takes its values, and nothing else",
+   "files": {
+    "main.haro": "oCar = new Car\nprint oCar.kWay\noCar.Turn(Direction.Down)\nprint oCar.kWay\ntry\n\toCar.Turn(Mode.Up)\ncatch e\n\tprint e.Message()\nend\ntry\n\toCar.Turn(\"Up\")\ncatch e\n\tprint e.Message()\nend\ntry\n\toCar.Turn(3)\ncatch e\n\tprint e.Message()\nend\nprint oCar.kWay\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Up\nDown\nError (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "Error (CHOICE_EXPECTED) : `kWay` is of Direction, and is given a text",
+    "Error (CHOICE_EXPECTED) : `kWay` is of Direction, and is given an integer",
+    "\nDown\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K02",
+   "what": "from outside, and by SetAttribute",
+   "files": {
+    "main.haro": "oCar = new Car\noCar.kWay = Direction.Down\ntry\n\toCar.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\ntry\n\toCar.kWay = Any(\"Up\")\ncatch e\n\tprint e.Message()\nend\ntry\n\tSetAttribute(oCar, \"kWay\", Mode.Up)\ncatch e\n\tprint e.Message()\nend\nprint oCar.kWay\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "Error (CHOICE_EXPECTED) : `kWay` is of Direction, and is given a text",
+    "\nDown\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K03",
+   "what": "a record's field",
+   "files": {
+    "main.haro": "rA = Step(Direction.Up, 2)\nprint rA.kWay\ntry\n\trB = Step(Mode.Up, 2)\ncatch e\n\tprint e.Message()\nend\ntry\n\trA.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\nprint rA.kWay\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nrecord Step\n\tkWay of Direction\n\tiSize\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Up\nError (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "\nUp\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K04",
+   "what": "a definition answers a value of its choice",
+   "files": {
+    "main.haro": "print Turn(Direction.Down)\ntry\n\tprint Turn(Mode.Up)\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint Turn(\"Up\")\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint Turn(3)\ncatch e\n\tprint e.Message()\nend\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Down\nError (CHOICE_OF_ANOTHER) : `Turn` answers a value of Direction, and answers a value of Mode\nError (CHOICE_EXPECTED) : `Turn` answers a value of Direction, and answers a text\nError (CHOICE_EXPECTED) : `Turn` answers a value of Direction, and answers an integer\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K05",
+   "what": "a method, a definition with no parameters, and one that may answer none",
+   "files": {
+    "main.haro": "oCar = new Car\nprint oCar.Way()\nprint First()\nprint Maybe(1) else Direction.Down\nprint Maybe(2) else Direction.Down\ntry\n\tprint Maybe(3) else Direction.Down\ncatch e\n\tprint e.Message()\nend\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tdef Way of Direction\n\t\treturn Direction.Down\n\tend\nend\nfunc First of Direction\n\treturn Direction.Up\nend\nfunc Maybe(piAt) of Direction maybe\n\tif piAt = 1 return none end\n\tif piAt = 2 return Direction.Up end\n\treturn Mode.Slow\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Down\nUp\nDown\nUp\nError (CHOICE_OF_ANOTHER) : `Maybe` answers a value of Direction, and answers a value of Mode\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K06",
+   "what": "an attribute of a choice that no file declares",
+   "files": {
+    "main.haro": "oCar = new Car\nprint 1\nclass Car\n\tkWay of Direction\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "CHOICE_UNDECLARED",
+    "`Direction`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\n1\n"
+   ]
+  },
+  {
+   "id": "K07",
+   "what": "an answer of a choice that no file declares",
+   "files": {
+    "main.haro": "print Turn(3)\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "CHOICE_UNDECLARED",
+    "`Direction`"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "K08",
+   "what": "a `.ring` file reads the answer as the text of its name",
+   "files": {
+    "main.ring": "load \"lib.haro\"\nsee Turn(Way()) + \"|\" + len(Turn(Way())) + nl\n",
+    "lib.haro": "choice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\nfunc Way\n\treturn Direction.Down\nend\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "Down|4"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "K09",
+   "what": "a choice that another file declares, read after the class",
+   "files": {
+    "main.haro": "load \"car.haro\"\nload \"ways.haro\"\noCar = new Car\ntry\n\toCar.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\nprint oCar.kWay\n",
+    "car.haro": "class Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\n",
+    "ways.haro": "choice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "\nUp\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K10",
+   "what": "an answer given on through another definition, and one from a loop in a try",
+   "files": {
+    "main.haro": "print Twice(Direction.Up)\ntry\n\tprint Found(0)\ncatch e\n\tprint e.Message()\nend\nprint Found(1)\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\nfunc Twice(pkWay) of Direction\n\treturn Turn(pkWay)\nend\nfunc Found(piAt) of Direction\n\tfor iOne = 1 to 3\n\t\ttry\n\t\t\tif piAt = 1 return Direction.Down end\n\t\t\treturn Mode.Slow\n\t\tfinally\n\t\t\tprint \"left\"\n\t\tend\n\tend\n\treturn Direction.Up\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Up\n",
+    "Error (CHOICE_OF_ANOTHER) : `Found` answers a value of Direction, and answers a value of Mode\n",
+    "left\nDown\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "H01",
+   "what": "a parameter of a place, of an endpoint, of an invocation takes its own",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'\nDEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE PEER github AS (HOST \"api.github.com\", SCHEMES [https]) RATIONALE \"x\"\nDEFINE COMMAND check AS (ITSELF yes, TAKES [word]) RATIONALE \"x\"'\nhPlace = sDoors.Place(\"notes\", \"one.txt\")\nhPoint = sDoors.Endpoint(\"github\", \"https://api.github.com/x\")\nhCall = sDoors.Invocation(\"check\", [\"version\"])\nOfPlace(hPlace)\nOfPoint(hPoint)\nOfCall(hCall)\nfunc OfPlace(phPlace of place)\n\tprint \"place\"\nend\nfunc OfPoint(phPoint of endpoint)\n\tprint \"endpoint\"\nend\nfunc OfCall(phCall of invocation)\n\tprint \"invocation\"\nend\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "place\nendpoint\ninvocation\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "H02",
+   "what": "and refuses the two others",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'\nDEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE PEER github AS (HOST \"api.github.com\", SCHEMES [https]) RATIONALE \"x\"\nDEFINE COMMAND check AS (ITSELF yes, TAKES [word]) RATIONALE \"x\"'\nhPlace = sDoors.Place(\"notes\", \"one.txt\")\nhPoint = sDoors.Endpoint(\"github\", \"https://api.github.com/x\")\nhCall = sDoors.Invocation(\"check\", [\"version\"])\ntry\n\tOfPlace(hPoint)\ncatch e\n\tprint e.Message()\nend\ntry\n\tOfPlace(hCall)\ncatch e\n\tprint e.Message()\nend\ntry\n\tOfPoint(hPlace)\ncatch e\n\tprint e.Message()\nend\ntry\n\tOfPoint(hCall)\ncatch e\n\tprint e.Message()\nend\ntry\n\tOfCall(hPlace)\ncatch e\n\tprint e.Message()\nend\ntry\n\tOfCall(hPoint)\ncatch e\n\tprint e.Message()\nend\nfunc OfPlace(phPlace of place)\n\tprint \"place\"\nend\nfunc OfPoint(phPoint of endpoint)\n\tprint \"endpoint\"\nend\nfunc OfCall(phCall of invocation)\n\tprint \"invocation\"\nend\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (HANDLE_OF_ANOTHER) : `phPlace` holds a place, and is given an endpoint\nError (HANDLE_OF_ANOTHER) : `phPlace` holds a place, and is given an invocation\nError (HANDLE_OF_ANOTHER) : `phPoint` holds an endpoint, and is given a place\nError (HANDLE_OF_ANOTHER) : `phPoint` holds an endpoint, and is given an invocation\nError (HANDLE_OF_ANOTHER) : `phCall` holds an invocation, and is given a place\nError (HANDLE_OF_ANOTHER) : `phCall` holds an invocation, and is given an endpoint\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "H03",
+   "what": "a handle that no door of the program judged is none of them",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'\nDEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE PEER github AS (HOST \"api.github.com\", SCHEMES [https]) RATIONALE \"x\"\nDEFINE COMMAND check AS (ITSELF yes, TAKES [word]) RATIONALE \"x\"'\nhPlace = sDoors.Place(\"notes\", \"one.txt\")\nhPoint = sDoors.Endpoint(\"github\", \"https://api.github.com/x\")\nhCall = sDoors.Invocation(\"check\", [\"version\"])\nhFile = FOpen(\"main.haro\", \"r\")\ntry\n\tOfPlace(hFile)\ncatch e\n\tprint e.Message()\nend\nFClose(hFile)\ntry\n\tOfPlace(Any(\"x\"))\ncatch e\n\tprint e.Message()\nend\nfunc Any(pxAny)\n\treturn pxAny\nend\nfunc OfPlace(phPlace of place)\n\tprint \"place\"\nend\nfunc OfPoint(phPoint of endpoint)\n\tprint \"endpoint\"\nend\nfunc OfCall(phCall of invocation)\n\tprint \"invocation\"\nend\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (HANDLE_OF_ANOTHER) : `phPlace` holds a place, and is given a handle\n",
+    "Error (TYPE_LETTER) : `phPlace` is lettered h"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "H04",
+   "what": "what a definition answers",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'\nDEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE PEER github AS (HOST \"api.github.com\", SCHEMES [https]) RATIONALE \"x\"\nDEFINE COMMAND check AS (ITSELF yes, TAKES [word]) RATIONALE \"x\"'\nhPlace = sDoors.Place(\"notes\", \"one.txt\")\nhPoint = sDoors.Endpoint(\"github\", \"https://api.github.com/x\")\nhCall = sDoors.Invocation(\"check\", [\"version\"])\nprint Open(hPlace)\ntry\n\tprint Open(hPoint)\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint Open(\"x\")\ncatch e\n\tprint e.Message()\nend\nfunc Open(pxAny) of place\n\treturn pxAny\nend\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "notes/one.txt\nError (HANDLE_OF_ANOTHER) : `Open` answers a place, and answers an endpoint\nError (HANDLE_EXPECTED) : `Open` answers a place, and answers a text\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "H05",
+   "what": "an attribute",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'\nDEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE PEER github AS (HOST \"api.github.com\", SCHEMES [https]) RATIONALE \"x\"\nDEFINE COMMAND check AS (ITSELF yes, TAKES [word]) RATIONALE \"x\"'\nhPlace = sDoors.Place(\"notes\", \"one.txt\")\nhPoint = sDoors.Endpoint(\"github\", \"https://api.github.com/x\")\nhCall = sDoors.Invocation(\"check\", [\"version\"])\noBook = new Book(hPlace)\ntry\n\toBook.hNote = hPoint\ncatch e\n\tprint e.Message()\nend\ntry\n\toOther = new Book(hCall)\ncatch e\n\tprint e.Message()\nend\noBook.Site(hPoint)\ntry\n\toBook.Site(hPlace)\ncatch e\n\tprint e.Message()\nend\nprint Read(oBook.hNote)\nclass Book\n\thNote of place\n\thFrom of endpoint = none maybe\n\tdef init(phAny)\n\t\thNote = phAny\n\tend\n\tdef Site(phAny)\n\t\thFrom = phAny\n\tend\nend\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (HANDLE_OF_ANOTHER) : `hNote` holds a place, and is given an endpoint\nError (HANDLE_OF_ANOTHER) : `hNote` holds a place, and is given an invocation\nError (HANDLE_OF_ANOTHER) : `hFrom` holds an endpoint, and is given a place\nthe first note\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "H06",
+   "what": "a record's field",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'\nDEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE PEER github AS (HOST \"api.github.com\", SCHEMES [https]) RATIONALE \"x\"\nDEFINE COMMAND check AS (ITSELF yes, TAKES [word]) RATIONALE \"x\"'\nhPlace = sDoors.Place(\"notes\", \"one.txt\")\nhPoint = sDoors.Endpoint(\"github\", \"https://api.github.com/x\")\nhCall = sDoors.Invocation(\"check\", [\"version\"])\nrA = Page(hPlace, 1)\ntry\n\trB = Page(hPoint, 1)\ncatch e\n\tprint e.Message()\nend\nprint rA.hNote\nrecord Page\n\thNote of place\n\tiAt\nend\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (HANDLE_OF_ANOTHER) : `hNote` holds a place, and is given an endpoint\nnotes/one.txt\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "H07",
+   "what": "a library that loads no doors itself says `of place`",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nload \"lib.haro\"\nsDoors = doors'\nDEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write]) RATIONALE \"x\"\nDEFINE PEER github AS (HOST \"api.github.com\", SCHEMES [https]) RATIONALE \"x\"\nDEFINE COMMAND check AS (ITSELF yes, TAKES [word]) RATIONALE \"x\"'\nhPlace = sDoors.Place(\"notes\", \"one.txt\")\nhPoint = sDoors.Endpoint(\"github\", \"https://api.github.com/x\")\nhCall = sDoors.Invocation(\"check\", [\"version\"])\nprint Whole(hPlace)\ntry\n\tprint Whole(hPoint)\ncatch e\n\tprint e.Message()\nend\n",
+    "notes/one.txt": "the first note\n",
+    "lib.haro": "func Whole(phNote of place)\n\treturn Read(phNote)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "the first note\n",
+    "Error (HANDLE_OF_ANOTHER) : `phNote` holds a place, and is given an endpoint\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "H08",
+   "what": "a program with no doors at all may say it, and nothing it holds is a place",
+   "files": {
+    "main.haro": "try\n\tOfPlace(Any(\"x\"))\ncatch e\n\tprint e.Message()\nend\nOfPlace(\"\")\nfunc Any(pxAny)\n\treturn pxAny\nend\nfunc OfPlace(phPlace of place)\n\tprint \"place\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `phPlace` is lettered h",
+    "\nplace\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L01",
+   "what": "a literal of another type is refused when compiling",
+   "files": {
+    "main.haro": "rUser = User(\"ada\", 36)\nprint rUser.tName\nrUser.tName = 5\nprint \"on\"\nrecord User\n\ttName\n\tiAge\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ada\n",
+    "t is the letter of a text, and this literal is an integer",
+    "`tName`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\non\n"
+   ]
+  },
+  {
+   "id": "L02",
+   "what": "any other value is asked where it is given, and the field keeps what it held",
+   "files": {
+    "main.haro": "rUser = User(\"ada\", 36)\ntry\n\trUser.tName = Any(5)\ncatch e\n\tprint e.Message()\nend\ntry\n\trUser.iAge = Any(\"old\")\ncatch e\n\tprint e.Message()\nend\nprint rUser.tName + String(rUser.iAge)\nfunc Any(pxAny)\n\treturn pxAny\nend\nrecord User\n\ttName\n\tiAge\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `tName` is lettered t",
+    "and is given an integer",
+    "Error (TYPE_LETTER) : `iAge` is lettered i",
+    "\nada36\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L03",
+   "what": "an object whose class is known only when the program runs",
+   "files": {
+    "main.haro": "oBox = new Box\nvAll = [oBox]\ntry\n\tvAll[1].tTitle = Any(5)\ncatch e\n\tprint e.Message()\nend\ntry\n\tAny(oBox).tTitle = Any(5)\ncatch e\n\tprint e.Message()\nend\nprint oBox.tTitle\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `tTitle` is lettered t",
+    "\na box\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L04",
+   "what": "in braces",
+   "files": {
+    "main.haro": "oBox = new Box\ntry\n\toBox { tTitle = Any(5) }\ncatch e\n\tprint e.Message()\nend\nprint oBox.tTitle\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `tTitle` is lettered t",
+    "\na box\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L05",
+   "what": "by SetAttribute",
+   "files": {
+    "main.haro": "oBox = new Box\ntry\n\tSetAttribute(oBox, \"tTitle\", 5)\ncatch e\n\tprint e.Message()\nend\nprint oBox.tTitle\nSetAttribute(oBox, \"tTitle\", \"new\")\nprint oBox.tTitle\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `tTitle` is lettered t",
+    "\na box\nnew\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L06",
+   "what": "in a method, where it was asked before, the attribute keeps what it held now",
+   "files": {
+    "main.haro": "oBox = new Box\ntry\n\toBox.Name(5)\ncatch e\n\tprint e.Message()\nend\ntry\n\toBox.Size(\"x\")\ncatch e\n\tprint e.Message()\nend\nprint oBox.tTitle + String(oBox.iSize)\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `tTitle` is lettered t",
+    "Error (TYPE_LETTER) : `iSize` is lettered i",
+    "\na box1\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L07",
+   "what": "a value put together with the old one",
+   "files": {
+    "main.haro": "oBox = new Box\noBox.iSize += 2\nprint oBox.iSize\ntry\n\toBox.iSize += 0.5\ncatch e\n\tprint e.Message()\nend\nprint oBox.iSize\noBox.tTitle += \"!\"\nprint oBox.tTitle\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\nError (TYPE_LETTER) : `iSize` is lettered i",
+    "\n3\na box!\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L08",
+   "what": "a vector's items",
+   "files": {
+    "main.haro": "oBox = new Box\ntry\n\toBox.viAt = [3, Any(\"x\")]\ncatch e\n\tprint e.Message()\nend\nprint oBox.viAt[1]\noBox.viAt = [7]\nprint oBox.viAt[1]\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`viAt` is lettered vi",
+    "\n1\n7\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L09",
+   "what": "what every letter lets pass: the empty text, any value in an x",
+   "files": {
+    "main.haro": "oBox = new Box\noBox.tTitle = \"\"\noBox.xAny = \"text\"\noBox.xAny = [1]\noBox.iSize = Any(\"\")\nprint \"on\"\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "on\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L10",
+   "what": "a `.ring` file writes as it did",
+   "files": {
+    "main.ring": "load \"lib.haro\"\no1 = new Box\no1.tTitle = 5\nsee type(o1.tTitle) + nl\n",
+    "lib.haro": "class Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "NUMBER"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "L11",
+   "what": "a name with no letter is asked nothing, and an engine's class neither",
+   "files": {
+    "main.haro": "load \"old.ring\"\noOld = new Old\noOld.content = 5\nprint oOld.content\n",
+    "old.ring": "class Old\n\tcontent = \"x\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "5\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "L12",
+   "what": "the names of a loop and of a caught error, which are no attributes, are as they were",
+   "files": {
+    "main.haro": "for iOne = 1 to 2\n\tprint iOne\nend\noBox = new Box\nfor iOne in oBox.viAt\n\tprint iOne\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n2\n1\n2\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F01",
+   "what": "a sentence is held by an s: a parameter and an attribute of another letter",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\nprint \"ran\"\nfunc Show(ptLamp of signal)\n\tprint 1\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a sentence of signal is held by a name lettered s",
+    "`ptLamp`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "F02",
+   "what": "the same of an attribute",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\nprint \"ran\"\nclass Post\n\ttLamp of signal\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a sentence of signal is held by a name lettered s",
+    "`tLamp`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "F03",
+   "what": "a value of a choice is held by a k",
+   "files": {
+    "main.haro": "print \"ran\"\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nrecord Step\n\ttWay of Direction\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a value of Direction is held by a name lettered k",
+    "`tWay`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ]
+  },
+  {
+   "id": "F04",
+   "what": "a place is held by an h",
+   "files": {
+    "main.haro": "print \"ran\"\nfunc Show(pxNote of place)\n\tprint 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a place is held by a name lettered h",
+    "`pxNote`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ]
+  },
+  {
+   "id": "F05",
+   "what": "a name that is none of them: a parameter's",
+   "files": {
+    "main.haro": "print \"ran\"\nfunc Show(psLamp of lamp)\n\tprint 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`of` names a language this file loads, a choice, or a place, an endpoint or an invocation",
+    "`lamp`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ]
+  },
+  {
+   "id": "F06",
+   "what": "an attribute's, in a file that loads a language",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\nprint \"ran\"\nclass Post\n\tsLamp of lamp\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`of` names a language this file loads, a choice, or a place, an endpoint or an invocation",
+    "`lamp`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "F07",
+   "what": "an answer's",
+   "files": {
+    "main.haro": "print \"ran\"\nfunc Show(ptA) of lamp\n\treturn 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`of` names a language this file loads, a choice, or a place, an endpoint or an invocation",
+    "`lamp`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ]
+  },
+  {
+   "id": "F08",
+   "what": "`of` after a name in a body is refused by name",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\nprint \"ran\"\nfunc Show\n\tsLamp of signal\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`of` stands after a parameter, after the header of a definition that answers, or after an attribute where its class declares it",
+    "`of`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "F09",
+   "what": "after a name at the top",
+   "files": {
+    "main.haro": "print \"ran\"\nhNote of place\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`of` stands after a parameter, after the header of a definition that answers, or after an attribute where its class declares it",
+    "`of`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ]
+  },
+  {
+   "id": "F10",
+   "what": "a class that comes from another may say the same again, and not another",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\nprint \"ran\"\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\nclass Tall from Post\n\tsLamp of gate\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`sLamp` is of signal in Post, and a class that comes from it holds the same",
+    "`sLamp`"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "F11",
+   "what": "the same again is right",
+   "files": {
+    "main.haro": "load \"signal.haro\"\nload \"gate.haro\"\noPost = new Tall(signal'DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"')\nprint oPost.sLamp\nclass Post\n\tsLamp of signal\n\tdef init(psAny)\n\t\tsLamp = psAny\n\tend\n\tdef Turn(psAny)\n\t\tthis.sLamp = psAny\n\tend\nend\nclass Tall from Post\n\tsLamp of signal = signal'DEFINE LAMP south AS (SHOWS red) RATIONALE \"x\"'\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a signal may say\"\n\nDEFINE MENU words AS (\n  WORDS [red, amber, green], MESSAGE \"a signal says red, amber, green\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION signal_kind AS (\n  VERB \"LAMP\", SEATS [shows: words]\n) RATIONALE \"A signal\"\n",
+    "gate.haro": "DEFINE LANGUAGE gate AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".gate\"\n) RATIONALE \"What a gate may say\"\n\nDEFINE MENU words AS (\n  WORDS [open, shut], MESSAGE \"a gate says open, shut\", CODE \"UNKNOWN_WORD\"\n) RATIONALE \"The words\"\n\nDEFINE DECLARATION gate_kind AS (\n  VERB \"GATE\", SEATS [state: words]\n) RATIONALE \"A gate\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "DEFINE LAMP north AS (SHOWS green) RATIONALE \"x\"\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "F12",
+   "what": "no word is reserved: a method named Of, a name after `of` in a text or a comment, a class Place and a method place",
+   "files": {
+    "main.haro": "oMap = new Map1\nprint oMap.Of(2)\nprint oMap.Place(3)   # a note of place\nprint \"a lamp of signal\"\nclass Map1\n\tiAt = 1\n\tdef Of(piA)\n\t\treturn piA * 2\n\tend\n\tdef Place(piA)\n\t\treturn piA * 3\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n9\na lamp of signal\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F13",
+   "what": "a private attribute, and attributes around it",
+   "files": {
+    "main.haro": "oCar = new Car\ntry\n\toCar.Turn(Mode.Up)\ncatch e\n\tprint e.Message()\nend\nprint oCar.iAge\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tiAge = 3\n\tkWay of Direction   # the way it goes\n\ttName = \"x\"\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "\n3\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "F14",
+   "what": "an attribute with no first value reads as one without `of` does",
+   "files": {
+    "main.haro": "oCar = new Car\nprint oCar.kWay\nprint oCar.kOld\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction\n\tkOld\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "NULL\nNULL\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E01",
+   "what": "an `Eval` written in a .haro file is asked the same",
+   "files": {
+    "main.haro": "oBox = new Box\noCar = new Car\ntry\n\tEval(\"oBox.tTitle = Any(5)\")\ncatch e\n\tprint e.Message()\nend\ntry\n\tEval(\"oCar.kWay = Mode.Up\")\ncatch e\n\tprint e.Message()\nend\nprint oBox.tTitle + Text(oCar.kWay)\nfunc Any(pxAny)\n\treturn pxAny\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (TYPE_LETTER) : `tTitle` is lettered t",
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "\na boxUp\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E02",
+   "what": "a kept image, run again",
+   "files": {
+    "main.haro": "oCar = new Car\ntry\n\toCar.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint Turn(Mode.Up)\ncatch e\n\tprint e.Message()\nend\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode",
+    "`Turn` answers a value of Direction",
+    "path: kept image"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null,
+    "HARO_PATH": "1"
+   }
+  },
+  {
+   "id": "E03",
+   "what": "a kept library: its class written by the root, a root's class written by the library, and a root's class that comes from the library's",
+   "files": {
+    "main.haro": "load \"lib.haro\"\noCar = new Car\ntry\n\toCar.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\noMine = new Mine\ntry\n\tHand(oMine, Mode.Up)\ncatch e\n\tprint e.Message()\nend\noFast = new Fast\ntry\n\toFast.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint Turn(Mode.Up)\ncatch e\n\tprint e.Message()\nend\nrUser = User(\"ada\", 1)\ntry\n\tName(rUser, 5)\ncatch e\n\tprint e.Message()\nend\nprint oCar.kWay\nprint oMine.kWay\nprint oFast.kWay\nprint rUser.tName\nclass Mine\n\tkWay of Direction = Direction.Down\nend\nclass Fast from Car\n\tiSpeed = 2\nend\nrecord User\n\ttName\n\tiAge\nend\n",
+    "lib.haro": "choice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\nfunc Hand(pxTo, pxWhat)\n\tpxTo.kWay = pxWhat\nend\nfunc Name(pxTo, pxWhat)\n\tpxTo.tName = pxWhat\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode\nError (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode\nError (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode\n",
+    "Error (TYPE_LETTER) : `tName` is lettered t",
+    "\nUp\nDown\nUp\nada\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   }
+  },
+  {
+   "id": "E04",
+   "what": "and the same with no library kept",
+   "files": {
+    "main.haro": "load \"lib.haro\"\noCar = new Car\ntry\n\toCar.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\noMine = new Mine\ntry\n\tHand(oMine, Mode.Up)\ncatch e\n\tprint e.Message()\nend\noFast = new Fast\ntry\n\toFast.kWay = Mode.Up\ncatch e\n\tprint e.Message()\nend\ntry\n\tprint Turn(Mode.Up)\ncatch e\n\tprint e.Message()\nend\nrUser = User(\"ada\", 1)\ntry\n\tName(rUser, 5)\ncatch e\n\tprint e.Message()\nend\nprint oCar.kWay\nprint oMine.kWay\nprint oFast.kWay\nprint rUser.tName\nclass Mine\n\tkWay of Direction = Direction.Down\nend\nclass Fast from Car\n\tiSpeed = 2\nend\nrecord User\n\ttName\n\tiAge\nend\n",
+    "lib.haro": "choice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\nclass Box\n\ttTitle = \"a box\"\n\tiSize = 1\n\tviAt = [1, 2]\n\toNext = none maybe\n\txAny = 0\n\tdef Name(pxAny)\n\t\ttTitle = pxAny\n\tend\n\tdef Size(pxAny)\n\t\tthis.iSize = pxAny\n\tend\nend\nfunc Hand(pxTo, pxWhat)\n\tpxTo.kWay = pxWhat\nend\nfunc Name(pxTo, pxWhat)\n\tpxTo.tName = pxWhat\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode\nError (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode\nError (CHOICE_OF_ANOTHER) : `kWay` is of Direction, and is given a value of Mode\n",
+    "Error (TYPE_LETTER) : `tName` is lettered t",
+    "\nUp\nDown\nUp\nada\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOCACHE": "1"
+   }
+  },
+  {
+   "id": "C01",
+   "what": "a right program has no error",
+   "files": {
+    "main.haro": "choice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\nclass Car\n\tkWay of Direction = Direction.Up\n\tdef Turn(pxAny)\n\t\tkWay = pxAny\n\tend\nend\nfunc Turn(pxAny) of Direction\n\treturn pxAny\nend\nrecord User\n\ttName\n\tiAge\nend\nfunc Any(pxAny)\n\treturn pxAny\nend\noCar = new Car\noCar.kWay = Turn(Direction.Down)\nrUser = User(\"ada\", 3)\nrUser.tName = Any(\"eve\")\nrUser.iAge += 1\nprint rUser.tName\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C02",
+   "what": "a literal of another type given from outside is named at its line",
+   "files": {
+    "main.haro": "rUser = User(\"ada\", 3)\nrUser.tName = 5\nprint rUser.tName\nrecord User\n\ttName\n\tiAge\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2:",
+    "haro/refused-form",
+    "t is the letter of a text",
+    "1 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C03",
+   "what": "an `of` that names nothing is named at its line",
+   "files": {
+    "main.haro": "print \"ran\"\nclass Car\n\tkWay of Direction\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "haro/refused-form",
+    "CHOICE_UNDECLARED",
+    "1 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C04",
+   "what": "`haro fmt` reads an attribute's `of`",
+   "files": {
+    "main.haro": "class Car\n  kWay of Direction = Direction.Up\n    hNote of place\n  def Way of Direction\n  return kWay\n  end\nend\nchoice Direction\n\tUp\n\tDown\nend\nchoice Mode\n\tUp\n\tSlow\nend\n"
+   },
+   "runs": [
+    [
+     "fmt",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "class Car\n\tkWay of Direction = Direction.Up\n\thNote of place\n\tdef Way of Direction\n\t\treturn kWay\n\tend\nend\n"
+   ],
+   "exit": 0
+  }
+ ]
+}
