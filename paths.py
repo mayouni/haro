@@ -29,6 +29,13 @@ STUDY = os.path.join(HARO, 'study')
 VM_DIR = os.path.join(HARO, 'vm')
 HARO_VM = os.environ.get('HARO_VM') or os.path.join(VM_DIR, 'zig-out', 'bin', 'haro.exe')
 TWIN = os.environ.get('HARO_TWIN') or os.path.join(VM_DIR, 'zig-out-safe', 'bin', 'haro.exe')
+
+
+def two_parsers(exe):
+    """the program to ask `haro twin`, which compares two parsers: the Zig one has two, the Rust one has its own alone (doc/RUST.md, section 12).
+    $HARO_ZIG names a build of the Zig program and $HARO_ZIG_TWIN its checked build; with neither, the program judged is asked"""
+    zig = os.environ.get('HARO_ZIG')
+    return exe if not zig else os.environ.get('HARO_ZIG_TWIN') or zig if exe == TWIN else zig
 OUT = os.path.join(HARO, 'runtime')
 TWIN_OUT = os.path.join(OUT, 'haro-forge-twin')
 ENGINE_DIR = os.environ.get('STZ_ENGINE_DIR') or ''

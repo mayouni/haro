@@ -74,7 +74,7 @@ def judge(exe, tag, fx):
                 cenv[k] = v
         try:
             for args in c['runs']:
-                r, peak = run([exe] + args, cenv, d)
+                r, peak = run([paths.two_parsers(exe) if args[0] == 'twin' else exe] + args, cenv, d)
             said = (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n')
             rc = r.returncode
         except subprocess.TimeoutExpired:

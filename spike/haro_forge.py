@@ -4813,7 +4813,7 @@ def stage90():
     parsers, on haro and its checked build, the same bytes; then every protection switched off in turn (p1/plants.py), each caught.
     Under the guard's --plant, the court's own plant: a fixture's tree doctored, so the court must fail."""
     print('stage 90 -- Haro\'s own parser, P1: p1/court.py (fixtures and every .haro file, both builds) and p1/plants.py')
-    env = dict(os.environ)
+    env = of_zig()
     if PLANT:
         env['HARO_P1_PLANT'] = 'tree'
     p = subprocess.run([sys.executable, P1_COURT], capture_output=True, cwd=HERE, timeout=7200, env=env)
@@ -4826,7 +4826,7 @@ def stage90():
         return 1
     if PLANT:
         return 0
-    q = subprocess.run([sys.executable, P1_PLANTS], capture_output=True, cwd=HERE, timeout=3600)
+    q = subprocess.run([sys.executable, P1_PLANTS], capture_output=True, cwd=HERE, timeout=3600, env=env)
     out = q.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
     for line in out.splitlines():
         if 'NOT CAUGHT' in line or line.startswith('plants:'):
@@ -4837,6 +4837,11 @@ def stage90():
     return 0
 
 
+def of_zig(env=None):
+    """the environment of a court about the Zig program's own parsers or source: $HARO_ZIG's builds are the ones it judges (paths.two_parsers)"""
+    return dict(env or os.environ, HARO_VM=paths.two_parsers(HARO_VM), HARO_TWIN=paths.two_parsers(TWIN))
+
+
 P2_COURT = os.path.join(HERE, 'p2', 'court.py')
 P2_PLANTS = os.path.join(HERE, 'p2', 'plants.py')
 
@@ -4844,15 +4849,16 @@ P2_PLANTS = os.path.join(HERE, 'p2', 'plants.py')
 def stage99():
     """HARO-PARSER-01, rung P2 (doc/PARSER.md): what Haro's own parser cannot read it refuses by name, at its line, before anything runs:
     p2/court.py on haro and its checked build, then every protection switched off in turn (p2/plants.py), each caught. Under the guard's
-    --plant the refusals are switched off, so the court must fail."""
+    --plant the refusals are switched off, so the court must fail: on two cases alone, since a parser that refuses nothing can read a wrong
+    program without an end, and take gigabytes."""
     print('stage 99 -- Haro\'s own parser, P2, its refusals: p2/court.py on both builds and p2/plants.py')
     env = dict(os.environ, HARO_P1_PLANT='refuse') if PLANT else None
     for what, script in (('court', P2_COURT),) if PLANT else (('court', P2_COURT), ('plants', P2_PLANTS)):
-        p = subprocess.run([sys.executable, script], capture_output=True, cwd=HERE, timeout=900, env=env)
+        p = subprocess.run([sys.executable, script] + (['--only', 'R01,R32'] if PLANT else []), capture_output=True, cwd=HERE, timeout=900, env=of_zig(env) if what == 'plants' or PLANT else env)
         out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
         for line in out.splitlines():
             if line.startswith(('fast:', 'safe:', 'D41', 'plants:')) or 'FAIL' in line or 'NOT CAUGHT' in line:
-                print('  ' + line[:240])
+                print('  ' + line[:240].encode('ascii', 'replace').decode())
         if p.returncode != 0:
             print(f'  FAIL the P2 {what} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
             return 1

@@ -6,14 +6,14 @@
  ],
  "says_instead": [
   [
-   "base/system/stzSystemCall.ring",
-   "\treturn StzEngineSystemOpenDefault(pcPath) = 0",
-   "\t? \"(the sweep opens no viewer) \" + pcPath  return 1"
+   "base/system/stzSystemCall.haro",
+   "\treturn StzEngineSystemOpenDefault(pxPath) = 0",
+   "\tprint \"(the sweep opens no viewer) \" + pxPath\n\treturn true"
   ],
   [
-   "base/system/stzSystemCall.ring",
-   "\t\t\tThis.SetArgs([\"/c\", \"start\", \"\", _cFilePath_])",
-   "\t\t\tThis.SetArgs([\"/c\", \"echo\", \"\", _cFilePath_])"
+   "base/system/stzSystemCall.haro",
+   "\t\t\tthis.SetArgs([\"/c\", \"start\", \"\", tFilePath])",
+   "\t\t\tthis.SetArgs([\"/c\", \"echo\", \"\", tFilePath])"
   ]
  ],
  "left_out": {

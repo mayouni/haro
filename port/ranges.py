@@ -3,7 +3,7 @@
   python port/ranges.py plan  ROOT              each range, its file and line, and what it becomes; writes nothing
   python port/ranges.py apply ROOT --out DIR    the .haro files that hold one, converted, in DIR under their own paths; ROOT is not touched
 
-It reads each file's parse tree (`haro twin --old`), so a map's key, a name an argument is given by, a symbol, a text or a comment is never
+It reads each file's parse tree (`haro twin --own`), so a map's key, a name an argument is given by, a symbol, a text or a comment is never
 taken for a range. `:` bound tighter than every operator but a sign, and `to` binds looser than arithmetic, so the range is put in
 parentheses where an operator of arithmetic stands beside it: `1:3 + 1` was (1:3) + 1 and becomes (1 to 3) + 1. What it writes is then read
 again: the tree must be the same but for the word and those parentheses, or the file is refused, by name, and not written. .ring files
@@ -29,7 +29,7 @@ def tree(text):
     os.makedirs(d, exist_ok=True)
     f = os.path.join(d, 'one.haro')
     open(f, 'wb').write(text)
-    out = subprocess.run([paths.need_bins()[0], 'twin', '--old', f], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
+    out = subprocess.run([paths.need_bins()[0], 'twin', '--own', f], capture_output=True, timeout=300).stdout.decode('utf-8', 'replace')
     nodes, stack = [], []
     for l in out.splitlines():
         m = LINE.match(l)
