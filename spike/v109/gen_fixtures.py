@@ -108,6 +108,22 @@ run('Q34', 'a reason goes through the rules in the words of the rules, whatever 
     files={'atlas.haro': HEAD + relation('dry', 'town') + rule('town(name: T)', 'dry(T)', 'unasked') + WAYS + relation('big', 'town')
            + 'DEFINE RULE big_town AS (WHEN "town(name: T, people: P) and P > 900000", THEN "big(T)") RATIONALE "many people live there"\n'})
 
+# ---- written after the court first spoke, for protections that no case above asked for
+run('Q35', 'a fact of the world that a question does not rest on counts for nothing', JUDGE + 'print Len(sMap.Ask("town(name: T, people: P) and P > 900000"))\nprint Len(sMap.Ask("way(fes, T) and way(fes, T)"))\n', ['2\n2\n'],
+    files={'atlas.haro': HEAD + WAYS + relation('seen', 'town') + 'DEFINE WORLD atlas AS (FACTS ["seen(a)", "seen(b)", "seen(c)", "seen(d)"], BUDGET 7) RATIONALE "x"\n'})
+ALIVE = 'func Alive\n\txNew = StzEngineLogicNew()\n\tStzEngineLogicFree(xNew)\n\treturn xNew % 4294967296 - 1\nend\n'        # the engine gives a new program the first place that is free
+run('Q36', 'what a question works out is given back to the engine, and so are the sentences past the last eight', JUDGE + 'for i = 1 to 20\n\tbHolds = sMap.Holds("way(fes, rabat) and way(rabat, tangier)")\n\ttWhy = sMap.Why("way(fes, rabat) and way(rabat, tangier)") else ""\nend\nprint Alive()\n'
+    + 'print Len(sMap.Ask("way(A, B)"))\nprint Alive()\nfor i = 1 to 20\n\tiRows = Len(atlas.Judge(Read("morocco.atlas") + Copy(Char(10), i)).Ask("way(A, B)"))\nend\nprint Alive() < 9\n' + ALIVE, ['0\n3\n1\ntrue\n'])
+DONE = {'atlas.haro': HEAD + WAYS + relation('done', '') + rule('way(_, tangier)', 'done', 'all') + relation('never', '') + rule('way(tangier, _)', 'never', 'none')}
+run('Q37', 'a relation that takes nothing, in a question and alone', JUDGE + 'print sMap.Holds("done")\nprint sMap.Holds("never")\nprint sMap.Holds("done and not never")\nprint Len(sMap.Ask("town(name: T) and done"))\nprint Len(sMap.Ask("town(name: T) and never"))\n'
+    + 'print sMap.Why("never") else "no"\nprint sMap.Why("done and not never") else "no"\n', ['true\nfalse\ntrue\n4\n0\nno\ndone: x (rule all)\n  way(', 'not never: nothing says it holds\n'], files=DONE)
+run('Q38', 'questions about different declarations, one after another', JUDGE + 'print Len(sMap.Ask("town(name: T, people: P) and P > 900000"))\nRows(sMap.Ask("road(name: R, km: K) and K > 210"))\nRows(sMap.Ask("way(A, B) and road(from: A, km: K) and K > 210"))\n'
+    + 'print Len(sMap.Ask("town(name: T, people: P) and P > 900000"))\n' + ROWS, ['2\n- second|250.5\n- rabat|tangier|250.5\n2\n'])
+run('Q39', 'why a declaration is there, when none is', JUDGE + 'print sMap.Why("road(from: zagora, to: _)") else "no such road"\n', ['no such road\n'])
+run('Q40', 'a reason that two conditions share is told once', JUDGE + 'print sMap.Why("way(fes, rabat) and way(fes, tangier)") else "no"\n',
+    ['way(fes, rabat): a road joins two towns (rule a_road_is_a_way)\n  road(from: fes, to: rabat): ROAD first, line 5\nway(fes, tangier): a way goes on by one more road (rule a_way_goes_on)\n'
+     '  way(fes, rabat): shown above\n  road(from: rabat, to: tangier): ROAD second, line 6\n'])
+
 json.dump({'version': '0.109', 'what': 'questions of several conditions, asked of a sentence', 'cases': cases},
           open(os.path.join(HERE, 'fixtures.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
 print(len(cases), 'cases')

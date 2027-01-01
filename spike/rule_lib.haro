@@ -1,10 +1,10 @@
-# rule_lib.haro -- facts and rules: how they are written, and what is refused before anything runs (Haro v0.108, D99, D154).
+# rule_lib.haro -- facts and rules: how they are written, and what is refused before anything runs (Haro v0.108 and v0.109, D99, D154, D155).
 #
-# A language declares RELATIONs, RULEs and the FACTS of its WORLD; a program asks a sentence of that language. The three are written in one form, read
+# A language declares RELATIONs, RULEs and the FACTS of its WORLD; a program asks a sentence of that language. All are written in one form, read
 # and judged here: by the meta-court when the language is declared (haro_lib.haro), and by the judge when a program asks (judge_lib.haro). What the
 # rules derive is worked out by Softanza's logic engine (logic_lib.haro); Haro evaluates none of them.
 #
-#   rule        premise { "and" premise }                      what must hold (WHEN)
+#   rule        premise { "and" premise }                      what must hold (WHEN), and a question
 #   premise     [ "not" ] fact  |  value op value              op: = != < > <= >=
 #   fact        relation [ "(" value { "," value } ")" ]       a RELATION, its values in order
 #            |  kind "(" seat ":" value { "," ... } ")"        a DECLARATION, its values by the names of its seats; `name` is its own name
@@ -203,8 +203,8 @@ func RlTakePremise
 	return RlTakeFact(false)
 end
 
-# what must hold
-func RlPremises(ptText)
+# what must hold: the WHEN of a rule, or a question
+func RlPremises(ptText, pbQuestion = false)
 	$vRlWords = RlSplit(ptText)
 	$iRlAt = 1
 	vPremises = []
@@ -212,7 +212,10 @@ func RlPremises(ptText)
 		vPremises + RlTakePremise()
 		vNext = RlTake()
 		if vNext[1] = "end" exit end
-		if vNext[1] = "name" and vNext[2] = "or" RlForm("a rule has no `or`: each case is a RULE of its own") end
+		if vNext[1] = "name" and vNext[2] = "or"
+			if pbQuestion RlForm("a question has no `or`: each case is a question of its own, or a RULE of the language") end
+			RlForm("a rule has no `or`: each case is a RULE of its own")
+		end
 		if vNext[1] != "name" or vNext[2] != "and" RlForm("`and` was expected, and " + RlShown(vNext) + " was found") end
 	end
 	return vPremises
@@ -374,9 +377,7 @@ end
 # a RULE: [premises, what is concluded]
 func RlRule(ptWhen, ptThen, pvWorld)
 	vPremises = RlPremises(ptWhen)
-	for i = 1 to Len(vPremises)
-		if vPremises[i][1] = "fact" RlJudgeFact(vPremises[i], pvWorld) end
-	end
+	RlJudgeFacts(vPremises, pvWorld)
 	vThen = RlFact(ptThen)
 	RlConcludes(vThen, pvWorld)
 	vBound = RlBound(vPremises)
@@ -386,29 +387,54 @@ func RlRule(ptWhen, ptThen, pvWorld)
 			RlRefuse("UNBOUND_HEAD_VARIABLE", "`" + vValue[2] + "` is concluded and no fact gives it a value, in `" + ptThen + "`")
 		end
 	end
-	for i = 1 to Len(vPremises)
-		if vPremises[i][1] = "fact" and vPremises[i][2]
-			for j = 1 to Len(vPremises[i][4])
-				vValue = vPremises[i][4][j][2]
+	RlJudgeUnknowns(vPremises, ptWhen)
+	return [vPremises, vThen]
+end
+
+func RlJudgeFacts(pvPremises, pvWorld)
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] = "fact" RlJudgeFact(pvPremises[i], pvWorld) end
+	end
+end
+
+# an unknown that stands under `not` or is compared has its value from a fact that must hold, and what is put in order is short enough for it
+func RlJudgeUnknowns(pvPremises, ptText)
+	vBound = RlBound(pvPremises)
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] = "fact" and pvPremises[i][2]
+			for j = 1 to Len(pvPremises[i][4])
+				vValue = pvPremises[i][4][j][2]
 				if vValue[1] = "unknown" and not RlHolds(vBound, vValue[2])
-					RlRefuse("UNBOUND_NEGATED_VARIABLE", "`" + vValue[2] + "` stands under `not` and no fact gives it a value: write _ for any value, in `" + ptWhen + "`")
+					RlRefuse("UNBOUND_NEGATED_VARIABLE", "`" + vValue[2] + "` stands under `not` and no fact gives it a value: write _ for any value, in `" + ptText + "`")
 				end
 			end
 		end
 	end
-	for i = 1 to Len(vPremises)
-		if vPremises[i][1] != "compare" loop end
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] != "compare" loop end
 		for j = 3 to 4
-			vValue = vPremises[i][j]
+			vValue = pvPremises[i][j]
 			if vValue[1] = "any" or (vValue[1] = "unknown" and not RlHolds(vBound, vValue[2]))
-				RlRefuse("UNBOUND_COMPARED_VARIABLE", "`" + vValue[2] + "` is compared and no fact gives it a value, in `" + ptWhen + "`")
+				RlRefuse("UNBOUND_COMPARED_VARIABLE", "`" + vValue[2] + "` is compared and no fact gives it a value, in `" + ptText + "`")
 			end
-			if vValue[1] = "number" and RlPutsInOrder(vPremises[i][2])
+			if vValue[1] = "number" and RlPutsInOrder(pvPremises[i][2])
 				if RlIsLong(vValue[2]) RlTooLong(vValue[2]) end
 			end
 		end
 	end
-	return [vPremises, vThen]
+end
+
+# a question: what must hold, judged as the WHEN of a rule is, and about the sentence: one fact stands in it at least
+func RlQuestion(ptText, pvWorld)
+	vPremises = RlPremises(ptText, true)
+	RlJudgeFacts(vPremises, pvWorld)
+	RlJudgeUnknowns(vPremises, ptText)
+	bFact = false
+	for i = 1 to Len(vPremises)
+		if vPremises[i][1] = "fact" bFact = true end
+	end
+	if not bFact RlForm("a question asks about one fact at least, and this compares values alone") end
+	return vPremises
 end
 
 # a fact of the world: one that holds of no unknown
@@ -526,9 +552,9 @@ func RlSeatsOf(pvFact)
 	return vSeats
 end
 
-# every declaration a set of rules asks about: [kind, [seats]], each once
-func RlAsked(pvRules)
-	vAsked = []
+# every declaration a set of rules asks about: [kind, [seats]], each once, after those that pvBefore holds
+func RlAsked(pvRules, pvBefore)
+	vAsked = pvBefore
 	for i = 1 to Len(pvRules)
 		for j = 1 to Len(pvRules[i][1])
 			vFact = pvRules[i][1][j]
@@ -567,6 +593,77 @@ func RlEngineRule(pvRule, pvAsked)
 		end
 	end
 	return tOut + "." + Char(10)
+end
+
+# the relations that a question rests on, straight or through the rules that conclude them
+func RlNeeded(pvRules, pvPremises)
+	vNames = []
+	RlNameAll(vNames, pvPremises)
+	iHere = 1
+	while iHere <= Len(vNames)
+		for i = 1 to Len(pvRules)
+			if pvRules[i][2][3] = vNames[iHere] RlNameAll(vNames, pvRules[i][1]) end
+		end
+		iHere = iHere + 1
+	end
+	return vNames
+end
+
+func RlNameAll(pvNames, pvPremises)
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] != "fact" loop end
+		if not RlHolds(pvNames, pvPremises[i][3]) pvNames + pvPremises[i][3] end
+	end
+end
+
+# a seat of a fact: `town.people` of a declaration, `size.2` of a relation
+func RlSeat(pvFact, piAt)
+	tSeat = pvFact[4][piAt][1]
+	if tSeat = "" tSeat = String(piAt) end
+	return pvFact[3] + "." + tSeat
+end
+
+# The seats whose numbers are put in order: where an unknown stands that < > <= or >= compares, and, where a rule concludes one of those, where the rule
+# has its value from
+func RlOrdered(pvRules)
+	vSeats = []
+	iBefore = -1
+	while Len(vSeats) != iBefore
+		iBefore = Len(vSeats)
+		for i = 1 to Len(pvRules)
+			vNames = []
+			vPremises = pvRules[i][1]
+			for j = 1 to Len(vPremises)
+				if vPremises[j][1] != "compare" loop end
+				if not RlPutsInOrder(vPremises[j][2]) loop end
+				for k = 3 to 4
+					if vPremises[j][k][1] = "unknown" vNames + vPremises[j][k][2] end
+				end
+			end
+			vThen = pvRules[i][2]
+			for j = 1 to Len(vThen[4])
+				if vThen[4][j][2][1] = "unknown" and RlHolds(vSeats, RlSeat(vThen, j)) vNames + vThen[4][j][2][2] end
+			end
+			for j = 1 to Len(vPremises)
+				if vPremises[j][1] != "fact" loop end
+				if vPremises[j][2] loop end
+				for k = 1 to Len(vPremises[j][4])
+					if vPremises[j][4][k][2][1] != "unknown" loop end
+					if not RlHolds(vNames, vPremises[j][4][k][2][2]) loop end
+					if not RlHolds(vSeats, RlSeat(vPremises[j], k)) vSeats + RlSeat(vPremises[j], k) end
+				end
+			end
+		end
+	end
+	return vSeats
+end
+
+# a number that is put in order is one that the engine holds exactly
+func RlShort(pvFact, pvOrdered)
+	for i = 1 to Len(pvFact[4])
+		if pvFact[4][i][2][1] != "number" loop end
+		if RlIsLong(pvFact[4][i][2][2]) and RlHolds(pvOrdered, RlSeat(pvFact, i)) RlTooLong(pvFact[4][i][2][2]) end
+	end
 end
 
 # What a sentence declares of a kind, as facts of the seats asked: [[values], the place of the declaration] each. A seat that is not written gives no
@@ -614,17 +711,35 @@ end
 
 # ---- what a program is told -----------------------------------------------------------------------------------------------------------------
 
-# the unknowns a question names, each once, in its order
-func RlUnknowns(pvFact)
-	vNames = []
-	for i = 1 to Len(pvFact[4])
-		vValue = pvFact[4][i][2]
-		if vValue[1] = "unknown" and not RlHolds(vNames, vValue[2]) vNames + vValue[2] end
+# the values that a premise is written with
+func RlValuesOf(pvPremise)
+	if pvPremise[1] = "compare" return [pvPremise[3], pvPremise[4]] end
+	vValues = []
+	for i = 1 to Len(pvPremise[4])
+		vValues + pvPremise[4][i][2]
 	end
-	return vNames
+	return vValues
 end
 
-# what the unknowns of a question stand for in one fact, or [] when the fact is not one it asks about; [""] when it is and nothing is unknown
+# the unknowns that a question names, in its order: [name, how many times it stands there] each
+func RlUnknowns(pvPremises)
+	vFound = []
+	for i = 1 to Len(pvPremises)
+		vValues = RlValuesOf(pvPremises[i])
+		for j = 1 to Len(vValues)
+			if vValues[j][1] != "unknown" loop end
+			iAt = RlAt(vFound, vValues[j][2])
+			if iAt > 0
+				vFound[iAt][2] = vFound[iAt][2] + 1
+			else
+				vFound + [vValues[j][2], 1]
+			end
+		end
+	end
+	return vFound
+end
+
+# what the unknowns of one fact, pvNames as RlUnknowns answers them, stand for in a fact that holds, or [] when the fact is not one it asks about; [""] when it is and nothing is unknown
 func RlMatch(pvFact, pvNames, pvValues)
 	vFound = []
 	for i = 1 to Len(pvNames)
@@ -638,7 +753,7 @@ func RlMatch(pvFact, pvNames, pvValues)
 			loop
 		end
 		for j = 1 to Len(pvNames)
-			if pvNames[j] != vValue[2] loop end
+			if pvNames[j][1] != vValue[2] loop end
 			if vFound[j] = ""
 				vFound[j] = pvValues[i]
 			elseif vFound[j] != pvValues[i]
@@ -724,8 +839,9 @@ end
 
 # A proof the engine gives, [depth, fact, how] a row, in the words of the language: a rule by its RATIONALE and its name, a declaration by its line.
 # What a rule asks beside facts, a comparison or a fact that must not hold, follows the facts it rests on, with the values it was asked with.
-# pvRun is what was worked out (logic_lib.haro), pvRules the rules as they are declared
-func RlProof(pvRows, pvRun, pvRules, pvDeclared)
+# pvRun is what was worked out (logic_lib.haro). A question of several conditions is worked out as a rule without a name: its line is left out, and the
+# reasons of what it asks stand where it would
+func RlProof(pvRows, pvRun, pvDeclared)
 	vLines = []
 	vLater = []
 	for i = 1 to Len(pvRows)
@@ -749,7 +865,7 @@ func RlProof(pvRows, pvRun, pvRules, pvDeclared)
 			loop
 		end
 		iRule = Integer(RlPiece(tHow, 6, SubStr(tHow, ":") - 1))
-		vLines + [iDepth, tFact + ": " + pvRules[2][iRule][4] + " (rule " + pvRules[2][iRule][1] + ")"]
+		if pvRun[6][iRule][3] != "" vLines + [iDepth, tFact + ": " + pvRun[6][iRule][4] + " (rule " + pvRun[6][iRule][3] + ")"] end
 		vAlso = RlAlso(pvRun[6][iRule], pvRows, i, iDepth)
 		for j = Len(vAlso) to 1 step -1
 			vLater + [iDepth + 1, [iDepth + 1, vAlso[j]]]
@@ -761,7 +877,7 @@ func RlProof(pvRows, pvRun, pvRules, pvDeclared)
 	tOut = ""
 	for i = 1 to Len(vLines)
 		if i > 1 tOut = tOut + Char(10) end
-		tOut = tOut + Copy(" ", 2 * vLines[i][1]) + vLines[i][2]
+		tOut = tOut + Copy(" ", 2 * (vLines[i][1] - vLines[1][1])) + vLines[i][2]
 	end
 	if Len(pvRows) >= 10000 tOut = tOut + Char(10) + "(the first 10000 lines of the proof)" end
 	return tOut

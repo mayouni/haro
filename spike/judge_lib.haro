@@ -14,15 +14,15 @@
 #
 # A court loaded this way is not the program, and its main does nothing (court_lib.haro, CtIsTheProgram).
 
-load "rule_lib.haro"
+load "logic_lib.haro"
 
 $vHaroLanguages = []
 # v0.75: what each sentence of doors declares, read once -- [text, declarations] -- and how many readings there were
 $vHaroDoorsRead = []
 $iHaroDoorsReads = 0
-# v0.108: what the last eight sentences asked about declare -- [language, text, kinds, declarations] -- and what works out their rules (logic_lib.haro)
+# v0.108: what the last eight sentences asked about declare -- [language, text, kinds, declarations]. What works out their rules is
+# $vHaroLogic (logic_lib.haro)
 $vHaroSaid = []
-$vHaroLogic = []
 
 func HaroLanguageLoaded(ptName, ptVersion)
 	$vHaroLanguages + [ptName, ptVersion, $vCourtLangs]
@@ -142,19 +142,20 @@ class HaroSentence
 		return HaroEndpointOf(this, ptPeer, ptText)
 	end
 
-	# v0.108: the values for which a fact holds, `sMap.Ask("way(fes, Where)")`: a list for each, in the order that the question names its unknowns
+	# v0.108: the values for which a fact holds, `sMap.Ask("way(fes, Where)")`: a list for each, in the order that the question names its unknowns.
+	# v0.109: several conditions, `sMap.Ask("way(fes, Where) and town(name: Where, people: P) and P > 500000")`
 	def Ask(ptQuestion)
 		return HaroAsk(this, ptQuestion)
 	end
 
-	# v0.108: whether a fact holds; `_` in it is any value
-	def Holds(ptFact)
-		return HaroHolds(this, ptFact)
+	# v0.108: whether a fact holds; `_` in it is any value. v0.109: whether several conditions hold together
+	def Holds(ptQuestion)
+		return HaroHolds(this, ptQuestion)
 	end
 
-	# v0.108: why a fact holds, down to the lines of the sentence; none when it does not hold
-	def Why(ptFact) maybe
-		tWhy = HaroWhy(this, ptFact)
+	# v0.108: why a fact holds, down to the lines of the sentence; none when it does not hold. v0.109: why several conditions hold together
+	def Why(ptQuestion) maybe
+		tWhy = HaroWhy(this, ptQuestion)
 		if tWhy = "" return none end
 		return tWhy
 	end
@@ -172,12 +173,13 @@ class HaroLanguage
 	end
 end
 
-# ---- v0.108: what follows from a sentence (D99, D154) -------------------------------------------------------------------------
+# ---- v0.108: what follows from a sentence (D99, D154); v0.109: a question of several conditions (D155) -------------------------
 #
-# A question is one fact, written as a rule writes it (rule_lib.haro). A declaration is answered from the sentence alone; a relation from what the rules
-# of the language derive, which Softanza's logic engine works out (logic_lib.haro). A question is refused by the codes a rule is refused by, and by
-#   NO_UNKNOWN        Ask is given a fact with nothing to find
-#   UNKNOWN_GIVEN     Holds or Why is given an unknown, which Ask finds
+# A question is what the WHEN of a rule is (rule_lib.haro): one fact, or several conditions joined by `and`. One fact of a declaration is answered from
+# the sentence alone; one fact of a relation from what the rules of the language derive, and several conditions as a rule without a name, which Softanza's
+# logic engine works out (logic_lib.haro). A question is refused by the codes a rule is refused by, and by
+#   NO_UNKNOWN        Ask is given nothing to find
+#   UNKNOWN_GIVEN     Holds or Why is given an unknown that stands once: it joins nothing, and Ask finds it
 #   ENGINE_ABSENT     the logic engine is not where STZ_ENGINE_DIR says
 #   BUDGET_EXCEEDED   the facts would pass the WORLD's BUDGET
 #   NUMBER_TOO_LONG   a number that rules put in order has more than 15 digits, or an answer more than a number of a program holds
@@ -211,15 +213,18 @@ func HaroSaidAt(psOf)
 end
 
 func HaroRulesOf(ptLanguage)
-	if Len($vHaroLogic) = 0 return [[], [], [], 0] end
 	return $vHaroLogic[1].RulesOf(ptLanguage)
 end
 
-# a question read and judged: what RlFact answers
+# a question read and judged: what must hold
 func HaroQuestion(piSaid, pvRules, ptText)
-	vFact = RlFact(ptText)
-	RlJudgeFact(vFact, [pvRules[1], $vHaroSaid[piSaid][3]])
-	return vFact
+	return RlQuestion(ptText, [pvRules[1], $vHaroSaid[piSaid][3]])
+end
+
+# whether a question is one fact that must hold, which is looked up; any other is worked out
+func HaroIsOneFact(pvPremises)
+	if Len(pvPremises) > 1 return false end
+	return pvPremises[1][1] = "fact" and not pvPremises[1][2]
 end
 
 func HaroIsDeclared(pvFact)
@@ -245,14 +250,32 @@ func HaroWorkedOut(piSaid, pvRules)
 	return $vHaroLogic[1].Run($vHaroSaid[piSaid][1], $vHaroSaid[piSaid][2], pvRules, $vHaroSaid[piSaid][3], $vHaroSaid[piSaid][4])
 end
 
+# what several conditions come to: [rows, run] (logic_lib.haro)
+func HaroSeveral(piSaid, pvRules, pvPremises, pvNames, ptHow)
+	return $vHaroLogic[1].Question($vHaroSaid[piSaid][1], $vHaroSaid[piSaid][2], pvRules, $vHaroSaid[piSaid][3], $vHaroSaid[piSaid][4], pvPremises, pvNames, ptHow)
+end
+
 func HaroAsk(psOf, ptQuestion)
 	iSaid = HaroSaidAt(psOf)
 	vRules = HaroRulesOf(psOf.Language())
-	vFact = HaroQuestion(iSaid, vRules, ptQuestion)
-	vNames = RlUnknowns(vFact)
+	vPremises = HaroQuestion(iSaid, vRules, ptQuestion)
+	vNames = RlUnknowns(vPremises)
 	if Len(vNames) = 0 HaroRefuse("NO_UNKNOWN", "`" + ptQuestion + "` names nothing to find: an unknown begins with a capital letter, and Holds says whether a fact holds") end
-	vFacts = HaroFacts(iSaid, vRules, vFact)
+	if Len(vNames) > 32 HaroRefuse("ARITY_OVER_LIMIT", "the question names " + String(Len(vNames)) + " unknowns, and 32 is the most: what it does not ask for is written _, in `" + ptQuestion + "`") end
 	vAnswers = []
+	if not HaroIsOneFact(vPremises)
+		vRows = HaroSeveral(iSaid, vRules, vPremises, vNames, "ask")[1]
+		for i = 1 to Len(vRows)
+			vRow = []
+			for j = 1 to Len(vRows[i])
+				vRow + RlValue(vRows[i][j])
+			end
+			vAnswers + vRow
+		end
+		return vAnswers
+	end
+	vFact = vPremises[1]
+	vFacts = HaroFacts(iSaid, vRules, vFact)
 	mSeen = [:]
 	for i = 1 to Len(vFacts)
 		vFound = RlMatch(vFact, vNames, vFacts[i])
@@ -271,39 +294,65 @@ func HaroAsk(psOf, ptQuestion)
 	return vAnswers
 end
 
-func HaroNothingUnknown(pvFact, ptText)
-	vNames = RlUnknowns(pvFact)
-	if Len(vNames) > 0 HaroRefuse("UNKNOWN_GIVEN", "`" + vNames[1] + "` is an unknown, in `" + ptText + "`: Ask finds what it stands for, and _ is any value") end
+# the unknowns of what Holds and Why are given: each joins two conditions, and one that stands once is found by Ask
+func HaroJoined(pvPremises, ptText)
+	vNames = RlUnknowns(pvPremises)
+	for i = 1 to Len(vNames)
+		if vNames[i][2] = 1 HaroRefuse("UNKNOWN_GIVEN", "`" + vNames[i][1] + "` is an unknown that stands once, in `" + ptText + "`: Ask finds what it stands for, and _ is any value") end
+	end
+	return vNames
 end
 
-func HaroHolds(psOf, ptFact)
-	iSaid = HaroSaidAt(psOf)
-	vRules = HaroRulesOf(psOf.Language())
-	vFact = HaroQuestion(iSaid, vRules, ptFact)
-	HaroNothingUnknown(vFact, ptFact)
-	if Len(vFact[4]) > 0 and not HaroIsDeclared(vFact)
-		vValues = []
-		for i = 1 to Len(vFact[4])
-			if vFact[4][i][2][1] != "any" vValues + RlKeptValue(vFact[4][i][2]) end
-		end
-		if Len(vValues) = Len(vFact[4]) return $vHaroLogic[1].Has(HaroWorkedOut(iSaid, vRules), vFact[3], vValues) end
-	end
-	vFacts = HaroFacts(iSaid, vRules, vFact)
+# the values of the first fact that a question of one fact holds by, or [] for none; [""] for a relation that takes nothing
+func HaroFirst(piSaid, pvRules, pvFact, pvNames)
+	vFacts = HaroFacts(piSaid, pvRules, pvFact)
 	for i = 1 to Len(vFacts)
-		if Len(RlMatch(vFact, [], vFacts[i])) > 0 return true end
+		if Len(RlMatch(pvFact, pvNames, vFacts[i])) = 0 loop end
+		if Len(vFacts[i]) = 0 return [""] end
+		return vFacts[i]
 	end
-	return false
+	return []
 end
 
-func HaroWhy(psOf, ptFact)
+func HaroHolds(psOf, ptQuestion)
 	iSaid = HaroSaidAt(psOf)
 	vRules = HaroRulesOf(psOf.Language())
-	vFact = HaroQuestion(iSaid, vRules, ptFact)
-	HaroNothingUnknown(vFact, ptFact)
+	vPremises = HaroQuestion(iSaid, vRules, ptQuestion)
+	vNames = HaroJoined(vPremises, ptQuestion)
+	if not HaroIsOneFact(vPremises) return Len(HaroSeveral(iSaid, vRules, vPremises, [], "holds")[1]) > 0 end
+	vFact = vPremises[1]
+	if Len(vFact[4]) > 0 and not HaroIsDeclared(vFact)
+		vValues = HaroGiven(vFact)
+		if Len(vValues) > 0 return $vHaroLogic[1].Has(HaroWorkedOut(iSaid, vRules), vFact[3], vValues) end
+	end
+	return Len(HaroFirst(iSaid, vRules, vFact, vNames)) > 0
+end
+
+# the values of a fact that gives every one of them, or []
+func HaroGiven(pvFact)
 	vValues = []
-	for i = 1 to Len(vFact[4])
-		if vFact[4][i][2][1] = "any" HaroRefuse("UNKNOWN_GIVEN", "a proof is of one fact, and `" + ptFact + "` holds _, which is any value") end
-		vValues + RlKeptValue(vFact[4][i][2])
+	for i = 1 to Len(pvFact[4])
+		tIs = pvFact[4][i][2][1]
+		if tIs = "any" or tIs = "unknown" return [] end
+		vValues + RlKeptValue(pvFact[4][i][2])
+	end
+	return vValues
+end
+
+func HaroWhy(psOf, ptQuestion)
+	iSaid = HaroSaidAt(psOf)
+	vRules = HaroRulesOf(psOf.Language())
+	vPremises = HaroQuestion(iSaid, vRules, ptQuestion)
+	vNames = HaroJoined(vPremises, ptQuestion)
+	if not HaroIsOneFact(vPremises)
+		vTold = HaroSeveral(iSaid, vRules, vPremises, [], "why")
+		return RlProof(vTold[1], vTold[2], $vHaroSaid[iSaid][4])
+	end
+	vFact = vPremises[1]
+	vValues = HaroGiven(vFact)
+	if Len(vValues) = 0 and Len(vFact[4]) > 0
+		vValues = HaroFirst(iSaid, vRules, vFact, vNames)
+		if Len(vValues) = 0 return "" end
 	end
 	if HaroIsDeclared(vFact)
 		vKinds = $vHaroSaid[iSaid][3]
@@ -315,7 +364,7 @@ func HaroWhy(psOf, ptFact)
 	vRun = HaroWorkedOut(iSaid, vRules)
 	vRows = $vHaroLogic[1].Proof(vRun, vFact[3], vValues)
 	if Len(vRows) = 0 return "" end
-	return RlProof(vRows, vRun, vRules, $vHaroSaid[iSaid][4])
+	return RlProof(vRows, vRun, $vHaroSaid[iSaid][4])
 end
 
 # ---- v0.72: the place (doc/DOORS.md rung 1) -----------------------------------------------------------------------------------

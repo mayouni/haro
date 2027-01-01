@@ -4902,6 +4902,24 @@ def stage114():
     return 0
 
 
+V109_COURT = os.path.join(HERE, 'v109', 'court.py')
+
+
+def stage115():
+    """Haro v0.109 (D99, D155): a program asks a sentence a question of several conditions (HARO-QUESTIONS-01). v109/court.py on haro and its checked
+    build, the same bytes from both."""
+    print("stage 115 -- a question of several conditions, asked of a sentence: v109/court.py on haro and its checked build")
+    p = subprocess.run([sys.executable, V109_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.strip().startswith(('NOT RUN', 'v0.109:')):
+            print('  ' + line.strip()[:400])
+    if p.returncode != 0:
+        print(f'  FAIL v109/court.py exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5305,5 +5323,7 @@ if __name__ == '__main__':
         failures += stage113()
     if stage in (None, 114) and os.path.exists(V108_COURT):
         failures += stage114()
+    if stage in (None, 115) and os.path.exists(V109_COURT):
+        failures += stage115()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

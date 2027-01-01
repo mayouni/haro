@@ -66,10 +66,10 @@ Haro reads the rules, judges them and asks. What follows from them is worked out
 | R7 | `Ask` answers a list for each way the question holds: the values of its unknowns in the order it names them, each answer once. A number comes back a number | P01 to P03, P10, P13, P21, P34, P35, P38 |
 | R8 | `Holds` answers true or false; `_` in it is any value | P04, P10, P11, P22 |
 | R9 | `Why` answers the reason as a text, or none when the fact does not hold. It shows each fact, each comparison and each fact that must not hold, with the values of that use of the rule | P05, P06, P18, P29 to P31 |
-| R10 | A question is read and refused as a rule is, and with the same codes | P15 |
+| R10 | A question is read and refused as a rule is, and with the same codes. v0.109 answers a question of several conditions (`spike/v109/GRAMMAR.md`) | P15 |
 | R11 | A declaration is asked about in any language, from the sentence alone: no RELATION is needed and no engine | P16, P20 |
 | R12 | A number is its value, digit for digit: `250.50` is `250.5`, and a text `'12'` is not the number 12 | P10, P11, P39 |
-| R13 | Where a rule puts numbers in order, a number of more than 15 digits is refused and never rounded: the engine orders by 15 | M62, M63, P12, P13, P32, P33 |
+| R13 | Where a rule puts numbers in order, a number of more than 15 digits is refused and never rounded: the engine orders by 15. Since v0.109 a long number that no rule puts in order is left alone | M62, M63, P12, P13, P32, P33 |
 | R14 | A sentence is fixed, so what follows from it is worked out once, at the first question that needs it. The last eight sentences are kept | P19, P24 |
 | R15 | A refusal that the engine's court makes, Haro's makes too, and the two read one file of cases | the shared file |
 
@@ -89,7 +89,7 @@ In a declaration, `haro (line 13): UNBOUND_HEAD_VARIABLE: RULE two: ...`; in a p
 | `NEGATION_CYCLE` | a relation that rests on its own negation |
 | `BUDGET_UNREADABLE`, `BUDGET_EXCEEDED` | a BUDGET that is no whole number from 1 to 1,000,000,000; a sentence whose facts would pass it |
 | `NUMBER_TOO_LONG` | a number of more than 15 digits where a rule puts numbers in order; an answer with more digits than a number of a program holds |
-| `NO_UNKNOWN`, `UNKNOWN_GIVEN` | an `Ask` with nothing to find; an unknown given to `Holds` or `Why` |
+| `NO_UNKNOWN`, `UNKNOWN_GIVEN` | an `Ask` with nothing to find; an unknown given to `Holds` or `Why` that stands once |
 | `ENGINE_ABSENT`, `ENGINE_REFUSED` | the logic engine is not where `STZ_ENGINE_DIR` says; the engine refuses what Haro's court admitted |
 
 ## The file the two courts share
@@ -102,13 +102,14 @@ counted apart by name: five are about the limits of a query (the next rung), thr
 
 - `spike/rule_lib.haro`: how a rule is read and judged. The meta-court loads it, and so does the judge that stands between a program and a court, so a rule
   and a question are refused by the same lines.
-- `spike/logic_lib.haro`: what asks the engine. A forged court loads it only where its language declares a RELATION; every other court keeps its bytes.
+- `spike/logic_lib.haro`: what asks the engine. A forged court loads it where its language declares a RELATION; every other court keeps its bytes. Since
+  v0.109 the judge loads it for every language, and the engine itself only at the first question that needs it.
 - `spike/judge_lib.haro`: `Ask`, `Holds` and `Why` of a sentence.
 - It needs no new haro: the cases pass on v0.103, and on v0.108. v0.108 repairs one thing beside it (HF-239): a court that is kept from before is forged
   again when any library it was made by changes, and not three of them alone.
 
 ## What it leaves for later
 
-- **A question of several conditions**, `way(fes, W) and town(name: W, people: P) and P > 500000`: today a rule names it, and the query rung asks it (D99).
+- **A question of several conditions**, `way(fes, W) and town(name: W, people: P) and P > 500000`: built as v0.109.
 - **A court that is asked on the command line** keeps the question grammar of `ASK`.
 - **The browser build** of the engine holds no logic module, so a page is told `ENGINE_ABSENT` for a relation, and answers about declarations.

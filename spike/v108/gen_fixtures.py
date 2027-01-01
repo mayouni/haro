@@ -180,7 +180,9 @@ run('P14', 'more facts than the world allows', JUDGE + 'try\n\tsMap.Ask("way(A, 
 run('P15', 'a question is judged as a rule is', JUDGE + ''.join(f'print CodeOf(sMap, "{h}", "{q}")\n' for h, q in (
     ('ask', 'path(fes, W)'), ('ask', 'way(W)'), ('ask', 'road(until: W)'), ('ask', 'way(fes, W'), ('ask', 'not way(fes, W)'), ('ask', 'way(fes, W) and way(W, _)'), ('ask', 'way(fes, rabat)'),
     ('holds', 'way(fes, W)'), ('why', 'way(fes, W)'), ('why', 'way(fes, _)'))) + CODE,
-    ['RELATION_UNDECLARED\nARITY_TWICE\nSEAT_UNKNOWN\nRULE_FORM\nRULE_FORM\nRULE_FORM\nNO_UNKNOWN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\n'])
+    ['RELATION_UNDECLARED\nARITY_TWICE\nSEAT_UNKNOWN\nRULE_FORM\nUNBOUND_NEGATED_VARIABLE\nno refusal\nNO_UNKNOWN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\nno refusal\n'])
+# P15 was changed by v0.109 (D155), which answers a question of several conditions and the reason of a fact that holds of any value: v0.108 refused
+# the fifth, the sixth and the last of these as RULE_FORM, RULE_FORM and UNKNOWN_GIVEN
 run('P16', "what a sentence declares is asked without Softanza's engine, and what rules derive is refused by name", JUDGE + 'print sMap.Holds("road(from: fes)")\nprint CodeOf(sMap, "ask", "way(A, B)")\ntry\n\tsMap.Ask("way(A, B)")\ncatch e\n\tprint e.Message()\nend\n' + CODE, ['true\nENGINE_ABSENT\n', 'STZ_ENGINE_DIR names no folder'], env={'STZ_ENGINE_DIR': ''})
 run('P17', 'the same when the engine is not where it is said to be', JUDGE + 'print CodeOf(sMap, "ask", "way(A, B)")\n' + CODE, ['ENGINE_ABSENT\n'], env={'STZ_ENGINE_DIR': 'C:/nowhere'})
 run('P18', "a fact of the world stands beside a sentence's", JUDGE + 'Rows(sMap.Ask("way(Where, sefrou)"))\nprint sMap.Why("way(fes, sefrou)") else "no"\n' + ROWS, ['- fes\nway(fes, sefrou): a fact of atlas\n'],

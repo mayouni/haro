@@ -717,7 +717,7 @@
     "main.haro": "load \"atlas.haro\"\nsMap = atlas.Judge(Read(\"morocco.atlas\"))\nprint CodeOf(sMap, \"ask\", \"path(fes, W)\")\nprint CodeOf(sMap, \"ask\", \"way(W)\")\nprint CodeOf(sMap, \"ask\", \"road(until: W)\")\nprint CodeOf(sMap, \"ask\", \"way(fes, W\")\nprint CodeOf(sMap, \"ask\", \"not way(fes, W)\")\nprint CodeOf(sMap, \"ask\", \"way(fes, W) and way(W, _)\")\nprint CodeOf(sMap, \"ask\", \"way(fes, rabat)\")\nprint CodeOf(sMap, \"holds\", \"way(fes, W)\")\nprint CodeOf(sMap, \"why\", \"way(fes, W)\")\nprint CodeOf(sMap, \"why\", \"way(fes, _)\")\nfunc CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" psMap.Ask(ptText) end\n\t\tif ptHow = \"holds\" psMap.Holds(ptText) end\n\t\tif ptHow = \"why\"\n\t\t\txText = psMap.Why(ptText) else \"\"\n\t\tend\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
    },
    "has": [
-    "RELATION_UNDECLARED\nARITY_TWICE\nSEAT_UNKNOWN\nRULE_FORM\nRULE_FORM\nRULE_FORM\nNO_UNKNOWN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\n"
+    "RELATION_UNDECLARED\nARITY_TWICE\nSEAT_UNKNOWN\nRULE_FORM\nUNBOUND_NEGATED_VARIABLE\nno refusal\nNO_UNKNOWN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\nno refusal\n"
    ],
    "lacks": [],
    "exit": 0

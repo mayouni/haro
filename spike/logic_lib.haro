@@ -1,8 +1,9 @@
-# logic_lib.haro -- what the rules of a language derive from a sentence, worked out by Softanza's logic engine (Haro v0.108, D99, D154).
+# logic_lib.haro -- what the rules of a language derive from a sentence, worked out by Softanza's logic engine (Haro v0.108 and v0.109, D99, D154, D155).
 #
 # A forged court loads this file where its language declares a RELATION, and gives it the language's rules: [relations, rules, facts, budget], a relation
 # [name, [places]], a rule [name, when, then, rationale], a budget 0 where the WORLD has none. The engine is stz_logic, in the folder that STZ_ENGINE_DIR
-# names. Nothing is loaded before the first question that needs it; a sentence is worked out once, and the last eight are kept.
+# names. Nothing is loaded before the first question that needs it; a sentence is worked out once, and the last eight are kept. A question of several
+# conditions is worked out by itself, as a rule without a name over what it rests on, and leaves nothing behind (v0.109).
 
 load "rule_lib.haro"
 load "place_lib.haro"
@@ -36,81 +37,137 @@ class HaroLogic
 		bReady = true
 	end
 
-	# a sentence worked out: [language, text, the engine's program, the declarations asked about, the facts of each, the rules as they were read]
-	def Run(ptLanguage, ptText, pvRules, pvKinds, pvDeclared)
+	# The place in vRuns of a sentence as its rules read it: [language, text, the engine's program or 0 before it is worked out, the declarations asked
+	# about, the facts of each, the rules, the facts of the world]. A rule is [premises, what is concluded, name, RATIONALE]
+	def At(ptLanguage, ptText, pvRules, pvKinds)
 		for i = 1 to Len(vRuns)
-			if vRuns[i][1] = ptLanguage and vRuns[i][2] = ptText return vRuns[i] end
+			if vRuns[i][1] = ptLanguage and vRuns[i][2] = ptText return i end
 		end
 		this.Ready(ptLanguage)
 		vWorld = [pvRules[1], pvKinds]
 		vRead = []
-		bOrders = false
 		for i = 1 to Len(pvRules[2])
-			vRead + RlRule(pvRules[2][i][2], pvRules[2][i][3], vWorld)
-			for j = 1 to Len(vRead[i][1])
-				if vRead[i][1][j][1] = "compare"
-					if RlPutsInOrder(vRead[i][1][j][2]) bOrders = true end
-				end
-			end
+			vRule = RlRule(pvRules[2][i][2], pvRules[2][i][3], vWorld)
+			vRule + pvRules[2][i][1]
+			vRule + pvRules[2][i][4]
+			vRead + vRule
 		end
-		for i = 1 to Len(vRead)
-			if bOrders this.Short(vRead[i][2]) end
-		end
-		vAsked = RlAsked(vRead)
-		tProgram = ""
-		for i = 1 to Len(vRead)
-			tProgram = tProgram + RlEngineRule(vRead[i], vAsked)
-		end
+		vFacts = []
 		for i = 1 to Len(pvRules[3])
-			vFact = RlWorldFact(pvRules[3][i], vWorld)
-			if bOrders this.Short(vFact) end
-			tProgram = tProgram + RlEngineFact(vFact, vAsked) + "." + Char(10)
-		end
-		vSource = []
-		for i = 1 to Len(vAsked)
-			tVerb = pvKinds[RlAt(pvKinds, vAsked[i][1])][3]
-			vSource + RlDeclared(pvDeclared, tVerb, vAsked[i][2])
-		end
-		xProgram = StzEngineLogicNew()
-		if StzEngineLogicLoad(xProgram, tProgram) != 0 this.Refused(xProgram) end
-		for i = 1 to Len(vAsked)
-			vFlat = []
-			for j = 1 to Len(vSource[i])
-				for k = 1 to Len(vSource[i][j][1])
-					tValue = vSource[i][j][1][k]
-					if bOrders and Left(tValue, 1) != "~"
-						if RlIsLong(tValue) RlTooLong(tValue) end
-					end
-					vFlat + tValue
-				end
-			end
-			if Len(vFlat) = 0 loop end
-			if StzEngineLogicAddFacts(xProgram, "d" + String(i), Len(vAsked[i][2]), vFlat) != 0 this.Refused(xProgram) end
-		end
-		if pvRules[4] > 0 StzEngineLogicSetBudget(xProgram, pvRules[4]) end
-		if StzEngineLogicRun(xProgram) != 0
-			tName = StzEngineLogicCodeName(9)
-			if Left(StzEngineLogicError(xProgram), Len(tName)) != tName this.Refused(xProgram) end
-			StzEngineLogicFree(xProgram)
-			if pvRules[4] > 0 RlRefuse("BUDGET_EXCEEDED", "the facts of this sentence of `" + ptLanguage + "`, declared and derived, would pass its BUDGET of " + String(pvRules[4])) end
-			RlRefuse("BUDGET_EXCEEDED", "the facts of this sentence of `" + ptLanguage + "`, declared and derived, would pass 1000000, the most for a WORLD that declares no BUDGET")
+			vFacts + RlWorldFact(pvRules[3][i], vWorld)
 		end
 		if Len(vRuns) >= 8
 			StzEngineLogicFree(vRuns[1][3])
 			Del(this.vRuns, 1)
 		end
-		vRun = [ptLanguage, ptText, xProgram, vAsked, vSource, vRead]
-		vRuns + vRun
-		return vRun
+		vRuns + [ptLanguage, ptText, 0, [], [], vRead, vFacts]
+		return Len(vRuns)
 	end
 
-	# where the rules put numbers in order, every number is one that the engine holds exactly
-	def Short(pvFact)
-		for i = 1 to Len(pvFact[4])
-			if pvFact[4][i][2][1] = "number"
-				if RlIsLong(pvFact[4][i][2][2]) RlTooLong(pvFact[4][i][2][2]) end
+	# a sentence worked out whole, once: its run
+	def Run(ptLanguage, ptText, pvRules, pvKinds, pvDeclared)
+		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds)
+		if vRuns[iRun][3] = 0
+			this.Asks(iRun, vRuns[iRun][6], pvKinds, pvDeclared)
+			this.vRuns[iRun][3] = this.WorkedOut(iRun, vRuns[iRun][6], vRuns[iRun][7], pvRules[4], "the facts of this sentence of `" + ptLanguage + "`, declared and derived,")
+		end
+		return vRuns[iRun]
+	end
+
+	# What a question of several conditions comes to, [rows, run]: the values of pvNames (ptHow "ask"), one row when it holds ("holds"), or the lines of its
+	# proof ("why"). Only the rules and the facts that it rests on are worked out
+	def Question(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvPremises, pvNames, ptHow)
+		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds)
+		vNeeded = RlNeeded(vRuns[iRun][6], pvPremises)
+		vRead = []
+		for i = 1 to Len(vRuns[iRun][6])
+			if RlHolds(vNeeded, vRuns[iRun][6][i][2][3]) vRead + vRuns[iRun][6][i] end
+		end
+		vFacts = []
+		for i = 1 to Len(vRuns[iRun][7])
+			if RlHolds(vNeeded, vRuns[iRun][7][i][3]) vFacts + vRuns[iRun][7][i] end
+		end
+		vGiven = []
+		for i = 1 to Len(pvNames)
+			vGiven + ["", ["unknown", pvNames[i][1]]]
+		end
+		vRead + [pvPremises, ["fact", false, "", vGiven], "", ""]
+		this.Asks(iRun, vRead, pvKinds, pvDeclared)
+		xProgram = this.WorkedOut(iRun, vRead, vFacts, pvRules[4], "what the question rests on in this sentence of `" + ptLanguage + "`, and its answers,")
+		vRun = [ptLanguage, ptText, xProgram, vRuns[iRun][4], vRuns[iRun][5], vRead]
+		if ptHow = "why"
+			vRows = this.Proof(vRun, "", [])
+		else
+			vRows = this.Facts(vRun, "", Len(pvNames))
+		end
+		StzEngineLogicFree(xProgram)
+		return [vRows, vRun]
+	end
+
+	# the declarations that rules ask about, read from the sentence once
+	def Asks(piRun, pvRead, pvKinds, pvDeclared)
+		vAsked = RlAsked(pvRead, vRuns[piRun][4])
+		vSource = vRuns[piRun][5]
+		for i = Len(vSource) + 1 to Len(vAsked)
+			vSource + RlDeclared(pvDeclared, pvKinds[RlAt(pvKinds, vAsked[i][1])][3], vAsked[i][2])
+		end
+		this.vRuns[piRun][4] = vAsked
+		this.vRuns[piRun][5] = vSource
+	end
+
+	# the engine's program for some rules over a sentence, run; ptWhat is what would pass the BUDGET
+	def WorkedOut(piRun, pvRead, pvFacts, piBudget, ptWhat)
+		vAsked = vRuns[piRun][4]
+		vOrdered = RlOrdered(pvRead)
+		tProgram = ""
+		for i = 1 to Len(pvRead)
+			RlShort(pvRead[i][2], vOrdered)
+			tProgram = tProgram + RlEngineRule(pvRead[i], vAsked)
+		end
+		for i = 1 to Len(pvFacts)
+			RlShort(pvFacts[i], vOrdered)
+			tProgram = tProgram + RlEngineFact(pvFacts[i], vAsked) + "." + Char(10)
+		end
+		vUsed = RlAsked(pvRead, [])
+		vFlats = []
+		for i = 1 to Len(vUsed)
+			iAsked = RlAskedAs(vAsked, vUsed[i][1], vUsed[i][2])
+			vFlats + [iAsked, this.Flat(vRuns[piRun][5][iAsked], vUsed[i], vOrdered)]
+		end
+		xProgram = StzEngineLogicNew()
+		if StzEngineLogicLoad(xProgram, tProgram) != 0 this.Refused(xProgram) end
+		for i = 1 to Len(vFlats)
+			if Len(vFlats[i][2]) = 0 loop end
+			if StzEngineLogicAddFacts(xProgram, "d" + String(vFlats[i][1]), Len(vUsed[i][2]), vFlats[i][2]) != 0 this.Refused(xProgram) end
+		end
+		if piBudget > 0 StzEngineLogicSetBudget(xProgram, piBudget) end
+		if StzEngineLogicRun(xProgram) != 0
+			tName = StzEngineLogicCodeName(9)
+			if Left(StzEngineLogicError(xProgram), Len(tName)) != tName this.Refused(xProgram) end
+			StzEngineLogicFree(xProgram)
+			if piBudget > 0 RlRefuse("BUDGET_EXCEEDED", ptWhat + " would pass its BUDGET of " + String(piBudget)) end
+			RlRefuse("BUDGET_EXCEEDED", ptWhat + " would pass 1000000 facts, the most for a WORLD that declares no BUDGET")
+		end
+		return xProgram
+	end
+
+	# the values of the facts of a declaration, one after another, each number that is put in order short enough for it
+	def Flat(pvFacts, pvAsked, pvOrdered)
+		vFlat = []
+		vLook = []
+		for i = 1 to Len(pvAsked[2])
+			vLook + RlHolds(pvOrdered, pvAsked[1] + "." + pvAsked[2][i])
+		end
+		for i = 1 to Len(pvFacts)
+			for j = 1 to Len(pvFacts[i][1])
+				tValue = pvFacts[i][1][j]
+				if vLook[j] and Left(tValue, 1) != "~"
+					if RlIsLong(tValue) RlTooLong(tValue) end
+				end
+				vFlat + tValue
 			end
 		end
+		return vFlat
 	end
 
 	# a refusal of the engine that Haro's court did not make first

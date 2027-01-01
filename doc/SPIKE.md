@@ -1982,6 +1982,28 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-ninth rung -- Haro v0.109, a question of several conditions -- 2027-01-01, libraries alone
+
+HARO-QUESTIONS-01 (D99, D155), on the Principal's "Push, then go on".
+
+    v109/gen_fixtures.py       writes the cases: 40, 34 of them before any code (ba00786)
+    v109/court.py              on haro and its checked build, the same bytes; it runs them with v0.108's own court
+    v109/plants.py             twenty-nine protections switched off in turn
+    rule_lib.haro              a question judged as a rule is; what it rests on; the seats that are put in order
+    logic_lib.haro             a question worked out by itself, and given back to the engine
+    judge_lib.haro             Ask, Holds and Why of several conditions
+
+- **Results.** 40 of 40 cases pass on haro and its checked build, with the same bytes, on v0.103 and on v0.108; 131 of 131 of v0.108's court on v0.103. Each of the twenty-nine protections switched off fails the cases it exists for, and so does each of v0.108's.
+- **Before the code** one of the 34 cases passed: Q31, a long number that a rule puts in order is refused already.
+- **Changed in the cases after they were committed**: six (Q35 to Q40) were added, for protections that no case asked for: a fact of the world that is not asked about, the
+  engine's memory, a relation that takes nothing, questions one after another, a declaration that is not there, a reason that two conditions share. v0.108's P15 is changed by this rung (D155).
+- **Found by the plants**: a line that answered none when nothing holds was needed by nothing, and is gone.
+- **The libraries are live** (HF-236): the guard ran whole on the shared v0.103 in a working tree of its own before they came into this folder: 115 stages run, 14 failed, the fourteen that wait for the install (55, 67, 76, 89, 100, 102 and 106 to 113)
+- **The guard.** 115 stages owned, 115 run on v0.108 in 423 s on four lanes, one failed: 55, which asks that haro name the commit it was built from, and that build was made just before v0.108's commit. Both builds were made again from the commit, and it passes.
+- **Speed**: a program that judges a sentence and asks nothing takes 40 ms compiled whole where it took 38, and 10 ms from a kept image as before. Over 200 towns in a row, a question of three conditions takes 3 to 5 ms; over 2,000 in a tree, 10 to 15 ms for 1,810 answers; the first question also waits for the sentence's declarations to be read, 760 ms for 3,999 of them (the processor at about a fifth of its speed)
+- **Nothing to install.** The libraries serve the shared v0.103 from this commit on.
+- **Left**: the engine's second tier, for a question that names its start on a map whose ways pass the million (D155).
+
 ## The hundred-and-eighth rung -- Haro v0.108, facts and rules -- 2027-01-01, built, not installed
 
 HARO-RULES-01 (D99, D154), on the Principal's "Push, then go on".
