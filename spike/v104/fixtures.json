@@ -1,0 +1,2387 @@
+{
+ "version": "0.104",
+ "task": "HARO-UNJUDGED-01",
+ "law": "D55 (h), D87, D88 (a); doc/DOORS.md 3.7",
+ "cases": [
+  {
+   "id": "S01",
+   "what": "a file's text",
+   "files": {
+    "main.haro": "tX = Read(\"note.txt\")\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S02",
+   "what": "what FRead read",
+   "files": {
+    "main.haro": "hF = FOpen(\"note.txt\", \"r\")\ntX = FRead(hF, 5)\nFClose(hF)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S03",
+   "what": "what FGets read",
+   "files": {
+    "main.haro": "hF = FOpen(\"note.txt\", \"r\")\ntX = FGets(hF, 50)\nFClose(hF)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S04",
+   "what": "what FGetC read",
+   "files": {
+    "main.haro": "hF = FOpen(\"note.txt\", \"r\")\ntX = FGetC(hF)\nFClose(hF)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S05",
+   "what": "what a person wrote after the program on the command line",
+   "files": {
+    "main.haro": "tX = sysargv[3]\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "notes/one.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S06",
+   "what": "a variable of the environment",
+   "files": {
+    "main.haro": "tX = SysGet(\"HARO_CASE_V104\")\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the environment, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CASE_V104": "x.txt"
+   }
+  },
+  {
+   "id": "S07",
+   "what": "the line a person gives",
+   "files": {
+    "main.haro": "give tX\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the standard input, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "stdin": "x.txt\n"
+  },
+  {
+   "id": "S08",
+   "what": "a line read from the standard input",
+   "files": {
+    "main.haro": "tX = FGets(stdin, 50)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the standard input, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "stdin": "x.txt\n"
+  },
+  {
+   "id": "S09",
+   "what": "what SystemCmd's child wrote",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\nhCall = sDoors.Invocation(\"me\", [\"version\"])\ntX = SystemCmd(hCall)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a program that was run, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "S10",
+   "what": "what an invocation's run wrote",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\nhCall = sDoors.Invocation(\"me\", [\"version\"])\nrRun = hCall.Run()\ntX = rRun.tOutput\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a program that was run, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "S11",
+   "what": "the names a folder holds: whoever made the file wrote them",
+   "files": {
+    "main.haro": "vD = Dir(\"notes\")\ntX = vD[1][1]\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a folder, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S12",
+   "what": "the answer of a function declared unjudged",
+   "files": {
+    "main.haro": "tX = Asked()\n\nfunc Asked unjudged\n\treturn \"x.txt\"\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a function declared unjudged, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "N01",
+   "what": "the program's own text",
+   "files": {
+    "main.haro": "tX = \"none\" + \".txt\"\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N02",
+   "what": "where the program is and stands: Haro answers it, as it answers a path that is not rooted",
+   "files": {
+    "main.haro": "tX = CurrentDir() + \"/none/\" + \"x.txt\"\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N03",
+   "what": "the program itself, by sysargv[2] and by FileName",
+   "files": {
+    "main.haro": "print Len(Read(sysargv[2])) > 0\nprint Len(Read(FileName())) > 0\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\ntrue"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N04",
+   "what": "a name made by TempName, and the date",
+   "files": {
+    "main.haro": "tX = TempName() + SubStr(Date(), \"/\", \"-\")\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "N05",
+   "what": "a number read from outside: it is a number",
+   "files": {
+    "main.haro": "tX = String(Integer(sysargv[3])) + \".txt\"\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "12"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N06",
+   "what": "a number of letters, or where a text stands in another",
+   "files": {
+    "main.haro": "tX = String(Len(sysargv[3])) + String(SubStr(sysargv[3], \"b\"))\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "abc"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N07",
+   "what": "one of the program's own texts, chosen by what came from outside",
+   "files": {
+    "main.haro": "vKnown = [\"one.txt\", \"two.txt\"]\ntX = vKnown[Find(vKnown, sysargv[3])]\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "two.txt"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N08",
+   "what": "a choice's value named by it is the program's",
+   "files": {
+    "main.haro": "kD = Direction.Named(sysargv[3]) else Direction.Up\ntX = Text(kD)\n\nchoice Direction\n\tUp\n\tDown\nend\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "Down"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N09",
+   "what": "a letter of the program's own text, after the same letter of a text from outside was read",
+   "files": {
+    "main.haro": "tY = sysargv[3]\ntA = tY[1]\ntX = \"abc\"\ntX = tX[1]\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "abc"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N10",
+   "what": "a constant that a function declared unjudged answers is unmarked where the program writes it again",
+   "files": {
+    "main.haro": "tY = Asked()\ntX = \"x.txt\"\n\nfunc Asked unjudged\n\treturn \"x.txt\"\nend\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N11",
+   "what": "what is written into a file is no argument that directs the door",
+   "files": {
+    "main.haro": "Write(\"out.txt\", sysargv[3])\nprint Read(\"out.txt\")\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "kept"
+    ]
+   ],
+   "has": [
+    "kept"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "N12",
+   "what": "a letter made from a number: the mark is kept by texts, and a number has none",
+   "files": {
+    "main.haro": "tX = Char(Ascii(sysargv[3]))\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "z"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "T01",
+   "what": "joined after",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = \"x/\" + tG\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T02",
+   "what": "joined before",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = tG + \".txt\"\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T03",
+   "what": "added to a text that grows where it is",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = \"x\"\ntX = tX + \"/\"\ntX = tX + tG\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T04",
+   "what": "`+=`",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = \"x/\"\ntX += tG\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T05",
+   "what": "one letter",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = tG[1]\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T06",
+   "what": "the letters of a loop, joined again",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = \"\"\nfor t in tG\n\ttX = tX + t\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T07",
+   "what": "the letters of a counted loop, joined again",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = \"\"\nfor i = 1 to Len(tG)\n\ttX = tX + tG[i]\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T08",
+   "what": "Left",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = Left(tG, 2)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T09",
+   "what": "Right",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = Right(tG, 2)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T10",
+   "what": "SubStr with a start and a count",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = SubStr(tG, 2, 2)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T11",
+   "what": "SubStr from a place on",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = SubStr(tG, 2)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T12",
+   "what": "SubStr that puts a part in place of another",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = SubStr(\"x-y\", \"-\", tG)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T13",
+   "what": "Upper, Lower and Trim",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = Trim(Lower(Upper(tG)))\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T14",
+   "what": "Copy",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = Copy(tG, 2)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T15",
+   "what": "the lines of a text",
+   "files": {
+    "main.haro": "tG = sysargv[3]\nvX = Str2List(tG + Char(10) + \"b\")\ntX = vX[2]\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T16",
+   "what": "a list made one text",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = List2Str([\"a\", tG])\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T17",
+   "what": "Reverse",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = Reverse(tG)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T18",
+   "what": "String of a text",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = String(tG)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T20",
+   "what": "an item of a list, and the list sorted",
+   "files": {
+    "main.haro": "tG = sysargv[3]\nvX = [\"b\", tG]\nvX = Sort(vX)\ntX = vX[1]\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T21",
+   "what": "a value of a map, and a key",
+   "files": {
+    "main.haro": "tG = sysargv[3]\nmX = [\"k\": tG]\ntX = mX[\"k\"] else \"\"\nmY = [tG: 1]\nvK = Keys(mY)\ntX = vK[1]\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T22",
+   "what": "an attribute of an object",
+   "files": {
+    "main.haro": "tG = sysargv[3]\noX = new Box(tG)\ntX = oX.Held()\n\nclass Box\n\ttHeld = \"\"\n\tdef init(ptHeld)\n\t\ttHeld = ptHeld\n\tend\n\tdef Held\n\t\treturn tHeld\n\tend\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T23",
+   "what": "a field of a record",
+   "files": {
+    "main.haro": "tG = sysargv[3]\nrX = Row(tG)\ntX = rX.tName\n\nrecord Row\n\ttName\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T24",
+   "what": "through a function and back",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = Same(tG)\n\nfunc Same(ptText)\n\treturn ptText\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T25",
+   "what": "an error raised with it",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = \"\"\ntry\n\tRaise(tG)\ncatch e\n\ttX = e.Message()\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "ab cd"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T26",
+   "what": "the text of a sentence: its court judged it for its language, not for a door",
+   "files": {
+    "main.haro": "load \"signal.haro\"\ntG = sysargv[3]\nsS = signal.Judge(tG)\ntX = sS.Text()\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "signal.haro": "DEFINE LANGUAGE signal AS (\n  VERSION \"1.2\", GRAMMAR \"1.0\", COURT \"cases.json\", EXTENSION \".signal\"\n) RATIONALE \"What a lamp may show\"\n\nDEFINE MENU colours AS (\n  WORDS [red, amber, green], MESSAGE \"A lamp shows red, amber or green\", CODE \"UNKNOWN_COLOUR\"\n) RATIONALE \"The three colours\"\n\nDEFINE DECLARATION lamp AS (\n  VERB \"LAMP\", SEATS [shows: colours]\n) RATIONALE \"A lamp and the colour it shows\"\n",
+    "cases.json": "{\"cases\": []}\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "DEFINE LAMP go AS (SHOWS green) RATIONALE \"go\""
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T19",
+   "what": "Hex2Str",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntX = Hex2Str(tG)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "6162"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T27",
+   "what": "two marks joined: the first is the one that is said",
+   "files": {
+    "main.haro": "tX = Read(\"note.txt\") + sysargv[3]\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "b"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T28",
+   "what": "through a function of a .ring file",
+   "files": {
+    "main.haro": "load \"old.ring\"\ntG = sysargv[3]\ntX = Passed(tG)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "old.ring": "func Passed cT\n\treturn \"x\" + cT\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "b"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "T29",
+   "what": "what an engine keeps of it, asked back: the handle carries the mark",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine\"'\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\ntG = sysargv[3]\nnH = StzEngineString(tG)\ntX = StzEngineStringData(nH)\nStzEngineStringFree(nH)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "b"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "engine": true,
+   "on": "native"
+  },
+  {
+   "id": "T30",
+   "what": "what an engine keeps of the program's own text",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine\"'\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\ntG = sysargv[3]\nnO = StzEngineString(tG)\nnH = StzEngineString(\"own\")\ntX = StzEngineStringData(nH)\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "b"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ],
+   "engine": true,
+   "on": "native"
+  },
+  {
+   "id": "T31",
+   "what": "a thing of the engine that is given it later",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine\"'\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\ntG = sysargv[3]\nnH = StzEngineString(\"own\")\nStzEngineStringAppend(nH, tG)\ntX = StzEngineStringData(nH)\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "b"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "engine": true,
+   "on": "native"
+  },
+  {
+   "id": "D01",
+   "what": "Read: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tRead(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D02",
+   "what": "FOpen: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tFOpen(tG, \"r\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : FOpen's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D03",
+   "what": "FReopen: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tFReopen(tG, \"r\", stdin)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : FReopen's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "D04",
+   "what": "Write: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tWrite(tG, \"x\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Write's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "absent": [
+    "made.txt"
+   ]
+  },
+  {
+   "id": "D05",
+   "what": "FExists: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tprint FExists(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : FExists's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D06",
+   "what": "DirExists: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tprint DirExists(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : DirExists's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D07",
+   "what": "Dir: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tprint Len(Dir(tG))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Dir's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D08",
+   "what": "Remove: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tRemove(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Remove's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "reads": {
+    "note.txt": {
+     "is": "notes/one.txt\n"
+    }
+   }
+  },
+  {
+   "id": "D09",
+   "what": "Rename: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tRename(tG, \"b.txt\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Rename's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "reads": {
+    "note.txt": {
+     "is": "notes/one.txt\n"
+    }
+   }
+  },
+  {
+   "id": "D10",
+   "what": "Rename: its new path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tRename(\"note.txt\", tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Rename's new path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "reads": {
+    "note.txt": {
+     "is": "notes/one.txt\n"
+    }
+   }
+  },
+  {
+   "id": "D11",
+   "what": "MakeDir: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tMakeDir(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : MakeDir's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "absent": [
+    "made.txt"
+   ]
+  },
+  {
+   "id": "D12",
+   "what": "ChDir: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tChDir(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : ChDir's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D13",
+   "what": "GetPathType: its path",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tprint GetPathType(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : GetPathType's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D14",
+   "what": "LoadLib: its library",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tLoadLib(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : LoadLib's library came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "D15",
+   "what": "SysGet: its name",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tprint SysGet(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : SysGet's name came from the command line -- the program writes the names of its variables itself",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D16",
+   "what": "SysSet: its name",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tSysSet(tG, \"1\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : SysSet's name came from the command line -- the program writes the names of its variables itself",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D17",
+   "what": "SysUnset: its name",
+   "files": {
+    "main.haro": "tG = sysargv[3]\ntry\n\tSysUnset(tG)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "made.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : SysUnset's name came from the command line -- the program writes the names of its variables itself",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "D18",
+   "what": "a door that is refused and not caught ends the program",
+   "files": {
+    "main.haro": "print Read(sysargv[3])\nprint \"after\"\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "note.txt"
+    ]
+   ],
+   "has": [
+    "Line 1 Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it"
+   ],
+   "exit": 1,
+   "lacks": [
+    "after"
+   ]
+  },
+  {
+   "id": "P01",
+   "what": "a place judged from it is read",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nhNote = sDoors.Place(\"notes\", sysargv[3])\nprint Read(hNote)\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "one.txt"
+    ]
+   ],
+   "has": [
+    "the first note"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P02",
+   "what": "a place is opened: FOpen reads and writes what its root allows",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nhF = FOpen(sDoors.Place(\"notes\", sysargv[3]), \"r\")\nprint FGets(hF, 50)\nFClose(hF)\nhF = FOpen(sDoors.Place(\"notes\", \"two.txt\"), \"w\")\nFWrite(hF, \"second\")\nFClose(hF)\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "one.txt"
+    ]
+   ],
+   "has": [
+    "the first note"
+   ],
+   "exit": 0,
+   "reads": {
+    "notes/two.txt": {
+     "is": "second"
+    }
+   },
+   "on": "native"
+  },
+  {
+   "id": "P03",
+   "what": "a place under a root that only reads is not opened to be written",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read]) RATIONALE \"the notes\"'\ntry\n\thF = FOpen(sDoors.Place(\"notes\", sysargv[3]), \"w\")\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "one.txt"
+    ]
+   ],
+   "has": [
+    "PLACE_NOT_ALLOWED"
+   ],
+   "exit": 0,
+   "reads": {
+    "notes/one.txt": {
+     "is": "the first note\n"
+    }
+   },
+   "on": "native"
+  },
+  {
+   "id": "P04",
+   "what": "a place renamed to another place",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nRename(sDoors.Place(\"notes\", sysargv[3]), sDoors.Place(\"notes\", \"moved.txt\"))\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "one.txt"
+    ]
+   ],
+   "has": [],
+   "exit": 0,
+   "reads": {
+    "notes/moved.txt": {
+     "is": "the first note\n"
+    }
+   },
+   "absent": [
+    "notes/one.txt"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P05",
+   "what": "what a place is, asked of it: GetPathType",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nprint GetPathType(sDoors.Place(\"notes\", sysargv[3]))\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "one.txt"
+    ]
+   ],
+   "has": [
+    "1"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P06",
+   "what": "a place's path as a text is still from outside: the door takes the place",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nhNote = sDoors.Place(\"notes\", sysargv[3])\ntX = hNote.Path()\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "one.txt"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "P07",
+   "what": "the names of a folder, each judged beneath it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nfor v in Dir(\"notes\")\n\tprint Read(sDoors.Place(\"notes\", v[1]))\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "the first note"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P08",
+   "what": "a library is loaded from a place whose root allows load",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine\"'\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\nnH = StzEngineString(\"own\")\nprint StzEngineStringData(nH)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "own"
+   ],
+   "exit": 0,
+   "engine": true,
+   "on": "native"
+  },
+  {
+   "id": "P09",
+   "what": "and from no other",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [read]) RATIONALE \"the engine\"'\ntry\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\ncatch e\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "PLACE_NOT_ALLOWED"
+   ],
+   "exit": 0,
+   "engine": true,
+   "on": "native"
+  },
+  {
+   "id": "R01",
+   "what": "Eval is given it",
+   "files": {
+    "main.haro": "try\n\tEval(sysargv[3])\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "print \"ran\""
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_RUN) : Eval is given text that came from the command line, and code is the program's own -- a language judges such text: lang.Judge(text)",
+    "UNJUDGED_RUN"
+   ],
+   "exit": 0,
+   "lacks": [
+    "\nran"
+   ]
+  },
+  {
+   "id": "R02",
+   "what": "Eval is given code the program made with it",
+   "files": {
+    "main.haro": "tX = Read(\"note.txt\")\ntry\n\tEval(\"print \" + tX)\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_RUN) : Eval is given text that came from a file, and code is the program's own -- a language judges such text: lang.Judge(text)",
+    "UNJUDGED_RUN"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "R03",
+   "what": "Eval of the program's own text",
+   "files": {
+    "main.haro": "tX = \"print 1 \" + \"+ 2\"\nEval(tX)\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "R04",
+   "what": "a function called by a name that came from outside",
+   "files": {
+    "main.haro": "tF = sysargv[3]\ntry\n\tcall tF()\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n\nfunc Hidden\n\tprint \"ran\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "Hidden"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_RUN) : the function to call is named by text that came from the command line -- the program names its functions itself",
+    "UNJUDGED_RUN"
+   ],
+   "exit": 0,
+   "lacks": [
+    "\nran"
+   ]
+  },
+  {
+   "id": "R05",
+   "what": "a function called by a name of the program's own",
+   "files": {
+    "main.haro": "tF = \"Shown\"\ncall tF()\n\nfunc Shown\n\tprint \"ran\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ran"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "R06",
+   "what": "an Eval that is refused and not caught ends the program",
+   "files": {
+    "main.haro": "Eval(sysargv[3])\nprint \"after\"\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "print 1"
+    ]
+   ],
+   "has": [
+    "Line 1 Error (UNJUDGED_RUN) : Eval is given text that came from the command line, and code is the program's own -- a language judges such text: lang.Judge(text)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "after"
+   ]
+  },
+  {
+   "id": "R07",
+   "what": "code that is admitted is judged by the compiler: AdmitCode takes it",
+   "files": {
+    "main.haro": "print AdmitCode(sysargv[3], \"given.haro\")\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "print \"ran\""
+    ]
+   ],
+   "has": [],
+   "exit": null,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "G01",
+   "what": "a door of a .ring file",
+   "files": {
+    "main.ring": "? read(sysargv[3])\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.ring",
+     "notes/one.txt"
+    ]
+   ],
+   "has": [
+    "the first note"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "G02",
+   "what": "an eval of a .ring file",
+   "files": {
+    "main.ring": "eval(sysargv[3])\n"
+   },
+   "runs": [
+    [
+     "main.ring",
+     "see 'ran'"
+    ]
+   ],
+   "has": [
+    "ran"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "G03",
+   "what": "a .ring function of a .haro program",
+   "files": {
+    "main.haro": "load \"old.ring\"\nprint Given(sysargv[3])\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n",
+    "old.ring": "func Given cPath\n\treturn read(cPath)\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "notes/one.txt"
+    ]
+   ],
+   "has": [
+    "the first note"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "G04",
+   "what": "what a .ring file read is from outside in a .haro file",
+   "files": {
+    "main.haro": "load \"old.ring\"\ntX = Given()\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n",
+    "old.ring": "func Given\n\treturn read(\"note.txt\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "H01",
+   "what": "a method",
+   "files": {
+    "main.haro": "oX = new Line()\ntX = oX.Told()\n\nclass Line\n\tdef Told unjudged\n\t\treturn \"x.txt\"\n\tend\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a function declared unjudged, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "H02",
+   "what": "a list: each of its texts, however deep",
+   "files": {
+    "main.haro": "vX = Lines()\ntX = vX[2][1]\n\nfunc Lines unjudged\n\treturn [\"a\", [\"b\", \"c\"]]\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a function declared unjudged, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "H03",
+   "what": "beside maybe",
+   "files": {
+    "main.haro": "tX = Found(1) else \"\"\n\nfunc Found(iN) maybe unjudged\n\tif iN = 0 return none end\n\treturn \"x.txt\"\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a function declared unjudged, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "H04",
+   "what": "a number it answers is a number",
+   "files": {
+    "main.haro": "print Count() + 1\n\nfunc Count unjudged\n\treturn 2\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "H05",
+   "what": "a text marked already keeps what is said of it",
+   "files": {
+    "main.haro": "tX = Asked()\n\nfunc Asked unjudged\n\treturn Read(\"note.txt\")\nend\ntry\n\tprint Len(Read(tX))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (UNJUDGED_DOOR) : Read's path came from a file, and no root judged it -- sDoors.Place(root, text) judges it",
+    "UNJUDGED_DOOR"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "H06",
+   "what": "`unjudged` is a name everywhere else",
+   "files": {
+    "main.haro": "tUnjudged = \"3\"\nprint tUnjudged\nprint Unjudged()\n\nfunc Unjudged\n\treturn 4\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n4"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "H07",
+   "what": "a list the program keeps is not marked by a function that answers it",
+   "files": {
+    "main.haro": "$vKept = [\"x.txt\"]\nvY = Asked()\ntX = $vKept[1]\ntry\n\tprint Read(tX)\ncatch e\n\tprint \"code \" + e.Code()\nend\n\nfunc Asked unjudged\n\treturn $vKept\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "code R35"
+   ],
+   "exit": 0,
+   "lacks": [
+    "UNJUDGED"
+   ]
+  },
+  {
+   "id": "L01",
+   "what": "a root stands where a variable says",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (VARIABLE \"HARO_CASE_V104\", ALLOWS [read, write]) RATIONALE \"where the person keeps them\"'\nprint Read(sDoors.Place(\"data\", \"one.txt\"))\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "the first note"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_CASE_V104": "notes"
+   },
+   "on": "native"
+  },
+  {
+   "id": "L02",
+   "what": "a variable that is not set names no folder",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (VARIABLE \"HARO_CASE_V104\", ALLOWS [read, write]) RATIONALE \"where the person keeps them\"'\ntry\n\tprint Read(sDoors.Place(\"data\", \"one.txt\"))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (ROOT_UNSET) : the root `data` stands where the variable HARO_CASE_V104 says, and it is not set",
+    "ROOT_UNSET"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "L03",
+   "what": "a root stands where an argument of the command line says",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT out AS (ARGUMENT 1, ALLOWS [read, write]) RATIONALE \"the folder the person names first\"'\nWrite(sDoors.Place(\"out\", \"two.txt\"), \"second\")\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "notes"
+    ]
+   ],
+   "has": [],
+   "exit": 0,
+   "reads": {
+    "notes/two.txt": {
+     "is": "second"
+    }
+   },
+   "on": "native"
+  },
+  {
+   "id": "L04",
+   "what": "an argument that is not given names no folder",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT out AS (ARGUMENT 1, ALLOWS [read, write]) RATIONALE \"the folder the person names first\"'\ntry\n\tprint Read(sDoors.Place(\"out\", \"one.txt\"))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (ROOT_UNSET) : the root `out` stands where the argument 1 of the command line says, and it is not given",
+    "ROOT_UNSET"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "L05",
+   "what": "it is a root as another: what leaves it is refused",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT out AS (ARGUMENT 1, ALLOWS [read, write]) RATIONALE \"the folder the person names first\"'\ntry\n\tprint Read(sDoors.Place(\"out\", \"../note.txt\"))\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "main.haro",
+     "notes"
+    ]
+   ],
+   "has": [
+    "PLACE_ESCAPES"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "L06",
+   "what": "the court of doors: ROOT_TWICE, AS (AT \"x\", VARIABLE \"X\", ALLOWS [read])",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (AT \"x\", VARIABLE \"X\", ALLOWS [read]) RATIONALE \"x\"'\nprint \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_TWICE"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "L07",
+   "what": "the court of doors: ROOT_TWICE, AS (VARIABLE \"X\", ARGUMENT 1, ALLOWS [read])",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (VARIABLE \"X\", ARGUMENT 1, ALLOWS [read]) RATIONALE \"x\"'\nprint \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_TWICE"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "L08",
+   "what": "the court of doors: ROOT_TWICE, AS (ANYWHERE yes, ARGUMENT 1)",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (ANYWHERE yes, ARGUMENT 1) RATIONALE \"x\"'\nprint \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_TWICE"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "L09",
+   "what": "the court of doors: ROOT_NOWHERE, AS (ALLOWS [read])",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (ALLOWS [read]) RATIONALE \"x\"'\nprint \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_NOWHERE"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "L10",
+   "what": "the court of doors: ROOT_ARGUMENT, AS (ARGUMENT 0, ALLOWS [read])",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT a AS (ARGUMENT 0, ALLOWS [read]) RATIONALE \"x\"'\nprint \"ran\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_ARGUMENT"
+   ],
+   "exit": 1,
+   "lacks": [
+    "\nran"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "C01",
+   "what": "check: a door given it at the call",
+   "files": {
+    "main.haro": "print Read(sysargv[3])\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "haro/unjudged"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C02",
+   "what": "check: a door given a name that holds it",
+   "files": {
+    "main.haro": "tP = sysargv[3]\nprint Read(\"x/\" + tP)\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Read's path came from the command line, and no root judged it -- sDoors.Place(root, text) judges it",
+    "haro/unjudged"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C03",
+   "what": "check: Eval",
+   "files": {
+    "main.haro": "tC = Read(\"note.txt\")\nEval(tC)\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Eval is given text that came from a file, and code is the program's own -- a language judges such text: lang.Judge(text)",
+    "haro/unjudged"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C04",
+   "what": "check: through built-ins and a loop",
+   "files": {
+    "main.haro": "tA = Trim(Lower(SysGet(\"X\")))\nfor i = 1 to 2\n\tRemove(tA)\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Remove's path came from the environment, and no root judged it -- sDoors.Place(root, text) judges it",
+    "haro/unjudged"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C05",
+   "what": "check: a name given another value is free again",
+   "files": {
+    "main.haro": "tP = sysargv[3]\nprint tP\ntP = \"note.txt\"\nprint Read(tP)\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0,
+   "lacks": [
+    "haro/unjudged"
+   ]
+  },
+  {
+   "id": "C06",
+   "what": "check: a number made from it",
+   "files": {
+    "main.haro": "iN = Integer(sysargv[3])\nprint Read(String(iN))\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0,
+   "lacks": [
+    "haro/unjudged"
+   ]
+  },
+  {
+   "id": "C07",
+   "what": "check: a place judged from it",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"the notes\"'\nprint Read(sDoors.Place(\"notes\", sysargv[3]))\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0,
+   "lacks": [
+    "haro/unjudged"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "C08",
+   "what": "check: a name given it on one path only is not said, since the run may not meet it",
+   "files": {
+    "main.haro": "tP = \"a\"\nif Len(sysargv) > 2 tP = sysargv[3] end\nprint Read(tP)\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0,
+   "lacks": [
+    "haro/unjudged"
+   ]
+  },
+  {
+   "id": "C09",
+   "what": "check: the same program in a .ring file",
+   "files": {
+    "main.ring": "? read(sysargv[3])\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "0 error"
+   ],
+   "exit": 0,
+   "lacks": [
+    "haro/unjudged"
+   ]
+  },
+  {
+   "id": "C10",
+   "what": "check: the answer of a function declared unjudged",
+   "files": {
+    "main.haro": "print Read(Asked())\n\nfunc Asked unjudged\n\treturn \"x\"\nend\n",
+    "note.txt": "notes/one.txt\n",
+    "notes/one.txt": "the first note\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Read's path came from a function declared unjudged, and no root judged it -- sDoors.Place(root, text) judges it",
+    "haro/unjudged"
+   ],
+   "exit": 1
+  }
+ ]
+}
