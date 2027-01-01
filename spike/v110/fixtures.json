@@ -1,0 +1,1145 @@
+{
+ "rung": "v0.110",
+ "id": "HARO-DECISIONS-01",
+ "written": "before any code of the rung",
+ "cases": [
+  {
+   "id": "M01",
+   "what": "a decision and four rules of what never holds, and the meta-court says how many it read",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+   "has": [
+    "ok",
+    "decisions 1",
+    "rules 4"
+   ]
+  },
+  {
+   "id": "M02",
+   "what": "a decision that is made once, of two things, and the seconds that a search may take",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION chosen AS (OF [room]) RATIONALE \"x\"\nDEFINE DECISION d AS (TAKE 2, FROM \"room(name: R)\", THEN \"chosen(R)\") RATIONALE \"x\"\nDEFINE WORLD school AS (SECONDS 5) RATIONALE \"x\"\n",
+   "has": [
+    "ok",
+    "decisions 1"
+   ]
+  },
+  {
+   "id": "M03",
+   "what": "what FOR gives is compared in FROM",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE RELATION fits AS (OF [lesson, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L, pupils: P)\", FROM \"room(name: R, places: N) and N >= P\", THEN \"fits(L, R)\") RATIONALE \"x\"\n",
+   "has": [
+    "ok"
+   ]
+  },
+  {
+   "id": "M04",
+   "what": "a decision may rest on another",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION at AS (OF [lesson, hour]) RATIONALE \"x\"\nDEFINE RELATION in_room AS (OF [lesson, room]) RATIONALE \"x\"\nDEFINE DECISION one AS (FOR \"lesson(name: L)\", FROM \"hour(at: H)\", THEN \"at(L, H)\") RATIONALE \"x\"\nDEFINE DECISION two AS (FOR \"at(L, _)\", FROM \"room(name: R)\", THEN \"in_room(L, R)\") RATIONALE \"x\"\n",
+   "has": [
+    "ok",
+    "decisions 2"
+   ]
+  },
+  {
+   "id": "M10",
+   "what": "a decision says what it decides from",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (THEN \"taught(maths, 8, hall)\") RATIONALE \"x\"\n",
+   "line": 14,
+   "has": [
+    "DECISION requires the FROM clause"
+   ]
+  },
+  {
+   "id": "M11",
+   "what": "and what holds then",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FROM \"room(name: R)\") RATIONALE \"x\"\n",
+   "line": 14,
+   "has": [
+    "DECISION requires the THEN clause"
+   ]
+  },
+  {
+   "id": "M12a",
+   "what": "a rule says NEVER, or WHEN and THEN",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(maths, 8, _)\", WHEN \"hour(at: H)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 15,
+   "has": [
+    "RULE r",
+    "NEVER"
+   ]
+  },
+  {
+   "id": "M12b",
+   "what": "a rule says NEVER, or WHEN and THEN",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(maths, 8, _)\", THEN \"taught(maths, 8, hall)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 15,
+   "has": [
+    "RULE r",
+    "NEVER"
+   ]
+  },
+  {
+   "id": "M12c",
+   "what": "a rule says NEVER, or WHEN and THEN",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(maths, 8, _)\", WHEN \"hour(at: H)\", THEN \"taught(maths, H, hall)\") RATIONALE \"x\"\n",
+   "code": "RULE_FORM",
+   "line": 15,
+   "has": [
+    "RULE r",
+    "NEVER"
+   ]
+  },
+  {
+   "id": "M13a",
+   "what": "how many a decision takes is a whole number from 1 to 1000",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", TAKE 0, FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "TAKE_UNREADABLE",
+   "line": 14,
+   "has": [
+    "DECISION d",
+    "`0`"
+   ]
+  },
+  {
+   "id": "M13b",
+   "what": "how many a decision takes is a whole number from 1 to 1000",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", TAKE 1001, FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "TAKE_UNREADABLE",
+   "line": 14,
+   "has": [
+    "DECISION d",
+    "`1001`"
+   ]
+  },
+  {
+   "id": "M13c",
+   "what": "how many a decision takes is a whole number from 1 to 1000",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", TAKE many, FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "TAKE_UNREADABLE",
+   "line": 14,
+   "has": [
+    "DECISION d",
+    "`many`"
+   ]
+  },
+  {
+   "id": "M14a",
+   "what": "the seconds of a search are a whole number from 1 to 3600",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE WORLD school AS (SECONDS 0) RATIONALE \"x\"\n",
+   "code": "SECONDS_UNREADABLE",
+   "line": 15,
+   "has": [
+    "`0`"
+   ]
+  },
+  {
+   "id": "M14b",
+   "what": "the seconds of a search are a whole number from 1 to 3600",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE WORLD school AS (SECONDS 3601) RATIONALE \"x\"\n",
+   "code": "SECONDS_UNREADABLE",
+   "line": 15,
+   "has": [
+    "`3601`"
+   ]
+  },
+  {
+   "id": "M14c",
+   "what": "the seconds of a search are a whole number from 1 to 3600",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE WORLD school AS (SECONDS long) RATIONALE \"x\"\n",
+   "code": "SECONDS_UNREADABLE",
+   "line": 15,
+   "has": [
+    "`long`"
+   ]
+  },
+  {
+   "id": "M15",
+   "what": "what a decision gives, no rule concludes",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"lesson(name: L) and hour(at: H)\", THEN \"taught(L, H, hall)\") RATIONALE \"x\"\n",
+   "code": "DECIDED_TWICE",
+   "line": 15,
+   "has": [
+    "RULE r",
+    "`taught`",
+    "DECISION d"
+   ]
+  },
+  {
+   "id": "M16",
+   "what": "and no fact of the world states",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE WORLD school AS (FACTS [\"taught(maths, 8, hall)\"]) RATIONALE \"x\"\n",
+   "code": "DECIDED_TWICE",
+   "line": 15,
+   "has": [
+    "`taught`",
+    "DECISION d"
+   ]
+  },
+  {
+   "id": "M17",
+   "what": "and no other decision gives",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE DECISION e AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "DECIDED_TWICE",
+   "line": 15,
+   "has": [
+    "DECISION e",
+    "DECISION d"
+   ]
+  },
+  {
+   "id": "M18",
+   "what": "what holds then is given its values by FOR and FROM",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "UNBOUND_HEAD_VARIABLE",
+   "line": 14,
+   "has": [
+    "DECISION d",
+    "`R`"
+   ]
+  },
+  {
+   "id": "M19",
+   "what": "and never by any value",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H)\", THEN \"taught(L, H, _)\") RATIONALE \"x\"\n",
+   "code": "UNBOUND_HEAD_VARIABLE",
+   "line": 14
+  },
+  {
+   "id": "M20",
+   "what": "a decision decides something that FROM gives",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"room(name: R)\", THEN \"taught(L, 8, hall)\") RATIONALE \"x\"\n",
+   "code": "NOTHING_DECIDED",
+   "line": 14,
+   "has": [
+    "DECISION d"
+   ]
+  },
+  {
+   "id": "M21",
+   "what": "what FOR gives already is not decided",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L) and hour(at: H)\", FROM \"hour(at: H)\", THEN \"taught(L, H, hall)\") RATIONALE \"x\"\n",
+   "code": "NOTHING_DECIDED",
+   "line": 14
+  },
+  {
+   "id": "M22",
+   "what": "what never holds rests on a decision",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"lesson(name: L, pupils: P) and P > 100\") RATIONALE \"x\"\n",
+   "code": "NOTHING_DECIDED",
+   "line": 15,
+   "has": [
+    "RULE r"
+   ]
+  },
+  {
+   "id": "M23",
+   "what": "and in a language that leaves nothing to decide, nothing is forbidden so",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(maths, 8, _)\") RATIONALE \"x\"\n",
+   "code": "NOTHING_DECIDED",
+   "line": 14
+  },
+  {
+   "id": "M24",
+   "what": "a decision does not rest on what it gives",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R) and not taught(_, H, R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "DECISION_CYCLE",
+   "line": 14,
+   "has": [
+    "`taught`"
+   ]
+  },
+  {
+   "id": "M25",
+   "what": "nor through a rule, and the way back is named",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE RELATION free AS (OF [room]) RATIONALE \"x\"\nDEFINE RULE r AS (WHEN \"room(name: R) and not taught(_, _, R)\", THEN \"free(R)\") RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and free(R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "DECISION_CYCLE",
+   "line": 16,
+   "has": [
+    "free, which needs taught"
+   ]
+  },
+  {
+   "id": "M26",
+   "what": "nor through another decision",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION at AS (OF [lesson, hour]) RATIONALE \"x\"\nDEFINE RELATION in_room AS (OF [lesson, room]) RATIONALE \"x\"\nDEFINE DECISION one AS (FOR \"in_room(L, _)\", FROM \"hour(at: H)\", THEN \"at(L, H)\") RATIONALE \"x\"\nDEFINE DECISION two AS (FOR \"at(L, _)\", FROM \"room(name: R)\", THEN \"in_room(L, R)\") RATIONALE \"x\"\n",
+   "code": "DECISION_CYCLE",
+   "line": 15,
+   "has": [
+    "DECISION one"
+   ]
+  },
+  {
+   "id": "M27",
+   "what": "what FOR compares, FOR gives a value",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L) and N > 3\", FROM \"hour(at: H) and room(name: R, places: N)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "UNBOUND_COMPARED_VARIABLE",
+   "line": 14
+  },
+  {
+   "id": "M28",
+   "what": "what FROM compares has a value",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R) and N > 3\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "UNBOUND_COMPARED_VARIABLE",
+   "line": 14
+  },
+  {
+   "id": "M29",
+   "what": "what never holds is judged as the WHEN of a rule is",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(maths, H, _) and H > P\") RATIONALE \"x\"\n",
+   "code": "UNBOUND_COMPARED_VARIABLE",
+   "line": 15,
+   "has": [
+    "RULE r"
+   ]
+  },
+  {
+   "id": "M30a",
+   "what": "a name that nothing declares, in FOR, FROM and THEN",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lessons(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "RELATION_UNDECLARED",
+   "line": 14
+  },
+  {
+   "id": "M30b",
+   "what": "a name that nothing declares, in FOR, FROM and THEN",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hours(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "RELATION_UNDECLARED",
+   "line": 14
+  },
+  {
+   "id": "M30c",
+   "what": "a name that nothing declares, in FOR, FROM and THEN",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"teaches(L, H, R)\") RATIONALE \"x\"\n",
+   "code": "RELATION_UNDECLARED",
+   "line": 14
+  },
+  {
+   "id": "M30d",
+   "what": "and in NEVER",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(maths, _, _) and holiday(8)\") RATIONALE \"x\"\n",
+   "code": "RELATION_UNDECLARED",
+   "line": 15
+  },
+  {
+   "id": "M31",
+   "what": "a declaration is what a sentence said, and no decision makes one",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"room(name: R)\") RATIONALE \"x\"\n",
+   "code": "DECLARATION_CONCLUDED",
+   "line": 14
+  },
+  {
+   "id": "M32",
+   "what": "a relation takes as many values as it was declared with",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H)\", THEN \"taught(L, H)\") RATIONALE \"x\"\n",
+   "code": "ARITY_TWICE",
+   "line": 14
+  },
+  {
+   "id": "M33",
+   "what": "everything that is wrong is named in one reading",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE DECISION e AS (FOR \"lesson(name: L)\", FROM \"hour(at: H)\", THEN \"taught(L, H)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"holiday(8)\") RATIONALE \"x\"\n",
+   "has": [
+    "ARITY_TWICE: DECISION e",
+    "RELATION_UNDECLARED: RULE r"
+   ],
+   "every": true
+  },
+  {
+   "id": "M34",
+   "what": "a number of more than fifteen digits is put in order by nothing",
+   "kind": "meta",
+   "text": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(_, H, _) and H < 1234567890123456\") RATIONALE \"x\"\n",
+   "code": "NUMBER_TOO_LONG",
+   "line": 15
+  },
+  {
+   "id": "S01",
+   "what": "the one timetable there is",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nprint oPlan.Text()\n"
+   },
+   "has": [
+    "taught(maths, 8, hall)\ntaught(physics, 9, small)\ntaught(history, 9, hall)\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S02",
+   "what": "how many there are: one, and two when maths may be at nine",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint \"one \" + String(Len(sSchool.Solutions(10)))\nsOpen = school.Judge(Read(\"open.school\"))\nprint \"two \" + String(Len(sOpen.Solutions(10)))\nprint \"most \" + String(Len(sOpen.Solutions(1)))\n",
+    "open.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "one 1\n",
+    "two 2\n",
+    "most 1\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S03",
+   "what": "there is none when one hour is left, and Solve answers none",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else \"none at all\"\nprint oPlan\nprint Len(sSchool.Solutions(10))\n"
+   },
+   "has": [
+    "none at all\n0\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S04",
+   "what": "a solution is asked as a sentence is, what was decided and what was declared together",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nRows(oPlan.Ask(\"taught(L, H, R) and room(name: R, places: N) and N > 20\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- maths|8|hall|40\n",
+    "- history|9|hall|40\n"
+   ],
+   "lacks": [
+    "physics"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S05",
+   "what": "whether something holds in it",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nprint oPlan.Holds(\"taught(maths, 8, _)\")\nprint oPlan.Holds(\"taught(maths, 9, _)\")\nprint oPlan.Holds(\"taught(maths, 8, hall)\")\nprint oPlan.Holds(\"taught(A, H, R) and taught(B, H, R) and A != B\")\nprint oPlan.Holds(\"lesson(name: maths)\")\n"
+   },
+   "has": [
+    "true\nfalse\ntrue\nfalse\ntrue\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S06",
+   "what": "why it holds: what was decided is said so, in the words of the decision",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nprint oPlan.Why(\"taught(physics, 9, _)\") else \"none\"\nprint oPlan.Why(\"taught(L, 8, R) and room(name: R, places: N)\") else \"none\"\nprint oPlan.Why(\"taught(maths, 9, _)\") else \"none\"\n"
+   },
+   "has": [
+    "taught(physics, 9, small): a lesson is given once, at one hour, in one room (decision timetable)\n",
+    "taught(maths, 8, hall): a lesson is given once, at one hour, in one room (decision timetable)\nroom(name: hall, places: 40): ROOM hall, line 6\nnone\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S07",
+   "what": "what rules conclude from what was decided",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE RELATION busy AS (OF [teacher, hour]) RATIONALE \"x\"\nDEFINE RULE works AS (WHEN \"taught(L, H, _) and lesson(name: L, teacher: T)\", THEN \"busy(T, H)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nRows(oPlan.Ask(\"busy(T, H)\"))\nprint oPlan.Why(\"busy(brahim, 9)\") else \"none\"\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- amina|8\n",
+    "- amina|9\n",
+    "- brahim|9\n",
+    "busy(brahim, 9): x (rule works)\n  taught(history, 9, hall): a lesson is given once",
+    "\n  lesson(name: history, teacher: brahim): LESSON history, line 3\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S08",
+   "what": "a rule forbids through what other rules conclude: brahim does not work at nine",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE RELATION busy AS (OF [teacher, hour]) RATIONALE \"x\"\nDEFINE RULE works AS (WHEN \"taught(L, H, _) and lesson(name: L, teacher: T)\", THEN \"busy(T, H)\") RATIONALE \"x\"\nDEFINE RULE free_at_nine AS (NEVER \"busy(brahim, 9)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else \"none at all\"\nprint oPlan\n"
+   },
+   "has": [
+    "none at all\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S09",
+   "what": "and what must be, by what never lacks: every hour is used",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RELATION used AS (OF [hour]) RATIONALE \"x\"\nDEFINE RULE uses AS (WHEN \"taught(_, H, _)\", THEN \"used(H)\") RATIONALE \"x\"\nDEFINE RULE no_gap AS (NEVER \"hour(at: H) and not used(H)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON one AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON two AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oPlan in sSchool.Solutions(50)\n\tRows(oPlan.Ask(\"taught(L, H, _)\"))\n\tprint \".\"\nend\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- one|8\n- two|9\n.\n",
+    "- one|9\n- two|8\n.\n"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "count": {
+    ".\n": 2
+   }
+  },
+  {
+   "id": "S10",
+   "what": "a rule that goes on from itself: the tour that leads to every town, and not two that lead nowhere",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Towns, roads, and a way round them\"\nDEFINE DECLARATION town AS (VERB \"TOWN\", SEATS [first: name?]) RATIONALE \"x\"\nDEFINE DECLARATION road AS (VERB \"ROAD\", SEATS [from: town, to: town]) RATIONALE \"x\"\nDEFINE RELATION goes AS (OF [from, to]) RATIONALE \"x\"\nDEFINE RELATION reached AS (OF [town]) RATIONALE \"x\"\nDEFINE DECISION tour AS (FOR \"town(name: A)\", FROM \"road(from: A, to: B)\", THEN \"goes(A, B)\") RATIONALE \"x\"\nDEFINE RULE begins AS (WHEN \"town(name: A, first: yes) and goes(A, B)\", THEN \"reached(B)\") RATIONALE \"x\"\nDEFINE RULE goes_on AS (WHEN \"reached(A) and goes(A, B)\", THEN \"reached(B)\") RATIONALE \"x\"\nDEFINE RULE all AS (NEVER \"town(name: T) and not reached(T)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE TOWN fes AS (FIRST yes) RATIONALE \"x\"\nDEFINE TOWN rabat AS () RATIONALE \"x\"\nDEFINE TOWN tetouan AS () RATIONALE \"x\"\nDEFINE TOWN tangier AS () RATIONALE \"x\"\nDEFINE ROAD r0 AS (FROM fes, TO rabat) RATIONALE \"x\"\nDEFINE ROAD r1 AS (FROM rabat, TO fes) RATIONALE \"x\"\nDEFINE ROAD r2 AS (FROM rabat, TO tangier) RATIONALE \"x\"\nDEFINE ROAD r3 AS (FROM tangier, TO tetouan) RATIONALE \"x\"\nDEFINE ROAD r4 AS (FROM tetouan, TO tangier) RATIONALE \"x\"\nDEFINE ROAD r5 AS (FROM tetouan, TO fes) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oTour in sSchool.Solutions(50)\n\tprint oTour.Text()\nend\n"
+   },
+   "has": [
+    "goes(fes, rabat)\ngoes(rabat, tangier)\ngoes(tetouan, fes)\ngoes(tangier, tetouan)\n"
+   ],
+   "lacks": [
+    "goes(rabat, fes)"
+   ],
+   "exit": 0,
+   "count": {
+    "goes(": 4
+   }
+  },
+  {
+   "id": "S11",
+   "what": "a decision that takes two: every pair of them",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION helps AS (OF [lesson, room]) RATIONALE \"x\"\nDEFINE RULE not_the_hall AS (NEVER \"helps(maths, hall)\") RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", TAKE 2, FROM \"room(name: R)\", THEN \"helps(L, R)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a) RATIONALE \"x\"\nDEFINE LESSON art AS (TEACHER a) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM attic AS (PLACES 1) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint \"pairs \" + String(Len(sSchool.Solutions(50)))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nRows(oPlan.Ask(\"helps(maths, R)\"))\nprint Len(oPlan.Ask(\"helps(art, R)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "pairs 3\n- small\n- attic\n2\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S12",
+   "what": "there is no solution where a decision finds fewer than it takes",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION helps AS (OF [lesson, room]) RATIONALE \"x\"\nDEFINE RULE not_the_hall AS (NEVER \"helps(maths, hall)\") RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", TAKE 4, FROM \"room(name: R)\", THEN \"helps(L, R)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a) RATIONALE \"x\"\nDEFINE LESSON art AS (TEACHER a) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM attic AS (PLACES 1) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint Len(sSchool.Solutions(50))\n"
+   },
+   "has": [
+    "0\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S13",
+   "what": "a decision that is made once for the whole sentence, over what the world knows",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION chosen AS (OF [room]) RATIONALE \"x\"\nDEFINE RELATION near AS (OF [room, room]) RATIONALE \"x\"\nDEFINE RELATION served AS (OF [room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FROM \"room(name: R)\", THEN \"chosen(R)\") RATIONALE \"x\"\nDEFINE RULE itself AS (WHEN \"chosen(R)\", THEN \"served(R)\") RATIONALE \"x\"\nDEFINE RULE nearby AS (WHEN \"chosen(R) and near(R, S)\", THEN \"served(S)\") RATIONALE \"x\"\nDEFINE RULE all AS (NEVER \"room(name: R) and not served(R)\") RATIONALE \"x\"\nDEFINE WORLD school AS (FACTS [\"near(small, hall)\", \"near(small, attic)\", \"near(hall, small)\"]) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON art AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM attic AS (PLACES 1) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n"
+   },
+   "has": [
+    "chosen(small)\n"
+   ],
+   "lacks": [
+    "hall",
+    "attic"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S14",
+   "what": "two decisions, the second over what the first decided",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION at AS (OF [lesson, hour]) RATIONALE \"x\"\nDEFINE RELATION in_room AS (OF [lesson, room]) RATIONALE \"x\"\nDEFINE DECISION when AS (FOR \"lesson(name: L)\", FROM \"hour(at: H)\", THEN \"at(L, H)\") RATIONALE \"x\"\nDEFINE DECISION where AS (FOR \"at(L, _) and lesson(name: L, pupils: P)\", FROM \"room(name: R, places: N) and N >= P\", THEN \"in_room(L, R)\") RATIONALE \"x\"\nDEFINE RULE apart AS (NEVER \"at(A, H) and at(B, H) and in_room(A, R) and in_room(B, R) and A != B\") RATIONALE \"x\"\nDEFINE RULE first AS (NEVER \"at(maths, H) and H > 8\") RATIONALE \"x\"\nDEFINE RULE then AS (NEVER \"at(physics, H) and H < 9\") RATIONALE \"x\"\nDEFINE RULE last AS (NEVER \"at(history, H) and H < 9\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nprint oPlan.Text()\n"
+   },
+   "has": [
+    "at(maths, 8)\nat(physics, 9)\nat(history, 9)\nin_room(maths, hall)\nin_room(physics, small)\nin_room(history, hall)\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S15",
+   "what": "a small Sudoku",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"A square of sixteen cells, each row, column and quarter of it holding 1 to 4\"\nDEFINE DECLARATION cell AS (VERB \"CELL\", SEATS [row: number, column: number, quarter: number, given: number?]) RATIONALE \"x\"\nDEFINE DECLARATION digit AS (VERB \"DIGIT\", SEATS [is: number]) RATIONALE \"x\"\nDEFINE RELATION holds AS (OF [cell, digit]) RATIONALE \"x\"\nDEFINE DECISION fill AS (FOR \"cell(name: C)\", FROM \"digit(is: D)\", THEN \"holds(C, D)\") RATIONALE \"x\"\nDEFINE RULE given AS (NEVER \"cell(name: C, given: G) and not holds(C, G)\") RATIONALE \"x\"\nDEFINE RULE one_row AS (NEVER \"holds(A, D) and holds(B, D) and cell(name: A, row: S) and cell(name: B, row: S) and A != B\") RATIONALE \"x\"\nDEFINE RULE one_column AS (NEVER \"holds(A, D) and holds(B, D) and cell(name: A, column: S) and cell(name: B, column: S) and A != B\") RATIONALE \"x\"\nDEFINE RULE one_quarter AS (NEVER \"holds(A, D) and holds(B, D) and cell(name: A, quarter: S) and cell(name: B, quarter: S) and A != B\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE CELL c11 AS (ROW 1, COLUMN 1, QUARTER 1, GIVEN 1) RATIONALE \"x\"\nDEFINE CELL c12 AS (ROW 1, COLUMN 2, QUARTER 1) RATIONALE \"x\"\nDEFINE CELL c13 AS (ROW 1, COLUMN 3, QUARTER 2) RATIONALE \"x\"\nDEFINE CELL c14 AS (ROW 1, COLUMN 4, QUARTER 2) RATIONALE \"x\"\nDEFINE CELL c21 AS (ROW 2, COLUMN 1, QUARTER 1) RATIONALE \"x\"\nDEFINE CELL c22 AS (ROW 2, COLUMN 2, QUARTER 1) RATIONALE \"x\"\nDEFINE CELL c23 AS (ROW 2, COLUMN 3, QUARTER 2, GIVEN 1) RATIONALE \"x\"\nDEFINE CELL c24 AS (ROW 2, COLUMN 4, QUARTER 2) RATIONALE \"x\"\nDEFINE CELL c31 AS (ROW 3, COLUMN 1, QUARTER 3) RATIONALE \"x\"\nDEFINE CELL c32 AS (ROW 3, COLUMN 2, QUARTER 3) RATIONALE \"x\"\nDEFINE CELL c33 AS (ROW 3, COLUMN 3, QUARTER 4, GIVEN 4) RATIONALE \"x\"\nDEFINE CELL c34 AS (ROW 3, COLUMN 4, QUARTER 4) RATIONALE \"x\"\nDEFINE CELL c41 AS (ROW 4, COLUMN 1, QUARTER 3) RATIONALE \"x\"\nDEFINE CELL c42 AS (ROW 4, COLUMN 2, QUARTER 3, GIVEN 3) RATIONALE \"x\"\nDEFINE CELL c43 AS (ROW 4, COLUMN 3, QUARTER 4) RATIONALE \"x\"\nDEFINE CELL c44 AS (ROW 4, COLUMN 4, QUARTER 4) RATIONALE \"x\"\nDEFINE DIGIT d1 AS (IS 1) RATIONALE \"x\"\nDEFINE DIGIT d2 AS (IS 2) RATIONALE \"x\"\nDEFINE DIGIT d3 AS (IS 3) RATIONALE \"x\"\nDEFINE DIGIT d4 AS (IS 4) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oGrid in sSchool.Solutions(50)\n\tfor i = 1 to 4\n\t\ttLine = \"\"\n\t\tfor vCell in oGrid.Ask(\"cell(name: C, row: \" + String(i) + \", column: N) and holds(C, D)\")\n\t\t\ttLine = tLine + String(vCell[3])\n\t\tend\n\t\tprint tLine\n\tend\nend\n"
+   },
+   "has": [
+    "1234\n3412\n2143\n4321\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S20",
+   "what": "numbers are put in order by what they are worth, and come back as they are",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"taught(_, H, _) and H < 9.5\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 10) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE HOUR h3 AS (AT 8.5) RATIONALE \"x\"\nDEFINE HOUR h4 AS (AT 9.50) RATIONALE \"x\"\nDEFINE HOUR h5 AS (AT 11.25) RATIONALE \"x\"\nDEFINE HOUR h6 AS (AT -3) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 1) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oPlan in sSchool.Solutions(50)\n\tRows(oPlan.Ask(\"taught(_, H, _)\"))\nend\nprint IsNumber(sSchool.Solutions(1)[1].Ask(\"taught(_, H, _)\")[1][1])\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- 10\n",
+    "- 9.5\n",
+    "- 11.25\n",
+    "true\n"
+   ],
+   "lacks": [
+    "- 9\n",
+    "- 8.5\n",
+    "- -3\n"
+   ],
+   "exit": 0,
+   "count": {
+    "- ": 3
+   }
+  },
+  {
+   "id": "S21",
+   "what": "a text is itself, whatever it holds, and is not the number it looks like",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text, code: number?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION tag AS (OF [lesson, text]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"room(called: T)\", THEN \"tag(L, T)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE ROOM r0 AS (PLACES 12, CALLED \"12\") RATIONALE \"x\"\nDEFINE ROOM r1 AS (PLACES 7, CALLED \"Tanger l'ancienne, (1)\") RATIONALE \"x\"\nDEFINE ROOM r2 AS (PLACES 8, CALLED \"Fès\") RATIONALE \"x\"\nDEFINE ROOM r3 AS (PLACES 9, CALLED \"~\") RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oPlan in sSchool.Solutions(50)\n\tprint \"<\" + oPlan.Ask(\"tag(maths, T)\")[1][1] + \">\"\n\tprint oPlan.Text()\nend\nprint Len(sSchool.Solutions(50))\n"
+   },
+   "has": [
+    "<12>\ntag(maths, '12')\n",
+    "<Tanger l'ancienne, (1)>\n",
+    "<Fès>\n",
+    "<~>\n",
+    "4\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S22",
+   "what": "a text and a number that look the same are two",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text, code: number?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION tag AS (OF [lesson, text]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"room(called: T)\", THEN \"tag(L, T)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"tag(_, T) and room(places: T)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE ROOM r0 AS (PLACES 12, CALLED \"12\") RATIONALE \"x\"\nDEFINE ROOM r1 AS (PLACES 7, CALLED \"Tanger l'ancienne, (1)\") RATIONALE \"x\"\nDEFINE ROOM r2 AS (PLACES 8, CALLED \"Fès\") RATIONALE \"x\"\nDEFINE ROOM r3 AS (PLACES 9, CALLED \"~\") RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint Len(sSchool.Solutions(50))\n"
+   },
+   "has": [
+    "4\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S23",
+   "what": "texts are put in order as the rules put them",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text, code: number?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION tag AS (OF [lesson, text]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"room(called: T)\", THEN \"tag(L, T)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"tag(_, T) and T > 'G' and T < 'a'\") RATIONALE \"x\"\nDEFINE RULE s AS (NEVER \"tag(_, T) and T < 'F'\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE ROOM r0 AS (PLACES 12, CALLED \"12\") RATIONALE \"x\"\nDEFINE ROOM r1 AS (PLACES 7, CALLED \"Tanger l'ancienne, (1)\") RATIONALE \"x\"\nDEFINE ROOM r2 AS (PLACES 8, CALLED \"Fès\") RATIONALE \"x\"\nDEFINE ROOM r3 AS (PLACES 9, CALLED \"~\") RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oPlan in sSchool.Solutions(50)\n\tprint oPlan.Ask(\"tag(maths, T)\")[1][1]\nend\n"
+   },
+   "has": [
+    "Fès\n",
+    "~\n"
+   ],
+   "lacks": [
+    "Tanger",
+    "12"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S24",
+   "what": "a long number that nothing puts in order is the number it is",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text, code: number?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION tag AS (OF [lesson, text]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"room(called: T)\", THEN \"tag(L, T)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"tag(_, T) and not coded(T)\") RATIONALE \"x\"\nDEFINE RELATION coded AS (OF [text]) RATIONALE \"x\"\nDEFINE RULE c AS (WHEN \"room(called: T, code: 12345678901234567890)\", THEN \"coded(T)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE ROOM r0 AS (PLACES 12, CALLED \"12\", CODE 12345678901234567890) RATIONALE \"x\"\nDEFINE ROOM r1 AS (PLACES 7, CALLED \"Tanger l'ancienne, (1)\") RATIONALE \"x\"\nDEFINE ROOM r2 AS (PLACES 8, CALLED \"Fès\") RATIONALE \"x\"\nDEFINE ROOM r3 AS (PLACES 9, CALLED \"~\") RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oPlan in sSchool.Solutions(50)\n\tprint oPlan.Ask(\"tag(maths, T)\")[1][1]\nend\n"
+   },
+   "has": [
+    "12\n"
+   ],
+   "lacks": [
+    "Tanger",
+    "Fès"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S25",
+   "what": "and one that is put in order is refused",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text, code: number?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION tag AS (OF [lesson, text]) RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"room(called: T)\", THEN \"tag(L, T)\") RATIONALE \"x\"\nDEFINE RULE r AS (NEVER \"tag(_, T) and room(called: T, code: C) and C > 5\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE ROOM r0 AS (PLACES 12, CALLED \"12\", CODE 12345678901234567890) RATIONALE \"x\"\nDEFINE ROOM r1 AS (PLACES 7, CALLED \"Tanger l'ancienne, (1)\") RATIONALE \"x\"\nDEFINE ROOM r2 AS (PLACES 8, CALLED \"Fès\") RATIONALE \"x\"\nDEFINE ROOM r3 AS (PLACES 9, CALLED \"~\") RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint CodeOf(sSchool, \"solve\", \"\")\nfunc CodeOf(poOf, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" poOf.Ask(ptText) end\n\t\tif ptHow = \"holds\" poOf.Holds(ptText) end\n\t\tif ptHow = \"why\"\n\t\t\txText = poOf.Why(ptText) else \"\"\n\t\tend\n\t\tif ptHow = \"solve\" poOf.Solutions(2) end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "NUMBER_TOO_LONG\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S26",
+   "what": "a value that nothing in the sentence holds",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE RULE r AS (NEVER \"taught(maths, 17, _)\") RATIONALE \"x\"\nDEFINE RULE s AS (NEVER \"taught(L, _, _) and not taught(L, _, _)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint Len(sSchool.Solutions(50))\n"
+   },
+   "has": [
+    "1\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S30",
+   "what": "what the rules settle before anything is decided: a room that is not shut, and that one can walk to",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE RELATION shut AS (OF [room]) RATIONALE \"x\"\nDEFINE RELATION free AS (OF [room]) RATIONALE \"x\"\nDEFINE RELATION next_to AS (OF [room, room]) RATIONALE \"x\"\nDEFINE RELATION joined AS (OF [room, room]) RATIONALE \"x\"\nDEFINE RULE f AS (WHEN \"room(name: R) and not shut(R)\", THEN \"free(R)\") RATIONALE \"x\"\nDEFINE RULE j AS (WHEN \"next_to(A, B)\", THEN \"joined(A, B)\") RATIONALE \"x\"\nDEFINE RULE k AS (WHEN \"joined(A, B) and next_to(B, C)\", THEN \"joined(A, C)\") RATIONALE \"x\"\nDEFINE DECISION d AS (FOR \"lesson(name: L)\", FROM \"hour(at: H) and free(R) and joined(hall, R)\", THEN \"taught(L, H, R)\") RATIONALE \"x\"\nDEFINE WORLD school AS (FACTS [\"shut(small)\", \"next_to(hall, small)\", \"next_to(small, attic)\"]) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 1) RATIONALE \"x\"\nDEFINE ROOM attic AS (PLACES 1) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n"
+   },
+   "has": [
+    "taught(maths, 8, attic)\n"
+   ],
+   "lacks": [
+    "small",
+    "hall"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "S31",
+   "what": "a school without a lesson has one solution, which decides nothing",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 1) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint Len(sSchool.Solutions(50))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nprint \"<\" + oPlan.Text() + \">\"\nprint Len(oPlan.Ask(\"taught(L, H, R)\"))\nprint oPlan.Holds(\"taught(_, _, _)\")\n"
+   },
+   "has": [
+    "1\n<>\n0\nfalse\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S32",
+   "what": "a lesson that finds no hour has none",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 1) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint Len(sSchool.Solutions(50))\n"
+   },
+   "has": [
+    "0\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S33",
+   "what": "a relation that takes nothing",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE RELATION crowded AS (OF []) RATIONALE \"x\"\nDEFINE RULE c AS (WHEN \"taught(maths, 9, _)\", THEN \"crowded\") RATIONALE \"x\"\nDEFINE RULE n AS (NEVER \"crowded\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint Len(sSchool.Solutions(50))\n"
+   },
+   "has": [
+    "1\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S40",
+   "what": "a sentence is not asked what it leaves to decide",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE RELATION busy AS (OF [teacher, hour]) RATIONALE \"x\"\nDEFINE RULE works AS (WHEN \"taught(L, H, _) and lesson(name: L, teacher: T)\", THEN \"busy(T, H)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint CodeOf(sSchool, \"ask\", \"taught(L, H, R)\")\nprint CodeOf(sSchool, \"holds\", \"taught(maths, 8, _)\")\nprint CodeOf(sSchool, \"why\", \"taught(maths, 8, _)\")\nprint CodeOf(sSchool, \"ask\", \"lesson(name: L) and not taught(L, _, _)\")\nprint CodeOf(sSchool, \"holds\", \"busy(amina, 8)\")\nprint CodeOf(sSchool, \"holds\", \"busy(amina, 8) and hour(at: 8)\")\nfunc CodeOf(poOf, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" poOf.Ask(ptText) end\n\t\tif ptHow = \"holds\" poOf.Holds(ptText) end\n\t\tif ptHow = \"why\"\n\t\t\txText = poOf.Why(ptText) else \"\"\n\t\tend\n\t\tif ptHow = \"solve\" poOf.Solutions(2) end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "UNDECIDED\n"
+   ],
+   "lacks": [
+    "no refusal"
+   ],
+   "exit": 0,
+   "count": {
+    "UNDECIDED\n": 6
+   },
+   "free": true
+  },
+  {
+   "id": "S41",
+   "what": "the refusal says what decides it, and where to ask",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE RELATION busy AS (OF [teacher, hour]) RATIONALE \"x\"\nDEFINE RULE works AS (WHEN \"taught(L, H, _) and lesson(name: L, teacher: T)\", THEN \"busy(T, H)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nsSchool.Holds(\"busy(amina, 8)\")\n"
+   },
+   "has": [
+    "Error (UNDECIDED)",
+    "`taught`",
+    "DECISION timetable",
+    "Solve()"
+   ],
+   "lacks": [],
+   "exit": 1,
+   "free": true
+  },
+  {
+   "id": "S42",
+   "what": "what it does not leave to decide is answered as before",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE RELATION big AS (OF [lesson]) RATIONALE \"x\"\nDEFINE RULE b AS (WHEN \"lesson(name: L, pupils: P) and P > 20\", THEN \"big(L)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nRows(sSchool.Ask(\"lesson(name: L, pupils: P) and P > 20\"))\nprint sSchool.Holds(\"big(maths)\")\nprint sSchool.Why(\"big(maths)\") else \"none\"\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "- maths|30\n- history|30\n",
+    "true\nbig(maths): x (rule b)\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S43",
+   "what": "a language that leaves nothing to decide has nothing to solve",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint CodeOf(sSchool, \"solve\", \"\")\nfunc CodeOf(poOf, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" poOf.Ask(ptText) end\n\t\tif ptHow = \"holds\" poOf.Holds(ptText) end\n\t\tif ptHow = \"why\"\n\t\t\txText = poOf.Why(ptText) else \"\"\n\t\tend\n\t\tif ptHow = \"solve\" poOf.Solutions(2) end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "NO_DECISION\n"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "free": true
+  },
+  {
+   "id": "S44",
+   "what": "nor has one with rules alone",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION big AS (OF [lesson]) RATIONALE \"x\"\nDEFINE RULE b AS (WHEN \"lesson(name: L, pupils: P) and P > 20\", THEN \"big(L)\") RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nsSchool.Solutions(3)\n"
+   },
+   "has": [
+    "Error (NO_DECISION)",
+    "`school`"
+   ],
+   "lacks": [],
+   "exit": 1,
+   "free": true
+  },
+  {
+   "id": "S45",
+   "what": "two solutions of one sentence are two",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nvoAll = sSchool.Solutions(2)\nRows(voAll[1].Ask(\"taught(maths, H, _)\"))\nRows(voAll[2].Ask(\"taught(maths, H, _)\"))\nprint voAll[1].Text() = voAll[2].Text()\nRows(voAll[1].Ask(\"taught(physics, H, _) and hour(at: H)\"))\nRows(voAll[2].Ask(\"taught(physics, H, _) and hour(at: H)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "false\n"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "count": {
+    "- 8\n": 2,
+    "- 9\n": 2
+   }
+  },
+  {
+   "id": "S46",
+   "what": "the same sentence has the same solution, asked again",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noOne = sSchool.Solve() else Raise(\"no solution\")\noTwo = sSchool.Solve() else Raise(\"no solution\")\nprint oOne.Text() = oTwo.Text()\n"
+   },
+   "has": [
+    "true\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S47",
+   "what": "a solution answers after nine sentences more were worked out",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nfor i = 1 to 9\n\tsOther = school.Judge(Read(\"monday.school\") + \"% \" + String(i) + Char(10))\n\toOther = sOther.Solve() else Raise(\"no solution\")\n\tprint Len(oOther.Ask(\"taught(L, H, R)\"))\nend\nprint oPlan.Holds(\"taught(physics, 9, small)\")\nRows(oPlan.Ask(\"taught(physics, H, _) and hour(at: H)\"))\nfunc Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = \"\"\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + \"|\" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint \"- \" + tLine\n\tend\nend\n"
+   },
+   "has": [
+    "true\n- 9\n"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "count": {
+    "3\n": 9
+   }
+  },
+  {
+   "id": "S48",
+   "what": "what a solution is asked is refused as it is for a sentence",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nprint CodeOf(oPlan, \"ask\", \"taught(L, H)\")\nprint CodeOf(oPlan, \"ask\", \"taught(maths, 8, hall)\")\nprint CodeOf(oPlan, \"holds\", \"taught(L, 8, hall)\")\nprint CodeOf(oPlan, \"why\", \"holiday(8)\")\nfunc CodeOf(poOf, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" poOf.Ask(ptText) end\n\t\tif ptHow = \"holds\" poOf.Holds(ptText) end\n\t\tif ptHow = \"why\"\n\t\t\txText = poOf.Why(ptText) else \"\"\n\t\tend\n\t\tif ptHow = \"solve\" poOf.Solutions(2) end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "ARITY_TWICE\nNO_UNKNOWN\nUNKNOWN_GIVEN\nRELATION_UNDECLARED\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S50",
+   "what": "every choice the search may make counts in the BUDGET, and it is not begun past it",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE WORLD school AS (BUDGET 20) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nsSchool.Solve() else \"\"\n"
+   },
+   "has": [
+    "Error (BUDGET_EXCEEDED)",
+    "BUDGET of 20"
+   ],
+   "lacks": [],
+   "exit": 1
+  },
+  {
+   "id": "S51",
+   "what": "a search that takes longer than its SECONDS is stopped and said so",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\nDEFINE WORLD school AS (SECONDS 1) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON l1 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l2 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l3 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l4 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l5 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l6 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l7 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l8 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l9 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l10 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l11 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l12 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l13 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l14 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 1) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 2) RATIONALE \"x\"\nDEFINE HOUR h3 AS (AT 3) RATIONALE \"x\"\nDEFINE HOUR h4 AS (AT 4) RATIONALE \"x\"\nDEFINE HOUR h5 AS (AT 5) RATIONALE \"x\"\nDEFINE HOUR h6 AS (AT 6) RATIONALE \"x\"\nDEFINE HOUR h7 AS (AT 7) RATIONALE \"x\"\nDEFINE HOUR h8 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h9 AS (AT 9) RATIONALE \"x\"\nDEFINE HOUR h10 AS (AT 10) RATIONALE \"x\"\nDEFINE HOUR h11 AS (AT 11) RATIONALE \"x\"\nDEFINE HOUR h12 AS (AT 12) RATIONALE \"x\"\nDEFINE HOUR h13 AS (AT 13) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nsSchool.Solve() else \"\"\n"
+   },
+   "has": [
+    "Error (SEARCH_STOPPED)",
+    "1 second"
+   ],
+   "lacks": [],
+   "exit": 1
+  },
+  {
+   "id": "S52",
+   "what": "so is one that found a solution and cannot say that there is no other",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RELATION way AS (OF [hour]) RATIONALE \"x\"\nDEFINE DECISION which AS (FROM \"hour(at: H) and H <= 2\", THEN \"way(H)\") RATIONALE \"x\"\nDEFINE RULE apart AS (NEVER \"way(1) and taught(A, H, _) and taught(B, H, _) and A != B\") RATIONALE \"x\"\nDEFINE RULE fixed AS (NEVER \"way(2) and taught(_, H, _) and H > 1\") RATIONALE \"x\"\nDEFINE WORLD school AS (SECONDS 1) RATIONALE \"x\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON l1 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l2 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l3 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l4 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l5 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l6 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l7 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l8 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l9 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l10 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l11 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l12 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l13 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE LESSON l14 AS (TEACHER a, PUPILS 1) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 1) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 2) RATIONALE \"x\"\nDEFINE HOUR h3 AS (AT 3) RATIONALE \"x\"\nDEFINE HOUR h4 AS (AT 4) RATIONALE \"x\"\nDEFINE HOUR h5 AS (AT 5) RATIONALE \"x\"\nDEFINE HOUR h6 AS (AT 6) RATIONALE \"x\"\nDEFINE HOUR h7 AS (AT 7) RATIONALE \"x\"\nDEFINE HOUR h8 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h9 AS (AT 9) RATIONALE \"x\"\nDEFINE HOUR h10 AS (AT 10) RATIONALE \"x\"\nDEFINE HOUR h11 AS (AT 11) RATIONALE \"x\"\nDEFINE HOUR h12 AS (AT 12) RATIONALE \"x\"\nDEFINE HOUR h13 AS (AT 13) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nprint CodeOf(sSchool, \"solve\", \"\")\nfunc CodeOf(poOf, ptHow, ptText)\n\ttry\n\t\tif ptHow = \"ask\" poOf.Ask(ptText) end\n\t\tif ptHow = \"holds\" poOf.Holds(ptText) end\n\t\tif ptHow = \"why\"\n\t\t\txText = poOf.Why(ptText) else \"\"\n\t\tend\n\t\tif ptHow = \"solve\" poOf.Solutions(2) end\n\t\treturn \"no refusal\"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "SEARCH_STOPPED\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S53",
+   "what": "the most solutions is a whole number from 1 to 1000",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nfor iMost in [0, -1, 1001]\n\ttry\n\t\tsSchool.Solutions(iMost)\n\tcatch e\n\t\tprint e.Code()\n\tend\nend\n"
+   },
+   "has": [],
+   "lacks": [],
+   "exit": 0,
+   "count": {
+    "MOST_UNREADABLE\n": 3
+   },
+   "free": true
+  },
+  {
+   "id": "S54",
+   "what": "the solver stands where STZ_ENGINE_DIR says, or the refusal names it",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\nsSchool.Solve() else \"\"\n"
+   },
+   "has": [
+    "Error (ENGINE_ABSENT)",
+    "stz_asp"
+   ],
+   "lacks": [],
+   "exit": 1,
+   "env": {
+    "STZ_ENGINE_DIR": ""
+   },
+   "free": true
+  },
+  {
+   "id": "S55",
+   "what": "a search leaves nothing behind in the two engines",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\niLogic = Live(\"logic\")\niAsp = Live(\"asp\")\nfor i = 1 to 5\n\tsSchool.Solutions(3)\nend\nprint Live(\"logic\") - iLogic\nprint Live(\"asp\") - iAsp\nfunc Live(ptWhich)\n\tif ptWhich = \"logic\"\n\t\txNew = StzEngineLogicNew()\n\t\tStzEngineLogicFree(xNew)\n\telse\n\t\txNew = StzEngineAspNew()\n\t\tStzEngineAspFree(xNew)\n\tend\n\treturn xNew % 4294967296\nend\n"
+   },
+   "has": [
+    "0\n0\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S56",
+   "what": "haro check finds nothing wrong in a program that solves",
+   "kind": "run",
+   "files": {
+    "school.haro": "DEFINE LANGUAGE school AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".school\"\n) RATIONALE \"Lessons, and the hours and the rooms they may have\"\nDEFINE DECLARATION lesson AS (\n  VERB \"LESSON\", SEATS [teacher: name, pupils: number, before: number?]\n) RATIONALE \"What a teacher gives to a class\"\nDEFINE DECLARATION hour AS (\n  VERB \"HOUR\", SEATS [at: number]\n) RATIONALE \"When a lesson may begin\"\nDEFINE DECLARATION room AS (\n  VERB \"ROOM\", SEATS [places: number, called: text?]\n) RATIONALE \"Where a lesson may be given\"\nDEFINE RELATION taught AS (OF [lesson, hour, room]) RATIONALE \"x\"\nDEFINE DECISION timetable AS (\n  FOR \"lesson(name: L)\", FROM \"hour(at: H) and room(name: R)\", THEN \"taught(L, H, R)\"\n) RATIONALE \"a lesson is given once, at one hour, in one room\"\nDEFINE RULE one_room AS (NEVER \"taught(A, H, R) and taught(B, H, R) and A != B\") RATIONALE \"a room holds one lesson at a time\"\nDEFINE RULE one_teacher AS (\n  NEVER \"taught(A, H, _) and taught(B, H, _) and lesson(name: A, teacher: T) and lesson(name: B, teacher: T) and A != B\"\n) RATIONALE \"a teacher gives one lesson at a time\"\nDEFINE RULE room_enough AS (\n  NEVER \"taught(L, _, R) and lesson(name: L, pupils: P) and room(name: R, places: N) and P > N\"\n) RATIONALE \"a class has a place for every pupil\"\nDEFINE RULE in_time AS (NEVER \"taught(L, H, _) and lesson(name: L, before: B) and H >= B\") RATIONALE \"a lesson is given before its hour\"\n",
+    "cases.txt": "x\n",
+    "monday.school": "DEFINE LESSON maths AS (TEACHER amina, PUPILS 30, BEFORE 9) RATIONALE \"x\"\nDEFINE LESSON physics AS (TEACHER amina, PUPILS 12) RATIONALE \"x\"\nDEFINE LESSON history AS (TEACHER brahim, PUPILS 30) RATIONALE \"x\"\nDEFINE HOUR h1 AS (AT 8) RATIONALE \"x\"\nDEFINE HOUR h2 AS (AT 9) RATIONALE \"x\"\nDEFINE ROOM hall AS (PLACES 40) RATIONALE \"x\"\nDEFINE ROOM small AS (PLACES 15) RATIONALE \"x\"\n",
+    "main.haro": "load \"school.haro\"\nsSchool = school.Judge(Read(\"monday.school\"))\noPlan = sSchool.Solve() else Raise(\"no solution\")\nprint oPlan.Text()\nfor vRow in oPlan.Ask(\"taught(L, H, R)\")\n\tprint vRow[1]\nend\n"
+   },
+   "has": [
+    "0 error"
+   ],
+   "lacks": [],
+   "exit": 0,
+   "check": true,
+   "free": true
+  }
+ ]
+}
