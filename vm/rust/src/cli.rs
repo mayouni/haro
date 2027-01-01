@@ -24,7 +24,7 @@ const NUMBER: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_P
 
 const USAGE: &str = "\
 usage: haro <file.haro>            run it
-       haro --standins <file> <file.haro>  run it with the clock that the file declares in place of the machine's
+       haro --standins <file> <file.haro>  run it with the clock and the folders that the file declares
        haro --steps <n> <file.haro>        run it, and stop it after n steps
        haro version                which haro this is
        haro <command> <file.haro>  exec, dis, dump [--json], fmt, graph, census,
@@ -93,8 +93,8 @@ fn asked(mut args: Vec<String>) -> i32 {
 struct Given {
     /// how many steps it may take, 0 for no limit
     steps: u64,
-    /// what stands in for the machine's clock
-    clock: Option<standin::Clock>,
+    /// what stands in for its doors
+    standins: standin::StandIns,
 }
 
 const STEPS: &str = "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n";
@@ -124,14 +124,14 @@ fn with(mut args: Vec<String>) -> i32 {
     if !args.get(1).is_some_and(|f| a_program(f)) {
         return ended(2, usage);
     }
-    let clock = match file.map(|f| standin::read(&f)).transpose() {
-        Ok(clock) => clock,
+    let standins = match file.map(|f| standin::read(&f)).transpose() {
+        Ok(all) => all.unwrap_or_default(),
         Err(why) => return ended(2, &why),
     };
-    if let Some(c) = clock.as_ref().filter(|_| !planted("said")) {
-        eprint!("{}", c.said());
+    if !planted("said") {
+        eprint!("{}", standins.said());
     }
-    exec(args, Given { steps: steps.unwrap_or(0), clock })
+    exec(args, Given { steps: steps.unwrap_or(0), standins })
 }
 
 fn a_program(file: &str) -> bool {
@@ -304,12 +304,10 @@ fn start(p: Program, args: Vec<String>, given: Given) -> i32 {
     }
     seed();
     let mut m = Machine::new(p, args);
-    if let Some(clock) = given.clock {
-        m.stand_in(clock);
-    }
+    m.stand_in(given.standins);
     m.allow(given.steps);
     m.start(start);
-    wait_or_go_on(m);
+    wait_or_go_on(m).says_what_it_reached();
     0
 }
 

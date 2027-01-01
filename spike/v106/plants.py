@@ -27,7 +27,6 @@ PLANTS = json.load(open(os.path.join(HERE, 'plants.json'), encoding='utf-8'))
 
 # what each `lib:` plant changes: the file, the text that protects, and what stands in its place
 LIBRARY = {
-    'one-clock': ('standin_lib.haro', 'Len(pxDecls) > 1', 'Len(pxDecls) > 9'),
     'length': ('standin_lib.haro', 'bOk = Len(ptAt) = Len(tForm)', 'bOk = true'),
     'signs': ('standin_lib.haro', 'elseif ptAt[i] != tForm[i]', 'elseif false'),
     'digits': ('standin_lib.haro', 'if not IsDigit(ptAt[i])', 'if false'),

@@ -466,8 +466,9 @@ impl Machine {
     }
 
     #[inline(never)]
-    pub(super) fn call_native(&mut self, pc: u32, base: u32, i: Instr) -> Next {
-        let at = At { pc, base, depth: 0 };
+    pub(super) fn call_native(&mut self, pc: u32, base: u32, depth: u32, i: Instr) -> Next {
+        let at = At { pc, base, depth };
+        self.calls = at;
         let place = i.d as usize;
         let found = match self.found(i.d) {
             Some(f) => f,
@@ -583,7 +584,7 @@ impl Machine {
             return self.fail(BADRANGE);
         }
         self.flush();
-        std::process::exit(code as i32);
+        self.ends(code as i32);
     }
 }
 

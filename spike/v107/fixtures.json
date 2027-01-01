@@ -57,7 +57,7 @@
    "id": "F03",
    "what": "every door of a file goes there",
    "files": {
-    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nfunc At(ptText) of place\n\treturn sDoors.Place(\"data\", ptText)\nend\nprint FExists(At(\"a.txt\"))\nprint FExists(At(\"only-real.txt\"))\nprint DirExists(At(\"sub\"))\nprint Len(Dir(At(\".\")))\nRename(At(\"a.txt\"), At(\"z.txt\"))\nMakeDir(At(\"new/deep\"))\nhF = FOpen(At(\"new/deep/f.txt\"), \"w\")\nFWrite(hF, \"line\")\nFClose(hF)\nRemove(At(\"sub/b.txt\"))\n",
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\n$sDoors = sDoors\nfunc At(ptText) of place\n\treturn $sDoors.Place(\"data\", ptText)\nend\nprint FExists(At(\"a.txt\"))\nprint FExists(At(\"only-real.txt\"))\nprint DirExists(At(\"sub\"))\nprint Len(Dir(At(\".\")))\nRename(At(\"a.txt\"), At(\"z.txt\"))\nMakeDir(At(\"new/deep\"))\nhF = FOpen(At(\"new/deep/f.txt\"), \"w\")\nFWrite(hF, \"line\")\nFClose(hF)\nRemove(At(\"sub/b.txt\"))\n",
     "data/a.txt": "real",
     "data/only-real.txt": "real",
     "tests/day1/a.txt": "given",
@@ -329,7 +329,7 @@
     "data/only-real.txt": "real",
     "tests/day1/a.txt": "given",
     "tests/day1/sub/b.txt": "given below",
-    "lib.haro": "load \"doors.haro\"\nsLibDoors = doors'DEFINE ROOT data AS (AT \"elsewhere\") RATIONALE \"x\"'\nfunc Theirs\n\treturn Read(sLibDoors.Place(\"data\", \"sub/b.txt\"))\nend\n",
+    "lib.haro": "load \"doors.haro\"\n$sLibDoors = doors'DEFINE ROOT data AS (AT \"elsewhere\") RATIONALE \"x\"'\nfunc Theirs\n\treturn Read($sLibDoors.Place(\"data\", \"sub/b.txt\"))\nend\n",
     "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
    },
    "runs": [
@@ -396,7 +396,7 @@
     "data/only-real.txt": "real",
     "tests/day1/a.txt": "given",
     "tests/day1/sub/b.txt": "given below",
-    "lib.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nfunc Theirs\n\treturn Read(sDoors.Place(\"data\", \"a.txt\"))\nend\n",
+    "lib.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\n$sDoors = sDoors\nfunc Theirs\n\treturn Read($sDoors.Place(\"data\", \"a.txt\"))\nend\n",
     "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
    },
    "runs": [
@@ -561,7 +561,7 @@
     "data/only-real.txt": "real",
     "tests/day1/a.txt": "given",
     "tests/day1/sub/b.txt": "given below",
-    "child.haro": "tAll = CurrentDir()\nprint Right(tAll, 4)\nprint Read(SysArgv[3])\n",
+    "child.haro": "tAll = CurrentDir()\nprint Right(tAll, 4)\nload \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (ANYWHERE yes) RATIONALE \"x\"'\nprint Read(sDoors.Place(\"data\", SysArgv[3]))\n",
     "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
    },
    "runs": [
@@ -607,7 +607,7 @@
     "data/only-real.txt": "real",
     "tests/day1/a.txt": "given",
     "tests/day1/sub/b.txt": "given below",
-    "child.haro": "print FGets(stdin, 5)\n",
+    "child.haro": "print FGets(stdin, 80)\n",
     "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
    },
    "runs": [
@@ -642,6 +642,29 @@
    ],
    "out": "real\n",
    "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0
+  },
+  {
+   "id": "C05",
+   "what": "a run that reads its input from a root with no stand-in: the line that asked it is said",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"\nDEFINE ROOT here AS (AT \".\", ALLOWS [read, load]) RATIONALE \"The folder of the program\"\nDEFINE COMMAND other AS (ITSELF yes, TAKES [place, place], IN data) RATIONALE \"Another program\"\nDEFINE COMMAND plain AS (ITSELF yes, TAKES [place, place]) RATIONALE \"Another program\"'\nrRun = sDoors.Invocation(\"plain\", [sDoors.Place(\"here\", \"child.haro\"), sDoors.Place(\"data\", \"a.txt\")]).RunReading(sDoors.Place(\"here\", \"data/a.txt\"))\nprint rRun.tOutput\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "child.haro": "print FGets(stdin, 80)\n",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "real\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: ROOT here by RunReading, line 6 of main.haro\n",
    "exit": 0
   },
   {
@@ -693,7 +716,7 @@
    "id": "S03",
    "what": "a line that reaches outside a thousand times is said once, with the first path",
    "files": {
-    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\niSum = 0\nfor i = 1 to 1000\n\tif FExists(\"none\" + i) iSum++ end\nend\nprint iSum\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\niSum = 0\nfor i = 1 to 1000\n\tif FExists(\"none\" + String(i)) iSum++ end\nend\nprint iSum\nprint FExists(sDoors.Place(\"data\", \"a.txt\"))\n",
     "data/a.txt": "real",
     "data/only-real.txt": "real",
     "tests/day1/a.txt": "given",
@@ -915,7 +938,7 @@
     ]
    ],
    "out": "real\n",
-   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 2 of lib.haro\nstand-in: ROOT data was never asked for\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\nstand-in: reached outside: Read \"data/a.txt\", line 2 of <case>/lib.haro\nstand-in: ROOT data was never asked for\n",
    "exit": 0
   },
   {
@@ -1363,7 +1386,7 @@
     "data/only-real.txt": "real",
     "tests/day1/a.txt": "given",
     "tests/day1/sub/b.txt": "given below",
-    "lib.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nfunc Theirs\n\treturn Read(sDoors.Place(\"data\", \"a.txt\"))\nend\n",
+    "lib.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\n$sDoors = sDoors\nfunc Theirs\n\treturn Read($sDoors.Place(\"data\", \"a.txt\"))\nend\n",
     "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
    },
    "runs": [
@@ -1402,6 +1425,31 @@
    "out": "real\nreal\n",
    "err": "",
    "exit": 0
+  },
+  {
+   "id": "K05",
+   "what": "a program that holds its own copy of the judge of places: the folder stands in there too",
+   "files": {
+    "main.haro": "load \"judge_lib.haro\"\nload \"doors.haro\"\nsDoors = doors'DEFINE ROOT data AS (AT \"data\", ALLOWS [read, write, list, remove]) RATIONALE \"The programs data\"'\nprint Read(sDoors.Place(\"data\", \"a.txt\"))\n",
+    "data/a.txt": "real",
+    "data/only-real.txt": "real",
+    "tests/day1/a.txt": "given",
+    "tests/day1/sub/b.txt": "given below",
+    "day.standins": "DEFINE ROOT data AS (AT \"tests/day1\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "given\n",
+   "err": "stand-in: ROOT data AT \"tests/day1\"\n",
+   "exit": 0,
+   "copies": [
+    "judge_lib.haro"
+   ]
   }
  ]
 }

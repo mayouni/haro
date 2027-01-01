@@ -182,7 +182,7 @@ pub fn told(court: &Forged, library: &str, function: &str, text: &[u8], extensio
     let asks = [&court.glue[..], format!("load \"{library}\"\n{function}(\"{path}\")\n").as_bytes()].concat();
     put(&program, &asks).map_err(|_| not("the question"))?;
     let said = answer(&court.home, &[&program], MOST, &format!("{file}.out")).ok_or("the court could not be run")?;
-    Ok(String::from_utf8_lossy(&said).lines().next().unwrap_or_default().to_string())
+    Ok(String::from_utf8_lossy(&said).into_owned())
 }
 
 /// What the court of a language refuses in a literal's text, as its code and its words; None for a sentence.

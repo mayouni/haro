@@ -22,6 +22,7 @@ mod object;
 pub mod outside;
 pub mod program;
 mod reflect;
+pub mod roots;
 pub(crate) mod resident;
 pub(crate) mod say;
 mod server;
@@ -234,12 +235,16 @@ pub struct Machine {
     /// what the program has stopped for, in a page, and where (page.rs)
     waits: Option<Wait>,
     stands: At,
+    /// where a native was called last
+    calls: At,
     /// see `Machine::log_whole`
     whole_log: Option<std::ffi::OsString>,
     whole_seen: HashSet<(u32, u8)>,
     /// see `outside.rs`
     outside_log: Option<std::ffi::OsString>,
     outside_seen: HashSet<(u32, u8)>,
+    /// the folders a test gave the run, and what it reached outside them
+    roots: Option<Box<roots::Roots>>,
 }
 
 /// when a run is stopped, `HARO_WATCHDOG` seconds from now, in the clock's milliseconds
@@ -270,8 +275,12 @@ fn item(k: i64) -> usize {
 }
 
 impl Machine {
-    /// the run is given this clock in place of the machine's: its chance begins from it too
-    pub fn stand_in(&mut self, clock: crate::standin::Clock) {
+    /// what the run is given in place of the machine's clock, which its chance begins from too, and in place of folders
+    pub fn stand_in(&mut self, all: crate::standin::StandIns) {
+        if !all.roots.is_empty() {
+            self.roots = Some(Box::new(roots::Roots::new(all.roots)));
+        }
+        let Some(clock) = all.clock else { return };
         let from = clock.chance();
         if !planted("dice") {
             begin_chance(from);
@@ -363,10 +372,12 @@ impl Machine {
             server: server::Server::default(),
             waits: None,
             stands: At { pc: 0, base: 0, depth: 0 },
+            calls: At { pc: 0, base: 0, depth: 0 },
             whole_log: std::env::var_os("HARO_WHOLE_LOG").filter(|p| !p.is_empty()),
             whole_seen: HashSet::new(),
             outside_log: std::env::var_os("HARO_OUTSIDE_LOG").filter(|p| !p.is_empty()),
             outside_seen: HashSet::new(),
+            roots: None,
         }
     }
 
@@ -532,7 +543,7 @@ impl Machine {
         };
         // no `catch` and no `finally` of the program sees it
         self.report(said.as_bytes(), pc, depth, false);
-        std::process::exit(1);
+        self.ends(1);
     }
 
     /// The run ends when it has made this many steps, a turn of a loop or a call each.
@@ -1156,7 +1167,7 @@ impl Machine {
                     }
                     i.d = name;
                 }
-                let next = self.call_native(at.pc, at.base, i);
+                let next = self.call_native(at.pc, at.base, at.depth, i);
                 Machine::after(at, next)
             }
             Op::bcall => {

@@ -5,6 +5,36 @@ use crate::compile::load::{Places, join};
 use crate::plant::planted;
 use crate::{forge, page};
 use std::fs;
+use std::path::Path;
+
+/// What a file of stand-ins gives a run.
+#[derive(Default)]
+pub struct StandIns {
+    pub clock: Option<Clock>,
+    pub roots: Vec<Root>,
+}
+
+impl StandIns {
+    pub fn said(&self) -> String {
+        self.clock.iter().map(Clock::said).chain(self.roots.iter().map(Root::said)).collect()
+    }
+}
+
+/// The folder that a run is given in place of one that the program declares.
+pub struct Root {
+    /// the name the program declares it by
+    pub name: String,
+    /// the folder as it was written
+    pub at: String,
+}
+
+impl Root {
+    /// what the run says of it, in the words of its declaration
+    fn said(&self) -> String {
+        let there = if Path::new(&self.at).is_dir() || planted("there") { "" } else { ", where no folder is yet" };
+        format!("stand-in: ROOT {} AT \"{}\"{there}\n", self.name, self.at)
+    }
+}
 
 /// The clock that a run is given in place of the machine's.
 pub struct Clock {
@@ -52,25 +82,37 @@ pub fn day_of(n: i64) -> (i64, i64, i64) {
     (y + era * 400 + i64::from(month <= 2), month, day)
 }
 
-/// the clock that the file declares, or why it is refused
-pub fn read(file: &str) -> Result<Clock, String> {
+/// what the file declares, or why it is refused
+pub fn read(file: &str) -> Result<StandIns, String> {
     if page::BROWSER {
         return Err("haro --standins: a browser's haro takes no stand-ins\n".into());
     }
     judged(file).map_err(|why| format!("haro --standins: {file} is refused, and nothing ran -- {why}\n"))
 }
 
-fn judged(file: &str) -> Result<Clock, String> {
+fn judged(file: &str) -> Result<StandIns, String> {
     let text = fs::read(file).map_err(|_| "STANDINS_NOT_READ: no such file can be read")?;
     let Places { home, exe } = Places::here();
     let home = home.ok_or("this haro finds no forge (HARO_HOME names its folder)")?;
     let language = join(&[&home, "standins.haro"]);
     let declared = fs::read(&language).map_err(|_| format!("this haro finds no {language} (HARO_HOME names the forge's folder)"))?;
     let court = forge::forge(&exe, &language, &declared);
-    let line = forge::told(&court, "standin_lib.haro", "HaroStandinsTold", &text, "standins")?;
+    let told = forge::told(&court, "standin_lib.haro", "HaroStandinsTold", &text, "standins")?;
+    let mut all = StandIns::default();
+    for line in told.lines().filter(|l| !l.is_empty()) {
+        each(line, &mut all)?;
+    }
+    if all.clock.is_none() && all.roots.is_empty() { Err(UNREAD.into()) } else { Ok(all) }
+}
+
+const UNREAD: &str = "its court answered nothing that can be read";
+
+/// one line of what `standin_lib.haro` tells
+fn each(line: &str, all: &mut StandIns) -> Result<(), String> {
     let mut of = line.split('\t');
     let mut next = || of.next().unwrap_or_default();
     match next() {
+        "root" => all.roots.push(Root { name: next().into(), at: next().into() }),
         "clock" => {
             let (name, at) = (next().to_string(), next().to_string());
             let mut number = || next().parse::<i64>().ok();
@@ -78,16 +120,18 @@ fn judged(file: &str) -> Result<Clock, String> {
             let part = |from: usize, to: usize| at.get(from..to).and_then(|t| t.parse::<i64>().ok()).unwrap_or(0);
             let days = day_number(part(0, 4), part(5, 7), part(8, 10));
             let from = days * 86_400 + part(11, 13) * 3600 + part(14, 16) * 60 + part(17, 19);
-            Ok(Clock { from, name, offset: offset.unwrap_or(0), step: step.unwrap_or(0), seed: seed.and_then(|s| u32::try_from(s).ok()), at })
+            let seed = seed.and_then(|s| u32::try_from(s).ok());
+            all.clock = Some(Clock { from, name, offset: offset.unwrap_or(0), step: step.unwrap_or(0), seed, at });
         }
         "refused" => {
             let why = next();
             // the court's `Error (CODE) : its words`
             let (code, said) = why.strip_prefix("Error (").and_then(|w| w.split_once(") : ")).unwrap_or(("", why));
-            Err(if code.is_empty() { said.into() } else { format!("{code}: {said}") })
+            return Err(if code.is_empty() { said.into() } else { format!("{code}: {said}") });
         }
-        _ => Err("its court answered nothing that can be read".into()),
+        _ => return Err(UNREAD.into()),
     }
+    Ok(())
 }
 
 #[cfg(test)]

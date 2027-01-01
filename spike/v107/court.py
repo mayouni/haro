@@ -47,9 +47,11 @@ def link(at, to):
 
 
 def one(argv_of, base, c):
-    d = os.path.join(base, c['id'])
+    d = os.path.normpath(os.path.join(base, c['id']))
     os.makedirs(d)
     write(d, c['files'])
+    for rel in c.get('copies', []):   # a library of Haro's that the program holds a copy of
+        shutil.copyfile(os.path.join(os.environ.get('HARO_HOME') or SPIKE, rel), os.path.join(d, rel))
     if c.get('link'):
         link(*(os.path.join(d, *p.split('/')) for p in c['link']))
     env = {k: v for k, v in os.environ.items() if k not in ('HARO_PATH', 'HARO_IMAGE', 'HARO_NOCACHE', 'HARO_WHOLE_LOG', 'HARO_OUTSIDE_LOG', 'HARO_CLOCK_AGE', 'HARO_TEMPNAME_SEED', 'TZ')}
@@ -65,11 +67,11 @@ def one(argv_of, base, c):
             said.append([b.decode('utf-8', 'replace').replace('\r\n', '\n').replace('\r', '') for b in (r.stdout, r.stderr)])
     except subprocess.TimeoutExpired:
         return c['id'], (False, 'no end in two minutes', 'TIMEOUT')
-    (out, err), bad = said[-1], []
+    # a path of this folder is said with the strokes of its system
+    (out, err), bad = [t.replace(d + os.sep, '<case>/').replace(d.replace('\\', '/') + '/', '<case>/') for t in said[-1]], []
     if r.returncode != c['exit']:
         bad.append(f'ended with {r.returncode}, not {c["exit"]}')
     for what, got, want in (('says', out, c['out']), ('notes', err, c['err'])):
-        want = want and want.replace('<case>', d.replace('\\', '/'))
         if want is not None and got != want:
             bad.append(f'{what} {got[-400:]!r}, not {want!r}')
     bad += [f'lacks {h!r}' for h in c.get('has', []) if h not in out + err]
@@ -81,8 +83,7 @@ def one(argv_of, base, c):
             bad.append(f'{rel} is {there!r} after it, not {text!r}')
     if bad and (c.get('has') or c['out'] is None):
         bad.append(f'-- said {(out + err)[-500:]!r}')
-    shown = (out + err).replace(d, '<case>').replace(d.replace('\\', '/'), '<case>')
-    return c['id'], (not bad, '; '.join(bad), f'{r.returncode}|{shown}')
+    return c['id'], (not bad, '; '.join(bad), f'{r.returncode}|{out}{err}')
 
 
 def judge(argv_of, tag, some):

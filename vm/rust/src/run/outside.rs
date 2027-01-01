@@ -104,6 +104,7 @@ impl Machine {
     /// The arguments of a door: none of them came from outside, in a `.haro` file, and a place is the path its root allows
     #[inline(never)]
     pub(super) fn at_a_door(&mut self, at: At, b: B, a: usize, argc: u8) -> Got<()> {
+        let mut paths = [None; 2];
         for (name, arg, slot) in doors(b) {
             let (k, slot) = (a + usize::from(*slot), *slot);
             if slot >= argc {
@@ -123,6 +124,16 @@ impl Machine {
                 for need in if planted("outside-needs") { &["read"] } else { needed(b, slot, mode) } {
                     path = self.place_door(v, need)?;
                 }
+                paths[usize::from(slot)] = Some(path);
+            }
+        }
+        // the door opens: nothing it was given is refused
+        for (name, arg, slot) in doors(b).iter().filter(|d| d.2 < argc) {
+            let k = a + usize::from(*slot);
+            if self.roots.is_some() && (*arg != "name" || planted("reached-name")) {
+                self.reaches(at, name, *slot, self.regs[k]);
+            }
+            if let Some(path) = paths[usize::from(*slot)] {
                 self.set_at(k as u32, path);
             }
         }

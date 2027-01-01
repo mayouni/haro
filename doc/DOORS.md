@@ -181,7 +181,7 @@ was recommended and is now ruled after each --
 
 **Status: written 2026-12-26 as a proposal (RADAR-DOORSTANDIN-01; its questions are HARO-DOORS-02), in answer to the Radar desk's
 proposal of that day, on the Principal's "Answer it": this desk took the idea in an adapted form (delegated). RULED the same day, the
-Principal: "Yes, as proposed" -- the five parts of 8.7, each as this section recommends (CHARTER D124). Nothing is built.**
+Principal: "Yes, as proposed" -- the five parts of 8.7, each as this section recommends (CHARTER D124). Built: the clock as v0.106 (D152), a root as v0.107 (D153).**
 
 ### 8.0 The question
 
@@ -264,7 +264,7 @@ against Testoor's clock, and 872 of 904 clock reads in stzlib's main were not wr
 | rung | what | waits for |
 |---|---|---|
 | 6 | the clock's stand-in -- **built, v0.106** (D152): `haro --standins day.standins prog.haro`, in a language of its own, `standins`; two of the three variables are gone, and `HARO_UTC_OFFSET` stays as the browser's time zone; it takes its place in the shared runtime with v0.104 and v0.105 | -- |
-| 7 | the root's stand-in, with the facts naming a filesystem reached outside its roots | rung 4 (`unjudged`, whole) |
+| 7 | the root's stand-in -- **built, v0.107** (D153): `DEFINE ROOT data AS (AT "tests/day1")` in the same file; when the run ends it names each line that reached a file where nothing stood in; it takes its place in the shared runtime with v0.104 to v0.106 | -- |
 | later | a peer's and a command's | a customer |
 
 `uses` (T9) adds, for each function, the list of doors a test must cover. The refusal that LEDGER 559 rules comes before rung 6.

@@ -176,6 +176,7 @@ impl Machine {
             B::isunix => Value::Int(i64::from(!cfg!(windows))),
             B::version => Value::text("1.27"),
             B::unjudged1 => x.marked(Outside::Func),
+            B::standsin1 => self.stands_in(x),
             B::cmdguard1 => {
                 if x.bytes().is_none() || planted("command") {
                     return Ok(None);
@@ -208,7 +209,7 @@ impl Machine {
             B::loadlib => return self.load_library(x).map(Some),
             B::bye => {
                 self.flush();
-                std::process::exit(0);
+                self.ends(0);
             }
             B::giveline => Value::came(self.give_line()?, Outside::Input),
             B::tui_init | B::tui_done | B::tui_size | B::tui_key => self.console_builtin(b),

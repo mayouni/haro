@@ -1,0 +1,78 @@
+{
+ "stands-in": [
+  "F01",
+  "F02",
+  "A01",
+  "C01"
+ ],
+ "asked": [
+  "F01",
+  "F04"
+ ],
+ "own-standin": [
+  "P01",
+  "P03"
+ ],
+ "own-standin-late": [
+  "P02"
+ ],
+ "there": [
+  "F10",
+  "F11"
+ ],
+ "reached-in": [
+  "F01"
+ ],
+ "reached-once": [
+  "S03"
+ ],
+ "reached-most": [
+  "S10"
+ ],
+ "reached-name": [
+  "S14"
+ ],
+ "reached-plain": [
+  "S16"
+ ],
+ "reached-line": [
+  "C05"
+ ],
+ "reached-end": [
+  "S04",
+  "S05",
+  "S06",
+  "S07",
+  "S08"
+ ],
+ "unasked": [
+  "S05",
+  "S11",
+  "F16"
+ ],
+ "said": [
+  "F01"
+ ],
+ "lib:anywhere": [
+  "A04"
+ ],
+ "lib:variable": [
+  "A01",
+  "A03"
+ ],
+ "lib:in-root": [
+  "C01"
+ ],
+ "lib:empty": [
+  "N02"
+ ],
+ "lib:control": [
+  "N05"
+ ],
+ "lib:one-clock": [
+  "N06"
+ ],
+ "lib:plainly": [
+  "N09"
+ ]
+}

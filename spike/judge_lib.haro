@@ -159,6 +159,23 @@ end
 #   ROOT_UNSET       v0.104: the variable or the argument that says where the root stands is not there
 # A root that says ANYWHERE has no folder to leave: it takes a rooted path and a drive, and allows read alone.
 
+# v0.107 (DOORS.md section 8, D124): the folder that a test gives the run in place of a root, or "" for none. haro answers this call itself, here
+# alone; a haro before v0.107 calls the function below, and nothing stands in
+func HaroStandsIn(ptRoot)
+	return ""
+end
+
+func HaroFolderInPlace(ptRoot, pvClauses)
+	tStands = HaroStandsIn(ptRoot)
+	if tStands = "" return "" end
+	for k = 1 to Len(pvClauses)
+		if Lower(pvClauses[k][1]) = "anywhere" and pvClauses[k][3][2] = "yes"
+			Raise("Error (STANDIN_ANYWHERE) : the root `" + ptRoot + "` says ANYWHERE, and has no folder that another stands in for: the run names its files itself")
+		end
+	end
+	return tStands
+end
+
 func HaroPlaceOf(psDoors, ptRoot, ptText)
 	if psDoors.Language() != "doors"
 		Raise("Error (PLACE_NO_DOORS) : a place is judged by a sentence of doors, and this is a sentence of " + psDoors.Language())
@@ -176,10 +193,14 @@ func HaroPlaceOf(psDoors, ptRoot, ptText)
 		if xDecls[i][2] != ptRoot loop end
 		bFound = true
 		xClauses = xDecls[i][4]
+		tStands = HaroFolderInPlace(ptRoot, xClauses)
+		if tStands != "" tAt = tStands end
 		for k = 1 to Len(xClauses)
 			tKey = Lower(xClauses[k][1])
-			if tKey = "at" tAt = xClauses[k][3][2] end
-			if tKey = "variable" or tKey = "argument" tAt = HaroRootFolder(ptRoot, tKey, xClauses[k][3][2]) end
+			if tStands = ""
+				if tKey = "at" tAt = xClauses[k][3][2] end
+				if tKey = "variable" or tKey = "argument" tAt = HaroRootFolder(ptRoot, tKey, xClauses[k][3][2]) end
+			end
 			if tKey = "anywhere" bAnywhere = (xClauses[k][3][2] = "yes") end
 			if tKey = "allows" vAllows = xClauses[k][3][2] end
 		end
@@ -437,6 +458,8 @@ func HaroInvocationOf(psDoors, ptCommand, pxArguments)
 		for i = 1 to Len(xDecls)
 			if xDecls[i][1] != "ROOT" or xDecls[i][2] != tIn loop end
 			xClauses = xDecls[i][4]
+			tFolder = HaroTrimSlash(HaroFolderInPlace(tIn, xClauses))
+			if tFolder != "" exit end
 			for k = 1 to Len(xClauses)
 				tKey = Lower(xClauses[k][1])
 				if tKey = "at" tFolder = HaroTrimSlash(xClauses[k][3][2]) end

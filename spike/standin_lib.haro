@@ -1,9 +1,11 @@
-# standin_lib.haro -- what `haro --standins <file>` asks before it runs a program (v0.106; doc/DOORS.md section 8, D124). haro puts it after the
-# court of the language `standins`, in a program of its own, and reads its one line:
+# standin_lib.haro -- what `haro --standins <file>` asks before it runs a program (v0.106, v0.107; doc/DOORS.md section 8, D124). haro puts it after
+# the court of the language `standins`, in a program of its own, and reads its lines, one for each thing that stands in:
 #   clock <name> <at> <offset> <step> <seed>     the clock that the run is given, a tab between two; `-` for a seed that is not said
-#   refused <why>                                the court's refusal, or one of these two
+#   root <name> <folder>                         the folder that stands in for the root of this name
+#   refused <why>                                the court's refusal, or one of these
 #   CLOCK_AT        what stands at AT is no instant: another form, or a day the calendar does not have
 #   STANDIN_TWICE   two clocks: a run has one
+#   STANDIN_FOLDER  what stands at a root's AT names no folder: it is empty, or holds a sign of control
 
 func HaroStandinsTold(ptFile)
 	try
@@ -16,28 +18,58 @@ end
 
 # each declaration as the court reads it: [verb, name, ?, clauses, rationale], a clause [NAME, ?, [shape, value]]
 func HaroStandinsRead(pxDecls)
-	if Len(pxDecls) > 1
-		HaroRefuse("STANDIN_TWICE", "it declares two clocks, " + pxDecls[1][2] + " and " + pxDecls[2][2] + ", and a run has one")
+	tClock = ""
+	tLines = ""
+	for i = 1 to Len(pxDecls)
+		tName = pxDecls[i][2]
+		if pxDecls[i][1] = "ROOT"
+			tFolder = pxDecls[i][4][1][3][2]
+			if tFolder = "" or HaroPlainly(tFolder) != tFolder
+				HaroRefuse("STANDIN_FOLDER", "ROOT " + tName + ' stands AT "' + HaroPlainly(tFolder) + '", and a folder is named by a text with no sign of control in it')
+			end
+			tLines = tLines + "root" + Tab + tName + Tab + tFolder + Nl
+		else
+			if tClock != ""
+				HaroRefuse("STANDIN_TWICE", "it declares two clocks, " + tClock + " and " + tName + ", and a run has one")
+			end
+			tClock = tName
+			tLines = tLines + HaroClockTold(tName, pxDecls[i][4]) + Nl
+		end
 	end
-	tName = pxDecls[1][2]
-	xClauses = pxDecls[1][4]
+	return tLines
+end
+
+# a text on one line: a question mark stands for each sign of control
+func HaroPlainly(ptText)
+	tOut = ""
+	for i = 1 to Len(ptText)
+		if Ascii(ptText[i]) < 32 or Ascii(ptText[i]) = 127
+			tOut = tOut + "?"
+		else
+			tOut = tOut + ptText[i]
+		end
+	end
+	return tOut
+end
+
+func HaroClockTold(ptName, pxClauses)
 	tAt = ""
 	tOffset = "0"
 	tStep = "0"
 	tSeed = "-"
-	for i = 1 to Len(xClauses)
-		tKey = Lower(xClauses[i][1])
-		if tKey = "at" tAt = xClauses[i][3][2] end
-		if tKey = "offset" tOffset = xClauses[i][3][2] end
-		if tKey = "step" tStep = xClauses[i][3][2] end
-		if tKey = "seed" tSeed = xClauses[i][3][2] end
+	for i = 1 to Len(pxClauses)
+		tKey = Lower(pxClauses[i][1])
+		if tKey = "at" tAt = pxClauses[i][3][2] end
+		if tKey = "offset" tOffset = pxClauses[i][3][2] end
+		if tKey = "step" tStep = pxClauses[i][3][2] end
+		if tKey = "seed" tSeed = pxClauses[i][3][2] end
 	end
-	HaroInstant(tName, tAt)
-	return "clock" + Tab + tName + Tab + tAt + Tab + tOffset + Tab + tStep + Tab + tSeed
+	HaroInstant(ptName, tAt)
+	return "clock" + Tab + ptName + Tab + tAt + Tab + tOffset + Tab + tStep + Tab + tSeed
 end
 
 func HaroInstant(ptName, ptAt)
-	tSaid = "CLOCK " + ptName + ' stands AT "' + ptAt + '", and '
+	tSaid = "CLOCK " + ptName + ' stands AT "' + HaroPlainly(ptAt) + '", and '
 	tForm = "0000-00-00 00:00:00 UTC"
 	bOk = Len(ptAt) = Len(tForm)
 	if bOk

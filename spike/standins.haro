@@ -1,10 +1,10 @@
--- standins.haro -- Haro's standard language of stand-ins (v0.106; DOORS.md section 8, D124): what whoever starts a program gives it in place of a
+-- standins.haro -- Haro's standard language of stand-ins (v0.106, v0.107; DOORS.md section 8, D124): what whoever starts a program gives it in place of a
 -- door, so that a test decides what stands behind it. `haro --standins day.standins prog.haro` takes a file of these; a program's own doors are
 -- declared in doors.haro, whose court knows no stand-in.
 
 DEFINE LANGUAGE standins AS (
-  VERSION "0.106", GRAMMAR "0.106",
-  COURT "v106/fixtures.json",
+  VERSION "0.107", GRAMMAR "0.107",
+  COURT "v107/fixtures.json",
   EXTENSION ".standins"
 ) RATIONALE "What stands in for a door while a program is tested, given from outside the program"
 
@@ -30,3 +30,8 @@ DEFINE DECLARATION clock AS (
   VERB "CLOCK",
   SEATS [at: text, offset: minutes_east?, step: step_milliseconds?, seed: seed_number?]
 ) RATIONALE "The instant a program finds when it starts, where it lives, how its clock moves, and what its chance begins from"
+
+DEFINE DECLARATION root AS (
+  VERB "ROOT",
+  SEATS [at: text]
+) RATIONALE "The folder that stands in for the root of this name: what may be done in it is what the program's own root allows"

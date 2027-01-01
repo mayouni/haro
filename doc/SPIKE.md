@@ -1982,6 +1982,33 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-seventh rung -- Haro v0.107, a test gives a program a folder -- 2027-01-01, built, not installed
+
+HARO-STANDINROOT-01 (D124, D153), `doc/DOORS.md` rung 7, on the Principal's "Push, then go on".
+
+    v107/gen_fixtures.py       writes the cases: 62, 60 of them before any code (a90818a)
+    v107/court.py              on haro and its checked build, the same bytes
+    v107/plants.py             twenty-one protections switched off in turn: of haro, of the judge of places, and of the library that judges a stand-in
+    v107/time/timing.py        the doors of a file and the judge of places, before and after, and with a folder that stands in
+    standins.haro              a second kind, ROOT, beside CLOCK
+    standin_lib.haro           one line for each thing that stands in
+    judge_lib.haro             the judge of places asks where a root stands
+    vm/rust/src/run/roots.rs   the folders of a run, and what it reached outside them
+
+- **Results.** 62 of 62 cases pass on haro and its checked build, with the same bytes. The plants: each protection switched off fails the cases it exists for.
+- **Changed in the cases after they were committed**: a library's function read the doors by a plain name where a function needs `$`; C01's child read a path from its command line, which v0.104 refuses, and now judges it by a root; C03 asked `FGets` for too few bytes; S03 joined a text and an integer; S12 names the library by its whole path, as an error does. C05 was added: a run that reads its input from a root where nothing stands in is said at the line of the program, not at the judge's.
+- **Found by the cases**: at a door, the place was let go before what it reached was written down, so the root's name was read from memory already given back. What is reached is now written down before the path takes the place's seat. The fault was in this rung's own code and was never in another version.
+- **Found by the guard**: stage 110 holds a program with its own copies of Haro's libraries (v0.104's P15), and the first build refused the judge's own question in such a copy. A copy asks as Haro's own does, and K05 holds it with a folder that stands in.
+- **Found by the plants**: a clean-up of the folder's strokes was made twice, and one of the two is gone.
+- **Repaired beside it**: a tab written in a clock's `AT` cut v0.106's refusal at the tab; it is said with a question mark (N09).
+- **Changed in older courts**: the version number in v0.94, v0.101, v0.102 and v0.103, and v0.106's plant of two clocks, which is now this rung's.
+- **The same as v0.106**: the comparison of U3 (`spike/rust/u3/running.py`), 2,980 programs on both builds, no difference; the command line and what is kept of a program (`spike/rust/u4/commanding.py --kind kept,command`), 205 sequences, none; the resident (`spike/rust/u5b/residing.py`), 168 sequences, none. One line of the help text is changed, and the version's number.
+- **The judge of places is live** (HF-236): the shared v0.103 reads `spike/judge_lib.haro` from this folder. The guard ran whole on the shared v0.103 in a working tree of its own, with the three changed libraries, before they came into this folder: 112 stages run, 13 failed. Twelve are those known to wait for the install (55, 67, 89, 100, 102 and 106 to 112); the other, stage 76, fails there without the change too, since v0.105 changed the words of two refusals, and the brief's list had left it out
+- **The guard.** 113 stages owned, 113 run, none failed, in 492 s on four lanes, the comparison of 2,980 programs running beside it.
+- **Speed**: without a stand-in a program takes the time it took: 20,000 `FExists` of a text 494 ms before and 503 after, 10,000 of a place 612 and 608, 10,000 places judged 121 and 124 (the processor at about 40% of its speed; both programs ran by turns). A folder that stands in adds 14 ms to a start, 22 ms against 8, and 0.3 microseconds to each place that is judged
+- **Counted**: nothing that a program could write is refused that was not, but a program that calls `HaroStandsIn`, a name that no repository of this machine writes.
+- **Not installed.** The builds stand in `runtime/v107/`, and `runtime/v107/env.sh` names them.
+
 ## The hundred-and-sixth rung -- Haro v0.106, a test gives a program its clock -- 2027-01-01, built, not installed
 
 HARO-STANDINCLOCK-01 (D124, D152), `doc/DOORS.md` rung 6, on the Principal's "Push, then go on".

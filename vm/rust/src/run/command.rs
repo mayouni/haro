@@ -25,7 +25,7 @@ struct Asked {
     folder: Option<String>,
 }
 
-fn text_at(o: P<Obj>, slot: usize) -> &'static [u8] {
+pub(super) fn text_at(o: P<Obj>, slot: usize) -> &'static [u8] {
     o.slots.get(slot).and_then(|v| v.bytes()).unwrap_or_default()
 }
 
@@ -185,6 +185,9 @@ impl Machine {
             return self.fail(words![said, type_article(input)]);
         }
         let path = self.place_door(input, "read")?;
+        if self.roots.is_some() {
+            self.reaches(self.calls, "RunReading", 0, input);
+        }
         let path = path.bytes().unwrap_or_default();
         let Some(bytes) = as_text(path).and_then(|p| std::fs::read(p).ok()) else {
             let end = "` as its standard input, which could not be read";

@@ -39,7 +39,7 @@ builtins! {
     isfunction methods getattribute setattribute isattribute functions classes ringvm_classeslist cfunctions globals prevfilename packages
     addattribute addmethod refv refcount catchlast eval find4 newlist1 newlist2d reference object2pointer pointer2object obj2ptr ptr2obj
     pointercompare ptrcmp admitfile admitcode replacefile replacecode releasefile releasecode admitapp replaceapp admitstart2 admitstart3
-    admitstart4 admitstate0 admitstate1 admitfinish unjudged1
+    admitstart4 admitstate0 admitstate1 admitfinish unjudged1 standsin1
 }
 
 impl Builtin {
@@ -50,7 +50,7 @@ impl Builtin {
             B::sysargv | B::stdinv | B::stdoutv | B::stderrv | B::catchlast | B::bye | B::giveline | B::eval => return None,
             B::float1 | B::decimal1 | B::decimal2 | B::integer1 | B::divide3 | B::near3 | B::isempty1 | B::text1 | B::text2 => return None,
             B::round1 | B::round2 | B::integerpart1 | B::decimalpart1 | B::decimals1h | B::digits1 | B::abs1 | B::sign1 => return None,
-            B::clamp3 | B::fromhex1 | B::mapof1 | B::keys1 | B::values1 | B::haskey2 | B::makedir1 | B::cmdguard1 | B::unjudged1 => return None,
+            B::clamp3 | B::fromhex1 | B::mapof1 | B::keys1 | B::values1 | B::haskey2 | B::makedir1 | B::cmdguard1 | B::unjudged1 | B::standsin1 => return None,
             B::copystr => "copy",
             B::typeof_ => "type",
             B::find2 | B::find3 | B::find4 => "find",

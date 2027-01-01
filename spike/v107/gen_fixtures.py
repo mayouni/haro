@@ -27,7 +27,7 @@ cases = []
 DAY = 'day.standins'
 TREE = {'data/a.txt': 'real', 'data/only-real.txt': 'real', 'tests/day1/a.txt': 'given', 'tests/day1/sub/b.txt': 'given below'}
 ROOTS = 'DEFINE ROOT data AS (AT "data", ALLOWS [read, write, list, remove]) RATIONALE "The program\'s data"'
-PLACE = 'func At(ptText) of place\n\treturn sDoors.Place("data", ptText)\nend\n'
+PLACE = '$sDoors = sDoors\nfunc At(ptText) of place\n\treturn $sDoors.Place("data", ptText)\nend\n'
 
 
 def root(name='data', at='tests/day1'):
@@ -91,10 +91,10 @@ case('F12', 'two roots, a folder for each', doors(TWO) + 'print Read(sDoors.Plac
 case('F13', 'a clock and a folder', doors() + 'print Date()\nprint Read(sDoors.Place("data", "a.txt"))\n', '05/05/1999\ngiven\n', 'stand-in: CLOCK day AT "1999-05-05 00:00:00 UTC", OFFSET 0, STEP 0\n' + line(),
      'DEFINE CLOCK day AS (AT "1999-05-05 00:00:00 UTC") RATIONALE "A test"\n' + root())
 case('F14', 'in an Eval, in a function of a library, and in the doors a library declares', 'load "lib.haro"\n' + doors() + 'Eval(\'print Read(sDoors.Place("data", "a.txt"))\')\nprint Theirs()\n', 'given\ngiven below\n',
-     files={'lib.haro': 'load "doors.haro"\nsLibDoors = doors\'DEFINE ROOT data AS (AT "elsewhere") RATIONALE "x"\'\nfunc Theirs\n\treturn Read(sLibDoors.Place("data", "sub/b.txt"))\nend\n'})
+     files={'lib.haro': 'load "doors.haro"\n$sLibDoors = doors\'DEFINE ROOT data AS (AT "elsewhere") RATIONALE "x"\'\nfunc Theirs\n\treturn Read($sLibDoors.Place("data", "sub/b.txt"))\nend\n'})
 case('F15', 'doors that are judged as the program runs', 'load "doors.haro"\ntRoot = "data"\nsDoors = doors.Judge(\'DEFINE ROOT \' + tRoot + \' AS (AT "data") RATIONALE "x"\')\nprint Read(sDoors.Place("data", "a.txt"))\n', 'given\n')
 case('F16', 'a name whose only difference is a letter is another root', doors('DEFINE ROOT data2 AS (AT "data") RATIONALE "x"') + 'print Read(sDoors.Place("data2", "a.txt"))\n', 'real\n', line() + out('ROOT data2 by Read, line 3 of main.haro') + UNASKED)
-case('F17', 'a .ring file that calls a library of Haro', 'load "lib.haro"\n? Theirs()\n', 'given\n', name='main.ring', files={'lib.haro': doors() + 'func Theirs\n\treturn Read(sDoors.Place("data", "a.txt"))\nend\n'})
+case('F17', 'a .ring file that calls a library of Haro', 'load "lib.haro"\n? Theirs()\n', 'given\n', name='main.ring', files={'lib.haro': doors() + '$sDoors = sDoors\nfunc Theirs\n\treturn Read($sDoors.Place("data", "a.txt"))\nend\n'})
 case('F18', 'a folder whose name holds a blank, a letter with an accent and a sign of a shell', doors() + 'print Read(sDoors.Place("data", "a.txt"))\n', 'there\n', line(at='tests/jour é & 1'), root(at='tests/jour é & 1'), files={'tests/jour é & 1/a.txt': 'there'})
 
 NAMED = 'DEFINE ROOT data AS (VARIABLE "HARO_CASE_DATA", ALLOWS [read]) RATIONALE "x"'
@@ -112,19 +112,21 @@ DEFINE ROOT here AS (AT ".", ALLOWS [read, load]) RATIONALE "The folder of the p
 DEFINE COMMAND other AS (ITSELF yes, TAKES [place, place], IN data) RATIONALE "Another program"
 DEFINE COMMAND plain AS (ITSELF yes, TAKES [place, place]) RATIONALE "Another program"'''
 case('C01', 'a command that stands in the root stands in the folder, and a place it is given is a path of it', doors(ROOTS + CHILD) + 'rRun = sDoors.Invocation("other", [sDoors.Place("here", "child.haro"), sDoors.Place("data", "a.txt")]).Run()\nprint rRun.tOutput\n',
-     'day1\ngiven\n', files={'child.haro': 'tAll = CurrentDir()\nprint Right(tAll, 4)\nprint Read(SysArgv[3])\n'})
+     'day1\ngiven\n', files={'child.haro': 'tAll = CurrentDir()\nprint Right(tAll, 4)\n' + doors(ANY) + 'print Read(sDoors.Place("data", SysArgv[3]))\n'})
 case('C02', 'and one that stands where the program does', doors(ROOTS + CHILD) + 'rRun = sDoors.Invocation("plain", [sDoors.Place("here", "child.haro"), sDoors.Place("data", "a.txt")]).Run()\nprint rRun.tOutput\n',
      'tests/day1/a.txt\n', files={'child.haro': 'print SysArgv[3]\n'})
 case('C03', 'a run that reads its input from a place reads it there', doors(ROOTS + CHILD) + 'rRun = sDoors.Invocation("plain", [sDoors.Place("here", "child.haro"), sDoors.Place("data", "a.txt")]).RunReading(sDoors.Place("data", "a.txt"))\nprint rRun.tOutput\n', 'given\n',
-     files={'child.haro': 'print FGets(stdin, 5)\n'})
+     files={'child.haro': 'print FGets(stdin, 80)\n'})
 case('C04', 'a program started by this one has its own doors, and no stand-in', doors(ROOTS + CHILD) + 'rRun = sDoors.Invocation("plain", [sDoors.Place("here", "child.haro"), sDoors.Place("data", "a.txt")]).Run()\nprint rRun.tOutput\n', 'real\n',
      files={'child.haro': doors() + 'print Read(sDoors.Place("data", "a.txt"))\n'})
+case('C05', 'a run that reads its input from a root with no stand-in: the line that asked it is said', doors(ROOTS + CHILD) + 'rRun = sDoors.Invocation("plain", [sDoors.Place("here", "child.haro"), sDoors.Place("data", "a.txt")]).RunReading(sDoors.Place("here", "data/a.txt"))\nprint rRun.tOutput\n', 'real\n',
+     line() + out('ROOT here by RunReading, line 6 of main.haro'), files={'child.haro': 'print FGets(stdin, 80)\n'})
 
 READS = 'print Read("data/a.txt")\n'
 case('S01', 'a path that the program wrote itself goes where it says, and the run says so when it ends', doors() + 'print Read(sDoors.Place("data", "a.txt"))\n' + READS, 'given\nreal\n', line() + out('Read "data/a.txt", line 4 of main.haro'))
 case('S02', 'a root with no stand-in, by each door and line that reached it', doors(TWO) + 'print Read(sDoors.Place("data", "a.txt"))\nWrite(sDoors.Place("logs", "l.txt"), "said")\nprint Read(sDoors.Place("logs", "l.txt"))\n', 'given\nsaid\n',
      line() + out('ROOT logs by Write, line 5 of main.haro', 'ROOT logs by Read, line 6 of main.haro'), files={'logs/l.txt': ''})
-case('S03', 'a line that reaches outside a thousand times is said once, with the first path', doors() + 'iSum = 0\nfor i = 1 to 1000\n\tif FExists("none" + i) iSum++ end\nend\nprint iSum\nprint FExists(sDoors.Place("data", "a.txt"))\n', '0\ntrue\n', line() + out('FExists "none1", line 5 of main.haro'))
+case('S03', 'a line that reaches outside a thousand times is said once, with the first path', doors() + 'iSum = 0\nfor i = 1 to 1000\n\tif FExists("none" + String(i)) iSum++ end\nend\nprint iSum\nprint FExists(sDoors.Place("data", "a.txt"))\n', '0\ntrue\n', line() + out('FExists "none1", line 5 of main.haro'))
 case('S04', 'a run that ends by an error says it', doors() + READS + 'print Read(sDoors.Place("data", "a.txt"))\nprint 1 / 0\n', "real\ngiven\n\nLine 5 Error (R1) : Can't divide by zero \nin file main.haro ", line() + out('Read "data/a.txt", line 3 of main.haro'), exit=1)
 case('S05', 'and one that raises', doors() + READS + 'Raise("enough")\n', None, line() + out('Read "data/a.txt", line 3 of main.haro') + UNASKED, exit=1, has=['enough'])
 case('S06', 'and one that ends by Shutdown, with its number', doors() + READS + 'Shutdown(3)\n', 'real\n', line() + out('Read "data/a.txt", line 3 of main.haro') + UNASKED, exit=3)
@@ -135,7 +137,7 @@ case('S09', 'a clock alone asks nothing of the files', doors() + READS, 'real\n'
 case('S10', 'twenty lines at most, and how many more', doors() + 'print FExists(sDoors.Place("data", "a.txt"))\n' + ''.join(f'FExists("n{i}")\n' for i in range(1, 24)), 'true\n',
      line() + out(*[f'FExists "n{i}", line {i + 3} of main.haro' for i in range(1, 21)]) + 'stand-in: reached outside: 3 more lines of the program\n')
 case('S11', 'a program that declares no doors reaches everything outside', READS, 'real\n', line() + out('Read "data/a.txt", line 1 of main.haro') + UNASKED)
-case('S12', 'in a library, its file is named', 'load "lib.haro"\nprint Theirs()\n', 'real\n', line() + out('Read "data/a.txt", line 2 of lib.haro') + UNASKED, files={'lib.haro': 'func Theirs\n\treturn Read("data/a.txt")\nend\n'})
+case('S12', 'in a library, its file is named', 'load "lib.haro"\nprint Theirs()\n', 'real\n', line() + out('Read "data/a.txt", line 2 of <case>/lib.haro') + UNASKED, files={'lib.haro': 'func Theirs\n\treturn Read("data/a.txt")\nend\n'})
 case('S13', 'both paths of a Rename', doors() + 'Rename("data/a.txt", "data/b.txt")\nprint FExists(sDoors.Place("data", "a.txt"))\n', 'true\n', line() + out('Rename "data/a.txt", line 3 of main.haro', 'Rename "data/b.txt", line 3 of main.haro'))
 case('S14', 'the variables of the environment are no file', doors() + 'print SysGet("HARO_CASE_NONE") = ""\nprint FExists(sDoors.Place("data", "a.txt"))\n', 'true\ntrue\n')
 case('S15', 'what a caught refusal stopped was not reached', doors('DEFINE ROOT data AS (AT "data", ALLOWS [read]) RATIONALE "x"\nDEFINE ROOT logs AS (AT "logs", ALLOWS [read]) RATIONALE "x"')
@@ -173,8 +175,9 @@ KEPT = {'HARO_NOIMAGE': None}
 case('K01', 'a program kept from a run with a stand-in has none in a run without', READ, 'real\n', '', runs=[['--standins', DAY, 'main.haro'], ['main.haro']], env=KEPT)
 case('K02', 'and the other way', READ, 'given\n', runs=[['main.haro'], ['--standins', DAY, 'main.haro']], env=KEPT)
 case('K03', 'on a library that is kept', 'load "lib.haro"\nprint Theirs()\n', 'given\n', runs=[['prefix', 'lib.haro'], ['--standins', DAY, 'main.haro']], env=KEPT,
-     files={'lib.haro': doors() + 'func Theirs\n\treturn Read(sDoors.Place("data", "a.txt"))\nend\n'})
+     files={'lib.haro': doors() + '$sDoors = sDoors\nfunc Theirs\n\treturn Read($sDoors.Place("data", "a.txt"))\nend\n'})
 case('K04', 'without a stand-in nothing is said and nothing changes', READ + READS, 'real\nreal\n', '', '')
+case('K05', 'a program that holds its own copy of the judge of places: the folder stands in there too', 'load "judge_lib.haro"\n' + READ, 'given\n', copies=['judge_lib.haro'])
 
 fx = {'version': '0.107', 'task': 'HARO-STANDINROOT-01', 'law': __doc__.strip().split('\n')[0], 'cases': cases}
 with open(os.path.join(HERE, 'fixtures.json'), 'w', encoding='utf-8', newline='\n') as f:

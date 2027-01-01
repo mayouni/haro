@@ -4865,6 +4865,25 @@ def stage112():
     return 0
 
 
+V107_COURT = os.path.join(HERE, 'v107', 'court.py')
+
+
+def stage113():
+    """Haro v0.107 (D124, D153): a test gives a program a folder in place of a root, `DEFINE ROOT data AS (AT "tests/day1")` in the file that
+    `haro --standins` takes, and the run says what it reached outside (HARO-STANDINROOT-01). v107/court.py on haro and its checked build, the same
+    bytes from both."""
+    print("stage 113 -- a test gives a program a folder in place of a root: v107/court.py on haro and its checked build")
+    p = subprocess.run([sys.executable, V107_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.startswith(('FAIL', 'NOT RUN', 'v0.107:')):
+            print('  ' + line[:400])
+    if p.returncode != 0:
+        print(f'  FAIL v107/court.py exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5264,5 +5283,7 @@ if __name__ == '__main__':
         failures += stage111()
     if stage in (None, 112) and os.path.exists(V106_COURT):
         failures += stage112()
+    if stage in (None, 113) and os.path.exists(V107_COURT):
+        failures += stage113()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

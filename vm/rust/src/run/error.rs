@@ -39,7 +39,7 @@ impl Machine {
                 (self.escaped, self.left) = (true, at);
                 return None;
             }
-            std::process::exit(1);
+            self.ends(1);
         }
         let said = std::mem::take(&mut self.said);
         (self.native_failed, self.eval_refused) = (false, false);
@@ -75,7 +75,7 @@ impl Machine {
                 (self.escaped, self.left) = (true, at);
                 return None;
             }
-            std::process::exit(1);
+            self.ends(1);
         }
         let e = self.with_origin(e, at, i.b == 1);
         Some(self.land(at, from, e))

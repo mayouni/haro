@@ -9,6 +9,7 @@ use crate::op::Op;
 use crate::plan::trim;
 use crate::plant::planted;
 use crate::run::outside::NAMED_WHY;
+use crate::run::roots::ASKED_WHY;
 use crate::tree::{NONE, Node};
 use crate::words;
 
@@ -116,6 +117,19 @@ impl<'t> Compiler<'t> {
         }
         if callee.eq_ignore_ascii_case(b"haronamed") && self.haro_node(n) && !self.beside_places(n) {
             return self.refuse_word(callee, &format!("{NAMED_WHY}; written"), dst);
+        }
+        // where a root stands: the judge of places asks the run, which an older haro answers with that file's own function
+        if callee.eq_ignore_ascii_case(b"harostandsin") && self.haro_node(n) {
+            if !self.in_judge(n) {
+                return self.refuse_word(callee, &format!("{ASKED_WHY}; written"), dst);
+            }
+            return self.scoped(|c| {
+                let base = c.temp;
+                let argc = c.args_into(args.node)?;
+                c.at_node(n);
+                c.emit(Op::bcall, dst, base, argc, Builtin::standsin1 as i32);
+                Ok(())
+            });
         }
         if self.eval.is_some() && self.eval_call(n, callee, node, dst)? {
             return Ok(());
@@ -496,6 +510,12 @@ impl<'t> Compiler<'t> {
         // a program may hold that library twice: beside a court that stands in a folder of its own, and in Haro's, where doors is
         let mut libraries = self.files.iter().filter(|f| basename(f.path).eq_ignore_ascii_case("place_lib.haro"));
         planted("own-place") || here.is_some() && libraries.any(|f| folder(f.path) == here)
+    }
+
+    /// whether a call stands in the judge of places, `judge_lib.haro`: Haro's own, or the copy that a program holds
+    fn in_judge(&self, n: Node<'t>) -> bool {
+        let here = self.file_of(n.src()).map(|f| basename(self.files[f as usize].path));
+        planted("own-standin") || here.is_some_and(|f| f.eq_ignore_ascii_case("judge_lib.haro"))
     }
 
     fn native_call(&mut self, n: Node<'t>, callee: &'t [u8], low: &[u8], args: Args<'t>, haro: bool, dst: u8) -> R {
