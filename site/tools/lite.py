@@ -52,7 +52,7 @@ SHAPES = {'string': 'a text', 'namelist': '[word, word]', 'number': 'a number', 
 
 
 # seats of the court's table that the published release does not hold yet, and the version that brings them: a page lists them from that release on
-LATER = {'WORLD': {'BUDGET': (0, 108), 'FACTS': (0, 108)}}
+LATER = {'WORLD': {'BUDGET': (0, 108), 'FACTS': (0, 108), 'SECONDS': (0, 110)}}
 
 
 def esc(text):

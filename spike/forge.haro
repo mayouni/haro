@@ -215,7 +215,19 @@ func RulesSource(xLang, tNl)
 	for i = 1 to Len(xOf)
 		vRows + ("[" + RingStr(xOf[i][1]) + ", " + RingStr(xOf[i][2]) + ", " + RingStr(xOf[i][3]) + ", " + RingStr(xOf[i][4]) + "]")
 	end
-	return tOut + ", " + RowsSource(vRows, tNl) + ", " + NamesSource(LangGet(xLang, "facts")) + ", " + String(LangGet(xLang, "budget")) + "]"
+	tOut = tOut + ", " + RowsSource(vRows, tNl) + ", " + NamesSource(LangGet(xLang, "facts")) + ", " + String(LangGet(xLang, "budget"))
+	# v0.110: what it leaves to decide, [name, for, from, take, then, rationale] each, and the seconds of a search
+	xOf = LangGet(xLang, "decisions")
+	if Len(xOf) = 0 return tOut + "]" end
+	vRows = []
+	for i = 1 to Len(xOf)
+		tRow = RingStr(xOf[i][1])
+		for j = 2 to 6
+			tRow = tRow + ", " + RingStr(xOf[i][j])
+		end
+		vRows + ("[" + tRow + "]")
+	end
+	return tOut + ", " + RowsSource(vRows, tNl) + ", " + String(LangGet(xLang, "seconds")) + "]"
 end
 func RowsSource(xRows, xNl)
 	xC = "[" + xNl

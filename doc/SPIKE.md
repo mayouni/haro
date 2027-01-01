@@ -1982,6 +1982,33 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-tenth rung -- Haro v0.110, what a sentence leaves to decide -- 2027-01-01, libraries alone
+
+HARO-DECISIONS-01 (D99, D156), on the Principal's "Push, then go on".
+
+    v110/gen_fixtures.py       writes the cases: 93, 80 of them before any code (6a1ccca)
+    v110/court.py              on haro and its checked build, the same bytes; it runs them with v0.108's own court
+    v110/twin.py               problems made at random, solved by haro and by trying every choice there is
+    v110/plants.py             forty-three protections switched off in turn, and four wrong answers of the solver
+    solve_lib.haro             the search: what the solver is given, what it found, and what each solution is asked
+    haro_lib.haro, forge.haro  DECISION, a RULE that says NEVER, and a WORLD's SECONDS
+    rule_lib.haro              a decision and a NEVER judged; what rests on a decision; no decision from what it gives
+    logic_lib.haro             a solution worked out as a sentence with facts added
+    judge_lib.haro             Solve and Solutions of a sentence; Ask, Holds, Why and Text of a solution
+
+- **Results.** 93 of 93 cases pass on haro and its checked build, with the same bytes, on v0.103 and on v0.108; 131 of 131 of v0.108's court and 40 of 40 of v0.109's on v0.103. Each of the forty-three protections switched off fails the cases it exists for, and so does each of v0.108's and v0.109's. Each of four wrong answers of the solver is refused, by name.
+- **Before the code** none of the 80 cases passed.
+- **The random problems.** 2,700 of 2,700 problems have the same solutions in haro and in a Python program that tries every choice, 1,500 of them on the checked build; about a third have none and a third several. Sixty are asked at each run of the guard.
+- **Changed in the cases after they were committed**: six were corrected, and none of what they ask: a text given to an `o` name (S03, S08), an unknown that stands once (S06), two places of a relation under one name (S13, S30), a sign that no sentence holds (S47). Thirteen were added (M35 to M38, S27, S28, S28b, S29, S34, S57 to S60), for protections that no case asked for, and for a decision over more than 32 unknowns, which the engine refused in its own words and Haro's court now refuses first.
+- **Found by the plants**: two lines of the search that nothing needed, and both are gone: a key of its own to put texts in order by their bytes, which `Sort` of a
+  column does, and a way apart for what holds no fact that must hold.
+- **The libraries are live** (HF-236): in a working tree of its own, before they came into this folder, every stage of the guard ran on the shared v0.103: 116 stages, 14 failed, the fourteen that wait for the install (55, 67, 76, 89, 100, 102 and 106 to 113)
+- **The guard.** 116 stages owned, 116 run on the builds of v0.108 in 487 s on four lanes, none failed
+- **Met on the way**: stage 116 failed once on the shared v0.103, of the fault that HF-235 names: two programs that prepare one language at the same moment may read half of its court. Measured again here: 14 starts of 240 on v0.103, 1 of 200 on the Zig v0.103, none of 200 on v0.108, which holds the repair. The courts of v0.108, v0.109 and v0.110 now prepare each language once before they start several programs on it.
+- **Speed**: a program that judges a sentence and asks nothing takes 43 ms compiled whole where it took 39, and 10 ms from a kept image as before. A 9 by 9 Sudoku is solved, and proved to have one solution, in 34 ms; a timetable of 40 lessons over 20 hours and 4 rooms in 150 ms, of 60 over 30 and 6 in 940; a thousand solutions of the first in 2.2 s (the processor at about a third of its speed)
+- **Nothing to install.** The libraries serve the shared v0.103 from this commit on.
+- **Left**: the best solution, why there is none, a number of things taken that is not fixed, a bound in steps (D156); the engine's second tier (D155).
+
 ## The hundred-and-ninth rung -- Haro v0.109, a question of several conditions -- 2027-01-01, libraries alone
 
 HARO-QUESTIONS-01 (D99, D155), on the Principal's "Push, then go on".

@@ -74,7 +74,7 @@ CODE = ('func CodeOf(poOf, ptHow, ptText)\n\ttry\n\t\tif ptHow = "ask" poOf.Ask(
 cases = []
 
 
-def meta(i, what, text, code=None, wrong=None, has=(), every=False):
+def meta(i, what, text, code=None, wrong=None, has=(), every=False, lacks=()):
     """wrong: the declaration at whose line the refusal stands"""
     c = {'id': i, 'what': what, 'kind': 'meta', 'text': text}
     if code:
@@ -85,6 +85,8 @@ def meta(i, what, text, code=None, wrong=None, has=(), every=False):
         c['has'] = list(has)
     if every:
         c['every'] = True
+    if lacks:
+        c['lacks'] = list(lacks)
     cases.append(c)
 
 
@@ -159,23 +161,29 @@ meta('M32', 'a relation takes as many values as it was declared with', BASE + de
 meta('M33', 'everything that is wrong is named in one reading', BASE + ALL + decision('e', 'taught(L, H)', 'hour(at: H)', 'lesson(name: L)') + never('r', 'holiday(8)'), every=True,
      has=['ARITY_TWICE: DECISION e', 'RELATION_UNDECLARED: RULE r'])
 meta('M34', 'a number of more than fifteen digits is put in order by nothing', BASE + ALL + never('r', 'taught(_, H, _) and H < 1234567890123456'), 'NUMBER_TOO_LONG', 'DEFINE RULE')
+meta('M35', 'what never holds is not said to rest on nothing when the decision it rests on could not be read', BASE + decision('e', 'taught(L, H)', 'hour(at: H)', 'lesson(name: L)') + never('r', 'taught(maths, 8, _)'),
+     every=True, has=['ARITY_TWICE: DECISION e'], lacks=['NOTHING_DECIDED'])
+meta('M36', 'a FOR that says nothing is no FOR left out', BASE + 'DEFINE DECISION d AS (FOR "", FROM "lesson(name: L) and hour(at: H) and room(name: R)", THEN "taught(L, H, R)") RATIONALE "x"\n', 'RULE_FORM', 'DEFINE DECISION')
+wide = lambda count: ' and '.join(f'hour(name: N{i})' for i in range(count))
+meta('M37', 'FOR and THEN name 32 unknowns at most, as a relation takes 32 values', BASE + decision('d', 'taught(maths, N1, R)', 'room(name: R)', wide(32)), 'ARITY_OVER_LIMIT', 'DEFINE DECISION')
+meta('M38', 'and 32 are read', BASE + decision('d', 'taught(maths, N1, R)', 'room(name: R)', wide(31)), has=['decisions 1'])
 
 # ---- a solution
 run('S01', 'the one timetable there is', SOLVE + 'print oPlan.Text()\n', [ANSWER])
 run('S02', 'how many there are: one, and two when maths may be at nine', JUDGE + 'print "one " + String(Len(sSchool.Solutions(10)))\nsOpen = school.Judge(Read("open.school"))\nprint "two " + String(Len(sOpen.Solutions(10)))\nprint "most " + String(Len(sOpen.Solutions(1)))\n',
     ['one 1\n', 'two 2\n', 'most 1\n'], files={'open.school': OPEN})
-run('S03', 'there is none when one hour is left, and Solve answers none', JUDGE + 'oPlan = sSchool.Solve() else "none at all"\nprint oPlan\nprint Len(sSchool.Solutions(10))\n', ['none at all\n0\n'], text=TOO_MANY)
+run('S03', 'there is none when one hour is left, and Solve answers none', JUDGE + 'xPlan = sSchool.Solve() else "none at all"\nprint xPlan\nprint Len(sSchool.Solutions(10))\n', ['none at all\n0\n'], text=TOO_MANY)
 run('S04', 'a solution is asked as a sentence is, what was decided and what was declared together', SOLVE + 'Rows(oPlan.Ask("taught(L, H, R) and room(name: R, places: N) and N > 20"))\n' + ROWS,
     ['- maths|8|hall|40\n', '- history|9|hall|40\n'], ['physics'])
 run('S05', 'whether something holds in it', SOLVE + 'print oPlan.Holds("taught(maths, 8, _)")\nprint oPlan.Holds("taught(maths, 9, _)")\nprint oPlan.Holds("taught(maths, 8, hall)")\nprint oPlan.Holds("taught(A, H, R) and taught(B, H, R) and A != B")\nprint oPlan.Holds("lesson(name: maths)")\n',
     ['true\nfalse\ntrue\nfalse\ntrue\n'])
-run('S06', 'why it holds: what was decided is said so, in the words of the decision', SOLVE + 'print oPlan.Why("taught(physics, 9, _)") else "none"\nprint oPlan.Why("taught(L, 8, R) and room(name: R, places: N)") else "none"\nprint oPlan.Why("taught(maths, 9, _)") else "none"\n',
+run('S06', 'why it holds: what was decided is said so, in the words of the decision', SOLVE + 'print oPlan.Why("taught(physics, 9, _)") else "none"\nprint oPlan.Why("taught(_, 8, R) and room(name: R, places: N) and N > 20") else "none"\nprint oPlan.Why("taught(maths, 9, _)") else "none"\n',
     ['taught(physics, 9, small): a lesson is given once, at one hour, in one room (decision timetable)\n',
-     'taught(maths, 8, hall): a lesson is given once, at one hour, in one room (decision timetable)\nroom(name: hall, places: 40): ROOM hall, line 6\nnone\n'])
+     'taught(maths, 8, hall): a lesson is given once, at one hour, in one room (decision timetable)\nroom(name: hall, places: 40): ROOM hall, line 6\n40 > 20\nnone\n'])
 BUSY = relation('busy', 'teacher, hour') + rule('works', 'taught(L, H, _) and lesson(name: L, teacher: T)', 'busy(T, H)')
 run('S07', 'what rules conclude from what was decided', SOLVE + 'Rows(oPlan.Ask("busy(T, H)"))\nprint oPlan.Why("busy(brahim, 9)") else "none"\n' + ROWS,
     ['- amina|8\n', '- amina|9\n', '- brahim|9\n', 'busy(brahim, 9): x (rule works)\n  taught(history, 9, hall): a lesson is given once', '\n  lesson(name: history, teacher: brahim): LESSON history, line 3\n'], language=SCHOOL + BUSY)
-run('S08', 'a rule forbids through what other rules conclude: brahim does not work at nine', JUDGE + 'oPlan = sSchool.Solve() else "none at all"\nprint oPlan\n', ['none at all\n'],
+run('S08', 'a rule forbids through what other rules conclude: brahim does not work at nine', JUDGE + 'xPlan = sSchool.Solve() else "none at all"\nprint xPlan\n', ['none at all\n'],
     language=SCHOOL + BUSY + never('free_at_nine', 'busy(brahim, 9)'))
 USED = relation('used', 'hour') + rule('uses', 'taught(_, H, _)', 'used(H)') + never('no_gap', 'hour(at: H) and not used(H)')
 run('S09', 'and what must be, by what never lacks: every hour is used', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tRows(oPlan.Ask("taught(L, H, _)"))\n\tprint "."\nend\n' + ROWS,
@@ -199,7 +207,7 @@ run('S11', 'a decision that takes two: every pair of them', JUDGE + 'print "pair
     ['pairs 3\n- small\n- attic\n2\n'], language=CREW + decision('d', 'helps(L, R)', 'room(name: R)', 'lesson(name: L)', '2'), text=THREE)
 run('S12', 'there is no solution where a decision finds fewer than it takes', JUDGE + 'print Len(sSchool.Solutions(50))\n', ['0\n'],
     language=CREW + decision('d', 'helps(L, R)', 'room(name: R)', 'lesson(name: L)', '4'), text=THREE)
-CHOSEN = HEAD + relation('chosen', 'room') + relation('near', 'room, room') + relation('served', 'room')
+CHOSEN = HEAD + relation('chosen', 'room') + relation('near', 'room, other') + relation('served', 'room')
 run('S13', 'a decision that is made once for the whole sentence, over what the world knows', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n', ['chosen(small)\n'], ['hall', 'attic'],
     language=CHOSEN + decision('d', 'chosen(R)', 'room(name: R)') + rule('itself', 'chosen(R)', 'served(R)') + rule('nearby', 'chosen(R) and near(R, S)', 'served(S)') + never('all', 'room(name: R) and not served(R)')
     + 'DEFINE WORLD school AS (FACTS ["near(small, hall)", "near(small, attic)", "near(hall, small)"]) RATIONALE "x"\n', text=THREE.replace('AS (TEACHER a)', 'AS (TEACHER a, PUPILS 1)'))
@@ -238,10 +246,27 @@ run('S24', 'a long number that nothing puts in order is the number it is', JUDGE
     language=TAGS + never('r', 'tag(_, T) and not coded(T)') + relation('coded', 'text') + rule('c', 'room(called: T, code: 12345678901234567890)', 'coded(T)'), text=LONG)
 run('S25', 'and one that is put in order is refused', JUDGE + 'print CodeOf(sSchool, "solve", "")\n' + CODE, ['NUMBER_TOO_LONG\n'],
     language=TAGS + never('r', 'tag(_, T) and room(called: T, code: C) and C > 5'), text=LONG)
+run('S34', 'a long number stands beside numbers that are put in order', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tprint oPlan.Ask("tag(maths, T)")[1][1]\nend\n', ['12\n'], ['Tanger', 'Fès'],
+    language=TAGS + never('r', 'tag(_, T) and not coded(T)') + relation('coded', 'text') + rule('c', 'room(called: T, code: ' + '1234567890' * 6 + ')', 'coded(T)') + never('s', 'tag(_, T) and room(called: T, places: P, code: C) and C != 5 and P > 12'), text=NAMED.replace('CALLED "12"', 'CALLED "12", CODE ' + '1234567890' * 6))
 run('S26', 'a value that nothing in the sentence holds', JUDGE + 'print Len(sSchool.Solutions(50))\n', ['1\n'], language=SCHOOL + never('r', 'taught(maths, 17, _)') + never('s', 'taught(L, _, _) and not taught(L, _, _)'))
 
+LEFT = HEAD + relation('first', 'lesson, room') + relation('second', 'lesson, room') + decision('one', 'first(L, R)', 'room(name: R)', 'lesson(name: L)') \
+    + decision('two', 'second(L, R)', 'room(name: R) and not first(_, R)', 'lesson(name: L)')
+run('S27', 'a decision over what another left: each pair of two rooms', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n', ['first(maths, hall)\nsecond(maths, small)\n', 'first(maths, small)\nsecond(maths, hall)\n'],
+    language=LEFT, text=sentence([('maths', 'a', 1, None)], [], [('hall', 1), ('small', 1)]), count={'first(': 2})
+ONE = sentence([('maths', 'a', 1, None)], [8, 9], [('hall', 1)])
+QUIET = relation('quiet', 'hour').replace('OF [hour]', 'OF []')
+run('S28', 'a rule that says only what does not hold', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n', ['taught(maths, 9, hall)\n'], ['8'],
+    language=BASE + ALL + QUIET + rule('q', 'not taught(_, 9, _)', 'quiet') + never('n', 'quiet'), text=ONE)
+run('S28b', 'and one that says it beside what is settled', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n', ['taught(maths, 9, hall)\n'], ['8'],
+    language=BASE + ALL + QUIET + relation('shut', 'room') + rule('s', 'room(name: R) and R = nowhere', 'shut(R)') + rule('q', 'not shut(hall) and 2 > 1 and not taught(_, 9, _)', 'quiet') + never('n', 'quiet and not shut(_)'), text=ONE)
+run('S60', 'a decision made over as many unknowns as there may be', JUDGE + 'print Len(sSchool.Solutions(50))\n', ['1\n'],
+    language=BASE + decision('d', 'taught(maths, N1, R)', 'room(name: R)', wide(31)), text=sentence([('maths', 'a', 1, None)], [8], [('hall', 1)]))
+run('S29', 'what never holds may be that something does not', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n', ['taught(maths, 9, hall)\n'], ['8'],
+    language=BASE + ALL + never('n', 'not taught(maths, 9, _)'), text=ONE)
+
 # ---- what is worked out before
-FREE = HEAD + TAUGHT + relation('shut', 'room') + relation('free', 'room') + relation('next_to', 'room, room') + relation('joined', 'room, room') + rule('f', 'room(name: R) and not shut(R)', 'free(R)') \
+FREE = HEAD + TAUGHT + relation('shut', 'room') + relation('free', 'room') + relation('next_to', 'room, other') + relation('joined', 'room, other') + rule('f', 'room(name: R) and not shut(R)', 'free(R)') \
     + rule('j', 'next_to(A, B)', 'joined(A, B)') + rule('k', 'joined(A, B) and next_to(B, C)', 'joined(A, C)') + decision('d', 'taught(L, H, R)', 'hour(at: H) and free(R) and joined(hall, R)', 'lesson(name: L)') \
     + 'DEFINE WORLD school AS (FACTS ["shut(small)", "next_to(hall, small)", "next_to(small, attic)"]) RATIONALE "x"\n'
 run('S30', 'what the rules settle before anything is decided: a room that is not shut, and that one can walk to', JUDGE + 'for oPlan in sSchool.Solutions(50)\n\tprint oPlan.Text()\nend\n', ['taught(maths, 8, attic)\n'], ['small', 'hall'],
@@ -263,13 +288,20 @@ run('S44', 'nor has one with rules alone', JUDGE + 'sSchool.Solutions(3)\n', ['E
 run('S45', 'two solutions of one sentence are two', JUDGE + 'voAll = sSchool.Solutions(2)\nRows(voAll[1].Ask("taught(maths, H, _)"))\nRows(voAll[2].Ask("taught(maths, H, _)"))\nprint voAll[1].Text() = voAll[2].Text()\nRows(voAll[1].Ask("taught(physics, H, _) and hour(at: H)"))\nRows(voAll[2].Ask("taught(physics, H, _) and hour(at: H)"))\n' + ROWS,
     ['false\n'], text=OPEN, count={'- 8\n': 2, '- 9\n': 2})
 run('S46', 'the same sentence has the same solution, asked again', JUDGE + 'oOne = sSchool.Solve() else Raise("no solution")\noTwo = sSchool.Solve() else Raise("no solution")\nprint oOne.Text() = oTwo.Text()\n', ['true\n'], text=OPEN)
-run('S47', 'a solution answers after nine sentences more were worked out', SOLVE + 'for i = 1 to 9\n\tsOther = school.Judge(Read("monday.school") + "% " + String(i) + Char(10))\n\toOther = sOther.Solve() else Raise("no solution")\n\tprint Len(oOther.Ask("taught(L, H, R)"))\nend\nprint oPlan.Holds("taught(physics, 9, small)")\nRows(oPlan.Ask("taught(physics, H, _) and hour(at: H)"))\n' + ROWS,
+run('S47', 'a solution answers after nine sentences more were worked out', SOLVE + 'for i = 1 to 9\n\tsOther = school.Judge(Read("monday.school") + Copy(Char(10), i))\n\toOther = sOther.Solve() else Raise("no solution")\n\tprint Len(oOther.Ask("taught(L, H, R)"))\nend\nprint oPlan.Holds("taught(physics, 9, small)")\nRows(oPlan.Ask("taught(physics, H, _) and hour(at: H)"))\n' + ROWS,
     ['true\n- 9\n'], count={'3\n': 9})
 run('S48', 'what a solution is asked is refused as it is for a sentence', SOLVE + 'print CodeOf(oPlan, "ask", "taught(L, H)")\nprint CodeOf(oPlan, "ask", "taught(maths, 8, hall)")\nprint CodeOf(oPlan, "holds", "taught(L, 8, hall)")\nprint CodeOf(oPlan, "why", "holiday(8)")\n' + CODE,
     ['ARITY_TWICE\nNO_UNKNOWN\nUNKNOWN_GIVEN\nRELATION_UNDECLARED\n'])
 
 # ---- bounds
 run('S50', 'every choice the search may make counts in the BUDGET, and it is not begun past it', JUDGE + 'sSchool.Solve() else ""\n', ['Error (BUDGET_EXCEEDED)', 'BUDGET of 20'], code=1, language=SCHOOL + 'DEFINE WORLD school AS (BUDGET 20) RATIONALE "x"\n')
+SIX = sentence([(f'l{i}', 'a', 1, None) for i in range(1, 7)], range(1, 7), [('hall', 40)])
+ONE_ROOM = BASE + ALL + never('r', 'taught(A, H, R) and taught(B, H, R) and A != B')
+run('S57', 'what counts is each way that a rule may hold, and not the choices alone: 36 choices here, and 180 pairs of them', JUDGE + 'print CodeOf(sSchool, "solve", "")\n' + CODE, ['BUDGET_EXCEEDED\n'],
+    language=ONE_ROOM + 'DEFINE WORLD school AS (BUDGET 200) RATIONALE "x"\n', text=SIX)
+run('S58', 'and it is enough when the BUDGET holds them', JUDGE + 'print CodeOf(sSchool, "solve", "")\n' + CODE, ['no refusal\n'], language=ONE_ROOM + 'DEFINE WORLD school AS (BUDGET 300) RATIONALE "x"\n', text=SIX)
+run('S59', 'a rule that no decision rests on, and nothing forbidden, counts for nothing', JUDGE + 'print CodeOf(sSchool, "solve", "")\n' + CODE, ['no refusal\n'],
+    language=ONE_ROOM + relation('triple', 'one, two, three') + rule('t', 'hour(at: A) and hour(at: B) and hour(at: C)', 'triple(A, B, C)') + 'DEFINE WORLD school AS (BUDGET 300) RATIONALE "x"\n', text=SIX)
 HOLES = sentence([(f'l{i}', 'a', 1, None) for i in range(1, 15)], range(1, 14), [('hall', 40)])
 run('S51', 'a search that takes longer than its SECONDS is stopped and said so', JUDGE + 'sSchool.Solve() else ""\n', ['Error (SEARCH_STOPPED)', '1 second'], code=1, language=SCHOOL + 'DEFINE WORLD school AS (SECONDS 1) RATIONALE "x"\n', text=HOLES)
 EITHER = SCHOOL.replace(RULES, '') + relation('way', 'hour') + decision('which', 'way(H)', 'hour(at: H) and H <= 2') + never('apart', 'way(1) and taught(A, H, _) and taught(B, H, _) and A != B') \

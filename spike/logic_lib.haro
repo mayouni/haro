@@ -1,14 +1,27 @@
-# logic_lib.haro -- what the rules of a language derive from a sentence, worked out by Softanza's logic engine (Haro v0.108 and v0.109, D99, D154, D155).
+# logic_lib.haro -- what the rules of a language derive from a sentence, worked out by Softanza's logic engine (Haro v0.108 to v0.110, D99, D154 to D156).
 #
 # A forged court loads this file where its language declares a RELATION, and gives it the language's rules: [relations, rules, facts, budget], a relation
-# [name, [places]], a rule [name, when, then, rationale], a budget 0 where the WORLD has none. The engine is stz_logic, in the folder that STZ_ENGINE_DIR
+# [name, [places]], a rule [name, when, then, rationale], a budget 0 where the WORLD has none. Where the language declares a DECISION, its decisions and
+# the seconds of a search follow (solve_lib.haro), and a rule that says NEVER is [name, never, "", rationale]. The engine is stz_logic, in the folder that STZ_ENGINE_DIR
 # names. Nothing is loaded before the first question that needs it; a sentence is worked out once, and the last eight are kept. A question of several
-# conditions is worked out by itself, as a rule without a name over what it rests on, and leaves nothing behind (v0.109).
+# conditions is worked out by itself, as a rule without a name over what it rests on, and leaves nothing behind (v0.109). What follows from a solution is
+# worked out in the same way, the facts that were decided beside those of the world (v0.110): pvWith is [its key, those facts, what gives them], and
+# ["", [], []] for the sentence alone.
 
 load "rule_lib.haro"
 load "place_lib.haro"
 
 $vHaroLogic = [new HaroLogic]
+
+# one part of Softanza's engine, loaded from the folder that STZ_ENGINE_DIR names; ptAsks says what asks for it
+func HaroEngine(ptName, ptAsks)
+	tFolder = SysGet("STZ_ENGINE_DIR")
+	if tFolder = "" RlRefuse("ENGINE_ABSENT", ptAsks + ", and STZ_ENGINE_DIR names no folder where it stands") end
+	tFile = tFolder + "/zig-out/lib/lib" + ptName + ".so"
+	if IsWindows() tFile = tFolder + "/zig-out/bin/" + ptName + ".dll" end
+	if not FExists(HaroNamed(tFile, ["read"])) RlRefuse("ENGINE_ABSENT", ptAsks + ", and it is not at " + tFile) end
+	LoadLib(HaroNamed(tFile, ["load"]))
+end
 
 class HaroLogic
 	bReady = false
@@ -16,7 +29,7 @@ class HaroLogic
 	vHeld = []
 
 	def Hold(ptLanguage, pvRules)
-		vHeld + [ptLanguage, pvRules]
+		vHeld + [ptLanguage, pvRules, [], false]
 	end
 
 	def RulesOf(ptLanguage)
@@ -25,28 +38,49 @@ class HaroLogic
 		return vHeld[iAt][2]
 	end
 
+	# the relations of a language that a decision gives, or that rest on one (RlOpen), found once
+	def Open(ptLanguage)
+		iAt = RlAt(vHeld, ptLanguage)
+		if iAt = 0 return [] end
+		vRules = vHeld[iAt][2]
+		if Len(vRules) < 5 return [] end
+		if not vHeld[iAt][4]
+			vRead = []
+			for i = 1 to Len(vRules[2])
+				if vRules[2][i][3] != "" vRead + [RlPremises(vRules[2][i][2]), RlFact(vRules[2][i][3])] end
+			end
+			vGiven = []
+			for i = 1 to Len(vRules[5])
+				vGiven + [RlFact(vRules[5][i][5])[3], vRules[5][i][1]]
+			end
+			this.vHeld[iAt][3] = RlOpen(vRead, vGiven)
+			this.vHeld[iAt][4] = true
+		end
+		return vHeld[iAt][3]
+	end
+
 	def Ready(ptLanguage)
 		if bReady return end
-		tFolder = SysGet("STZ_ENGINE_DIR")
-		tAsks = "the rules of `" + ptLanguage + "` are worked out by Softanza's logic engine, stz_logic"
-		if tFolder = "" RlRefuse("ENGINE_ABSENT", tAsks + ", and STZ_ENGINE_DIR names no folder where it stands") end
-		tFile = tFolder + "/zig-out/lib/libstz_logic.so"
-		if IsWindows() tFile = tFolder + "/zig-out/bin/stz_logic.dll" end
-		if not FExists(HaroNamed(tFile, ["read"])) RlRefuse("ENGINE_ABSENT", tAsks + ", and it is not at " + tFile) end
-		LoadLib(HaroNamed(tFile, ["load"]))
+		HaroEngine("stz_logic", "the rules of `" + ptLanguage + "` are worked out by Softanza's logic engine, stz_logic")
 		bReady = true
 	end
 
 	# The place in vRuns of a sentence as its rules read it: [language, text, the engine's program or 0 before it is worked out, the declarations asked
-	# about, the facts of each, the rules, the facts of the world]. A rule is [premises, what is concluded, name, RATIONALE]
-	def At(ptLanguage, ptText, pvRules, pvKinds)
+	# about, the facts of each, the rules, the facts of the world and those decided, the key of the solution or "", what gives the facts decided]. A rule is
+	# [premises, what is concluded, name, RATIONALE]
+	def At(ptLanguage, ptText, pvRules, pvKinds, pvWith)
+		iSame = 0
 		for i = 1 to Len(vRuns)
-			if vRuns[i][1] = ptLanguage and vRuns[i][2] = ptText return i end
+			if vRuns[i][1] = ptLanguage and vRuns[i][2] = ptText
+				if vRuns[i][8] = pvWith[1] return i end
+				iSame = i
+			end
 		end
 		this.Ready(ptLanguage)
 		vWorld = [pvRules[1], pvKinds]
 		vRead = []
 		for i = 1 to Len(pvRules[2])
+			if pvRules[2][i][3] = "" loop end
 			vRule = RlRule(pvRules[2][i][2], pvRules[2][i][3], vWorld)
 			vRule + pvRules[2][i][1]
 			vRule + pvRules[2][i][4]
@@ -56,17 +90,26 @@ class HaroLogic
 		for i = 1 to Len(pvRules[3])
 			vFacts + RlWorldFact(pvRules[3][i], vWorld)
 		end
+		for i = 1 to Len(pvWith[2])
+			vFacts + pvWith[2][i]
+		end
+		vAsked = []
+		vSource = []
+		if iSame > 0
+			vAsked = vRuns[iSame][4]
+			vSource = vRuns[iSame][5]
+		end
 		if Len(vRuns) >= 8
 			StzEngineLogicFree(vRuns[1][3])
 			Del(this.vRuns, 1)
 		end
-		vRuns + [ptLanguage, ptText, 0, [], [], vRead, vFacts]
+		vRuns + [ptLanguage, ptText, 0, vAsked, vSource, vRead, vFacts, pvWith[1], pvWith[3]]
 		return Len(vRuns)
 	end
 
-	# a sentence worked out whole, once: its run
-	def Run(ptLanguage, ptText, pvRules, pvKinds, pvDeclared)
-		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds)
+	# a sentence, or a solution of it, worked out whole, once: its run
+	def Run(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith)
+		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds, pvWith)
 		if vRuns[iRun][3] = 0
 			this.Asks(iRun, vRuns[iRun][6], pvKinds, pvDeclared)
 			this.vRuns[iRun][3] = this.WorkedOut(iRun, vRuns[iRun][6], vRuns[iRun][7], pvRules[4], "the facts of this sentence of `" + ptLanguage + "`, declared and derived,")
@@ -76,8 +119,8 @@ class HaroLogic
 
 	# What a question of several conditions comes to, [rows, run]: the values of pvNames (ptHow "ask"), one row when it holds ("holds"), or the lines of its
 	# proof ("why"). Only the rules and the facts that it rests on are worked out
-	def Question(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvPremises, pvNames, ptHow)
-		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds)
+	def Question(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith, pvPremises, pvNames, ptHow)
+		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds, pvWith)
 		vNeeded = RlNeeded(vRuns[iRun][6], pvPremises)
 		vRead = []
 		for i = 1 to Len(vRuns[iRun][6])
@@ -94,7 +137,7 @@ class HaroLogic
 		vRead + [pvPremises, ["fact", false, "", vGiven], "", ""]
 		this.Asks(iRun, vRead, pvKinds, pvDeclared)
 		xProgram = this.WorkedOut(iRun, vRead, vFacts, pvRules[4], "what the question rests on in this sentence of `" + ptLanguage + "`, and its answers,")
-		vRun = [ptLanguage, ptText, xProgram, vRuns[iRun][4], vRuns[iRun][5], vRead]
+		vRun = [ptLanguage, ptText, xProgram, vRuns[iRun][4], vRuns[iRun][5], vRead, vFacts, pvWith[1], pvWith[3]]
 		if ptHow = "why"
 			vRows = this.Proof(vRun, "", [])
 		else

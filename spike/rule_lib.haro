@@ -1,10 +1,11 @@
-# rule_lib.haro -- facts and rules: how they are written, and what is refused before anything runs (Haro v0.108 and v0.109, D99, D154, D155).
+# rule_lib.haro -- facts, rules and decisions: how they are written, and what is refused before anything runs (Haro v0.108 to v0.110, D99, D154 to D156).
 #
 # A language declares RELATIONs, RULEs and the FACTS of its WORLD; a program asks a sentence of that language. All are written in one form, read
 # and judged here: by the meta-court when the language is declared (haro_lib.haro), and by the judge when a program asks (judge_lib.haro). What the
 # rules derive is worked out by Softanza's logic engine (logic_lib.haro); Haro evaluates none of them.
 #
-#   rule        premise { "and" premise }                      what must hold (WHEN), and a question
+#   rule        premise { "and" premise }                      what must hold (WHEN), what never does (NEVER), what a DECISION is made for and from (FOR,
+#                                                              FROM), and a question
 #   premise     [ "not" ] fact  |  value op value              op: = != < > <= >=
 #   fact        relation [ "(" value { "," value } ")" ]       a RELATION, its values in order
 #            |  kind "(" seat ":" value { "," ... } ")"        a DECLARATION, its values by the names of its seats; `name` is its own name
@@ -380,15 +381,19 @@ func RlRule(ptWhen, ptThen, pvWorld)
 	RlJudgeFacts(vPremises, pvWorld)
 	vThen = RlFact(ptThen)
 	RlConcludes(vThen, pvWorld)
-	vBound = RlBound(vPremises)
-	for i = 1 to Len(vThen[4])
-		vValue = vThen[4][i][2]
-		if vValue[1] = "any" or (vValue[1] = "unknown" and not RlHolds(vBound, vValue[2]))
+	RlJudgeThen(vThen, RlBound(vPremises), ptThen)
+	RlJudgeUnknowns(vPremises, ptWhen)
+	return [vPremises, vThen]
+end
+
+# what is concluded has its values from what must hold
+func RlJudgeThen(pvThen, pvBound, ptThen)
+	for i = 1 to Len(pvThen[4])
+		vValue = pvThen[4][i][2]
+		if vValue[1] = "any" or (vValue[1] = "unknown" and not RlHolds(pvBound, vValue[2]))
 			RlRefuse("UNBOUND_HEAD_VARIABLE", "`" + vValue[2] + "` is concluded and no fact gives it a value, in `" + ptThen + "`")
 		end
 	end
-	RlJudgeUnknowns(vPremises, ptWhen)
-	return [vPremises, vThen]
 end
 
 func RlJudgeFacts(pvPremises, pvWorld)
@@ -422,6 +427,125 @@ func RlJudgeUnknowns(pvPremises, ptText)
 			end
 		end
 	end
+end
+
+# ---- what is decided (v0.110, D156) -----------------------------------------------------------------------------------------------------------
+# A DECISION is made for each way that FOR holds, or once where it has none: of the facts that THEN says, one for each way that FROM holds, as many as TAKE
+# says hold, one where it says nothing. What a RULE says NEVER is what no solution holds. A decision is read as [what FOR asks, what FROM asks, how many,
+# what then holds].
+
+func RlDecision(ptFor, ptFrom, ptTake, ptThen, pvWorld)
+	vFor = []
+	if ptFor != ""
+		vFor = RlPremises(ptFor)
+		RlJudgeFacts(vFor, pvWorld)
+		RlJudgeUnknowns(vFor, ptFor)
+	end
+	vFrom = RlPremises(ptFrom)
+	RlJudgeFacts(vFrom, pvWorld)
+	RlJudgeUnknowns(RlBoth(vFor, vFrom), ptFrom)
+	vThen = RlFact(ptThen)
+	RlConcludes(vThen, pvWorld)
+	RlJudgeThen(vThen, RlBound(RlBoth(vFor, vFrom)), ptThen)
+	vKnown = RlBound(vFor)
+	bDecides = false
+	for i = 1 to Len(vThen[4])
+		if vThen[4][i][2][1] = "unknown" and not RlHolds(vKnown, vThen[4][i][2][2]) bDecides = true end
+	end
+	if not bDecides RlRefuse("NOTHING_DECIDED", "THEN names no unknown that FROM alone gives a value, so there is nothing to choose, in `" + ptThen + "`") end
+	iNames = Len(RlUnknowns(RlBoth(vFor, [vThen])))
+	if iNames > 32 RlRefuse("ARITY_OVER_LIMIT", "FOR and THEN name " + String(iNames) + " unknowns, and 32 is the most: what a decision does not ask for is written _, in `" + ptFor + "`") end
+	iTake = 1
+	if ptTake != "" iTake = RlWhole(ptTake, 1000) end
+	if iTake = 0 RlRefuse("TAKE_UNREADABLE", "`" + ptTake + "` is not how many to take: a whole number from 1 to 1000") end
+	return [vFor, vFrom, iTake, vThen]
+end
+
+# what a RULE says never holds, judged as the WHEN of a rule is
+func RlNever(ptNever, pvWorld)
+	vPremises = RlPremises(ptNever)
+	RlJudgeFacts(vPremises, pvWorld)
+	RlJudgeUnknowns(vPremises, ptNever)
+	return vPremises
+end
+
+func RlBoth(pvOne, pvTwo)
+	vBoth = pvOne
+	for i = 1 to Len(pvTwo)
+		vBoth + pvTwo[i]
+	end
+	return vBoth
+end
+
+# a whole number from 1 to the most, or 0 for a text that writes none
+func RlWhole(ptText, piMost)
+	if Len(ptText) = 0 or Len(ptText) > 9 return 0 end
+	for i = 1 to Len(ptText)
+		if not RlIsDigit(ptText[i]) return 0 end
+	end
+	iWhole = Integer(ptText)
+	if iWhole > piMost return 0 end
+	return iWhole
+end
+
+func RlSeconds(ptText)
+	iSeconds = RlWhole(ptText, 3600)
+	if iSeconds = 0 RlRefuse("SECONDS_UNREADABLE", "`" + ptText + "` is no time for a search: SECONDS is a whole number from 1 to 3600") end
+	return iSeconds
+end
+
+# a relation that a decision gives is given by it alone. pvGiven is [relation, decision] for each
+func RlGivenOnce(ptRelation, pvGiven)
+	iAt = RlAt(pvGiven, ptRelation)
+	if iAt > 0 RlRefuse("DECIDED_TWICE", "`" + ptRelation + "` is given by DECISION " + pvGiven[iAt][2] + ", and nothing else concludes it") end
+end
+
+# The relations that are not settled before something is decided: [relation, decision, the relation that it gives] each, those that decisions give and those
+# that rules conclude from them. pvRules is what RlRule answered, each, or []
+func RlOpen(pvRules, pvGiven)
+	vOpen = []
+	for i = 1 to Len(pvGiven)
+		vOpen + [pvGiven[i][1], pvGiven[i][2], pvGiven[i][1]]
+	end
+	iBefore = -1
+	while Len(vOpen) != iBefore
+		iBefore = Len(vOpen)
+		for i = 1 to Len(pvRules)
+			if Len(pvRules[i]) = 0 loop end
+			if RlAt(vOpen, pvRules[i][2][3]) > 0 loop end
+			iAt = RlRestsOn(pvRules[i][1], vOpen)
+			if iAt > 0 vOpen + [pvRules[i][2][3], vOpen[iAt][2], vOpen[iAt][3]] end
+		end
+	end
+	return vOpen
+end
+
+# the row of the first open relation that something asks about, or 0
+func RlRestsOn(pvPremises, pvOpen)
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] != "fact" loop end
+		iAt = RlAt(pvOpen, pvPremises[i][3])
+		if iAt > 0 return iAt end
+	end
+	return 0
+end
+
+# The first decision that rests on what it gives: [its place, why], or [] for none. pvRules is what RlRule answered, each; pvDecisions what RlDecision did
+func RlDecidedFromItself(pvRules, pvDecisions)
+	vAll = pvRules
+	for i = 1 to Len(pvDecisions)
+		vAll + [RlBoth(pvDecisions[i][1], pvDecisions[i][2]), pvDecisions[i][4]]
+	end
+	for i = 1 to Len(pvDecisions)
+		tGives = pvDecisions[i][4][3]
+		vAsks = vAll[Len(pvRules) + i][1]
+		for j = 1 to Len(vAsks)
+			if vAsks[j][1] != "fact" loop end
+			vWay = RlWayTo(vAll, vAsks[j][3], tGives)
+			if Len(vWay) > 0 return [i, "`" + tGives + "` is decided from itself (" + tGives + " needs " + RlNeeds(vWay) + "): what a decision rests on is settled before it"] end
+		end
+	end
+	return []
 end
 
 # a question: what must hold, judged as the WHEN of a rule is, and about the sentence: one fact stands in it at least
@@ -860,7 +984,11 @@ func RlProof(pvRows, pvRun, pvDeclared)
 		end
 		tFact = RlFactWritten(RlPiece(vTold[1], 3, Len(vTold[1])), [], vTold[2])
 		if Left(tHow, 5) != "rule "
-			if tHow = "given" tHow = "a fact of " + pvRun[1] end
+			if tHow = "given"
+				iBy = RlAt(pvRun[9], RlPiece(vTold[1], 3, Len(vTold[1])))
+				tHow = "a fact of " + pvRun[1]
+				if iBy > 0 tHow = pvRun[9][iBy][3] + " (decision " + pvRun[9][iBy][2] + ")" end
+			end
 			vLines + [iDepth, tFact + ": " + tHow]
 			loop
 		end

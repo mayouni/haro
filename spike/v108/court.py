@@ -98,6 +98,17 @@ def run_case(exe, base, c):
     return c['id'], why, said
 
 
+def every(pool, run, cases):
+    """what `run` answers of each case. On a haro before v0.104 two programs that prepare one language at the same moment may read half of its court
+    (HF-235): one case of each language is run first, and the others after"""
+    first, rest, met = [], [], set()
+    for c in cases:
+        languages = tuple(sorted((n, t) for n, t in c.get('files', {}).items() if n.endswith('.haro') and n != 'main.haro'))
+        (rest if languages in met else first).append(c)
+        met.add(languages)
+    return [answer for wave in (first, rest) for answer in pool.map(run, wave)]
+
+
 # ---- the shared refusals ------------------------------------------------------------------------------------------------------------
 
 TOKEN = re.compile(r'''\s*(?:%[^\n]*|//[^\n]*)?\s*(:-|<=|>=|!=|[(),.<>=]|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|[A-Za-z_]\w*)''')
@@ -286,7 +297,7 @@ def main():
         shutil.rmtree(base, ignore_errors=True)
         os.makedirs(base)
         with ThreadPoolExecutor(4) as pool:
-            told[tag] = {i: (not why, why, said.replace(base.replace('\\', '/'), '<here>').replace(base, '<here>')) for i, why, said in pool.map(lambda c: run_case(exe, base, c), cases)}
+            told[tag] = {i: (not why, why, said.replace(base.replace('\\', '/'), '<here>').replace(base, '<here>')) for i, why, said in every(pool, lambda c: run_case(exe, base, c), cases)}
         told[tag].update({'shared:' + n: (ok, why, said) for n, (ok, why, said) in shared(exe, base, asked).items()} if asked else {})
     failed = again = 0
     for tag, exe in builds if not ONLY or 'forged-again' in ONLY else []:

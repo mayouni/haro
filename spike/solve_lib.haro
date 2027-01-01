@@ -1,0 +1,428 @@
+# solve_lib.haro -- a solution of a sentence: what its language leaves to decide, decided so that nothing it says NEVER holds (Haro v0.110, D99, D156).
+#
+# Softanza's engine does the work, in two parts. Its logic engine (stz_logic, logic_lib.haro) works out what nothing decided can change, and counts every
+# choice that the search may make, within the BUDGET of the WORLD. Its solver (stz_asp, answer set programming) then searches, within the WORLD's SECONDS.
+# The solver is given whole numbers alone: each value has one, in the order that the rules put values in, so the two parts compare alike. Every solution
+# is asked of the logic engine before a program has it: whether each decision took as many as it says, and whether nothing forbidden holds.
+#
+# The refusals made here:
+#   NO_DECISION       the language leaves nothing to decide
+#   SEARCH_STOPPED    the search took all its SECONDS
+#   SOLUTION_WRONG    the solver's answer is none; never expected, and asked each time
+#   and BUDGET_EXCEEDED, ENGINE_ABSENT, ENGINE_REFUSED and NUMBER_TOO_LONG, as for a question (judge_lib.haro)
+
+load "logic_lib.haro"
+
+$bSvReady = false
+
+func SvReady(ptLanguage)
+	if $bSvReady return end
+	HaroEngine("stz_asp", "what `" + ptLanguage + "` leaves to decide is searched by Softanza's solver, stz_asp")
+	$bSvReady = true
+end
+
+# The solutions of a sentence, piMost at most, each as what it adds to the sentence: [its key, the facts decided, what gives them] (logic_lib.haro)
+func SvSolutions(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, piMost)
+	if Len(pvRules) < 5 RlRefuse("NO_DECISION", "`" + ptLanguage + "` declares no DECISION, so there is nothing to solve: what a sentence of it says is asked with Ask, Holds and Why") end
+	SvReady(ptLanguage)
+	vParts = SvParts(pvRules, [pvRules[1], pvKinds])
+	vAlone = ["", [], []]
+	iRun = $vHaroLogic[1].At(ptLanguage, ptText, pvRules, pvKinds, vAlone)
+	vOpen = $vHaroLogic[1].Open(ptLanguage)
+	vAsks = []
+	for i = 1 to Len(vParts[1])
+		vAsks = RlBoth(vAsks, RlBoth(vParts[1][i][1], vParts[1][i][2]))
+	end
+	for i = 1 to Len(vParts[2])
+		vAsks = RlBoth(vAsks, vParts[2][i])
+	end
+	vNeeded = RlNeeded($vHaroLogic[1].vRuns[iRun][6], vAsks)
+
+	# every choice that may be made: a rule without what it asks not to hold of what is not settled, and a count of the ways each part may hold
+	vMay = []
+	vFacts = []
+	vRest = []
+	iCount = 0
+	for i = 1 to Len($vHaroLogic[1].vRuns[iRun][6])
+		vRule = $vHaroLogic[1].vRuns[iRun][6][i]
+		if not RlHolds(vNeeded, vRule[2][3]) loop end
+		if RlAt(vOpen, vRule[2][3]) = 0
+			vMay + vRule
+			loop
+		end
+		vRest + vRule
+		vPremises = SvMay(vRule[1], vOpen)
+		if Len(vPremises) = 0
+			vFacts + vRule[2]
+			loop
+		end
+		iCount = iCount + 1
+		vMay + [vPremises, vRule[2], "", ""]
+		vMay + [vPremises, SvCount(iCount, vPremises), "", ""]
+	end
+	for i = 1 to Len(vParts[1])
+		vPremises = SvMay(RlBoth(vParts[1][i][1], vParts[1][i][2]), vOpen)
+		iCount = iCount + 1
+		vMay + [vPremises, vParts[1][i][4], "", ""]
+		vMay + [vPremises, SvCount(iCount, vPremises), "", ""]
+	end
+	for i = 1 to Len(vParts[2])
+		vPremises = SvMay(vParts[2][i], vOpen)
+		if Len(vPremises) = 0 loop end
+		iCount = iCount + 1
+		vMay + [vPremises, SvCount(iCount, vPremises), "", ""]
+	end
+	for i = 1 to Len($vHaroLogic[1].vRuns[iRun][7])
+		if RlHolds(vNeeded, $vHaroLogic[1].vRuns[iRun][7][i][3]) vFacts + $vHaroLogic[1].vRuns[iRun][7][i] end
+	end
+	$vHaroLogic[1].Asks(iRun, vMay, pvKinds, pvDeclared)
+	xProgram = $vHaroLogic[1].WorkedOut(iRun, vMay, vFacts, pvRules[4], "the search for a solution of this sentence of `" + ptLanguage + "`, each choice it may make counted,")
+	vRun = [ptLanguage, ptText, xProgram, $vHaroLogic[1].vRuns[iRun][4], $vHaroLogic[1].vRuns[iRun][5]]
+
+	# what is settled, and what may be decided: [the solver's name for it, its rows] each
+	vSettled = []
+	vSaid = []
+	for i = 1 to Len(vRest)
+		vSaid + vRest[i][1]
+	end
+	vSaid + vAsks
+	for i = 1 to Len(vSaid)
+		for j = 1 to Len(vSaid[i])
+			vFact = vSaid[i][j]
+			if vFact[1] != "fact" loop end
+			if RlAt(vOpen, vFact[3]) > 0 loop end
+			tName = SvName(vFact, vRun[4], pvRules[1])
+			if RlAt(vSettled, tName) > 0 loop end
+			vSettled + [tName, SvRows(vRun, vFact)]
+		end
+	end
+	vChoices = []
+	for i = 1 to Len(vParts[1])
+		vFact = vParts[1][i][4]
+		vChoices + [SvName(vFact, vRun[4], pvRules[1]), $vHaroLogic[1].Facts(vRun, vFact[3], Len(vFact[4])), vFact[3]]
+	end
+	StzEngineLogicFree(xProgram)
+
+	mNumbers = SvNumbers(vSettled, vChoices, vSaid, vRest, vParts[1])
+	vTexts = SvProgram(vSettled, vRest, vParts, vRun[4], pvRules[1], mNumbers)
+	vSets = SvSearch(ptLanguage, vTexts, piMost, pvRules[6])
+	vSolutions = SvDecided(vSets, vChoices, pvRules[5], mNumbers)
+	for i = 1 to Len(vSolutions)
+		SvAsked(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, vParts, vSolutions[i])
+	end
+	return vSolutions
+end
+
+# what the language says of a search: [its decisions, what it says NEVER]
+func SvParts(pvRules, pvWorld)
+	vDecisions = []
+	for i = 1 to Len(pvRules[5])
+		vDecisions + RlDecision(pvRules[5][i][2], pvRules[5][i][3], pvRules[5][i][4], pvRules[5][i][5], pvWorld)
+	end
+	vNever = []
+	for i = 1 to Len(pvRules[2])
+		if pvRules[2][i][3] = "" vNever + RlNever(pvRules[2][i][2], pvWorld) end
+	end
+	return [vDecisions, vNever]
+end
+
+# what must hold without what must not, where that is not settled: whatever is decided, no more than this holds
+func SvMay(pvPremises, pvOpen)
+	vMay = []
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] = "fact"
+			if pvPremises[i][2] and RlAt(pvOpen, pvPremises[i][3]) > 0 loop end
+		end
+		vMay + pvPremises[i]
+	end
+	return vMay
+end
+
+# the ways that some premises hold, as a relation that no rule can name: a fact takes 32 values at most
+func SvCount(piCount, pvPremises)
+	vGiven = []
+	vNames = RlBound(pvPremises)
+	for i = 1 to Min(Len(vNames), 32)
+		vGiven + ["", ["unknown", vNames[i]]]
+	end
+	return ["fact", false, String(piCount), vGiven]
+end
+
+# ---- what the solver is given -----------------------------------------------------------------------------------------------------------------
+
+# a relation goes as r1, r2 and so on, a declaration as d1, d2 and so on, by the seats asked (RlAskedAs)
+func SvName(pvFact, pvAsked, pvRelations)
+	iAt = RlAt(pvRelations, pvFact[3])
+	if iAt > 0 return "r" + String(iAt) end
+	return "d" + String(RlAskedAs(pvAsked, pvFact[3], RlSeatsOf(pvFact)))
+end
+
+func SvRows(pvRun, pvFact)
+	if Len(pvFact[4]) > 0
+		if pvFact[4][1][1] != ""
+			vSource = pvRun[5][RlAskedAs(pvRun[4], pvFact[3], RlSeatsOf(pvFact))]
+			vRows = []
+			for i = 1 to Len(vSource)
+				vRows + vSource[i][1]
+			end
+			return vRows
+		end
+	end
+	return $vHaroLogic[1].Facts(pvRun, pvFact[3], Len(pvFact[4]))
+end
+
+# a whole number for each value: where a rule puts values in order, the numbers by what they are worth and then the texts by their bytes, as the logic
+# engine does (Sort puts texts in a column of lists in that order); a number of more than 15 digits is put in order nowhere (RlOrdered), and comes last
+func SvNumbers(pvSettled, pvChoices, pvSaid, pvRest, pvDecisions)
+	mSeen = [:]
+	for i = 1 to Len(pvSettled)
+		SvSeen(mSeen, pvSettled[i][2])
+	end
+	for i = 1 to Len(pvChoices)
+		SvSeen(mSeen, pvChoices[i][2])
+	end
+	bOrder = false
+	for i = 1 to Len(pvSaid)
+		for j = 1 to Len(pvSaid[i])
+			if pvSaid[i][j][1] = "compare"
+				if RlPutsInOrder(pvSaid[i][j][2]) bOrder = true end
+			end
+			SvWritten(mSeen, RlValuesOf(pvSaid[i][j]))
+		end
+	end
+	for i = 1 to Len(pvRest)
+		SvWritten(mSeen, RlValuesOf(pvRest[i][2]))
+	end
+	for i = 1 to Len(pvDecisions)
+		SvWritten(mSeen, RlValuesOf(pvDecisions[i][4]))
+	end
+	vValues = Keys(mSeen)
+	if bOrder vValues = SvInOrder(vValues) end
+	mNumbers = [:]
+	for i = 1 to Len(vValues)
+		mNumbers[vValues[i]] = i
+	end
+	return mNumbers
+end
+
+func SvSeen(pmSeen, pvRows)
+	for i = 1 to Len(pvRows)
+		for j = 1 to Len(pvRows[i])
+			pmSeen[pvRows[i][j]] = true
+		end
+	end
+end
+
+func SvWritten(pmSeen, pvValues)
+	for i = 1 to Len(pvValues)
+		if pvValues[i][1] = "any" or pvValues[i][1] = "unknown" loop end
+		pmSeen[RlKeptValue(pvValues[i])] = true
+	end
+end
+
+func SvInOrder(pvValues)
+	vShort = []
+	vTexts = []
+	vLong = []
+	for i = 1 to Len(pvValues)
+		if Left(pvValues[i], 1) = "~"
+			vTexts + [pvValues[i], pvValues[i]]
+		elseif RlIsLong(pvValues[i])
+			vLong + ["", pvValues[i]]
+		else
+			vShort + [Decimal(pvValues[i]), pvValues[i]]
+		end
+	end
+	vAll = RlBoth(RlBoth(Sort(vShort, 1), Sort(vTexts, 1)), vLong)
+	vOrdered = []
+	for i = 1 to Len(vAll)
+		vOrdered + vAll[i][2]
+	end
+	return vOrdered
+end
+
+func SvValue(pvValue, pmNumbers)
+	if pvValue[1] = "unknown" or pvValue[1] = "any" return pvValue[2] end
+	iNumber = pmNumbers[RlKeptValue(pvValue)] else 0
+	return String(iNumber)
+end
+
+func SvFact(pvFact, pvAsked, pvRelations, pmNumbers)
+	tOut = SvName(pvFact, pvAsked, pvRelations)
+	for i = 1 to Len(pvFact[4])
+		if i = 1 tOut = tOut + "(" else tOut = tOut + "," end
+		tOut = tOut + SvValue(pvFact[4][i][2], pmNumbers)
+	end
+	if Len(pvFact[4]) > 0 tOut = tOut + ")" end
+	return tOut
+end
+
+func SvPremises(pvPremises, pvAsked, pvRelations, pmNumbers)
+	tOut = ""
+	for i = 1 to Len(pvPremises)
+		if i > 1 tOut = tOut + ", " end
+		if pvPremises[i][1] = "compare"
+			tOut = tOut + SvValue(pvPremises[i][3], pmNumbers) + " " + pvPremises[i][2] + " " + SvValue(pvPremises[i][4], pmNumbers)
+		else
+			if pvPremises[i][2] tOut = tOut + "not " end
+			tOut = tOut + SvFact(pvPremises[i], pvAsked, pvRelations, pmNumbers)
+		end
+	end
+	return tOut
+end
+
+func SvRow(ptName, pvRow, pmNumbers)
+	tOut = ptName
+	for i = 1 to Len(pvRow)
+		if i = 1 tOut = tOut + "(" else tOut = tOut + "," end
+		iNumber = pmNumbers[pvRow[i]] else 0
+		tOut = tOut + String(iNumber)
+	end
+	if Len(pvRow) > 0 tOut = tOut + ")" end
+	return tOut
+end
+
+# the solver's program, in pieces: a text that grows by one fact at a time is written again at each
+func SvProgram(pvSettled, pvRest, pvParts, pvAsked, pvRelations, pmNumbers)
+	vTexts = []
+	tText = ""
+	for i = 1 to Len(pvSettled)
+		for j = 1 to Len(pvSettled[i][2])
+			tText = tText + SvRow(pvSettled[i][1], pvSettled[i][2][j], pmNumbers) + "." + Char(10)
+			if Len(tText) > 4000
+				vTexts + tText
+				tText = ""
+			end
+		end
+	end
+	for i = 1 to Len(pvRest)
+		tText = tText + SvFact(pvRest[i][2], pvAsked, pvRelations, pmNumbers) + " :- " + SvPremises(pvRest[i][1], pvAsked, pvRelations, pmNumbers) + "." + Char(10)
+	end
+	for i = 1 to Len(pvParts[1])
+		vOne = pvParts[1][i]
+		tTake = String(vOne[3])
+		tText = tText + tTake + " { " + SvFact(vOne[4], pvAsked, pvRelations, pmNumbers) + " : " + SvPremises(vOne[2], pvAsked, pvRelations, pmNumbers) + " } " + tTake
+		if Len(vOne[1]) > 0 tText = tText + " :- " + SvPremises(vOne[1], pvAsked, pvRelations, pmNumbers) end
+		tText = tText + "." + Char(10) + "#show " + SvName(vOne[4], pvAsked, pvRelations) + "/" + String(Len(vOne[4][4])) + "." + Char(10)
+	end
+	for i = 1 to Len(pvParts[2])
+		tText = tText + ":- " + SvPremises(pvParts[2][i], pvAsked, pvRelations, pmNumbers) + "." + Char(10)
+	end
+	vTexts + tText
+	return vTexts
+end
+
+# ---- the search, and what it found --------------------------------------------------------------------------------------------------------------
+
+# what the solver answers: a list of the facts decided for each solution
+func SvSearch(ptLanguage, pvTexts, piMost, piSeconds)
+	xSolver = StzEngineAspNew()
+	for i = 1 to Len(pvTexts)
+		if StzEngineAspAdd(xSolver, pvTexts[i]) != 0 SvRefused(xSolver) end
+	end
+	xSaid = StzEngineAspSolve(xSolver, piMost, piSeconds * 1000)
+	if xSaid = -1 SvRefused(xSolver) end
+	vSets = StzEngineAspAnswerSets(xSolver)
+	bAll = StzEngineAspStat(xSolver, "exhausted") = 1
+	StzEngineAspFree(xSolver)
+	if not bAll and Len(vSets) < piMost
+		tSeconds = String(piSeconds) + " seconds"
+		if piSeconds = 1 tSeconds = "1 second" end
+		RlRefuse("SEARCH_STOPPED", "the search for a solution of this sentence of `" + ptLanguage + "` was stopped after " + tSeconds + ", " + String(Len(vSets)) + " found and the others not ruled out: SECONDS in its WORLD gives it more")
+	end
+	return vSets
+end
+
+func SvRefused(pxSolver)
+	tSaid = StzEngineAspError(pxSolver)
+	StzEngineAspFree(pxSolver)
+	RlRefuse("ENGINE_REFUSED", "the solver refuses what Haro's court admitted: " + tSaid)
+end
+
+# each solution as what it adds to the sentence, its facts in the order that the logic engine met the choices: that of the sentence
+func SvDecided(pvSets, pvChoices, pvDecisions, pmNumbers)
+	mPlace = [:]
+	vFacts = []
+	vBy = []
+	for i = 1 to Len(pvChoices)
+		vBy + [pvChoices[i][3], pvDecisions[i][1], pvDecisions[i][6]]
+		for j = 1 to Len(pvChoices[i][2])
+			vGiven = []
+			for k = 1 to Len(pvChoices[i][2][j])
+				tValue = pvChoices[i][2][j][k]
+				tIs = "number"
+				if Left(tValue, 1) = "~" tIs = "text" end
+				if tIs = "text" tValue = RlPiece(tValue, 2, Len(tValue)) end
+				vGiven + ["", [tIs, tValue]]
+			end
+			vFacts + ["fact", false, pvChoices[i][3], vGiven]
+			mPlace[SvRow(pvChoices[i][1], pvChoices[i][2][j], pmNumbers)] = Len(vFacts)
+		end
+	end
+	vSolutions = []
+	for i = 1 to Len(pvSets)
+		vPlaces = []
+		tKey = "solution"
+		for j = 1 to Len(pvSets[i])
+			iPlace = mPlace[pvSets[i][j]] else 0
+			if iPlace = 0 SvWrong("it decides what is no choice") end
+			vPlaces + iPlace
+			tKey = tKey + " " + pvSets[i][j]
+		end
+		vPlaces = Sort(vPlaces)
+		vHere = []
+		for j = 1 to Len(vPlaces)
+			vHere + vFacts[vPlaces[j]]
+		end
+		vSolutions + [tKey, vHere, vBy]
+	end
+	return vSolutions
+end
+
+func SvWrong(ptWhy)
+	RlRefuse("SOLUTION_WRONG", "the solver's answer is no solution: " + ptWhy)
+end
+
+# A solution asked of the logic engine, which did not make it: each decision took as many as it says, each time it is made, and nothing forbidden holds
+func SvAsked(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvParts, pvWith)
+	for i = 1 to Len(pvParts[1])
+		vOne = pvParts[1][i]
+		vFor = []
+		if Len(vOne[1]) > 0
+			vFor = RlUnknowns(vOne[1])
+			vTimes = $vHaroLogic[1].Question(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith, vOne[1], vFor, "ask")[1]
+		else
+			vTimes = [[]]
+		end
+		vPremises = RlBoth(vOne[1], vOne[2])
+		vPremises + vOne[4]
+		vNames = vFor
+		vMore = RlUnknowns([vOne[4]])
+		for j = 1 to Len(vMore)
+			if RlAt(vNames, vMore[j][1]) = 0 vNames + vMore[j] end
+		end
+		vTaken = $vHaroLogic[1].Question(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith, vPremises, vNames, "ask")[1]
+		mTook = [:]
+		for j = 1 to Len(vTaken)
+			tTime = SvTime(vTaken[j], Len(vFor))
+			iTook = mTook[tTime] else 0
+			mTook[tTime] = iTook + 1
+		end
+		for j = 1 to Len(vTimes)
+			iTook = mTook[SvTime(vTimes[j], Len(vFor))] else 0
+			if iTook != vOne[3] SvWrong("DECISION " + pvRules[5][i][1] + " takes " + String(vOne[3]) + " each time it is made, and did not") end
+		end
+	end
+	for i = 1 to Len(pvParts[2])
+		if Len($vHaroLogic[1].Question(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith, pvParts[2][i], [], "holds")[1]) > 0 SvWrong("something holds that a rule says NEVER does") end
+	end
+end
+
+# the first values of an answer, as one text
+func SvTime(pvRow, piCount)
+	tOut = ""
+	for i = 1 to piCount
+		tOut = tOut + String(Len(pvRow[i])) + ":" + pvRow[i]
+	end
+	return tOut
+end

@@ -123,11 +123,13 @@ func StzuClauses(tKind)
 	elseif tKind = "CONSTRAINT"
 		return [["CITES", "citelist"], ["CODE", "string"], ["EXCEPT", "namelist"], ["MESSAGE", "string"], ["ON", "ident"], ["SEVERITY", "ident"], ["THEN", "string"], ["WHEN", "string"]]
 	elseif tKind = "WORLD"
-		return [["BUDGET", "token"], ["ENTRY", "namelist"], ["FACTS", "stringlist"], ["FIRST", "ident"], ["ONE", "namelist"], ["PUBLISH", "pairlist"]]
+		return [["BUDGET", "token"], ["ENTRY", "namelist"], ["FACTS", "stringlist"], ["FIRST", "ident"], ["ONE", "namelist"], ["PUBLISH", "pairlist"], ["SECONDS", "token"]]
 	elseif tKind = "RELATION"
 		return [["OF", "namelist"]]
 	elseif tKind = "RULE"
-		return [["THEN", "string"], ["WHEN", "string"]]
+		return [["NEVER", "string"], ["THEN", "string"], ["WHEN", "string"]]
+	elseif tKind = "DECISION"
+		return [["FOR", "string"], ["FROM", "string"], ["TAKE", "token"], ["THEN", "string"]]
 	elseif tKind = "REFINE"
 		return [["FLOOR", "pointlist"], ["POINTS", "pointlist"]]
 	elseif tKind = "CONSTITUTION"
@@ -180,6 +182,8 @@ func StzuRequired(tKind)
 		return ["OF"]
 	elseif tKind = "RULE"
 		return ["WHEN", "THEN"]
+	elseif tKind = "DECISION"
+		return ["FROM", "THEN"]
 	elseif tKind = "REFINE"
 		return ["POINTS"]
 	elseif tKind = "UNION"
@@ -209,7 +213,7 @@ func StzuRequired(tKind)
 end
 func StzuIsKind(tWord)
 	return InStrList(tWord, ["LANGUAGE", "DECLARATION", "FORM", "EXPRESSION", "REFUSAL",
-	                         "MENU", "RANGE", "FORMAT", "CONSTRAINT", "WORLD", "RELATION", "RULE", "REFINE", "UNION",
+	                         "MENU", "RANGE", "FORMAT", "CONSTRAINT", "WORLD", "RELATION", "RULE", "DECISION", "REFINE", "UNION",
 	                         "SENTENCE", "VIEW", "WALK", "ASK", "RUN", "SYMBOL", "FORMS", "NARRATE", "UNDERSTAND", "CONSTITUTION", "PATTERN"])
 end
 # C2 2.1: a code is ^[A-Z][A-Z0-9]*([_-][A-Z0-9]+)*$ ; C2 2.5: a cite is
@@ -1063,6 +1067,13 @@ func StzuParseDeclaration
 	StzuAdvance()
 	xTr = StzuExpect("string", "the rationale string")
 	xReq = StzuRequired(tKind)
+	# v0.110: a RULE says what never holds, in place of what follows from what
+	if tKind = "RULE" and HasClause(xClauses, "NEVER")
+		if HasClause(xClauses, "WHEN") or HasClause(xClauses, "THEN")
+			StzuFail(nDeclLine, "RULE_FORM: RULE " + tName + ": a rule says what follows, WHEN and THEN, or what does not hold, NEVER: two rules say both")
+		end
+		xReq = []
+	end
 	for i = 1 to Len(xReq)
 		if not HasClause(xClauses, xReq[i])
 			StzuFail(nDeclLine, tKind + " requires the " + xReq[i] + " clause")
@@ -1156,6 +1167,9 @@ func StzuDeclare(tSrc)
 	vRules = []
 	vWorldFacts = []
 	tBudget = ""
+	# v0.110: what it leaves to decide, and how long a search may take
+	vDecisions = []
+	tSeconds = ""
 	xRefine = ""
 	xConstitution = ""
 	vDeclared = []
@@ -1208,6 +1222,7 @@ func StzuDeclare(tSrc)
 				xWorld = [xOne, tFirst, nLine, xEntry, xPublish]
 				if HasClause(xClauses, "FACTS") vWorldFacts = ClauseValue(xClauses, "FACTS") end
 				if HasClause(xClauses, "BUDGET") tBudget = ClauseValue(xClauses, "BUDGET") end
+				if HasClause(xClauses, "SECONDS") tSeconds = ClauseValue(xClauses, "SECONDS") end
 			elseif tKind = "REFINE"
 				if not IsEmpty(xRefine)
 					StzuFail(nLine, "a .haro file declares at most one REFINE")
@@ -1274,7 +1289,20 @@ func StzuDeclare(tSrc)
 				elseif tKind = "RELATION"
 					vRelations + [tName, ClauseValue(xClauses, "OF"), nLine]
 				elseif tKind = "RULE"
-					vRules + [tName, ClauseValue(xClauses, "WHEN"), ClauseValue(xClauses, "THEN"), tRationale, nLine]
+					if HasClause(xClauses, "NEVER")
+						vRules + [tName, ClauseValue(xClauses, "NEVER"), "", tRationale, nLine, true]
+					else
+						vRules + [tName, ClauseValue(xClauses, "WHEN"), ClauseValue(xClauses, "THEN"), tRationale, nLine, false]
+					end
+				elseif tKind = "DECISION"
+					tFor = ""
+					if HasClause(xClauses, "FOR")
+						tFor = ClauseValue(xClauses, "FOR")
+						if tFor = "" tFor = " " end
+					end
+					tTake = ""
+					if HasClause(xClauses, "TAKE") tTake = ClauseValue(xClauses, "TAKE") end
+					vDecisions + [tName, tFor, ClauseValue(xClauses, "FROM"), tTake, ClauseValue(xClauses, "THEN"), tRationale, nLine]
 				elseif tKind = "EXPRESSION"
 					xOps = ClauseValue(xClauses, "OPERATORS")
 					for i = 1 to Len(xOps)
@@ -1963,7 +1991,15 @@ func StzuDeclare(tSrc)
 		end
 	end
 
-	iBudget = StzuJudgeRules(vRelations, vRules, vWorldFacts, tBudget, xWorld, StzuRuleKinds(xDeclarations, vForms, vDeclared))
+	iBudget = StzuJudgeRules(vRelations, vRules, vDecisions, vWorldFacts, tBudget, xWorld, StzuRuleKinds(xDeclarations, vForms, vDeclared))
+	iSeconds = 10
+	if tSeconds != ""
+		try
+			iSeconds = RlSeconds(tSeconds)
+		catch e
+			StzuRuleNote(xWorld[3], "WORLD", e.Message())
+		end
+	end
 
 	# the condition tables: this language and the languages its SENTENCEs name
 	vRec = [ ["name", tLName], ["version", tLVersion], ["grammar", tLGrammar],
@@ -1976,7 +2012,8 @@ func StzuDeclare(tSrc)
 	         ["walks", vWalks], ["ask", xAsk], ["run", xRun], ["symbols", vSymbols],
 	         ["formset", xFormset], ["narrate", xNarrate], ["understand", xUnderstand],
 	         ["constitution", xConstitution], ["patterns", vPatterns],
-	         ["needs", xLNeeds], ["opens", vOpensOut], ["relations", vRelations], ["rules", vRules], ["facts", vWorldFacts], ["budget", iBudget] ]
+	         ["needs", xLNeeds], ["opens", vOpensOut], ["relations", vRelations], ["rules", vRules], ["facts", vWorldFacts], ["budget", iBudget],
+	         ["decisions", vDecisions], ["seconds", iSeconds] ]
 	$tCondLang = tLName
 	$xCondLangs = StzuCondLangs(vRec, [])
 	$xCondFormats = []
@@ -3066,8 +3103,8 @@ func StzuRuleKinds(xDeclarations, vForms, vDeclared)
 	end
 	return vKinds
 end
-# every relation, rule and fact is judged, each at its line; answers the budget, or 0 where the WORLD names none
-func StzuJudgeRules(vRelations, vRules, vWorldFacts, tBudget, xWorld, vKinds)
+# every relation, decision, rule and fact is judged, each at its line; answers the budget, or 0 where the WORLD names none
+func StzuJudgeRules(vRelations, vRules, vDecisions, vWorldFacts, tBudget, xWorld, vKinds)
 	vKnown = []
 	for i = 1 to Len(vRelations)
 		vKnown + [vRelations[i][1], vRelations[i][2]]
@@ -3077,15 +3114,50 @@ func StzuJudgeRules(vRelations, vRules, vWorldFacts, tBudget, xWorld, vKinds)
 			StzuRuleNote(vRelations[i][3], "RELATION " + vRelations[i][1], e.Message())
 		end
 	end
+	# v0.110: what each decision gives, [relation, decision], is given by it alone
+	vDecided = []
+	vGiven = []
+	bDecisionsRead = true
+	for i = 1 to Len(vDecisions)
+		try
+			vOne = RlDecision(vDecisions[i][2], vDecisions[i][3], vDecisions[i][4], vDecisions[i][5], [vKnown, vKinds])
+			RlGivenOnce(vOne[4][3], vGiven)
+			vGiven + [vOne[4][3], vDecisions[i][1]]
+			vDecided + vOne
+		catch e
+			bDecisionsRead = false
+			StzuRuleNote(vDecisions[i][7], "DECISION " + vDecisions[i][1], e.Message())
+		end
+	end
 	vRead = []
+	vNever = []
 	for i = 1 to Len(vRules)
 		vOne = []
+		vNot = []
 		try
-			vOne = RlRule(vRules[i][2], vRules[i][3], [vKnown, vKinds])
+			if vRules[i][6]
+				vNot = RlNever(vRules[i][2], [vKnown, vKinds])
+			else
+				vOne = RlRule(vRules[i][2], vRules[i][3], [vKnown, vKinds])
+				RlGivenOnce(vOne[2][3], vGiven)
+			end
 		catch e
 			StzuRuleNote(vRules[i][5], "RULE " + vRules[i][1], e.Message())
 		end
 		vRead + vOne
+		vNever + vNot
+	end
+	if bDecisionsRead
+		vItself = RlDecidedFromItself(vRead, vDecided)
+		if Len(vItself) > 0
+			StzuRuleNote(vDecisions[vItself[1]][7], "DECISION " + vDecisions[vItself[1]][1], "Error (DECISION_CYCLE) : " + vItself[2])
+		end
+		vOpen = RlOpen(vRead, vGiven)
+		for i = 1 to Len(vNever)
+			if Len(vNever[i]) = 0 loop end
+			if RlRestsOn(vNever[i], vOpen) > 0 loop end
+			StzuRuleNote(vRules[i][5], "RULE " + vRules[i][1], "Error (NOTHING_DECIDED) : nothing that a DECISION gives stands in what it says NEVER, so no solution is kept from it, in `" + vRules[i][2] + "`")
+		end
 	end
 	vCycle = RlCycle(vRead)
 	if Len(vCycle) > 0
@@ -3093,7 +3165,7 @@ func StzuJudgeRules(vRelations, vRules, vWorldFacts, tBudget, xWorld, vKinds)
 	end
 	for i = 1 to Len(vWorldFacts)
 		try
-			RlWorldFact(vWorldFacts[i], [vKnown, vKinds])
+			RlGivenOnce(RlWorldFact(vWorldFacts[i], [vKnown, vKinds])[3], vGiven)
 		catch e
 			StzuRuleNote(xWorld[3], "WORLD", e.Message())
 		end
@@ -3144,6 +3216,7 @@ func StzuPrintLanguage(xLang)
 	if Len(LangGet(xLang, "relations")) > 0 ? "relations " + String(Len(LangGet(xLang, "relations"))) end
 	if Len(LangGet(xLang, "rules")) > 0 ? "rules " + String(Len(LangGet(xLang, "rules"))) end
 	if Len(LangGet(xLang, "facts")) > 0 ? "facts " + String(Len(LangGet(xLang, "facts"))) end
+	if Len(LangGet(xLang, "decisions")) > 0 ? "decisions " + String(Len(LangGet(xLang, "decisions"))) end
 	nCtx = 0
 	xE = LangGet(xLang, "expressions")
 	for i = 1 to Len(xE)

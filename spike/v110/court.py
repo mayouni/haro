@@ -25,6 +25,9 @@ FX = json.load(open(os.path.join(HERE, 'fixtures.json'), encoding='utf-8'))
 
 def one(exe, base, c):
     i, why, said = c8.run_case(exe, base, c)
+    for text in c.get('lacks', []):
+        if text in said:
+            why = why or f'holds {text!r}'
     for text, n in c.get('count', {}).items():
         if said.count(text) != n:
             why = why or f'holds {text!r} {said.count(text)} times, not {n}'
@@ -45,7 +48,7 @@ def main():
         shutil.rmtree(base, ignore_errors=True)
         os.makedirs(base)
         with ThreadPoolExecutor(4) as pool:
-            told[tag] = {i: (why, said.replace(base.replace('\\', '/'), '<here>').replace(base, '<here>')) for i, why, said in pool.map(lambda c: one(exe, base, c), cases)}
+            told[tag] = {i: (why, said.replace(base.replace('\\', '/'), '<here>').replace(base, '<here>')) for i, why, said in c8.every(pool, lambda c: one(exe, base, c), cases)}
     failed = 0
     for c in cases:
         bad = [f'{t} FAIL ({told[t][c["id"]][0]} -- said {told[t][c["id"]][1][:600]!r})' for t, _ in builds if told[t][c['id']][0]]
