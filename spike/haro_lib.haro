@@ -56,6 +56,7 @@ load "block_lib.haro"
 load "pattern_lib.haro"
 load "form_expand.haro"
 load "place_lib.haro"
+load "rule_lib.haro"
 
 # ---- the closed menus -------------------------------------------------------
 
@@ -122,7 +123,11 @@ func StzuClauses(tKind)
 	elseif tKind = "CONSTRAINT"
 		return [["CITES", "citelist"], ["CODE", "string"], ["EXCEPT", "namelist"], ["MESSAGE", "string"], ["ON", "ident"], ["SEVERITY", "ident"], ["THEN", "string"], ["WHEN", "string"]]
 	elseif tKind = "WORLD"
-		return [["ENTRY", "namelist"], ["FIRST", "ident"], ["ONE", "namelist"], ["PUBLISH", "pairlist"]]
+		return [["BUDGET", "token"], ["ENTRY", "namelist"], ["FACTS", "stringlist"], ["FIRST", "ident"], ["ONE", "namelist"], ["PUBLISH", "pairlist"]]
+	elseif tKind = "RELATION"
+		return [["OF", "namelist"]]
+	elseif tKind = "RULE"
+		return [["THEN", "string"], ["WHEN", "string"]]
 	elseif tKind = "REFINE"
 		return [["FLOOR", "pointlist"], ["POINTS", "pointlist"]]
 	elseif tKind = "CONSTITUTION"
@@ -171,6 +176,10 @@ func StzuRequired(tKind)
 		return ["ARTICLES"]
 	elseif tKind = "WORLD"
 		return []
+	elseif tKind = "RELATION"
+		return ["OF"]
+	elseif tKind = "RULE"
+		return ["WHEN", "THEN"]
 	elseif tKind = "REFINE"
 		return ["POINTS"]
 	elseif tKind = "UNION"
@@ -200,7 +209,7 @@ func StzuRequired(tKind)
 end
 func StzuIsKind(tWord)
 	return InStrList(tWord, ["LANGUAGE", "DECLARATION", "FORM", "EXPRESSION", "REFUSAL",
-	                         "MENU", "RANGE", "FORMAT", "CONSTRAINT", "WORLD", "REFINE", "UNION",
+	                         "MENU", "RANGE", "FORMAT", "CONSTRAINT", "WORLD", "RELATION", "RULE", "REFINE", "UNION",
 	                         "SENTENCE", "VIEW", "WALK", "ASK", "RUN", "SYMBOL", "FORMS", "NARRATE", "UNDERSTAND", "CONSTITUTION", "PATTERN"])
 end
 # C2 2.1: a code is ^[A-Z][A-Z0-9]*([_-][A-Z0-9]+)*$ ; C2 2.5: a cite is
@@ -1014,6 +1023,10 @@ func StzuParseDeclaration
 		elseif tShape = "ident"
 			xTv = StzuExpect("ident", "a lower_snake name")
 			xClauses + [xCt[2], xTv[2]]
+		elseif tShape = "token"
+			# v0.108: one word, whatever it is; who judges the clause says what it should have been
+			xTv = StzuAdvance()
+			xClauses + [xCt[2], String(xTv[2])]
 		elseif tShape = "typelist"
 			xClauses + [xCt[2], StzuParseTypeList()]
 		elseif tShape = "messagelist"
@@ -1138,6 +1151,11 @@ func StzuDeclare(tSrc)
 	xUnderstand = ""
 	vSymbols = []
 	xWorld = ""
+	# v0.108: what the language declares as relations, rules, and facts of its world (rule_lib.haro)
+	vRelations = []
+	vRules = []
+	vWorldFacts = []
+	tBudget = ""
 	xRefine = ""
 	xConstitution = ""
 	vDeclared = []
@@ -1188,6 +1206,8 @@ func StzuDeclare(tSrc)
 				xPublish = []
 				if HasClause(xClauses, "PUBLISH") xPublish = ClauseValue(xClauses, "PUBLISH") end
 				xWorld = [xOne, tFirst, nLine, xEntry, xPublish]
+				if HasClause(xClauses, "FACTS") vWorldFacts = ClauseValue(xClauses, "FACTS") end
+				if HasClause(xClauses, "BUDGET") tBudget = ClauseValue(xClauses, "BUDGET") end
 			elseif tKind = "REFINE"
 				if not IsEmpty(xRefine)
 					StzuFail(nLine, "a .haro file declares at most one REFINE")
@@ -1251,6 +1271,10 @@ func StzuDeclare(tSrc)
 					xDeclarations + [tName, tVerb, ClauseValue(xClauses, "SEATS"), tRationale, nLine, tNames, xMsgs, xCodes, xInc, xSevs, tOpens]
 				elseif tKind = "FORM"
 					vForms + [tName, ClauseValue(xClauses, "SEATS"), tRationale, nLine]
+				elseif tKind = "RELATION"
+					vRelations + [tName, ClauseValue(xClauses, "OF"), nLine]
+				elseif tKind = "RULE"
+					vRules + [tName, ClauseValue(xClauses, "WHEN"), ClauseValue(xClauses, "THEN"), tRationale, nLine]
 				elseif tKind = "EXPRESSION"
 					xOps = ClauseValue(xClauses, "OPERATORS")
 					for i = 1 to Len(xOps)
@@ -1939,6 +1963,8 @@ func StzuDeclare(tSrc)
 		end
 	end
 
+	iBudget = StzuJudgeRules(vRelations, vRules, vWorldFacts, tBudget, xWorld, StzuRuleKinds(xDeclarations, vForms, vDeclared))
+
 	# the condition tables: this language and the languages its SENTENCEs name
 	vRec = [ ["name", tLName], ["version", tLVersion], ["grammar", tLGrammar],
 	         ["court", tLCourt], ["extension", tLExtension], ["rationale", tLRationale],
@@ -1950,7 +1976,7 @@ func StzuDeclare(tSrc)
 	         ["walks", vWalks], ["ask", xAsk], ["run", xRun], ["symbols", vSymbols],
 	         ["formset", xFormset], ["narrate", xNarrate], ["understand", xUnderstand],
 	         ["constitution", xConstitution], ["patterns", vPatterns],
-	         ["needs", xLNeeds], ["opens", vOpensOut] ]
+	         ["needs", xLNeeds], ["opens", vOpensOut], ["relations", vRelations], ["rules", vRules], ["facts", vWorldFacts], ["budget", iBudget] ]
 	$tCondLang = tLName
 	$xCondLangs = StzuCondLangs(vRec, [])
 	$xCondFormats = []
@@ -3008,6 +3034,86 @@ func StzuResolveSeats(xSeats, vDeclared)
 		end
 	end
 end
+# ---- v0.108: relations, rules and facts (rule_lib.haro; D99, D154) --------------
+
+# a refusal of a rule, said as the meta-court says one: the line, the code, which declaration, why
+func StzuRuleFail(nLine, tWhere, tErr)
+	iEnd = SubStr(tErr, ") : ")
+	if Left(tErr, 7) != "Error (" or iEnd = 0 Raise(tErr) end
+	StzuFail(nLine, SubStr(tErr, 8, iEnd - 8) + ": " + tWhere + ": " + SubStr(tErr, iEnd + 4))
+end
+# what a rule can read of each declaration: [name, [[seat, readable], ...]]
+func StzuRuleKinds(xDeclarations, vForms, vDeclared)
+	vKinds = []
+	for i = 1 to Len(xDeclarations)
+		vSeats = []
+		for j = 1 to Len(xDeclarations[i][3])
+			xS = xDeclarations[i][3][j]
+			tIs = "prim"
+			bPairs = false
+			if not InStrList(xS[2], StzuPrimitives())
+				tK = DeclaredKind(vDeclared, xS[2])
+				tIs = Lower(tK)
+				if tK = "DECLARATION" tIs = "decl" end
+				if tK = "EXPRESSION" tIs = "expr" end
+				for k = 1 to Len(vForms)
+					if vForms[k][1] = xS[2] bPairs = StzuIsPairForm(vForms[k][2], vDeclared) end
+				end
+			end
+			vSeats + [xS[1], RlReads(tIs, xS[3], bPairs)]
+		end
+		vKinds + [xDeclarations[i][1], vSeats]
+	end
+	return vKinds
+end
+# every relation, rule and fact is judged, each at its line; answers the budget, or 0 where the WORLD names none
+func StzuJudgeRules(vRelations, vRules, vWorldFacts, tBudget, xWorld, vKinds)
+	vKnown = []
+	for i = 1 to Len(vRelations)
+		vKnown + [vRelations[i][1], vRelations[i][2]]
+		try
+			RlRelation(vRelations[i][1], vRelations[i][2])
+		catch e
+			StzuRuleNote(vRelations[i][3], "RELATION " + vRelations[i][1], e.Message())
+		end
+	end
+	vRead = []
+	for i = 1 to Len(vRules)
+		vOne = []
+		try
+			vOne = RlRule(vRules[i][2], vRules[i][3], [vKnown, vKinds])
+		catch e
+			StzuRuleNote(vRules[i][5], "RULE " + vRules[i][1], e.Message())
+		end
+		vRead + vOne
+	end
+	vCycle = RlCycle(vRead)
+	if Len(vCycle) > 0
+		StzuRuleNote(vRules[vCycle[1]][5], "RULE " + vRules[vCycle[1]][1], "Error (NEGATION_CYCLE) : " + vCycle[2])
+	end
+	for i = 1 to Len(vWorldFacts)
+		try
+			RlWorldFact(vWorldFacts[i], [vKnown, vKinds])
+		catch e
+			StzuRuleNote(xWorld[3], "WORLD", e.Message())
+		end
+	end
+	if tBudget = "" return 0 end
+	iBudget = 0
+	try
+		iBudget = RlBudget(tBudget)
+	catch e
+		StzuRuleNote(xWorld[3], "WORLD", e.Message())
+	end
+	return iBudget
+end
+func StzuRuleNote(nLine, tWhere, tErr)
+	try
+		StzuRuleFail(nLine, tWhere, tErr)
+	catch
+		StzuNote(cCatchError)
+	end
+end
 # ---- the printed verdict ----------------------------------------------------
 
 func StzuPrintLanguage(xLang)
@@ -3034,6 +3140,10 @@ func StzuPrintLanguage(xLang)
 	if not IsEmpty(xPaL)
 		if Len(xPaL) > 0 ? "patterns " + String(Len(xPaL)) end
 	end
+	# v0.108: in the same way
+	if Len(LangGet(xLang, "relations")) > 0 ? "relations " + String(Len(LangGet(xLang, "relations"))) end
+	if Len(LangGet(xLang, "rules")) > 0 ? "rules " + String(Len(LangGet(xLang, "rules"))) end
+	if Len(LangGet(xLang, "facts")) > 0 ? "facts " + String(Len(LangGet(xLang, "facts"))) end
 	nCtx = 0
 	xE = LangGet(xLang, "expressions")
 	for i = 1 to Len(xE)

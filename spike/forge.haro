@@ -202,6 +202,21 @@ func JoinRows(xRows)
 	end
 	return tC
 end
+# v0.108: what a language declares as relations, rules and facts of its world, as logic_lib.haro holds it
+func RulesSource(xLang, tNl)
+	vRows = []
+	xOf = LangGet(xLang, "relations")
+	for i = 1 to Len(xOf)
+		vRows + ("[" + RingStr(xOf[i][1]) + ", " + NamesSource(xOf[i][2]) + "]")
+	end
+	tOut = "[" + RowsSource(vRows, tNl)
+	vRows = []
+	xOf = LangGet(xLang, "rules")
+	for i = 1 to Len(xOf)
+		vRows + ("[" + RingStr(xOf[i][1]) + ", " + RingStr(xOf[i][2]) + ", " + RingStr(xOf[i][3]) + ", " + RingStr(xOf[i][4]) + "]")
+	end
+	return tOut + ", " + RowsSource(vRows, tNl) + ", " + NamesSource(LangGet(xLang, "facts")) + ", " + String(LangGet(xLang, "budget")) + "]"
+end
 func RowsSource(xRows, xNl)
 	xC = "[" + xNl
 	for i = 1 to Len(xRows)
@@ -620,6 +635,9 @@ func ForgeCourt(xLang)
 		if not IsEmpty(LangGet(xPatRecs[i], "needs")) bNeeds = true end
 	end
 	if bNeeds tC += 'load "needs_lib.haro"' + tNl end
+	# v0.108: what asks the logic engine rides along only where the language declares a RELATION (D154)
+	bRules = Len(LangGet(xLang, "relations")) > 0
+	if bRules tC += 'load "logic_lib.haro"' + tNl end
 	tC += tNl
 	tC += "$tCourtLang = " + '""' + tNl + "$tCourtExt = " + '""' + tNl + "$tCourtDir = " + '""' + tNl
 	tC += "$xCourtToks = []" + tNl + "$nCourtPos = 1" + tNl
@@ -655,6 +673,8 @@ func ForgeCourt(xLang)
 	tC += "]" + tNl
 	tC += "CtUseLanguage(" + RingStr(tForgeName) + ")" + tNl
 	tC += "CtBuildCondLangs()" + tNl
+	# v0.108: [relations, rules, facts, budget], held by what asks the logic engine
+	if bRules tC += "$vHaroLogic[1].Hold(" + RingStr(tForgeName) + ", " + RulesSource(xLang, tNl) + ")" + tNl end
 	# v0.23: the articles the language declares itself under (its CONSTITUTION), read by the
 	# court's refusals through CtUnderArticle; a language under none leaves the list empty
 	xCst = LangGet(xLang, "constitution")

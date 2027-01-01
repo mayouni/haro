@@ -117,6 +117,13 @@ fn settle(own: &str, out: &str) -> io::Result<()> {
     moved
 }
 
+/// What a court is made by, beside the declaration: the forge, the meta-court and all they load, and the library that every court stands on. When
+/// one of them changes, a court kept from before is forged again (HF-239: it was asked of three, and a rule of another was not heard).
+const FORGED_BY: [&str; 9] = [
+    "forge.haro", "haro_lib.haro", "court_lib.haro", "cond_lib.haro", "block_lib.haro", "pattern_lib.haro", "form_expand.haro", "place_lib.haro",
+    "rule_lib.haro",
+];
+
 fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u32)> {
     let no = |why: &str| (format!("{why}; written"), 1);
     if page::BROWSER && !page::held() {
@@ -130,7 +137,7 @@ fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u3
     from.extend(me.to_string_lossy().bytes());
     let state = |p: &Path| fs::metadata(p).ok().map(|m| (m.len(), m.modified().ok()));
     from.extend(format!("{:?}", state(&me).filter(|_| !planted("forged"))).bytes());
-    for f in ["forge.haro", "haro_lib.haro", "court_lib.haro"] {
+    for f in FORGED_BY.iter().filter(|_| !planted("forged-by")) {
         from.extend(format!("{:?}", state(Path::new(&join(&[&home, f])))).bytes());
     }
     let base = kept::folder().and_then(|d| Some(d.parent()?.to_str()?.to_string())).unwrap_or_else(|| home.clone());

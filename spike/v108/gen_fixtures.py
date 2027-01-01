@@ -15,9 +15,9 @@ SHARED = {'commit': 'b83048c26', 'path': 'libraries/stzlib/base/logic/logic_cour
 HEAD = '''DEFINE LANGUAGE atlas AS (
   VERSION "1.0", GRAMMAR "1.0", COURT "cases.txt", EXTENSION ".atlas"
 ) RATIONALE "Towns, and the roads between them"
-
+DEFINE FORM craft AS (SEATS [craft: name]) RATIONALE "A list of names is a list of these"
 DEFINE DECLARATION town AS (
-  VERB "TOWN", SEATS [people: number?, known_for: [name]?, called: text?]
+  VERB "TOWN", SEATS [people: number?, known_for: [craft]?, called: text?]
 ) RATIONALE "A place where people live"
 
 DEFINE DECLARATION road AS (
@@ -70,8 +70,8 @@ WAY = 'DEFINE RELATION way AS (OF [from, to]) RATIONALE "x"\n'       # line 12 w
 # ---- what the meta-court admits
 meta('M01', 'a relation, two rules over what a sentence declares, and the meta-court says how many it read', WAYS, has=['ok', 'relations 1', 'rules 2'])
 meta('M02', 'a world holds facts of its own, and a bound on how many a run may hold', WAYS + 'DEFINE WORLD atlas AS (FACTS ["way(fes, sefrou)", "way(oujda, \'New York\')"], BUDGET 50000) RATIONALE "x"\n', has=['ok', 'facts 2'])
-meta('M03', 'every form of a premise: a fact, a fact that does not hold, any value, a comparison, a number, a text', WAY
-     + rule("road(name: R, from: A, to: B, km: K) and not way(B, _) and K >= 12.5 and A != B and B != 'New York' and R != first", 'way(A, B)'), has=['ok'])
+meta('M03', 'every form of a premise: a fact, a fact that does not hold, any value, a comparison, a number, a text', WAY + 'DEFINE RELATION last AS (OF [from, to]) RATIONALE "x"\n'
+     + rule("road(name: R, from: A, to: B, km: K) and not way(B, _) and K >= 12.5 and A != B and B != 'New York' and R != first", 'last(A, B)'), has=['ok'])
 meta('M04', 'a relation that takes nothing is written by its name alone', WAY + 'DEFINE RELATION done AS (OF []) RATIONALE "x"\n' + rule('way(_, _)', 'done'), has=['ok'])
 meta('M05', 'a seat of every kind that holds one value, and a list of names, can be read', WAY + rule('town(name: T, people: P, known_for: F, called: C) and P > 0 and F != C', 'way(T, F)'), has=['ok'])
 
@@ -104,8 +104,8 @@ for i, what, when, then in (
         ('M40', 'and a fact that holds', 'way(A, B)', 'not way(A, B)'),
         ('M41', 'two facts with nothing between them', 'way(A, B) way(B, C)', 'way(A, C)'),
         ('M42', 'a comparison of one side', 'way(A, B) and A >', 'way(A, B)'),
-        ('M43', 'a value alone is no premise', 'way(A, B) and fes', 'way(A, B)')):
-    meta(i, what, WAY + rule(when, then), 'RULE_FORM', 13)
+        ('M43', 'a value alone is no premise', 'way(A, B) and 12', 'way(A, B)')):
+    meta(i, what, WAY + rule(when, then), 'RULE_FORM', 13, {'M33': ['RULE of its own'], 'M35': ['no sign of a rule'], 'M38': ['turned round'], 'M40': ['a fact was expected'], 'M37': ['written by its name alone'], 'M41': ['`and` was expected']}.get(i, ()))
 meta('M44', 'a rule says what must hold', WAY + 'DEFINE RULE r AS (THEN "way(fes, rabat)") RATIONALE "x"\n', line=13, has=['RULE requires the WHEN clause'])
 meta('M45', 'the words name what was expected and what was found', WAY + rule('way(A, )', 'way(A, A)'), 'RULE_FORM', 13, ['RULE r', 'way(A, )'])
 
@@ -120,6 +120,23 @@ meta('M55', 'every rule that is wrong is named in one reading', WAY + rule('path
      has=['(line 13): RELATION_UNDECLARED', '(line 14): UNBOUND_HEAD_VARIABLE'])
 meta('M56', 'a budget is a number, written as one', WAY + 'DEFINE WORLD atlas AS (BUDGET "many") RATIONALE "x"\n', 'BUDGET_UNREADABLE', 13)
 
+# ---- added while the code was written
+meta('M57', 'a declaration with a seat called `name` cannot say which of the two a rule means', 'DEFINE DECLARATION flag AS (VERB "FLAG", SEATS [name: text]) RATIONALE "x"\n' + WAY + rule('flag(name: A)', 'way(A, A)'), 'SEAT_UNREADABLE', 14)
+SEATS33 = [f's{i}' for i in range(1, 34)]
+meta('M58', 'a rule reads thirty-two seats of a declaration at most', 'DEFINE DECLARATION wide AS (VERB "WIDE", SEATS [' + ', '.join(s + ': name' for s in SEATS33) + ']) RATIONALE "x"\n' + WAY
+     + rule('wide(' + ', '.join(s + ': A' for s in SEATS33) + ')', 'way(A, A)'), 'ARITY_OVER_LIMIT', 14)
+meta('M59', 'seats of every readable kind: a menu, a range, a format, a reference, a list of references, a union', 'DEFINE MENU sky AS (WORDS [clear, rain]) RATIONALE "x"\nDEFINE RANGE degrees AS (MIN 0, MAX 50) RATIONALE "x"\n'
+     'DEFINE UNION when_or_how AS (OF [sky, degrees]) RATIONALE "x"\nDEFINE DECLARATION day AS (VERB "DAY", SEATS [sky: sky, heat: degrees?, in: town?, near: [town]?, either: when_or_how?]) RATIONALE "x"\n' + WAY
+     + rule('day(sky: A, heat: B, in: C, near: D, either: E) and B > 10', 'way(A, C)'), has=['ok'])
+meta('M60', 'an unfinished number is none', WAY + rule('way(A, B) and A > 12.', 'way(A, B)'), 'RULE_FORM', 13, ['12.'])
+meta('M61', 'a name that begins with _ is neither a name nor any value', WAY + rule('way(A, _b)', 'way(A, A)'), 'RULE_FORM', 13, ['_b'])
+meta('M62', 'a number of more than fifteen digits is put in order by no rule', WAY + rule('road(from: A, km: K) and K < 1234567890123456', 'way(A, A)'), 'NUMBER_TOO_LONG', 13)
+meta('M64', 'a word that rules are written with is no value', WAY + rule('way(A, not)', 'way(A, A)'), 'RULE_FORM', 13)
+meta('M65', 'two values with nothing between them', WAY + rule('way(A B)', 'way(A, B)'), 'RULE_FORM', 13, ['`,` or `)` was expected'])
+meta('M66', 'a fact of the world is about values', WAY + 'DEFINE WORLD atlas AS (FACTS ["way(fes, Where)"]) RATIONALE "x"\n', 'UNBOUND_HEAD_VARIABLE', 13)
+meta('M67', 'and not about any value', WAY + 'DEFINE WORLD atlas AS (FACTS ["way(fes, _)"]) RATIONALE "x"\n', 'UNBOUND_HEAD_VARIABLE', 13)
+meta('M63', 'and is the number it is where a rule asks only whether two are equal', WAY + rule('road(from: A, km: K) and K = 1234567890123456', 'way(A, A)'), has=['ok'])
+
 
 def run(i, what, main, has=(), lacks=(), code=0, files=None, **more):
     f = {'atlas.haro': HEAD + WAYS, 'cases.txt': 'x\n', 'morocco.atlas': MAP, 'main.haro': main}
@@ -129,7 +146,7 @@ def run(i, what, main, has=(), lacks=(), code=0, files=None, **more):
 
 JUDGE = 'load "atlas.haro"\nsMap = atlas.Judge(Read("morocco.atlas"))\n'
 ROWS = 'func Rows(pvRows)\n\tfor vRow in pvRows\n\t\ttLine = ""\n\t\tfor i = 1 to Len(vRow)\n\t\t\tif i > 1 tLine = tLine + "|" end\n\t\t\ttLine = tLine + String(vRow[i])\n\t\tend\n\t\tprint "- " + tLine\n\tend\nend\n'
-CODE = 'func CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = "ask" psMap.Ask(ptText) end\n\t\tif ptHow = "holds" psMap.Holds(ptText) end\n\t\tif ptHow = "why" xText = psMap.Why(ptText) else "" end\n\t\treturn "no refusal"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n'
+CODE = 'func CodeOf(psMap, ptHow, ptText)\n\ttry\n\t\tif ptHow = "ask" psMap.Ask(ptText) end\n\t\tif ptHow = "holds" psMap.Holds(ptText) end\n\t\tif ptHow = "why"\n\t\t\txText = psMap.Why(ptText) else ""\n\t\tend\n\t\treturn "no refusal"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n'
 
 run('P01', 'what the rules derive from what a sentence declares, asked with an unknown', JUDGE + 'Rows(sMap.Ask("way(fes, Where)"))\n' + ROWS, ['- rabat\n- tangier\n'])
 run('P02', 'two unknowns answer in the order the question names them', JUDGE + 'Rows(sMap.Ask("way(From, To)"))\n' + ROWS, ['- fes|rabat\n- rabat|tangier\n- fes|tangier\n'])
@@ -156,19 +173,20 @@ run('P11', 'a number is its value: 250.50 is 250.5', JUDGE + 'print sMap.Holds("
 LONG = MAP.replace('PEOPLE 580000', 'PEOPLE 9007199254740993')
 BIG = {'atlas.haro': HEAD + WAYS + 'DEFINE RELATION big AS (OF [town]) RATIONALE "x"\n' + rule('town(name: T, people: P) and P > 600000', 'big(T)', 'many')}
 run('P12', 'a number too long for the engine to put in order is refused, and never rounded', JUDGE + 'print CodeOf(sMap, "ask", "big(T)")\n' + CODE, ['NUMBER_TOO_LONG\n'], files={**BIG, 'morocco.atlas': LONG})
-run('P13', 'where nothing puts numbers in order it is the number it is', JUDGE + 'print sMap.Ask("way(rabat, W)")[1][1]\nprint sMap.Ask("town(name: rabat, people: P)")[1][1]\n', ['tangier\n9007199254740993\n'], files={'morocco.atlas': LONG})
+run('P13', 'where nothing puts numbers in order it is the number it is', JUDGE + 'print sMap.Ask("way(rabat, W)")[1][1]\nprint sMap.Ask("town(name: rabat, people: P)")[1][1]\nprint sMap.Ask("sized(rabat, P)")[1][1]\n', ['tangier\n9007199254740993\n9007199254740993\n'],
+    files={'morocco.atlas': LONG, 'atlas.haro': HEAD + WAYS + 'DEFINE RELATION sized AS (OF [town, people]) RATIONALE "x"\n' + rule('town(name: T, people: P) and P != 5', 'sized(T, P)', 'size')})
 run('P14', 'more facts than the world allows', JUDGE + 'try\n\tsMap.Ask("way(A, B)")\ncatch e\n\tprint e.Code()\n\tprint e.Message()\nend\n', ['BUDGET_EXCEEDED\n', 'atlas', '3'],
     files={'atlas.haro': HEAD + WAYS + 'DEFINE WORLD atlas AS (BUDGET 3) RATIONALE "x"\n'})
 run('P15', 'a question is judged as a rule is', JUDGE + ''.join(f'print CodeOf(sMap, "{h}", "{q}")\n' for h, q in (
     ('ask', 'path(fes, W)'), ('ask', 'way(W)'), ('ask', 'road(until: W)'), ('ask', 'way(fes, W'), ('ask', 'not way(fes, W)'), ('ask', 'way(fes, W) and way(W, _)'), ('ask', 'way(fes, rabat)'),
     ('holds', 'way(fes, W)'), ('why', 'way(fes, W)'), ('why', 'way(fes, _)'))) + CODE,
     ['RELATION_UNDECLARED\nARITY_TWICE\nSEAT_UNKNOWN\nRULE_FORM\nRULE_FORM\nRULE_FORM\nNO_UNKNOWN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\nUNKNOWN_GIVEN\n'])
-run('P16', "what a sentence declares is asked without Softanza's engine, and what rules derive is refused by name", JUDGE + 'print sMap.Holds("road(from: fes)")\nprint CodeOf(sMap, "ask", "way(A, B)")\n' + CODE, ['true\nENGINE_ABSENT\n'], env={'STZ_ENGINE_DIR': ''})
+run('P16', "what a sentence declares is asked without Softanza's engine, and what rules derive is refused by name", JUDGE + 'print sMap.Holds("road(from: fes)")\nprint CodeOf(sMap, "ask", "way(A, B)")\ntry\n\tsMap.Ask("way(A, B)")\ncatch e\n\tprint e.Message()\nend\n' + CODE, ['true\nENGINE_ABSENT\n', 'STZ_ENGINE_DIR names no folder'], env={'STZ_ENGINE_DIR': ''})
 run('P17', 'the same when the engine is not where it is said to be', JUDGE + 'print CodeOf(sMap, "ask", "way(A, B)")\n' + CODE, ['ENGINE_ABSENT\n'], env={'STZ_ENGINE_DIR': 'C:/nowhere'})
 run('P18', "a fact of the world stands beside a sentence's", JUDGE + 'Rows(sMap.Ask("way(Where, sefrou)"))\nprint sMap.Why("way(fes, sefrou)") else "no"\n' + ROWS, ['- fes\nway(fes, sefrou): a fact of atlas\n'],
     files={'atlas.haro': HEAD + WAYS + 'DEFINE WORLD atlas AS (FACTS ["way(fes, sefrou)"]) RATIONALE "x"\n'})
 OTHER = ('DEFINE LANGUAGE kin AS (VERSION "1.0", GRAMMAR "1.0", COURT "cases.txt", EXTENSION ".kin") RATIONALE "x"\n'
-         'DEFINE DECLARATION person AS (VERB "PERSON", SEATS [child_of: [name]?]) RATIONALE "x"\n'
+         'DEFINE FORM elder AS (SEATS [elder: name]) RATIONALE "x"\nDEFINE DECLARATION person AS (VERB "PERSON", SEATS [child_of: [elder]?]) RATIONALE "x"\n'
          'DEFINE RELATION way AS (OF [elder]) RATIONALE "x"\n' + rule('person(child_of: E)', 'way(E)'))
 run('P19', 'two languages of one program have each its own rules, and two sentences each its own facts', JUDGE + 'load "kin.haro"\nsKin = kin.Judge(\'DEFINE PERSON ali AS (CHILD_OF [omar, sara]) RATIONALE "x"\')\n'
     + "sTwo = atlas.Judge('DEFINE TOWN a AS () RATIONALE \"x\" DEFINE TOWN b AS () RATIONALE \"x\" DEFINE ROAD r AS (FROM b, TO a) RATIONALE \"x\"')\n"
@@ -187,6 +205,33 @@ run('P26', 'a language whose rules are refused stops the program that loads it, 
     files={'atlas.haro': HEAD + WAY + rule('town(name: A) and not way(A, A)', 'way(A, A)')})
 run('P27', 'haro check finds nothing wrong in such a program', JUDGE + 'for vRow in sMap.Ask("way(fes, Where)")\n\tprint vRow[1]\nend\nprint sMap.Why("way(fes, rabat)") else "no"\n', ['0 error'], check=True)
 run('P28', 'the sentence stays what it was: its text, and a write into it refused', JUDGE + 'tWas = sMap.Text()\nsMap.Ask("way(A, B)")\nprint sMap.Text() = tWas\nprint String(Len(sMap.Warnings()))\n', ['true\n0\n'])
+
+# ---- added while the code was written
+run('P29', 'a proof says what was compared and what did not hold, with the values of this use of the rule', JUDGE + 'print sMap.Why("quiet(zagora)") else "no"\nprint sMap.Why("quiet(fes)") else "no"\n',
+    ["quiet(zagora): no road comes near (rule still)\n  town(name: zagora): TOWN zagora, line 4\n  not way(zagora, _): nothing says it holds\n  not way(_, zagora): nothing says it holds\n  zagora != fes\nno\n"],
+    files={'atlas.haro': HEAD + WAYS + 'DEFINE RELATION quiet AS (OF [town]) RATIONALE "x"\n' + rule('town(name: T) and not way(T, _) and not way(_, T) and T != fes', 'quiet(T)', 'still').replace('RATIONALE "x"', 'RATIONALE "no road comes near"')})
+run('P30', 'a fact that two steps of a proof need is proved once', JUDGE + 'print sMap.Why("round(fes)") else "no"\n',
+    ['round(fes): x (rule both)\n  way(fes, rabat): a road joins two towns (rule a_road_is_a_way)\n    road(from: fes, to: rabat): ROAD first, line 5\n  pair(fes): x (rule one)\n    way(fes, rabat): shown above\n'],
+    files={'atlas.haro': HEAD + WAYS + 'DEFINE RELATION pair AS (OF [town]) RATIONALE "x"\nDEFINE RELATION round AS (OF [town]) RATIONALE "x"\n' + rule('way(T, rabat)', 'pair(T)', 'one') + rule('way(T, rabat) and pair(T)', 'round(T)', 'both')})
+ODD = MAP.replace('CALLED "Rabat"', 'CALLED "a | b, (c) \\ é العربية"')
+run('P31', 'a text with every sign that an engine writes for itself comes back as it was written', JUDGE + 'for vRow in sMap.Ask("named(rabat, As)")\n\tprint "<" + vRow[1] + ">"\n\tprint sMap.Holds("named(rabat, \'" + vRow[1] + "\')")\n\tprint sMap.Why("named(rabat, \'" + vRow[1] + "\')") else "no"\nend\n',
+    ['<a | b, (c) \\ é العربية>\ntrue\nnamed(rabat, \'a | b, (c) \\ é العربية\'): x (rule so)\n  town(name: rabat, called: \'a | b, (c) \\ é العربية\'): TOWN rabat, line 2\n'],
+    files={'morocco.atlas': ODD, 'atlas.haro': HEAD + WAYS + 'DEFINE RELATION named AS (OF [town, as]) RATIONALE "x"\n' + rule('town(name: T, called: C)', 'named(T, C)', 'so')})
+run('P32', 'a number too long is found where a rule concludes it, and in a fact of the world', JUDGE + 'print CodeOf(sMap, "ask", "way(A, B)")\n' + CODE, ['NUMBER_TOO_LONG\n'],
+    files={'atlas.haro': HEAD + WAYS + 'DEFINE RELATION size AS (OF [town, n]) RATIONALE "x"\nDEFINE RELATION big AS (OF [town]) RATIONALE "x"\n' + rule('town(name: T)', 'size(T, 1234567890123456)', 'one') + rule('size(T, N) and N > 5', 'big(T)', 'two')})
+run('P33', 'in a fact of the world', JUDGE + 'print CodeOf(sMap, "ask", "way(A, B)")\n' + CODE, ['NUMBER_TOO_LONG\n'],
+    files={'atlas.haro': HEAD + WAYS + 'DEFINE RELATION size AS (OF [town, n]) RATIONALE "x"\nDEFINE RELATION big AS (OF [town]) RATIONALE "x"\nDEFINE WORLD atlas AS (FACTS ["size(fes, 1234567890123456)"]) RATIONALE "x"\n' + rule('size(T, N) and N > 5', 'big(T)', 'two')})
+run('P34', 'the same answer is given once', JUDGE + 'Rows(sMap.Ask("way(_, To)"))\n' + ROWS, ['- rabat\n- tangier\n'], ['- tangier\n- tangier'])
+run('P35', 'any function takes a question, and its answer is an ordinary list', JUDGE + 'func First(psMap, ptText)\n\treturn psMap.Ask(ptText)[1]\nend\nvOne = First(sMap, "town(name: T, people: P, called: C)")\nprint Len(vOne)\nprint vOne[2] - 1\n', ['3\n579999\n'])
+run('P36', 'a language whose rule leaves an unknown with no value is refused before anything is asked', JUDGE + 'print sMap.Holds("way(fes, rabat)")\n', ['UNBOUND_NEGATED_VARIABLE'], ['true', 'false', 'ENGINE_REFUSED'], code=1,
+    files={'atlas.haro': HEAD + WAY + rule('town(name: A) and not road(from: A, to: C)', 'way(A, A)')})
+run('P37', 'a text written over two lines is read by the court as one, and asked about so', JUDGE + 'print Len(sMap.Ask("named(rabat, As)")[1][1])\nprint sMap.Holds("named(rabat, \'" + sMap.Ask("named(rabat, As)")[1][1] + "\')")\nprint sMap.Why("named(rabat, \'two lines\')") else "no"\n', ['9\ntrue\n', 'TOWN rabat, line 2'],
+    files={'morocco.atlas': MAP.replace('CALLED "Rabat"', 'CALLED "two\nlines"'), 'atlas.haro': HEAD + WAYS + 'DEFINE RELATION named AS (OF [town, as]) RATIONALE "x"\n' + rule('town(name: T, called: C)', 'named(T, C)', 'so')})
+run('P38', 'two answers that read alike when they are put end to end are two', JUDGE + 'print Len(sMap.Ask("pair(A, B)"))\n', ['2\n'],
+    files={'atlas.haro': HEAD + WAYS + 'DEFINE RELATION pair AS (OF [a, b]) RATIONALE "x"\nDEFINE WORLD atlas AS (FACTS ["pair(\'a~b\', c)", "pair(a, \'b~c\')"]) RATIONALE "x"\n'})
+run('P39', 'a number keeps every digit; one that a program cannot hold is refused by name, and can still be asked about', JUDGE + 'for tPlace in ["h", "i", "l", "m"]\n\ttry\n\t\tprint sMap.Ask("seen(" + tPlace + ", N)")[1][1]\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\nprint sMap.Ask("seen(W, 9007199254740992)")[1][1]\nprint sMap.Holds("seen(h, 9007199254740992)")\nprint sMap.Holds("seen(l, 99999999999999999999)")\n',
+    ['9007199254740993\n9007199254740992\nError (NUMBER_TOO_LONG) : 99999999999999999999 has more digits', 'Error (NUMBER_TOO_LONG) : 0.12345678901234567891 has more digits', '\ni\nfalse\ntrue\n'],
+    files={'atlas.haro': HEAD + WAYS + 'DEFINE RELATION seen AS (OF [place, count]) RATIONALE "x"\nDEFINE WORLD atlas AS (FACTS ["seen(h, 9007199254740993)", "seen(i, 9007199254740992)", "seen(l, 99999999999999999999)", "seen(m, 0.12345678901234567891)"]) RATIONALE "x"\n'})
 
 fx = {'version': '0.108', 'what': 'facts and rules declared in a language, and asked of its sentences', 'shared': SHARED, 'cases': cases}
 json.dump(fx, open(os.path.join(HERE, 'fixtures.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)

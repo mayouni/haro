@@ -4884,6 +4884,24 @@ def stage113():
     return 0
 
 
+V108_COURT = os.path.join(HERE, 'v108', 'court.py')
+
+
+def stage114():
+    """Haro v0.108 (D99, D154): a language declares facts and rules, and a program asks a sentence what follows (HARO-RULES-01). v108/court.py on haro
+    and its checked build, the same bytes from both, and the refusals that Haro's court shares with Softanza's logic engine."""
+    print("stage 114 -- facts and rules, asked of a sentence: v108/court.py on haro and its checked build")
+    p = subprocess.run([sys.executable, V108_COURT] + (['--plant'] if PLANT else []), stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+    out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+    for line in out.splitlines():
+        if ' FAIL ' in line + ' ' or line.strip().startswith(('NOT RUN', 'v0.108:')):
+            print('  ' + line.strip()[:400])
+    if p.returncode != 0:
+        print(f'  FAIL v108/court.py exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+        return 1
+    return 0
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5285,5 +5303,7 @@ if __name__ == '__main__':
         failures += stage112()
     if stage in (None, 113) and os.path.exists(V107_COURT):
         failures += stage113()
+    if stage in (None, 114) and os.path.exists(V108_COURT):
+        failures += stage114()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

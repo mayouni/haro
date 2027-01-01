@@ -9,6 +9,7 @@ where STZ_ENGINE_DIR names none, and the shared ones where no stzlib is at $STZL
   python spike/v108/court.py --vm X.exe       one build only;   --only ID,ID  those cases
   python spike/v108/court.py --plant          the guard's own plant: one fixture doctored, so the court must fail
 """
+import glob
 import hashlib
 import json
 import os
@@ -30,6 +31,7 @@ import paths
 SPIKE = os.environ.get('HARO_HOME') or os.path.dirname(HERE)
 WORK = os.environ.get('HARO_V108_WORK') or os.path.join(ROOT, 'runtime', 'v108', 'court')
 FX = json.load(open(os.path.join(HERE, 'fixtures.json'), encoding='utf-8'))
+KEPT = os.path.join(WORK, 'kept', 'images')     # courts are kept apart from those of this machine: a plant's would be taken for the real one
 ENGINE = os.environ.get('STZ_ENGINE_DIR', '')
 LIBRARY = '/zig-out/bin/stz_logic.dll' if os.name == 'nt' else '/zig-out/lib/libstz_logic.so'
 HAS_ENGINE = bool(ENGINE) and os.path.exists(ENGINE + LIBRARY)
@@ -51,7 +53,7 @@ def start(exe, args, cwd, more=None, seconds=240):
     env = dict(os.environ)
     for k in ('HARO_PATH', 'HARO_IMAGE', 'HARO_WHOLE_LOG'):
         env.pop(k, None)
-    env.update(HARO_NOIMAGE='1', HARO_HOME=SPIKE)
+    env.update(HARO_NOIMAGE='1', HARO_HOME=SPIKE, HARO_CACHE=KEPT)
     env.update(more or {})
     p = subprocess.run([exe, *args], cwd=cwd, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=seconds)
     said = p.stdout + (b'\n' if p.stdout and not p.stdout.endswith(b'\n') else b'') + p.stderr
@@ -180,6 +182,30 @@ def carried(text):
     return out + (f'DEFINE WORLD shared AS ({", ".join(world)}) RATIONALE "x"\n' if world else '')
 
 
+# the shared refusals, asked of the logic engine itself: one line for each case, its id and what the engine names
+ASKS = '''LoadLib("%s")
+for tCase in [%s]
+	iProgram = StzEngineLogicNew()
+	iCode = 0
+	tPart = ""
+	vLines = Str2List(Read(tCase + ".txt"))
+	vLines + "---"
+	for tLine in vLines
+		if tLine != "---"
+			tPart = tPart + tLine + Char(10)
+			loop
+		end
+		if iCode = 0 iCode = Integer(StzEngineLogicLoad(iProgram, tPart)) end
+		tPart = ""
+	end
+	tCode = "ADMITTED"
+	if iCode != 0 tCode = StzEngineLogicCodeName(iCode) end
+	print tCase + "|" + tCode
+	StzEngineLogicFree(iProgram)
+end
+'''
+
+
 def shared(exe, base, some):
     """-> {id: (passed, why, what was said)}: Haro's court on each case carried over, and the engine's own on the same case"""
     def one(c):
@@ -194,13 +220,52 @@ def shared(exe, base, some):
         out = {n: (not why, why, said) for n, why, said in pool.map(one, some)}
     if HAS_ENGINE:
         d = os.path.join(base, 'engine')
-        write(d, {**{n + '.txt': t for n, _, t in some}, 'all.txt': '\n'.join(n + '.txt' for n, _, _ in some)})
-        said = start(exe, [os.path.join(HERE, 'engine_cases.haro'), 'all.txt', LIBRARY], d)[1]
-        got = dict(re.findall(r'^(\S+)\.txt\|(\S+)$', said, re.M))
+        names = ',\n\t'.join(f'"{n}"' for n, _, _ in some)
+        write(d, {**{n + '.txt': t for n, _, t in some}, 'asks.haro': ASKS % ((ENGINE + LIBRARY).replace('\\', '/'), names)})
+        said = start(exe, ['asks.haro'], d)[1]
+        got = dict(re.findall(r'^(\S+)\|(\S+)$', said, re.M))
         for n, verdict, _ in some:
             if got.get(n) != verdict:
                 out[n] = (False, f'the engine: {got.get(n)}, not {verdict}' + ('' if got else ' -- ' + said[:200]), out[n][2])
     return out
+
+
+def loads(name, seen):
+    """a library of the forge's folder and all it loads"""
+    if name not in seen:
+        seen.append(name)
+        for f in re.findall(r'^load "([^"]+)"', open(os.path.join(SPIKE, name), encoding='utf-8').read(), re.M):
+            loads(f, seen)
+    return seen
+
+
+def forged_again(exe, base):
+    """a court that is kept is forged again when a library it was made by changes: -> why not, '' when it is, None where haro is older than v0.108"""
+    said = start(exe, ['version'], base)[1]
+    v = re.search(r'(\d+)\.(\d+)', said)
+    if not v or (int(v[1]), int(v[2])) < (0, 108):
+        return None
+    home, d = os.path.join(base, 'forge'), os.path.join(base, 'again')
+    os.makedirs(home)
+    for f in glob.glob(os.path.join(SPIKE, '*.haro')):
+        shutil.copy2(f, home)
+    c = next(c for c in FX['cases'] if c['id'] == 'P20')
+    write(d, c['files'])
+    env = {'HARO_HOME': home, 'HARO_CACHE': os.path.join(base, 'kept-again', 'images')}
+    forged = os.path.join(base, 'kept-again', 'forged')
+    start(exe, ['main.haro'], d, env)
+    n = len(os.listdir(forged))
+    start(exe, ['main.haro'], d, env)
+    if len(os.listdir(forged)) != n:
+        return 'the court was forged again with nothing changed'
+    for f in loads('forge.haro', []) + ['court_lib.haro']:
+        with open(os.path.join(home, f), 'a', encoding='utf-8', newline='\n') as out:
+            out.write('# changed\n')
+        start(exe, ['main.haro'], d, env)
+        n += 1
+        if len(os.listdir(forged)) != n:
+            return f + ' changed, and the court kept from before was taken'
+    return ''
 
 
 def main():
@@ -211,9 +276,10 @@ def main():
     if not HAS_ENGINE:
         skipped = [c['id'] for c in cases if c['kind'] == 'run' and c['id'] not in ('P16', 'P17', 'P20', 'P26', 'P27')]
         cases = [c for c in cases if c['id'] not in skipped]
-    both, none = (None, 'left out by --only') if ONLY else shared_cases()
-    asked = [c for c in both or [] if c[1] in NAMES]
+    both, none = shared_cases() if not ONLY or any(i.startswith('shared:') for i in ONLY) else (None, 'left out by --only')
+    asked = [c for c in both or [] if c[1] in NAMES and (not ONLY or 'shared:' + c[0] in ONLY)]
     builds = [('haro', VM)] if VM else list(zip(('haro', 'checked'), paths.need_bins()))
+    shutil.rmtree(os.path.join(WORK, 'kept'), ignore_errors=True)
     told = {}
     for tag, exe in builds:
         base = os.path.join(WORK, tag)
@@ -222,7 +288,16 @@ def main():
         with ThreadPoolExecutor(4) as pool:
             told[tag] = {i: (not why, why, said.replace(base.replace('\\', '/'), '<here>').replace(base, '<here>')) for i, why, said in pool.map(lambda c: run_case(exe, base, c), cases)}
         told[tag].update({'shared:' + n: (ok, why, said) for n, (ok, why, said) in shared(exe, base, asked).items()} if asked else {})
-    failed = 0
+    failed = again = 0
+    for tag, exe in builds if not ONLY or 'forged-again' in ONLY else []:
+        why = forged_again(exe, os.path.join(WORK, tag))
+        if why is None:
+            print('  NOT RUN on ' + tag + ', which is older than v0.108: a court is forged again when a library it was made by changes')
+            continue
+        again = 1
+        if why:
+            failed += 1
+            print(f'  forged-again FAIL  -- {tag} ({why})')
     what = {c['id']: c['what'] for c in cases}
     for i in told['haro']:
         bad = [f'{t} FAIL ({told[t][i][1]} -- said {told[t][i][2][:600]!r})' for t, _ in builds if not told[t][i][0]]
@@ -236,7 +311,7 @@ def main():
     if none and not ONLY:
         print('  NOT RUN, the shared refusals: ' + none)
     left = [c[0] for c in both or [] if c[1] not in NAMES]
-    n = len(told['haro'])
+    n = len(told['haro']) + again
     print(f'v0.108: {n - failed} of {n} pass on {" and ".join(t for t, _ in builds)} ({len(cases)} cases, {len(asked)} shared with the engine'
           + (f'; {len(left)} of the shared file say nothing of rules or are the engine\'s own text form: {", ".join(left)}' if left else '') + ')')
     sys.exit(1 if failed else 0)

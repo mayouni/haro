@@ -51,6 +51,10 @@ SHAPES = {'string': 'a text', 'namelist': '[word, word]', 'number': 'a number', 
           'path': 'a path of names', 'pathlist': '[path, path]', 'typelist': '[type, type]', 'rule': 'a pattern', 'contextlist': '[place: words]'}
 
 
+# seats of the court's table that the published release does not hold yet, and the version that brings them: a page lists them from that release on
+LATER = {'WORLD': {'BUDGET': (0, 108), 'FACTS': (0, 108)}}
+
+
 def esc(text):
     return html.escape(text, quote=False)
 
@@ -283,7 +287,7 @@ def seats(kind, lib):
         body = body[:body.index('\nend\n')]
         m = re.search(r'tKind = "%s"\n\s*return \[(.*)\]' % kind, body)
         return m.group(1) if m else ''
-    shapes = dict(re.findall(r'\["(\w+)", "(\w+)"\]', part('StzuClauses')))
+    shapes = {s: v for s, v in re.findall(r'\["(\w+)", "(\w+)"\]', part('StzuClauses')) if s not in LATER.get(kind, {})}
     needed = re.findall(r'"(\w+)"', part('StzuRequired'))
     return [(s, SHAPES[shapes[s]]) for s in needed], [(s, SHAPES[v]) for s, v in shapes.items() if s not in needed]
 

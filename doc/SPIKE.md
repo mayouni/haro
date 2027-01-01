@@ -1982,6 +1982,46 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-eighth rung -- Haro v0.108, facts and rules -- 2027-01-01, built, not installed
+
+HARO-RULES-01 (D99, D154), on the Principal's "Push, then go on".
+
+    v108/gen_fixtures.py       writes the cases: 89, 67 of them before any code (dac2817)
+    v108/court.py              on haro and its checked build, the same bytes; then the refusals shared with the logic engine, asked of both
+    v108/plants.py             fifty-nine protections switched off in turn
+    rule_lib.haro              how a fact and a rule are written, and what is refused before anything runs
+    logic_lib.haro             what asks the logic engine; in a court only where its language declares a RELATION
+    haro_lib.haro, forge.haro  RELATION, RULE, and a WORLD's FACTS and BUDGET
+    judge_lib.haro             Ask, Holds and Why of a sentence
+    vm/rust/src/forge.rs       what a kept court is named by (HF-239)
+
+- **Results.** 89 of 89 cases pass on haro and its checked build, with the same bytes, on v0.103 and on v0.108; 42 of 42 refusals shared with the logic engine; on v0.108 a court is forged again when any of its nine libraries changes. The plants: each protection switched off fails the cases it exists for; and with Haro's own check of an unknown off, the engine
+  refuses by name and no answer is given.
+- **The file shared with the engine** (stzlib b83048c26, 50 cases): 42 carried into declarations, and both courts agree on all. Eight counted apart:
+  `admit-steps-and-depth-at-their-limits`, `steps-zero`, `steps-past-the-most`, `depth-past-the-most` and `depth-a-word` are about a query's limits;
+  `compound-terms`, `syntax-empty-body` and `syntax-no-final-point` are the engine's own way of writing.
+- **Changed in the cases after they were committed**: M03 concluded the relation that it negates, a cycle of its own, and now concludes another; M43 gave a name alone,
+  which reads as a relation of nothing and is refused as undeclared, and now gives a number; a list seat needed its FORM; a text over two lines is read by a
+  court as one line (P37). 22 cases were added while the code was written.
+- **Found by asking at the edges**: a number of more than 19 digits in a sentence made `Ask` end with a fault of the run's own, `Invalid numeric string`. It is
+  `NUMBER_TOO_LONG` now, by name, and `Holds` and `Why` still answer about it (P39).
+- **Found by the cases**: a court kept from before did not hear a change of `rule_lib.haro` (HF-239).
+- **Found by the plants**: two signs were written in another way for the engine, and nothing needed it; that code is gone.
+- **Found by the guard**: stage 22 reads Haro's own files back from the older printer of v0.18, one file in three, and two new files moved which ones. Three older
+  files (`n_lib`, `place_lib`, `standin_lib`) had failed it unread: the printer took the name of `catch e` for a statement. It reads the name now, and the stage reads
+  every file; the one that holds a form of `.haro` files alone (`[:]`) is named and not compared.
+- **Changed in older courts**: the version number in v0.94, v0.101, v0.102 and v0.103.
+- **The libraries are live** (HF-236): The guard ran whole on the shared v0.103 in a working tree of its own before they came into this folder: 114 stages run, 17 failed. Fourteen wait for the install (55, 67, 76, 89, 100, 102 and 106 to 113). Stages 79 and 83 found a slip of this desk, a rename that had touched two lines of `Run` and would have stopped every program that runs a declared command; stage 22 is told above. All three passed after the repairs, with the seven other stages that use these libraries
+- **The guard.** 114 stages owned, 114 run, none failed, in 473 s on four lanes, with nothing beside it but a check of the site.
+- **Speed**: a program that judges a sentence and asks nothing takes 38 ms compiled whole where it took 33, and 9 ms from a kept image as before. On 200 roads in a row, the sentence judged in 20 ms: the first question, with all 20,100 ways worked out, 22 ms; the 20,100 answers given to the program, 41 ms; ten yes-or-no questions under 1 ms; a reason of 102,453 signs, 4 ms (the processor at about a third of its speed)
+- **The site** reads the court's table of clauses, and its next publication would have failed on the two that are new. It leaves them out until a release
+  holds them, and its build says so when the time comes.
+- **Counted**: every language declared in the repositories of this machine, 95 in the repositories whose files are tracked, forged by the libraries of before and by these: the same court to the byte, or the same refusal, for all 95. Nothing that a program or a declaration
+  could write is refused that was not.
+- **The same as v0.107**: the comparison of U3 (`spike/rust/u3/running.py`), 2,981 programs on both builds, no difference; the command line and what is kept of a program, 205 sequences, and the resident, 168, against the frozen Zig program, none.
+- **Left**: a question of several conditions, with the query rung; the engine's library on Linux was not tried, for want of a build of it here.
+- **Not installed.** The libraries serve the shared v0.103 from this commit on. The builds stand in `runtime/v108/`, and `runtime/v108/env.sh` names them.
+
 ## The hundred-and-seventh rung -- Haro v0.107, a test gives a program a folder -- 2027-01-01, built, not installed
 
 HARO-STANDINROOT-01 (D124, D153), `doc/DOORS.md` rung 7, on the Principal's "Push, then go on".

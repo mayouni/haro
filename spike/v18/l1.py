@@ -882,6 +882,8 @@ class Abstract:
                 binding, rest = None, kids[1:]
                 if rest and rest[0].kind == '(':
                     binding, rest = rest[1].text, rest[3:]
+                elif rest and re.match(r'[ \t]+[A-Za-z_]\w*[ \t]*(#.*)?(\n|$)', self.src[kids[0].end:]):   # `catch e`, a name alone on that line (D52)
+                    binding, rest = self.text(rest[0]).strip(), rest[1:]
                 catch = mk('catch', binding=binding, items=self.body(rest))
             else:
                 fin = self.body(kids[1:])

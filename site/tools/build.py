@@ -564,6 +564,9 @@ def text_pages(answers, problems, pages, year):
     every = texts()
     lessons = [t for t in every if t[0].startswith("learn-")]
     examples = 0
+    released = tuple(int(n) for n in RELEASE["version"].split("."))
+    problems += ["lite.py, LATER: the release holds the seat %s of %s, and the reference leaves it out" % (seat, kind)
+                 for kind, seats in lite.LATER.items() for seat, version in seats.items() if released >= version]
     for name, meta, blocks in every:
         got = answers.get("text_" + name, {})
         examples += len(got)

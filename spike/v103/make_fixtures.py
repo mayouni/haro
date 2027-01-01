@@ -63,7 +63,7 @@ case('G08', 'a .ring file reads a decimal as its own number, the float nearest i
      files={'two.haro': 'func Near1\n\treturn 0.999999999999999999\nend\nfunc Large\n\treturn 9007199254740993.5\nend\n',
             'old.ring': 'func Old\n\treturn "" + floor(Near1()) + " " + hex(Large()) + " " + (Large() & 1)\n'})
 case('G09', 'a bit operator takes the whole number the decimal holds', 'print 9007199254740993.0 & 1\nprint -9007199254740993.0 | 0\n', f'{9007199254740993 & 1}\n{-9007199254740993}\n')
-C.append(dict(id='V01', what='the version is this rung\'s', program='print 1\n', args=['version'], has=['haro 0.107, built from '], exit=0))
+C.append(dict(id='V01', what='the version is this rung\'s', program='print 1\n', args=['version'], has=['haro 0.108, built from '], exit=0))
 about = ('HARO-FLOATDECIMAL-01, found by this desk on 2026-12-28 and answered by the Principal\'s "Fix it": Float(Decimal("123456789.12345679")) gave 123456789.1234568, the neighbour of '
          'the float nearest it. A decimal becomes a float by one division of its units by a power of ten, and past 2^53 units the units were rounded to a float before the division rounded again: about one such '
          'decimal in four came out one float away. A computed fraction of a .ring file has 15 to 17 digits, so about one in ten of them came back changed from a .haro function that only returned it. Floor and '

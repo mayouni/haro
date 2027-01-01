@@ -1,0 +1,819 @@
+# rule_lib.haro -- facts and rules: how they are written, and what is refused before anything runs (Haro v0.108, D99, D154).
+#
+# A language declares RELATIONs, RULEs and the FACTS of its WORLD; a program asks a sentence of that language. The three are written in one form, read
+# and judged here: by the meta-court when the language is declared (haro_lib.haro), and by the judge when a program asks (judge_lib.haro). What the
+# rules derive is worked out by Softanza's logic engine (logic_lib.haro); Haro evaluates none of them.
+#
+#   rule        premise { "and" premise }                      what must hold (WHEN)
+#   premise     [ "not" ] fact  |  value op value              op: = != < > <= >=
+#   fact        relation [ "(" value { "," value } ")" ]       a RELATION, its values in order
+#            |  kind "(" seat ":" value { "," ... } ")"        a DECLARATION, its values by the names of its seats; `name` is its own name
+#   value       Unknown | _ | name | number | 'text'           an Unknown begins with a capital letter; _ is any value
+#
+# A premise is ["fact", not, name, [[seat, value], ...]] or ["compare", op, value, value]; a value is [kind, text], its kind unknown, any, name,
+# number or text. A world is [relations, kinds]: a relation [name, [places]], a kind [name, [[seat, readable], ...]].
+# A refusal is raised as the VM raises a coded error, `Error (CODE) : why`; the meta-court says it again with the line of the declaration.
+
+$vRlWords = []
+$iRlAt = 1
+$tRlText = ""
+
+func RlRefuse(ptCode, ptWhy)
+	Raise("Error (" + ptCode + ") : " + ptWhy)
+end
+
+# ---- reading ------------------------------------------------------------------------------------------------------------------------------
+
+func RlForm(ptWhy)
+	RlRefuse("RULE_FORM", ptWhy + ", in `" + $tRlText + "`")
+end
+
+func RlIsLetter(ptSign)
+	iByte = Ascii(ptSign)
+	return (iByte >= 97 and iByte <= 122) or (iByte >= 65 and iByte <= 90)
+end
+
+func RlIsDigit(ptSign)
+	iByte = Ascii(ptSign)
+	return iByte >= 48 and iByte <= 57
+end
+
+# the words of a text: [kind, text] each, and ["end", ""] last
+func RlSplit(ptText)
+	$tRlText = ptText
+	vWords = []
+	iLen = Len(ptText)
+	iHere = 1
+	while iHere <= iLen
+		tSign = ptText[iHere]
+		tNext = ""
+		if iHere < iLen tNext = ptText[iHere + 1] end
+		if tSign = " " or Ascii(tSign) = 9 or Ascii(tSign) = 10 or Ascii(tSign) = 13
+			iHere = iHere + 1
+		elseif tSign = "'"
+			iEnd = iHere + 1
+			while iEnd <= iLen and ptText[iEnd] != "'"
+				iEnd = iEnd + 1
+			end
+			if iEnd > iLen RlForm("a text is not closed") end
+			vWords + ["text", RlPiece(ptText, iHere + 1, iEnd - 1)]
+			iHere = iEnd + 1
+		elseif RlIsDigit(tSign) or (tSign = "-" and tNext != "" and RlIsDigit(tNext))
+			iEnd = iHere + 1
+			while iEnd <= iLen and (RlIsDigit(ptText[iEnd]) or ptText[iEnd] = ".")
+				iEnd = iEnd + 1
+			end
+			tNumber = RlPiece(ptText, iHere, iEnd - 1)
+			if not RlIsNumber(tNumber) or (iEnd <= iLen and (RlIsLetter(ptText[iEnd]) or ptText[iEnd] = "_")) RlForm("`" + tNumber + "` is no number") end
+			vWords + ["number", RlNumber(tNumber)]
+			iHere = iEnd
+		elseif RlIsLetter(tSign) or tSign = "_"
+			iEnd = iHere
+			while iEnd <= iLen and (RlIsLetter(ptText[iEnd]) or RlIsDigit(ptText[iEnd]) or ptText[iEnd] = "_")
+				iEnd = iEnd + 1
+			end
+			tWord = RlPiece(ptText, iHere, iEnd - 1)
+			tKind = "name"
+			if tWord = "_"
+				tKind = "any"
+			elseif tSign = "_"
+				RlForm("`" + tWord + "` begins no name: any value is written _ alone")
+			elseif Ascii(tSign) <= 90
+				tKind = "unknown"
+			end
+			vWords + [tKind, tWord]
+			iHere = iEnd
+		elseif (tSign = "<" or tSign = ">" or tSign = "!") and tNext = "="
+			vWords + ["op", tSign + "="]
+			iHere = iHere + 2
+		elseif tSign = "<" or tSign = ">" or tSign = "="
+			vWords + ["op", tSign]
+			iHere = iHere + 1
+		elseif tSign = "(" or tSign = ")" or tSign = "," or tSign = ":"
+			vWords + [tSign, tSign]
+			iHere = iHere + 1
+		else
+			RlForm("`" + tSign + "` is no sign of a rule")
+		end
+	end
+	vWords + ["end", ""]
+	return vWords
+end
+
+func RlPiece(ptText, piFrom, piTo)
+	if piTo < piFrom return "" end
+	return SubStr(ptText, piFrom, piTo - piFrom + 1)
+end
+
+func RlIsNumber(ptText)
+	iPoints = 0
+	for i = 1 to Len(ptText)
+		if ptText[i] = "." iPoints = iPoints + 1 end
+	end
+	return iPoints = 0 or (iPoints = 1 and Right(ptText, 1) != ".")
+end
+
+# one spelling for one number: 250.50 is 250.5, and 007 is 7
+func RlNumber(ptText)
+	tSign = ""
+	tRest = ptText
+	if Left(tRest, 1) = "-"
+		tSign = "-"
+		tRest = RlPiece(tRest, 2, Len(tRest))
+	end
+	if SubStr(tRest, ".") > 0
+		while Right(tRest, 1) = "0"
+			tRest = Left(tRest, Len(tRest) - 1)
+		end
+		if Right(tRest, 1) = "." tRest = Left(tRest, Len(tRest) - 1) end
+	end
+	while Len(tRest) > 1 and tRest[1] = "0" and tRest[2] != "."
+		tRest = RlPiece(tRest, 2, Len(tRest))
+	end
+	if tRest = "0" return "0" end
+	return tSign + tRest
+end
+
+func RlWord
+	return $vRlWords[$iRlAt]
+end
+
+func RlTake
+	vWord = $vRlWords[$iRlAt]
+	$iRlAt = $iRlAt + 1
+	return vWord
+end
+
+func RlShown(pvWord)
+	if pvWord[1] = "end" return "the end" end
+	if pvWord[1] = "text" return "'" + pvWord[2] + "'" end
+	return "`" + pvWord[2] + "`"
+end
+
+func RlIsValue(pvWord)
+	return pvWord[1] = "unknown" or pvWord[1] = "any" or pvWord[1] = "name" or pvWord[1] = "number" or pvWord[1] = "text"
+end
+
+func RlTakeValue
+	vWord = RlTake()
+	if not RlIsValue(vWord) RlForm("a value was expected, and " + RlShown(vWord) + " was found") end
+	if vWord[1] = "name" and RlIsReserved(vWord[2]) RlForm("a value was expected, and " + RlShown(vWord) + " was found") end
+	return vWord
+end
+
+func RlIsReserved(ptName)
+	return ptName = "and" or ptName = "not" or ptName = "or"
+end
+
+func RlTakeFact(pbNot)
+	vWord = RlTake()
+	if vWord[1] != "name" or RlIsReserved(vWord[2]) RlForm("a fact was expected, and " + RlShown(vWord) + " was found") end
+	vGiven = []
+	if RlWord()[1] = "("
+		RlTake()
+		if RlWord()[1] = ")" RlForm("`" + vWord[2] + "()` gives nothing: what takes nothing is written by its name alone") end
+		while true
+			tSeat = ""
+			if RlWord()[1] = "name" and $vRlWords[$iRlAt + 1][1] = ":"
+				tSeat = RlTake()[2]
+				RlTake()
+			end
+			vGiven + [tSeat, RlTakeValue()]
+			vNext = RlTake()
+			if vNext[1] = ")" exit end
+			if vNext[1] != "," RlForm("`,` or `)` was expected, and " + RlShown(vNext) + " was found") end
+		end
+	end
+	return ["fact", pbNot, vWord[2], vGiven]
+end
+
+func RlTakePremise
+	vWord = RlWord()
+	if vWord[1] = "name" and vWord[2] = "not"
+		RlTake()
+		if RlWord()[1] != "name" or $vRlWords[$iRlAt + 1][1] = "op" RlForm("`not` stands before a fact, and a comparison is turned round instead") end
+		return RlTakeFact(true)
+	end
+	if RlIsValue(vWord) and (vWord[1] != "name" or $vRlWords[$iRlAt + 1][1] = "op")
+		vLeft = RlTakeValue()
+		vOp = RlTake()
+		if vOp[1] != "op" RlForm("a comparison was expected after " + RlShown(vLeft) + ", and " + RlShown(vOp) + " was found") end
+		return ["compare", vOp[2], vLeft, RlTakeValue()]
+	end
+	return RlTakeFact(false)
+end
+
+# what must hold
+func RlPremises(ptText)
+	$vRlWords = RlSplit(ptText)
+	$iRlAt = 1
+	vPremises = []
+	while true
+		vPremises + RlTakePremise()
+		vNext = RlTake()
+		if vNext[1] = "end" exit end
+		if vNext[1] = "name" and vNext[2] = "or" RlForm("a rule has no `or`: each case is a RULE of its own") end
+		if vNext[1] != "name" or vNext[2] != "and" RlForm("`and` was expected, and " + RlShown(vNext) + " was found") end
+	end
+	return vPremises
+end
+
+# one fact, and nothing after it
+func RlFact(ptText)
+	$vRlWords = RlSplit(ptText)
+	$iRlAt = 1
+	vFact = RlTakeFact(false)
+	if RlWord()[1] != "end" RlForm("one fact was expected, and " + RlShown(RlWord()) + " follows it") end
+	return vFact
+end
+
+# ---- judging ------------------------------------------------------------------------------------------------------------------------------
+
+func RlJoin(pvNames)
+	tOut = ""
+	for i = 1 to Len(pvNames)
+		if i > 1 tOut = tOut + ", " end
+		tOut = tOut + pvNames[i]
+	end
+	return tOut
+end
+
+# the row of a name in a list of rows, or 0
+func RlAt(pvRows, ptName)
+	for i = 1 to Len(pvRows)
+		if pvRows[i][1] = ptName return i end
+	end
+	return 0
+end
+
+# Whether the value of a seat is one that a rule can read. ptIs is what the seat's type is: prim, form, expr, menu, range, format, decl, union, sentence
+# or symbol; a list is read item by item, and the items of a FORM of pairs have two parts each
+func RlReads(ptIs, pbList, pbPairs)
+	if pbList return ptIs != "form" or not pbPairs end
+	return ptIs != "form" and ptIs != "expr" and ptIs != "sentence"
+end
+
+# a RELATION as it is declared: its name and the names of its places
+func RlRelation(ptName, pvPlaces)
+	if RlIsReserved(ptName) RlRefuse("RELATION_NAME", "`" + ptName + "` is a word that rules are written with") end
+	for i = 1 to Len(pvPlaces)
+		for j = 1 to i - 1
+			if pvPlaces[j] = pvPlaces[i] RlRefuse("SEAT_TWICE", "`" + pvPlaces[i] + "` names two places of `" + ptName + "`") end
+		end
+	end
+	RlLimit(ptName, Len(pvPlaces))
+	return [ptName, pvPlaces]
+end
+
+func RlLimit(ptName, piCount)
+	if piCount > 32 RlRefuse("ARITY_OVER_LIMIT", "`" + ptName + "` takes " + String(piCount) + " values, and 32 is the most") end
+end
+
+# the BUDGET of a WORLD: how many facts, declared and derived, a sentence may come to
+func RlBudget(ptText)
+	bWhole = Len(ptText) > 0 and Len(ptText) < 11
+	for i = 1 to Len(ptText)
+		if not RlIsDigit(ptText[i]) bWhole = false end
+	end
+	iBudget = 0
+	if bWhole iBudget = Integer(ptText) end
+	if iBudget < 1 or iBudget > 1000000000 RlRefuse("BUDGET_UNREADABLE", "`" + ptText + "` is no number of facts: a BUDGET is a whole number from 1 to 1000000000") end
+	return iBudget
+end
+
+func RlIsKind(pvWorld, ptName)
+	return RlAt(pvWorld[2], ptName) > 0
+end
+
+func RlJudgeFact(pvFact, pvWorld)
+	tName = pvFact[3]
+	vGiven = pvFact[4]
+	iAt = RlAt(pvWorld[1], tName)
+	if iAt > 0
+		vPlaces = pvWorld[1][iAt][2]
+		for i = 1 to Len(vGiven)
+			if vGiven[i][1] != "" RlForm("`" + tName + "` is a relation and takes its values in order (" + RlJoin(vPlaces) + "), and `" + vGiven[i][1] + ":` names one") end
+		end
+		if Len(vGiven) != Len(vPlaces)
+			tTakes = String(Len(vPlaces)) + " values"
+			if Len(vPlaces) = 0 tTakes = "nothing" end
+			if Len(vPlaces) = 1 tTakes = "1 value" end
+			if Len(vPlaces) > 0 tTakes = tTakes + " (" + RlJoin(vPlaces) + ")" end
+			RlRefuse("ARITY_TWICE", "`" + tName + "` takes " + tTakes + ", and is given " + String(Len(vGiven)) + ", in `" + $tRlText + "`")
+		end
+		return
+	end
+	iAt = RlAt(pvWorld[2], tName)
+	if iAt = 0 RlRefuse("RELATION_UNDECLARED", "no relation and no declaration is called `" + tName + "`, in `" + $tRlText + "`") end
+	vSeats = pvWorld[2][iAt][2]
+	if Len(vGiven) = 0 RlForm("`" + tName + "` is a declaration: say which of its seats, as in `" + tName + "(name: Which)`") end
+	vNames = ["name"]
+	for i = 1 to Len(vSeats)
+		vNames + vSeats[i][1]
+	end
+	RlLimit(tName, Len(vGiven))
+	for i = 1 to Len(vGiven)
+		tSeat = vGiven[i][1]
+		if tSeat = "" RlForm("`" + tName + "` is a declaration and takes its values by the names of its seats (" + RlJoin(vNames) + ")") end
+		for j = 1 to i - 1
+			if vGiven[j][1] = tSeat RlRefuse("SEAT_TWICE", "`" + tSeat + "` is given twice, in `" + $tRlText + "`") end
+		end
+		iSeat = RlAt(vSeats, tSeat)
+		if tSeat = "name" and iSeat = 0 loop end
+		if iSeat = 0 RlRefuse("SEAT_UNKNOWN", "`" + tName + "` has no seat `" + tSeat + "`: it has " + RlJoin(vNames) + ", in `" + $tRlText + "`") end
+		if tSeat = "name" RlRefuse("SEAT_UNREADABLE", "`name` is the declaration's own name and one of its seats, and a rule cannot say which, in `" + $tRlText + "`") end
+		if not vSeats[iSeat][2] RlRefuse("SEAT_UNREADABLE", "the seat `" + tSeat + "` of `" + tName + "` holds no one name, number or text, in `" + $tRlText + "`") end
+	end
+end
+
+func RlHolds(pvNames, ptName)
+	for i = 1 to Len(pvNames)
+		if pvNames[i] = ptName return true end
+	end
+	return false
+end
+
+# the unknowns that the facts of a rule give a value
+func RlBound(pvPremises)
+	vNames = []
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] != "fact" loop end
+		if pvPremises[i][2] loop end
+		vGiven = pvPremises[i][4]
+		for j = 1 to Len(vGiven)
+			if vGiven[j][2][1] = "unknown" and not RlHolds(vNames, vGiven[j][2][2]) vNames + vGiven[j][2][2] end
+		end
+	end
+	return vNames
+end
+
+func RlPutsInOrder(ptOp)
+	return ptOp != "=" and ptOp != "!="
+end
+
+# the engine puts numbers in order as floats, which hold fifteen digits exactly
+func RlIsLong(ptNumber)
+	iDigits = 0
+	for i = 1 to Len(ptNumber)
+		if RlIsDigit(ptNumber[i]) iDigits = iDigits + 1 end
+	end
+	return iDigits > 15
+end
+
+func RlTooLong(ptNumber)
+	RlRefuse("NUMBER_TOO_LONG", ptNumber + " has more than 15 digits, and the logic engine puts numbers in order by 15")
+end
+
+func RlConcludes(pvThen, pvWorld)
+	if RlIsKind(pvWorld, pvThen[3]) and RlAt(pvWorld[1], pvThen[3]) = 0
+		RlRefuse("DECLARATION_CONCLUDED", "`" + pvThen[3] + "` is a declaration, which a sentence makes; what is concluded is a relation, in `" + $tRlText + "`")
+	end
+	RlJudgeFact(pvThen, pvWorld)
+end
+
+# a RULE: [premises, what is concluded]
+func RlRule(ptWhen, ptThen, pvWorld)
+	vPremises = RlPremises(ptWhen)
+	for i = 1 to Len(vPremises)
+		if vPremises[i][1] = "fact" RlJudgeFact(vPremises[i], pvWorld) end
+	end
+	vThen = RlFact(ptThen)
+	RlConcludes(vThen, pvWorld)
+	vBound = RlBound(vPremises)
+	for i = 1 to Len(vThen[4])
+		vValue = vThen[4][i][2]
+		if vValue[1] = "any" or (vValue[1] = "unknown" and not RlHolds(vBound, vValue[2]))
+			RlRefuse("UNBOUND_HEAD_VARIABLE", "`" + vValue[2] + "` is concluded and no fact gives it a value, in `" + ptThen + "`")
+		end
+	end
+	for i = 1 to Len(vPremises)
+		if vPremises[i][1] = "fact" and vPremises[i][2]
+			for j = 1 to Len(vPremises[i][4])
+				vValue = vPremises[i][4][j][2]
+				if vValue[1] = "unknown" and not RlHolds(vBound, vValue[2])
+					RlRefuse("UNBOUND_NEGATED_VARIABLE", "`" + vValue[2] + "` stands under `not` and no fact gives it a value: write _ for any value, in `" + ptWhen + "`")
+				end
+			end
+		end
+	end
+	for i = 1 to Len(vPremises)
+		if vPremises[i][1] != "compare" loop end
+		for j = 3 to 4
+			vValue = vPremises[i][j]
+			if vValue[1] = "any" or (vValue[1] = "unknown" and not RlHolds(vBound, vValue[2]))
+				RlRefuse("UNBOUND_COMPARED_VARIABLE", "`" + vValue[2] + "` is compared and no fact gives it a value, in `" + ptWhen + "`")
+			end
+			if vValue[1] = "number" and RlPutsInOrder(vPremises[i][2])
+				if RlIsLong(vValue[2]) RlTooLong(vValue[2]) end
+			end
+		end
+	end
+	return [vPremises, vThen]
+end
+
+# a fact of the world: one that holds of no unknown
+func RlWorldFact(ptText, pvWorld)
+	vFact = RlFact(ptText)
+	RlConcludes(vFact, pvWorld)
+	for i = 1 to Len(vFact[4])
+		vValue = vFact[4][i][2]
+		if vValue[1] = "any" or vValue[1] = "unknown" RlRefuse("UNBOUND_HEAD_VARIABLE", "`" + vValue[2] + "` has no value, and a fact is about values, in `" + ptText + "`") end
+	end
+	return vFact
+end
+
+# The first rule whose negation leads back to what it concludes: [its place, why], or [] for none. pvRules is what RlRule answered, each
+func RlCycle(pvRules)
+	for i = 1 to Len(pvRules)
+		if Len(pvRules[i]) = 0 loop end
+		tHead = pvRules[i][2][3]
+		vPremises = pvRules[i][1]
+		for j = 1 to Len(vPremises)
+			if vPremises[j][1] != "fact" loop end
+			if not vPremises[j][2] loop end
+			vWay = RlWayTo(pvRules, vPremises[j][3], tHead)
+			if Len(vWay) > 0 return [i, "`" + tHead + "` rests on its own negation (" + tHead + " needs not " + RlNeeds(vWay) + "): a relation is complete before anything says it does not hold"] end
+		end
+	end
+	return []
+end
+
+func RlNeeds(pvWay)
+	tOut = pvWay[1]
+	for i = 2 to Len(pvWay)
+		tOut = tOut + ", which needs " + pvWay[i]
+	end
+	return tOut
+end
+
+# the relations from one to another, each resting on the next, the shortest way; [] when the first does not rest on the other
+func RlWayTo(pvRules, ptFrom, ptTo)
+	vWays = [[ptFrom]]
+	vSeen = [ptFrom]
+	iHere = 1
+	while iHere <= Len(vWays)
+		vWay = vWays[iHere]
+		tHere = vWay[Len(vWay)]
+		if tHere = ptTo return vWay end
+		for j = 1 to Len(pvRules)
+			if Len(pvRules[j]) = 0 loop end
+			if pvRules[j][2][3] != tHere loop end
+			for k = 1 to Len(pvRules[j][1])
+				if pvRules[j][1][k][1] != "fact" loop end
+				tNext = pvRules[j][1][k][3]
+				if RlHolds(vSeen, tNext) loop end
+				vSeen + tNext
+				vLonger = vWay
+				vLonger + tNext
+				vWays + vLonger
+			end
+		end
+		iHere = iHere + 1
+	end
+	return []
+end
+
+# ---- what the engine is given ---------------------------------------------------------------------------------------------------------------
+# A relation goes under its name with r_ before it. A declaration goes as the facts of the seats a rule names, d1, d2 and so on: each is a row of
+# pvAsked, [kind, [seats]]. A name or a text goes with ~ before it, so that the text '12' is not the number 12.
+
+func RlKept(ptText)
+	return "~" + ptText
+end
+
+# a value the engine gives back, as a value of a program
+func RlValue(ptKept)
+	if Left(ptKept, 1) != "~"
+		try
+			if SubStr(ptKept, ".") > 0 return Decimal(ptKept) end
+			return Integer(ptKept)
+		catch e
+			RlRefuse("NUMBER_TOO_LONG", ptKept + " has more digits than a number of a program holds")
+		end
+	end
+	return RlPiece(ptKept, 2, Len(ptKept))
+end
+
+func RlKeptValue(pvValue)
+	if pvValue[1] = "number" return pvValue[2] end
+	return RlKept(pvValue[2])
+end
+
+func RlEngineValue(pvValue)
+	if pvValue[1] = "unknown" or pvValue[1] = "any" or pvValue[1] = "number" return pvValue[2] end
+	tText = SubStr(RlKept(pvValue[2]), Char(92), Char(92) + Char(92))
+	return '"' + tText + '"'
+end
+
+func RlAskedAs(pvAsked, ptKind, pvSeats)
+	for i = 1 to Len(pvAsked)
+		if pvAsked[i][1] != ptKind or Len(pvAsked[i][2]) != Len(pvSeats) loop end
+		bSame = true
+		for j = 1 to Len(pvSeats)
+			if pvAsked[i][2][j] != pvSeats[j] bSame = false end
+		end
+		if bSame return i end
+	end
+	return 0
+end
+
+# the seats that a fact of a declaration names, in the order it names them
+func RlSeatsOf(pvFact)
+	vSeats = []
+	for i = 1 to Len(pvFact[4])
+		vSeats + pvFact[4][i][1]
+	end
+	return vSeats
+end
+
+# every declaration a set of rules asks about: [kind, [seats]], each once
+func RlAsked(pvRules)
+	vAsked = []
+	for i = 1 to Len(pvRules)
+		for j = 1 to Len(pvRules[i][1])
+			vFact = pvRules[i][1][j]
+			if vFact[1] != "fact" loop end
+			if Len(vFact[4]) = 0 loop end
+			if vFact[4][1][1] = "" loop end
+			if RlAskedAs(vAsked, vFact[3], RlSeatsOf(vFact)) = 0 vAsked + [vFact[3], RlSeatsOf(vFact)] end
+		end
+	end
+	return vAsked
+end
+
+func RlEngineFact(pvFact, pvAsked)
+	tOut = "r_" + pvFact[3]
+	vGiven = pvFact[4]
+	if Len(vGiven) = 0 return tOut end
+	if vGiven[1][1] != "" tOut = "d" + String(RlAskedAs(pvAsked, pvFact[3], RlSeatsOf(pvFact))) end
+	tOut = tOut + "("
+	for i = 1 to Len(vGiven)
+		if i > 1 tOut = tOut + ", " end
+		tOut = tOut + RlEngineValue(vGiven[i][2])
+	end
+	return tOut + ")"
+end
+
+func RlEngineRule(pvRule, pvAsked)
+	tOut = RlEngineFact(pvRule[2], pvAsked) + " :- "
+	for i = 1 to Len(pvRule[1])
+		vPremise = pvRule[1][i]
+		if i > 1 tOut = tOut + ", " end
+		if vPremise[1] = "compare"
+			tOut = tOut + RlEngineValue(vPremise[3]) + " " + vPremise[2] + " " + RlEngineValue(vPremise[4])
+		else
+			if vPremise[2] tOut = tOut + "not " end
+			tOut = tOut + RlEngineFact(vPremise, pvAsked)
+		end
+	end
+	return tOut + "." + Char(10)
+end
+
+# What a sentence declares of a kind, as facts of the seats asked: [[values], the place of the declaration] each. A seat that is not written gives no
+# fact, and a list gives one for each of its items. pvDeclared is the court's own reading: [verb, name, line, clauses, rationale]
+func RlDeclared(pvDeclared, ptVerb, pvSeats)
+	vFacts = []
+	for i = 1 to Len(pvDeclared)
+		if pvDeclared[i][1] != ptVerb loop end
+		vRows = [[]]
+		for j = 1 to Len(pvSeats)
+			vHere = RlSeatValues(pvDeclared[i], pvSeats[j])
+			vLonger = []
+			for k = 1 to Len(vRows)
+				for m = 1 to Len(vHere)
+					vRow = vRows[k]
+					vRow + vHere[m]
+					vLonger + vRow
+				end
+			end
+			vRows = vLonger
+		end
+		for k = 1 to Len(vRows)
+			vFacts + [vRows[k], i]
+		end
+	end
+	return vFacts
+end
+
+func RlSeatValues(pvDeclaration, ptSeat)
+	if ptSeat = "name" return [RlKept(pvDeclaration[2])] end
+	vClauses = pvDeclaration[4]
+	for i = 1 to Len(vClauses)
+		if Lower(vClauses[i][1]) != ptSeat loop end
+		tShape = vClauses[i][3][1]
+		if tShape = "number" return [RlNumber(vClauses[i][3][2])] end
+		if tShape = "word" or tShape = "string" return [RlKept(vClauses[i][3][2])] end
+		vValues = []
+		for j = 1 to Len(vClauses[i][3][2])
+			vValues + RlKept(vClauses[i][3][2][j])
+		end
+		return vValues
+	end
+	return []
+end
+
+# ---- what a program is told -----------------------------------------------------------------------------------------------------------------
+
+# the unknowns a question names, each once, in its order
+func RlUnknowns(pvFact)
+	vNames = []
+	for i = 1 to Len(pvFact[4])
+		vValue = pvFact[4][i][2]
+		if vValue[1] = "unknown" and not RlHolds(vNames, vValue[2]) vNames + vValue[2] end
+	end
+	return vNames
+end
+
+# what the unknowns of a question stand for in one fact, or [] when the fact is not one it asks about; [""] when it is and nothing is unknown
+func RlMatch(pvFact, pvNames, pvValues)
+	vFound = []
+	for i = 1 to Len(pvNames)
+		vFound + ""
+	end
+	for i = 1 to Len(pvValues)
+		vValue = pvFact[4][i][2]
+		if vValue[1] = "any" loop end
+		if vValue[1] != "unknown"
+			if RlKeptValue(vValue) != pvValues[i] return [] end
+			loop
+		end
+		for j = 1 to Len(pvNames)
+			if pvNames[j] != vValue[2] loop end
+			if vFound[j] = ""
+				vFound[j] = pvValues[i]
+			elseif vFound[j] != pvValues[i]
+				return []
+			end
+		end
+	end
+	if Len(pvNames) = 0 return [""] end
+	return vFound
+end
+
+# a value as a rule writes it
+func RlWritten(ptKept)
+	if Left(ptKept, 1) != "~" return ptKept end
+	tText = RlValue(ptKept)
+	bName = Len(tText) > 0
+	for i = 1 to Len(tText)
+		iByte = Ascii(tText[i])
+		bFits = (iByte >= 97 and iByte <= 122) or iByte = 95 or (iByte >= 48 and iByte <= 57)
+		if i = 1 bFits = iByte >= 97 and iByte <= 122 end
+		if not bFits bName = false end
+	end
+	if bName and not RlIsReserved(tText) return tText end
+	return "'" + tText + "'"
+end
+
+func RlFactWritten(ptName, pvSeats, pvValues)
+	if Len(pvValues) = 0 return ptName end
+	tOut = ptName + "("
+	for i = 1 to Len(pvValues)
+		if i > 1 tOut = tOut + ", " end
+		if Len(pvSeats) > 0 tOut = tOut + pvSeats[i] + ": " end
+		tOut = tOut + RlWritten(pvValues[i])
+	end
+	return tOut + ")"
+end
+
+# a fact as the engine writes it in a proof, `r_way("~fes", 12)`: [its name, its values as they are kept]
+func RlTold(ptFact)
+	iOpen = SubStr(ptFact, "(")
+	if iOpen = 0 return [ptFact, []] end
+	vValues = []
+	iHere = iOpen + 1
+	while iHere < Len(ptFact)
+		tValue = ""
+		if ptFact[iHere] = '"'
+			iHere = iHere + 1
+			while ptFact[iHere] != '"'
+				if Ascii(ptFact[iHere]) = 92 iHere = iHere + 1 end
+				tValue = tValue + ptFact[iHere]
+				iHere = iHere + 1
+			end
+			iHere = iHere + 1
+		else
+			while ptFact[iHere] != "," and ptFact[iHere] != ")"
+				tValue = tValue + ptFact[iHere]
+				iHere = iHere + 1
+			end
+		end
+		vValues + tValue
+		iHere = iHere + 2
+	end
+	return [Left(ptFact, iOpen - 1), vValues]
+end
+
+func RlSame(pvOne, pvTwo)
+	for i = 1 to Len(pvOne)
+		if pvOne[i] != pvTwo[i] return false end
+	end
+	return true
+end
+
+# where a sentence declares a fact: `ROAD first, line 5`
+func RlSaidAt(pvFacts, pvValues, pvDeclared)
+	for i = 1 to Len(pvFacts)
+		if RlSame(pvFacts[i][1], pvValues)
+			vAt = pvDeclared[pvFacts[i][2]]
+			return vAt[1] + " " + vAt[2] + ", line " + String(vAt[3])
+		end
+	end
+	return ""
+end
+
+# A proof the engine gives, [depth, fact, how] a row, in the words of the language: a rule by its RATIONALE and its name, a declaration by its line.
+# What a rule asks beside facts, a comparison or a fact that must not hold, follows the facts it rests on, with the values it was asked with.
+# pvRun is what was worked out (logic_lib.haro), pvRules the rules as they are declared
+func RlProof(pvRows, pvRun, pvRules, pvDeclared)
+	vLines = []
+	vLater = []
+	for i = 1 to Len(pvRows)
+		iDepth = Integer(pvRows[i][1])
+		while Len(vLater) > 0
+			if vLater[Len(vLater)][1] <= iDepth exit end
+			vLines + vLater[Len(vLater)][2]
+			Del(vLater, Len(vLater))
+		end
+		vTold = RlTold(pvRows[i][2])
+		tHow = pvRows[i][3]
+		if Left(vTold[1], 1) = "d"
+			iAsked = Integer(RlPiece(vTold[1], 2, Len(vTold[1])))
+			vLines + [iDepth, RlFactWritten(pvRun[4][iAsked][1], pvRun[4][iAsked][2], vTold[2]) + ": " + RlSaidAt(pvRun[5][iAsked], vTold[2], pvDeclared)]
+			loop
+		end
+		tFact = RlFactWritten(RlPiece(vTold[1], 3, Len(vTold[1])), [], vTold[2])
+		if Left(tHow, 5) != "rule "
+			if tHow = "given" tHow = "a fact of " + pvRun[1] end
+			vLines + [iDepth, tFact + ": " + tHow]
+			loop
+		end
+		iRule = Integer(RlPiece(tHow, 6, SubStr(tHow, ":") - 1))
+		vLines + [iDepth, tFact + ": " + pvRules[2][iRule][4] + " (rule " + pvRules[2][iRule][1] + ")"]
+		vAlso = RlAlso(pvRun[6][iRule], pvRows, i, iDepth)
+		for j = Len(vAlso) to 1 step -1
+			vLater + [iDepth + 1, [iDepth + 1, vAlso[j]]]
+		end
+	end
+	for i = Len(vLater) to 1 step -1
+		vLines + vLater[i][2]
+	end
+	tOut = ""
+	for i = 1 to Len(vLines)
+		if i > 1 tOut = tOut + Char(10) end
+		tOut = tOut + Copy(" ", 2 * vLines[i][1]) + vLines[i][2]
+	end
+	if Len(pvRows) >= 10000 tOut = tOut + Char(10) + "(the first 10000 lines of the proof)" end
+	return tOut
+end
+
+# what a rule asks beside the facts it rests on, with the values of this use of it: the facts stand under row piAt, one for each that must hold
+func RlAlso(pvRule, pvRows, piAt, piDepth)
+	vAlso = []
+	bAny = false
+	for i = 1 to Len(pvRule[1])
+		if pvRule[1][i][1] = "compare"
+			bAny = true
+		elseif pvRule[1][i][2]
+			bAny = true
+		end
+	end
+	if not bAny return vAlso end
+	vBound = []
+	iRow = piAt
+	for i = 1 to Len(pvRule[1])
+		if pvRule[1][i][1] != "fact" loop end
+		if pvRule[1][i][2] loop end
+		iRow = iRow + 1
+		while Integer(pvRows[iRow][1]) != piDepth + 1
+			iRow = iRow + 1
+		end
+		vValues = RlTold(pvRows[iRow][2])[2]
+		vGiven = pvRule[1][i][4]
+		for j = 1 to Len(vGiven)
+			if vGiven[j][2][1] = "unknown" and RlAt(vBound, vGiven[j][2][2]) = 0 vBound + [vGiven[j][2][2], vValues[j]] end
+		end
+	end
+	for i = 1 to Len(pvRule[1])
+		vPremise = pvRule[1][i]
+		if vPremise[1] = "compare"
+			vAlso + (RlBoundTo(vPremise[3], vBound) + " " + vPremise[2] + " " + RlBoundTo(vPremise[4], vBound))
+		elseif vPremise[2]
+			tFact = "not " + vPremise[3]
+			for j = 1 to Len(vPremise[4])
+				if j = 1 tFact = tFact + "(" else tFact = tFact + ", " end
+				if vPremise[4][j][1] != "" tFact = tFact + vPremise[4][j][1] + ": " end
+				tFact = tFact + RlBoundTo(vPremise[4][j][2], vBound)
+			end
+			if Len(vPremise[4]) > 0 tFact = tFact + ")" end
+			vAlso + (tFact + ": nothing says it holds")
+		end
+	end
+	return vAlso
+end
+
+func RlBoundTo(pvValue, pvBound)
+	if pvValue[1] = "any" return "_" end
+	if pvValue[1] = "unknown" return RlWritten(pvBound[RlAt(pvBound, pvValue[2])][2]) end
+	return RlWritten(RlKeptValue(pvValue))
+end
