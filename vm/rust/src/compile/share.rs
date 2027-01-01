@@ -28,6 +28,15 @@ fn span_of(spans: &[(u32, u32)], at: u32) -> Option<usize> {
     (at < spans[i].1).then_some(i)
 }
 
+/// What a run says where it meets what the compiler refused: why, the text and its file, and the line
+pub(super) fn not_compiled(kind: &[u8], named: Option<(&[u8], &str)>, row: u32) -> Vec<u8> {
+    let place = match named {
+        Some((text, file)) => words![" `", text, "`, line ", row, " of ", file],
+        None => words![", line ", row],
+    };
+    words!["Haro refused this statement (", kind, &place[..], ") and did not compile it -- running past it would give a wrong answer"]
+}
+
 fn low_bits(n: u8) -> u64 {
     if n >= 64 { !0 } else { (1 << n) - 1 }
 }
@@ -35,10 +44,13 @@ fn low_bits(n: u8) -> u64 {
 impl<'t> Compiler<'t> {
     pub fn emit_all(&mut self, from: usize) -> R {
         for f in from..self.funcs.len() {
+            let from_code = self.here();
             let mut r = self.emit_one(f);
             if self.funcs[f].window_full && !self.funcs[f].share_tried && self.eval.is_none() {
                 self.funcs[f].share_tried = true;
+                let upto = self.here();
                 if self.share_function(f) {
+                    self.dead.push((from_code, upto));
                     r = self.emit_one(f);
                 }
             }
@@ -55,6 +67,7 @@ impl<'t> Compiler<'t> {
 
     fn emit_one(&mut self, f: usize) -> R {
         self.active_loops.clear();
+        self.counters.clear();
         let id = self.funcs[f].id;
         self.retired.remove(&id);
         self.now = f;
@@ -290,6 +303,7 @@ impl<'t> Compiler<'t> {
         self.rows.truncate(code);
         self.file_ids.truncate(code);
         self.fixups.truncate(fixups);
+        self.forget_marks(code);
         if planted("trap") {
             return;
         }
@@ -299,13 +313,7 @@ impl<'t> Compiler<'t> {
         let text = last.map_or(&b""[..], |r| r.text);
         let file = self.file_of(src).map(|f| self.files[f as usize]);
         let named = file.filter(|f| !basename(f.path).is_empty() && !text.is_empty());
-        let mut said = words!["Haro refused this statement (", kind];
-        said.extend(match named {
-            Some(f) => words![" `", f.as_written(src, text), "`, line ", row, " of ", basename(f.path)],
-            None => words![", line ", row],
-        });
-        said.extend_from_slice(b") and did not compile it -- running past it would give a wrong answer");
-        let k = self.konst_made(said);
+        let k = self.konst_made(not_compiled(kind, named.map(|f| (f.as_written(src, text), basename(f.path))), row));
         if self.census {
             let file = named.and_then(|_| self.file_of(src));
             self.trapped.push(Trapped { kind, text, row, src, file, konst: k });
@@ -382,6 +390,7 @@ impl<'t> Compiler<'t> {
         self.rows.truncate(code);
         self.file_ids.truncate(code);
         self.fixups.truncate(fixups);
+        self.forget_marks(code);
         self.refusals.truncate(refusals);
 
         let (mut stretches, own) = self.stretches(at, np, &seqs);

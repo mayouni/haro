@@ -296,6 +296,7 @@ impl<'t> Compiler<'t> {
         if self.cur().is_main && self.lookup(name).is_none() { return Err(self.nope_kind(lhs, "top-level assignment needs $ (Rule A)")); }
         let l = self.define(name)?;
         let (to, boxed) = (self.cur().locals[l].reg, self.cur().locals[l].class.boxed());
+        self.count_written(to, name);
         if op != K::Assign {
             return self.scoped(|c| {
                 c.da_read(l, name)?;

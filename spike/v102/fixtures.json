@@ -335,7 +335,7 @@
    "what": "haro version names this rung",
    "program": "print 1\n",
    "has": [
-    "haro 0.108, built from "
+    "haro 0.112, built from "
    ],
    "args": [
     "version"

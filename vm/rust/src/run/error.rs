@@ -181,7 +181,7 @@ impl Machine {
         self.file_names.get(usize::from(f)).cloned().unwrap_or_else(|| b"?".to_vec())
     }
 
-    fn function_at(&self, pc: u32) -> u32 {
+    pub(super) fn function_at(&self, pc: u32) -> u32 {
         self.of.get(pc as usize).copied().unwrap_or(self.main)
     }
 

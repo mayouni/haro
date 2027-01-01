@@ -3,8 +3,10 @@
 use super::types::impure;
 use super::{Finding, Lines};
 use crate::compile::Compiler;
+use crate::compile::promise::REFUSED;
 use crate::graph::{made, written_in};
 use crate::plant::planted;
+use crate::promise::{self, ALL, TOTAL, USES};
 use crate::{sha256, words};
 use std::collections::BTreeSet;
 
@@ -123,6 +125,21 @@ pub fn write(c: &Compiler, found: &[Finding], not_checked: &[NotChecked]) -> Vec
         out.extend(why[i].take().unwrap_or_default());
         for (how, to) in [("static", &known), ("dynamic", &by_name), ("late", &late)] {
             out.extend(words![", \"calls_", how, "\": ", &list(to[h.func].iter().map(|n| quoted(n)))[..]]);
+        }
+        let doors = |d: u16| list(promise::names(d).map(|n| quoted(n.as_bytes())));
+        let kept = if f.promise & REFUSED == 0 || planted("fact-refused") { f.promise } else { 0 };
+        if kept & USES != 0 {
+            out.extend(words![", \"uses\": ", &doors(kept & ALL)[..]]);
+        }
+        if kept & TOTAL != 0 {
+            out.extend_from_slice(b", \"total\": true");
+        }
+        match c.reaches.get(h.func).map(|r| (r, &r.open)) {
+            Some((_, Some((why, line)))) if !planted("fact-open") => {
+                out.extend(words![", \"reaches_open\": {\"why\": ", &quoted(why)[..], ", \"line\": ", *line, "}"]);
+            }
+            Some((r, _)) => out.extend(words![", \"reaches\": ", &doors(r.doors)[..]]),
+            None => {}
         }
         out.extend(words![", \"compiled\": ", if f.poisoned_own { "false" } else { "true" }]);
         let here = |r: &&crate::compile::Refusal| c.file_of(r.src) == Some(h.file as u16) && (h.from..h.to).contains(&r.byte);

@@ -36,6 +36,32 @@ pub fn real(path: &str) -> String {
     }
 }
 
+/// The folders whose files are Haro's own: the forge's, and those that courts are forged to. The place decides, never a file's name.
+pub struct Own {
+    home: Option<String>,
+    courts: Option<String>,
+}
+
+impl Own {
+    pub fn of(exe: &str) -> Own {
+        let home = home(exe);
+        let courts = home.as_ref().map(|h| real(&join(&[&courts(h), "forged"])));
+        Own { home: home.map(|h| real(&h)), courts }
+    }
+
+    pub fn holds(&self, file: &str) -> bool {
+        let file = real(file);
+        let up = |p: &str| p.rfind(['/', '\\']).map(|i| p[..i].to_string());
+        let folder = up(&file);
+        folder.is_some() && (folder == self.home || self.courts.is_some() && folder.and_then(|f| up(&f)) == self.courts)
+    }
+}
+
+/// beside which folder the courts are kept: where programs are, or the forge itself
+fn courts(home: &str) -> String {
+    kept::folder().and_then(|d| Some(d.parent()?.to_str()?.to_string())).unwrap_or_else(|| home.into())
+}
+
 /// What a declaration became
 pub struct Forged {
     /// the text that takes its place
@@ -140,8 +166,7 @@ fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u3
     for f in FORGED_BY.iter().filter(|_| !planted("forged-by")) {
         from.extend(format!("{:?}", state(Path::new(&join(&[&home, f])))).bytes());
     }
-    let base = kept::folder().and_then(|d| Some(d.parent()?.to_str()?.to_string())).unwrap_or_else(|| home.clone());
-    let out = join(&[&base, "forged", &format!("{:016x}", kept::sum(&from))]);
+    let out = join(&[&courts(&home), "forged", &format!("{:016x}", kept::sum(&from))]);
     let mark = join(&[&out, "LANGUAGE"]);
     let again = env::var_os("HARO_NOCACHE").is_some_and(|v| !v.is_empty());
     let mut lang = if again { String::new() } else { fs::read_to_string(&mark).unwrap_or_default().trim().to_string() };

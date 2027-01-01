@@ -197,7 +197,8 @@ impl<'t> Compiler<'t> {
     fn prologue(&mut self, cid: u16) -> R<u32> {
         if let Some(f) = self.classes[cid as usize].attrs_fn { return Ok(f); }
         let node = self.classes[cid as usize].node;
-        let f = self.add_func(Func { params: vec![b"this"], hints: vec![Class::Ref], body_from: u32::MAX, owner: Some(cid), called: true, ..Func::new(PROLOGUE, node) })?;
+        let head = node.row() + 1;
+        let f = self.add_func(Func { head, params: vec![b"this"], hints: vec![Class::Ref], body_from: u32::MAX, owner: Some(cid), called: true, ..Func::new(PROLOGUE, node) })?;
         self.classes[cid as usize].attrs_fn = Some(f);
         Ok(f)
     }
@@ -219,6 +220,7 @@ impl<'t> Compiler<'t> {
         f.answers = of;
         if let Some(why) = bad.filter(|_| f.sig_fault.is_none()) { f.sig_fault = Some((self.keep.text(why), n.nth(0).text())); }
         f.maybe = self.haro_node(n) && self.maybe_row(n);
+        (f.promise, f.head) = (self.promise_row(n), n.row() + 1);
         if f.maybe { *self.maybe_funcs.entry(f.name).or_default() |= if owner.is_some() { 2 } else { 1 }; }
         self.add_func(f)?;
         Ok(())

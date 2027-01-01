@@ -1025,7 +1025,7 @@
    "id": "R15",
    "what": "a library's function, by an Eval",
    "files": {
-    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine\"'\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\ntry\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go uses []\n\tEval(\"StzEngineStringFree(0)\")\nend\n"
+    "main.haro": "load \"doors.haro\"\nsEngine = doors'DEFINE ROOT engine AS (VARIABLE \"STZ_ENGINE_DIR\", ALLOWS [load]) RATIONALE \"the engine\"'\nLoadLib(sEngine.Place(\"engine\", \"zig-out/bin/stz_string.dll\"))\niOne = StzEngineString(\"a\")\ntry\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Go uses []\n\tEval(\"StzEngineString(`a`)\")\nend\n"
    },
    "runs": [
     [
@@ -1033,11 +1033,128 @@
     ]
    ],
    "has": [
-    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and StzEngineStringFree needs dynamic_load\nafter\n"
+    "Error (DOOR_NOT_DECLARED) : `Go` uses [], and StzEngineString needs dynamic_load\nafter\n"
    ],
    "exit": 0,
    "engine": true,
    "on": "native"
+  },
+  {
+   "id": "U42",
+   "what": "what a function says counts, not what it does",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses [clock]\n\tStamp()\nend\nfunc Stamp uses [filesystem, clock]\n\tprint Len(Date())\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [clock], and `Stamp` uses [filesystem, clock]; written `Stamp`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U43",
+   "what": "a method that the program gives to an object in the place of one that opens a door",
+   "files": {
+    "main.haro": "oThing = new Thing\nAddMethod(oThing, \"Save\", func() { print \"in its place\" })\nGo(oThing)\n\nfunc Go(poThing) uses []\n\tpoThing.Save()\nend\nclass Thing\n\tiSize = 1\n\tdef Save\n\t\tWrite(\"kept.txt\", \"a\")\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "in its place\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ],
+   "absent": [
+    "kept.txt"
+   ]
+  },
+  {
+   "id": "U44",
+   "what": "beside a function that has more names than the machine has registers",
+   "files": {
+    "main.haro": "Go()\nprint Big(3)\n\nfunc Go uses [] total\n\tprint \"a\"\nend\nfunc Big(piN)\n\tWrite(\"kept.txt\", \"a\")\n\tiSum = 0\n\tif piN > 0\n\t\tiV0 = piN + 0\n\t\tiSum = iSum + iV0\n\tend\n\tif piN > 1\n\t\tiV1 = piN + 1\n\t\tiSum = iSum + iV1\n\tend\n\tif piN > 2\n\t\tiV2 = piN + 2\n\t\tiSum = iSum + iV2\n\tend\n\tif piN > 3\n\t\tiV3 = piN + 3\n\t\tiSum = iSum + iV3\n\tend\n\tif piN > 4\n\t\tiV4 = piN + 4\n\t\tiSum = iSum + iV4\n\tend\n\tif piN > 5\n\t\tiV5 = piN + 5\n\t\tiSum = iSum + iV5\n\tend\n\tif piN > 6\n\t\tiV6 = piN + 6\n\t\tiSum = iSum + iV6\n\tend\n\tif piN > 7\n\t\tiV7 = piN + 7\n\t\tiSum = iSum + iV7\n\tend\n\tif piN > 8\n\t\tiV8 = piN + 8\n\t\tiSum = iSum + iV8\n\tend\n\tif piN > 9\n\t\tiV9 = piN + 9\n\t\tiSum = iSum + iV9\n\tend\n\tif piN > 10\n\t\tiV10 = piN + 10\n\t\tiSum = iSum + iV10\n\tend\n\tif piN > 11\n\t\tiV11 = piN + 11\n\t\tiSum = iSum + iV11\n\tend\n\tif piN > 12\n\t\tiV12 = piN + 12\n\t\tiSum = iSum + iV12\n\tend\n\tif piN > 13\n\t\tiV13 = piN + 13\n\t\tiSum = iSum + iV13\n\tend\n\tif piN > 14\n\t\tiV14 = piN + 14\n\t\tiSum = iSum + iV14\n\tend\n\tif piN > 15\n\t\tiV15 = piN + 15\n\t\tiSum = iSum + iV15\n\tend\n\tif piN > 16\n\t\tiV16 = piN + 16\n\t\tiSum = iSum + iV16\n\tend\n\tif piN > 17\n\t\tiV17 = piN + 17\n\t\tiSum = iSum + iV17\n\tend\n\tif piN > 18\n\t\tiV18 = piN + 18\n\t\tiSum = iSum + iV18\n\tend\n\tif piN > 19\n\t\tiV19 = piN + 19\n\t\tiSum = iSum + iV19\n\tend\n\tif piN > 20\n\t\tiV20 = piN + 20\n\t\tiSum = iSum + iV20\n\tend\n\tif piN > 21\n\t\tiV21 = piN + 21\n\t\tiSum = iSum + iV21\n\tend\n\tif piN > 22\n\t\tiV22 = piN + 22\n\t\tiSum = iSum + iV22\n\tend\n\tif piN > 23\n\t\tiV23 = piN + 23\n\t\tiSum = iSum + iV23\n\tend\n\tif piN > 24\n\t\tiV24 = piN + 24\n\t\tiSum = iSum + iV24\n\tend\n\tif piN > 25\n\t\tiV25 = piN + 25\n\t\tiSum = iSum + iV25\n\tend\n\tif piN > 26\n\t\tiV26 = piN + 26\n\t\tiSum = iSum + iV26\n\tend\n\tif piN > 27\n\t\tiV27 = piN + 27\n\t\tiSum = iSum + iV27\n\tend\n\tif piN > 28\n\t\tiV28 = piN + 28\n\t\tiSum = iSum + iV28\n\tend\n\tif piN > 29\n\t\tiV29 = piN + 29\n\t\tiSum = iSum + iV29\n\tend\n\tif piN > 30\n\t\tiV30 = piN + 30\n\t\tiSum = iSum + iV30\n\tend\n\tif piN > 31\n\t\tiV31 = piN + 31\n\t\tiSum = iSum + iV31\n\tend\n\tif piN > 32\n\t\tiV32 = piN + 32\n\t\tiSum = iSum + iV32\n\tend\n\tif piN > 33\n\t\tiV33 = piN + 33\n\t\tiSum = iSum + iV33\n\tend\n\tif piN > 34\n\t\tiV34 = piN + 34\n\t\tiSum = iSum + iV34\n\tend\n\tif piN > 35\n\t\tiV35 = piN + 35\n\t\tiSum = iSum + iV35\n\tend\n\tif piN > 36\n\t\tiV36 = piN + 36\n\t\tiSum = iSum + iV36\n\tend\n\tif piN > 37\n\t\tiV37 = piN + 37\n\t\tiSum = iSum + iV37\n\tend\n\tif piN > 38\n\t\tiV38 = piN + 38\n\t\tiSum = iSum + iV38\n\tend\n\tif piN > 39\n\t\tiV39 = piN + 39\n\t\tiSum = iSum + iV39\n\tend\n\tif piN > 40\n\t\tiV40 = piN + 40\n\t\tiSum = iSum + iV40\n\tend\n\tif piN > 41\n\t\tiV41 = piN + 41\n\t\tiSum = iSum + iV41\n\tend\n\tif piN > 42\n\t\tiV42 = piN + 42\n\t\tiSum = iSum + iV42\n\tend\n\tif piN > 43\n\t\tiV43 = piN + 43\n\t\tiSum = iSum + iV43\n\tend\n\tif piN > 44\n\t\tiV44 = piN + 44\n\t\tiSum = iSum + iV44\n\tend\n\tif piN > 45\n\t\tiV45 = piN + 45\n\t\tiSum = iSum + iV45\n\tend\n\tif piN > 46\n\t\tiV46 = piN + 46\n\t\tiSum = iSum + iV46\n\tend\n\tif piN > 47\n\t\tiV47 = piN + 47\n\t\tiSum = iSum + iV47\n\tend\n\tif piN > 48\n\t\tiV48 = piN + 48\n\t\tiSum = iSum + iV48\n\tend\n\tif piN > 49\n\t\tiV49 = piN + 49\n\t\tiSum = iSum + iV49\n\tend\n\tif piN > 50\n\t\tiV50 = piN + 50\n\t\tiSum = iSum + iV50\n\tend\n\tif piN > 51\n\t\tiV51 = piN + 51\n\t\tiSum = iSum + iV51\n\tend\n\tif piN > 52\n\t\tiV52 = piN + 52\n\t\tiSum = iSum + iV52\n\tend\n\tif piN > 53\n\t\tiV53 = piN + 53\n\t\tiSum = iSum + iV53\n\tend\n\tif piN > 54\n\t\tiV54 = piN + 54\n\t\tiSum = iSum + iV54\n\tend\n\tif piN > 55\n\t\tiV55 = piN + 55\n\t\tiSum = iSum + iV55\n\tend\n\tif piN > 56\n\t\tiV56 = piN + 56\n\t\tiSum = iSum + iV56\n\tend\n\tif piN > 57\n\t\tiV57 = piN + 57\n\t\tiSum = iSum + iV57\n\tend\n\tif piN > 58\n\t\tiV58 = piN + 58\n\t\tiSum = iSum + iV58\n\tend\n\tif piN > 59\n\t\tiV59 = piN + 59\n\t\tiSum = iSum + iV59\n\tend\n\tif piN > 60\n\t\tiV60 = piN + 60\n\t\tiSum = iSum + iV60\n\tend\n\tif piN > 61\n\t\tiV61 = piN + 61\n\t\tiSum = iSum + iV61\n\tend\n\tif piN > 62\n\t\tiV62 = piN + 62\n\t\tiSum = iSum + iV62\n\tend\n\tif piN > 63\n\t\tiV63 = piN + 63\n\t\tiSum = iSum + iV63\n\tend\n\tif piN > 64\n\t\tiV64 = piN + 64\n\t\tiSum = iSum + iV64\n\tend\n\tif piN > 65\n\t\tiV65 = piN + 65\n\t\tiSum = iSum + iV65\n\tend\n\tif piN > 66\n\t\tiV66 = piN + 66\n\t\tiSum = iSum + iV66\n\tend\n\tif piN > 67\n\t\tiV67 = piN + 67\n\t\tiSum = iSum + iV67\n\tend\n\tif piN > 68\n\t\tiV68 = piN + 68\n\t\tiSum = iSum + iV68\n\tend\n\tif piN > 69\n\t\tiV69 = piN + 69\n\t\tiSum = iSum + iV69\n\tend\n\tif piN > 70\n\t\tiV70 = piN + 70\n\t\tiSum = iSum + iV70\n\tend\n\tif piN > 71\n\t\tiV71 = piN + 71\n\t\tiSum = iSum + iV71\n\tend\n\tif piN > 72\n\t\tiV72 = piN + 72\n\t\tiSum = iSum + iV72\n\tend\n\tif piN > 73\n\t\tiV73 = piN + 73\n\t\tiSum = iSum + iV73\n\tend\n\tif piN > 74\n\t\tiV74 = piN + 74\n\t\tiSum = iSum + iV74\n\tend\n\tif piN > 75\n\t\tiV75 = piN + 75\n\t\tiSum = iSum + iV75\n\tend\n\tif piN > 76\n\t\tiV76 = piN + 76\n\t\tiSum = iSum + iV76\n\tend\n\tif piN > 77\n\t\tiV77 = piN + 77\n\t\tiSum = iSum + iV77\n\tend\n\tif piN > 78\n\t\tiV78 = piN + 78\n\t\tiSum = iSum + iV78\n\tend\n\tif piN > 79\n\t\tiV79 = piN + 79\n\t\tiSum = iSum + iV79\n\tend\n\tif piN > 80\n\t\tiV80 = piN + 80\n\t\tiSum = iSum + iV80\n\tend\n\tif piN > 81\n\t\tiV81 = piN + 81\n\t\tiSum = iSum + iV81\n\tend\n\tif piN > 82\n\t\tiV82 = piN + 82\n\t\tiSum = iSum + iV82\n\tend\n\tif piN > 83\n\t\tiV83 = piN + 83\n\t\tiSum = iSum + iV83\n\tend\n\tif piN > 84\n\t\tiV84 = piN + 84\n\t\tiSum = iSum + iV84\n\tend\n\tif piN > 85\n\t\tiV85 = piN + 85\n\t\tiSum = iSum + iV85\n\tend\n\tif piN > 86\n\t\tiV86 = piN + 86\n\t\tiSum = iSum + iV86\n\tend\n\tif piN > 87\n\t\tiV87 = piN + 87\n\t\tiSum = iSum + iV87\n\tend\n\tif piN > 88\n\t\tiV88 = piN + 88\n\t\tiSum = iSum + iV88\n\tend\n\tif piN > 89\n\t\tiV89 = piN + 89\n\t\tiSum = iSum + iV89\n\tend\n\tif piN > 90\n\t\tiV90 = piN + 90\n\t\tiSum = iSum + iV90\n\tend\n\tif piN > 91\n\t\tiV91 = piN + 91\n\t\tiSum = iSum + iV91\n\tend\n\tif piN > 92\n\t\tiV92 = piN + 92\n\t\tiSum = iSum + iV92\n\tend\n\tif piN > 93\n\t\tiV93 = piN + 93\n\t\tiSum = iSum + iV93\n\tend\n\tif piN > 94\n\t\tiV94 = piN + 94\n\t\tiSum = iSum + iV94\n\tend\n\tif piN > 95\n\t\tiV95 = piN + 95\n\t\tiSum = iSum + iV95\n\tend\n\tif piN > 96\n\t\tiV96 = piN + 96\n\t\tiSum = iSum + iV96\n\tend\n\tif piN > 97\n\t\tiV97 = piN + 97\n\t\tiSum = iSum + iV97\n\tend\n\tif piN > 98\n\t\tiV98 = piN + 98\n\t\tiSum = iSum + iV98\n\tend\n\tif piN > 99\n\t\tiV99 = piN + 99\n\t\tiSum = iSum + iV99\n\tend\n\tif piN > 100\n\t\tiV100 = piN + 100\n\t\tiSum = iSum + iV100\n\tend\n\tif piN > 101\n\t\tiV101 = piN + 101\n\t\tiSum = iSum + iV101\n\tend\n\tif piN > 102\n\t\tiV102 = piN + 102\n\t\tiSum = iSum + iV102\n\tend\n\tif piN > 103\n\t\tiV103 = piN + 103\n\t\tiSum = iSum + iV103\n\tend\n\tif piN > 104\n\t\tiV104 = piN + 104\n\t\tiSum = iSum + iV104\n\tend\n\tif piN > 105\n\t\tiV105 = piN + 105\n\t\tiSum = iSum + iV105\n\tend\n\tif piN > 106\n\t\tiV106 = piN + 106\n\t\tiSum = iSum + iV106\n\tend\n\tif piN > 107\n\t\tiV107 = piN + 107\n\t\tiSum = iSum + iV107\n\tend\n\tif piN > 108\n\t\tiV108 = piN + 108\n\t\tiSum = iSum + iV108\n\tend\n\tif piN > 109\n\t\tiV109 = piN + 109\n\t\tiSum = iSum + iV109\n\tend\n\tif piN > 110\n\t\tiV110 = piN + 110\n\t\tiSum = iSum + iV110\n\tend\n\tif piN > 111\n\t\tiV111 = piN + 111\n\t\tiSum = iSum + iV111\n\tend\n\tif piN > 112\n\t\tiV112 = piN + 112\n\t\tiSum = iSum + iV112\n\tend\n\tif piN > 113\n\t\tiV113 = piN + 113\n\t\tiSum = iSum + iV113\n\tend\n\tif piN > 114\n\t\tiV114 = piN + 114\n\t\tiSum = iSum + iV114\n\tend\n\tif piN > 115\n\t\tiV115 = piN + 115\n\t\tiSum = iSum + iV115\n\tend\n\tif piN > 116\n\t\tiV116 = piN + 116\n\t\tiSum = iSum + iV116\n\tend\n\tif piN > 117\n\t\tiV117 = piN + 117\n\t\tiSum = iSum + iV117\n\tend\n\tif piN > 118\n\t\tiV118 = piN + 118\n\t\tiSum = iSum + iV118\n\tend\n\tif piN > 119\n\t\tiV119 = piN + 119\n\t\tiSum = iSum + iV119\n\tend\n\tif piN > 120\n\t\tiV120 = piN + 120\n\t\tiSum = iSum + iV120\n\tend\n\tif piN > 121\n\t\tiV121 = piN + 121\n\t\tiSum = iSum + iV121\n\tend\n\tif piN > 122\n\t\tiV122 = piN + 122\n\t\tiSum = iSum + iV122\n\tend\n\tif piN > 123\n\t\tiV123 = piN + 123\n\t\tiSum = iSum + iV123\n\tend\n\tif piN > 124\n\t\tiV124 = piN + 124\n\t\tiSum = iSum + iV124\n\tend\n\tif piN > 125\n\t\tiV125 = piN + 125\n\t\tiSum = iSum + iV125\n\tend\n\tif piN > 126\n\t\tiV126 = piN + 126\n\t\tiSum = iSum + iV126\n\tend\n\tif piN > 127\n\t\tiV127 = piN + 127\n\t\tiSum = iSum + iV127\n\tend\n\tif piN > 128\n\t\tiV128 = piN + 128\n\t\tiSum = iSum + iV128\n\tend\n\tif piN > 129\n\t\tiV129 = piN + 129\n\t\tiSum = iSum + iV129\n\tend\n\tif piN > 130\n\t\tiV130 = piN + 130\n\t\tiSum = iSum + iV130\n\tend\n\tif piN > 131\n\t\tiV131 = piN + 131\n\t\tiSum = iSum + iV131\n\tend\n\tif piN > 132\n\t\tiV132 = piN + 132\n\t\tiSum = iSum + iV132\n\tend\n\tif piN > 133\n\t\tiV133 = piN + 133\n\t\tiSum = iSum + iV133\n\tend\n\tif piN > 134\n\t\tiV134 = piN + 134\n\t\tiSum = iSum + iV134\n\tend\n\tif piN > 135\n\t\tiV135 = piN + 135\n\t\tiSum = iSum + iV135\n\tend\n\tif piN > 136\n\t\tiV136 = piN + 136\n\t\tiSum = iSum + iV136\n\tend\n\tif piN > 137\n\t\tiV137 = piN + 137\n\t\tiSum = iSum + iV137\n\tend\n\tif piN > 138\n\t\tiV138 = piN + 138\n\t\tiSum = iSum + iV138\n\tend\n\tif piN > 139\n\t\tiV139 = piN + 139\n\t\tiSum = iSum + iV139\n\tend\n\tif piN > 140\n\t\tiV140 = piN + 140\n\t\tiSum = iSum + iV140\n\tend\n\tif piN > 141\n\t\tiV141 = piN + 141\n\t\tiSum = iSum + iV141\n\tend\n\tif piN > 142\n\t\tiV142 = piN + 142\n\t\tiSum = iSum + iV142\n\tend\n\tif piN > 143\n\t\tiV143 = piN + 143\n\t\tiSum = iSum + iV143\n\tend\n\tif piN > 144\n\t\tiV144 = piN + 144\n\t\tiSum = iSum + iV144\n\tend\n\tif piN > 145\n\t\tiV145 = piN + 145\n\t\tiSum = iSum + iV145\n\tend\n\tif piN > 146\n\t\tiV146 = piN + 146\n\t\tiSum = iSum + iV146\n\tend\n\tif piN > 147\n\t\tiV147 = piN + 147\n\t\tiSum = iSum + iV147\n\tend\n\tif piN > 148\n\t\tiV148 = piN + 148\n\t\tiSum = iSum + iV148\n\tend\n\tif piN > 149\n\t\tiV149 = piN + 149\n\t\tiSum = iSum + iV149\n\tend\n\tif piN > 150\n\t\tiV150 = piN + 150\n\t\tiSum = iSum + iV150\n\tend\n\tif piN > 151\n\t\tiV151 = piN + 151\n\t\tiSum = iSum + iV151\n\tend\n\tif piN > 152\n\t\tiV152 = piN + 152\n\t\tiSum = iSum + iV152\n\tend\n\tif piN > 153\n\t\tiV153 = piN + 153\n\t\tiSum = iSum + iV153\n\tend\n\tif piN > 154\n\t\tiV154 = piN + 154\n\t\tiSum = iSum + iV154\n\tend\n\tif piN > 155\n\t\tiV155 = piN + 155\n\t\tiSum = iSum + iV155\n\tend\n\tif piN > 156\n\t\tiV156 = piN + 156\n\t\tiSum = iSum + iV156\n\tend\n\tif piN > 157\n\t\tiV157 = piN + 157\n\t\tiSum = iSum + iV157\n\tend\n\tif piN > 158\n\t\tiV158 = piN + 158\n\t\tiSum = iSum + iV158\n\tend\n\tif piN > 159\n\t\tiV159 = piN + 159\n\t\tiSum = iSum + iV159\n\tend\n\tif piN > 160\n\t\tiV160 = piN + 160\n\t\tiSum = iSum + iV160\n\tend\n\tif piN > 161\n\t\tiV161 = piN + 161\n\t\tiSum = iSum + iV161\n\tend\n\tif piN > 162\n\t\tiV162 = piN + 162\n\t\tiSum = iSum + iV162\n\tend\n\tif piN > 163\n\t\tiV163 = piN + 163\n\t\tiSum = iSum + iV163\n\tend\n\tif piN > 164\n\t\tiV164 = piN + 164\n\t\tiSum = iSum + iV164\n\tend\n\tif piN > 165\n\t\tiV165 = piN + 165\n\t\tiSum = iSum + iV165\n\tend\n\tif piN > 166\n\t\tiV166 = piN + 166\n\t\tiSum = iSum + iV166\n\tend\n\tif piN > 167\n\t\tiV167 = piN + 167\n\t\tiSum = iSum + iV167\n\tend\n\tif piN > 168\n\t\tiV168 = piN + 168\n\t\tiSum = iSum + iV168\n\tend\n\tif piN > 169\n\t\tiV169 = piN + 169\n\t\tiSum = iSum + iV169\n\tend\n\tif piN > 170\n\t\tiV170 = piN + 170\n\t\tiSum = iSum + iV170\n\tend\n\tif piN > 171\n\t\tiV171 = piN + 171\n\t\tiSum = iSum + iV171\n\tend\n\tif piN > 172\n\t\tiV172 = piN + 172\n\t\tiSum = iSum + iV172\n\tend\n\tif piN > 173\n\t\tiV173 = piN + 173\n\t\tiSum = iSum + iV173\n\tend\n\tif piN > 174\n\t\tiV174 = piN + 174\n\t\tiSum = iSum + iV174\n\tend\n\tif piN > 175\n\t\tiV175 = piN + 175\n\t\tiSum = iSum + iV175\n\tend\n\tif piN > 176\n\t\tiV176 = piN + 176\n\t\tiSum = iSum + iV176\n\tend\n\tif piN > 177\n\t\tiV177 = piN + 177\n\t\tiSum = iSum + iV177\n\tend\n\tif piN > 178\n\t\tiV178 = piN + 178\n\t\tiSum = iSum + iV178\n\tend\n\tif piN > 179\n\t\tiV179 = piN + 179\n\t\tiSum = iSum + iV179\n\tend\n\tif piN > 180\n\t\tiV180 = piN + 180\n\t\tiSum = iSum + iV180\n\tend\n\tif piN > 181\n\t\tiV181 = piN + 181\n\t\tiSum = iSum + iV181\n\tend\n\tif piN > 182\n\t\tiV182 = piN + 182\n\t\tiSum = iSum + iV182\n\tend\n\tif piN > 183\n\t\tiV183 = piN + 183\n\t\tiSum = iSum + iV183\n\tend\n\tif piN > 184\n\t\tiV184 = piN + 184\n\t\tiSum = iSum + iV184\n\tend\n\tif piN > 185\n\t\tiV185 = piN + 185\n\t\tiSum = iSum + iV185\n\tend\n\tif piN > 186\n\t\tiV186 = piN + 186\n\t\tiSum = iSum + iV186\n\tend\n\tif piN > 187\n\t\tiV187 = piN + 187\n\t\tiSum = iSum + iV187\n\tend\n\tif piN > 188\n\t\tiV188 = piN + 188\n\t\tiSum = iSum + iV188\n\tend\n\tif piN > 189\n\t\tiV189 = piN + 189\n\t\tiSum = iSum + iV189\n\tend\n\tif piN > 190\n\t\tiV190 = piN + 190\n\t\tiSum = iSum + iV190\n\tend\n\tif piN > 191\n\t\tiV191 = piN + 191\n\t\tiSum = iSum + iV191\n\tend\n\tif piN > 192\n\t\tiV192 = piN + 192\n\t\tiSum = iSum + iV192\n\tend\n\tif piN > 193\n\t\tiV193 = piN + 193\n\t\tiSum = iSum + iV193\n\tend\n\tif piN > 194\n\t\tiV194 = piN + 194\n\t\tiSum = iSum + iV194\n\tend\n\tif piN > 195\n\t\tiV195 = piN + 195\n\t\tiSum = iSum + iV195\n\tend\n\tif piN > 196\n\t\tiV196 = piN + 196\n\t\tiSum = iSum + iV196\n\tend\n\tif piN > 197\n\t\tiV197 = piN + 197\n\t\tiSum = iSum + iV197\n\tend\n\tif piN > 198\n\t\tiV198 = piN + 198\n\t\tiSum = iSum + iV198\n\tend\n\tif piN > 199\n\t\tiV199 = piN + 199\n\t\tiSum = iSum + iV199\n\tend\n\tif piN > 200\n\t\tiV200 = piN + 200\n\t\tiSum = iSum + iV200\n\tend\n\tif piN > 201\n\t\tiV201 = piN + 201\n\t\tiSum = iSum + iV201\n\tend\n\tif piN > 202\n\t\tiV202 = piN + 202\n\t\tiSum = iSum + iV202\n\tend\n\tif piN > 203\n\t\tiV203 = piN + 203\n\t\tiSum = iSum + iV203\n\tend\n\tif piN > 204\n\t\tiV204 = piN + 204\n\t\tiSum = iSum + iV204\n\tend\n\tif piN > 205\n\t\tiV205 = piN + 205\n\t\tiSum = iSum + iV205\n\tend\n\tif piN > 206\n\t\tiV206 = piN + 206\n\t\tiSum = iSum + iV206\n\tend\n\tif piN > 207\n\t\tiV207 = piN + 207\n\t\tiSum = iSum + iV207\n\tend\n\tif piN > 208\n\t\tiV208 = piN + 208\n\t\tiSum = iSum + iV208\n\tend\n\tif piN > 209\n\t\tiV209 = piN + 209\n\t\tiSum = iSum + iV209\n\tend\n\tif piN > 210\n\t\tiV210 = piN + 210\n\t\tiSum = iSum + iV210\n\tend\n\tif piN > 211\n\t\tiV211 = piN + 211\n\t\tiSum = iSum + iV211\n\tend\n\tif piN > 212\n\t\tiV212 = piN + 212\n\t\tiSum = iSum + iV212\n\tend\n\tif piN > 213\n\t\tiV213 = piN + 213\n\t\tiSum = iSum + iV213\n\tend\n\tif piN > 214\n\t\tiV214 = piN + 214\n\t\tiSum = iSum + iV214\n\tend\n\tif piN > 215\n\t\tiV215 = piN + 215\n\t\tiSum = iSum + iV215\n\tend\n\tif piN > 216\n\t\tiV216 = piN + 216\n\t\tiSum = iSum + iV216\n\tend\n\tif piN > 217\n\t\tiV217 = piN + 217\n\t\tiSum = iSum + iV217\n\tend\n\tif piN > 218\n\t\tiV218 = piN + 218\n\t\tiSum = iSum + iV218\n\tend\n\tif piN > 219\n\t\tiV219 = piN + 219\n\t\tiSum = iSum + iV219\n\tend\n\tif piN > 220\n\t\tiV220 = piN + 220\n\t\tiSum = iSum + iV220\n\tend\n\tif piN > 221\n\t\tiV221 = piN + 221\n\t\tiSum = iSum + iV221\n\tend\n\tif piN > 222\n\t\tiV222 = piN + 222\n\t\tiSum = iSum + iV222\n\tend\n\tif piN > 223\n\t\tiV223 = piN + 223\n\t\tiSum = iSum + iV223\n\tend\n\tif piN > 224\n\t\tiV224 = piN + 224\n\t\tiSum = iSum + iV224\n\tend\n\tif piN > 225\n\t\tiV225 = piN + 225\n\t\tiSum = iSum + iV225\n\tend\n\tif piN > 226\n\t\tiV226 = piN + 226\n\t\tiSum = iSum + iV226\n\tend\n\tif piN > 227\n\t\tiV227 = piN + 227\n\t\tiSum = iSum + iV227\n\tend\n\tif piN > 228\n\t\tiV228 = piN + 228\n\t\tiSum = iSum + iV228\n\tend\n\tif piN > 229\n\t\tiV229 = piN + 229\n\t\tiSum = iSum + iV229\n\tend\n\tif piN > 230\n\t\tiV230 = piN + 230\n\t\tiSum = iSum + iV230\n\tend\n\tif piN > 231\n\t\tiV231 = piN + 231\n\t\tiSum = iSum + iV231\n\tend\n\tif piN > 232\n\t\tiV232 = piN + 232\n\t\tiSum = iSum + iV232\n\tend\n\tif piN > 233\n\t\tiV233 = piN + 233\n\t\tiSum = iSum + iV233\n\tend\n\tif piN > 234\n\t\tiV234 = piN + 234\n\t\tiSum = iSum + iV234\n\tend\n\tif piN > 235\n\t\tiV235 = piN + 235\n\t\tiSum = iSum + iV235\n\tend\n\tif piN > 236\n\t\tiV236 = piN + 236\n\t\tiSum = iSum + iV236\n\tend\n\tif piN > 237\n\t\tiV237 = piN + 237\n\t\tiSum = iSum + iV237\n\tend\n\tif piN > 238\n\t\tiV238 = piN + 238\n\t\tiSum = iSum + iV238\n\tend\n\tif piN > 239\n\t\tiV239 = piN + 239\n\t\tiSum = iSum + iV239\n\tend\n\tif piN > 240\n\t\tiV240 = piN + 240\n\t\tiSum = iSum + iV240\n\tend\n\tif piN > 241\n\t\tiV241 = piN + 241\n\t\tiSum = iSum + iV241\n\tend\n\tif piN > 242\n\t\tiV242 = piN + 242\n\t\tiSum = iSum + iV242\n\tend\n\tif piN > 243\n\t\tiV243 = piN + 243\n\t\tiSum = iSum + iV243\n\tend\n\tif piN > 244\n\t\tiV244 = piN + 244\n\t\tiSum = iSum + iV244\n\tend\n\tif piN > 245\n\t\tiV245 = piN + 245\n\t\tiSum = iSum + iV245\n\tend\n\tif piN > 246\n\t\tiV246 = piN + 246\n\t\tiSum = iSum + iV246\n\tend\n\tif piN > 247\n\t\tiV247 = piN + 247\n\t\tiSum = iSum + iV247\n\tend\n\tif piN > 248\n\t\tiV248 = piN + 248\n\t\tiSum = iSum + iV248\n\tend\n\tif piN > 249\n\t\tiV249 = piN + 249\n\t\tiSum = iSum + iV249\n\tend\n\tif piN > 250\n\t\tiV250 = piN + 250\n\t\tiSum = iSum + iV250\n\tend\n\tif piN > 251\n\t\tiV251 = piN + 251\n\t\tiSum = iSum + iV251\n\tend\n\tif piN > 252\n\t\tiV252 = piN + 252\n\t\tiSum = iSum + iV252\n\tend\n\tif piN > 253\n\t\tiV253 = piN + 253\n\t\tiSum = iSum + iV253\n\tend\n\tif piN > 254\n\t\tiV254 = piN + 254\n\t\tiSum = iSum + iV254\n\tend\n\tif piN > 255\n\t\tiV255 = piN + 255\n\t\tiSum = iSum + iV255\n\tend\n\tif piN > 256\n\t\tiV256 = piN + 256\n\t\tiSum = iSum + iV256\n\tend\n\tif piN > 257\n\t\tiV257 = piN + 257\n\t\tiSum = iSum + iV257\n\tend\n\tif piN > 258\n\t\tiV258 = piN + 258\n\t\tiSum = iSum + iV258\n\tend\n\tif piN > 259\n\t\tiV259 = piN + 259\n\t\tiSum = iSum + iV259\n\tend\n\tif piN > 260\n\t\tiV260 = piN + 260\n\t\tiSum = iSum + iV260\n\tend\n\tif piN > 261\n\t\tiV261 = piN + 261\n\t\tiSum = iSum + iV261\n\tend\n\tif piN > 262\n\t\tiV262 = piN + 262\n\t\tiSum = iSum + iV262\n\tend\n\tif piN > 263\n\t\tiV263 = piN + 263\n\t\tiSum = iSum + iV263\n\tend\n\tif piN > 264\n\t\tiV264 = piN + 264\n\t\tiSum = iSum + iV264\n\tend\n\tif piN > 265\n\t\tiV265 = piN + 265\n\t\tiSum = iSum + iV265\n\tend\n\tif piN > 266\n\t\tiV266 = piN + 266\n\t\tiSum = iSum + iV266\n\tend\n\tif piN > 267\n\t\tiV267 = piN + 267\n\t\tiSum = iSum + iV267\n\tend\n\tif piN > 268\n\t\tiV268 = piN + 268\n\t\tiSum = iSum + iV268\n\tend\n\tif piN > 269\n\t\tiV269 = piN + 269\n\t\tiSum = iSum + iV269\n\tend\n\tif piN > 270\n\t\tiV270 = piN + 270\n\t\tiSum = iSum + iV270\n\tend\n\tif piN > 271\n\t\tiV271 = piN + 271\n\t\tiSum = iSum + iV271\n\tend\n\tif piN > 272\n\t\tiV272 = piN + 272\n\t\tiSum = iSum + iV272\n\tend\n\tif piN > 273\n\t\tiV273 = piN + 273\n\t\tiSum = iSum + iV273\n\tend\n\tif piN > 274\n\t\tiV274 = piN + 274\n\t\tiSum = iSum + iV274\n\tend\n\tif piN > 275\n\t\tiV275 = piN + 275\n\t\tiSum = iSum + iV275\n\tend\n\tif piN > 276\n\t\tiV276 = piN + 276\n\t\tiSum = iSum + iV276\n\tend\n\tif piN > 277\n\t\tiV277 = piN + 277\n\t\tiSum = iSum + iV277\n\tend\n\tif piN > 278\n\t\tiV278 = piN + 278\n\t\tiSum = iSum + iV278\n\tend\n\tif piN > 279\n\t\tiV279 = piN + 279\n\t\tiSum = iSum + iV279\n\tend\n\tif piN > 280\n\t\tiV280 = piN + 280\n\t\tiSum = iSum + iV280\n\tend\n\tif piN > 281\n\t\tiV281 = piN + 281\n\t\tiSum = iSum + iV281\n\tend\n\tif piN > 282\n\t\tiV282 = piN + 282\n\t\tiSum = iSum + iV282\n\tend\n\tif piN > 283\n\t\tiV283 = piN + 283\n\t\tiSum = iSum + iV283\n\tend\n\tif piN > 284\n\t\tiV284 = piN + 284\n\t\tiSum = iSum + iV284\n\tend\n\tif piN > 285\n\t\tiV285 = piN + 285\n\t\tiSum = iSum + iV285\n\tend\n\tif piN > 286\n\t\tiV286 = piN + 286\n\t\tiSum = iSum + iV286\n\tend\n\tif piN > 287\n\t\tiV287 = piN + 287\n\t\tiSum = iSum + iV287\n\tend\n\tif piN > 288\n\t\tiV288 = piN + 288\n\t\tiSum = iSum + iV288\n\tend\n\tif piN > 289\n\t\tiV289 = piN + 289\n\t\tiSum = iSum + iV289\n\tend\n\tif piN > 290\n\t\tiV290 = piN + 290\n\t\tiSum = iSum + iV290\n\tend\n\tif piN > 291\n\t\tiV291 = piN + 291\n\t\tiSum = iSum + iV291\n\tend\n\tif piN > 292\n\t\tiV292 = piN + 292\n\t\tiSum = iSum + iV292\n\tend\n\tif piN > 293\n\t\tiV293 = piN + 293\n\t\tiSum = iSum + iV293\n\tend\n\tif piN > 294\n\t\tiV294 = piN + 294\n\t\tiSum = iSum + iV294\n\tend\n\tif piN > 295\n\t\tiV295 = piN + 295\n\t\tiSum = iSum + iV295\n\tend\n\tif piN > 296\n\t\tiV296 = piN + 296\n\t\tiSum = iSum + iV296\n\tend\n\tif piN > 297\n\t\tiV297 = piN + 297\n\t\tiSum = iSum + iV297\n\tend\n\tif piN > 298\n\t\tiV298 = piN + 298\n\t\tiSum = iSum + iV298\n\tend\n\tif piN > 299\n\t\tiV299 = piN + 299\n\t\tiSum = iSum + iV299\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\n12\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "U45",
+   "what": "the standard output, or the file that came first",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\tFWrite(Given() else stdout, \"a\")\nend\nfunc Given maybe\n\treturn none\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` uses [], and FWrite needs filesystem; written `FWrite`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "U46",
+   "what": "what an error answers is not a method of the program",
+   "files": {
+    "main.haro": "Go()\n\nfunc Go uses []\n\ttry\n\t\tRaise(\"no\")\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\nclass Letter\n\tiSize = 1\n\tdef Message\n\t\treturn Read(\"note.txt\")\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "no\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "U47",
+   "what": "a method that is refused, and called with less than it takes",
+   "files": {
+    "main.haro": "oDisk = new Disk\noDisk.Save()\n\nclass Disk\n\tiSize = 1\n\tdef Save(ptText = \"a\", piTimes = 1) uses []\n\t\tWrite(\"kept.txt\", ptText)\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 7 Haro refused this statement (DOOR_NOT_DECLARED -- `Disk.Save` uses [], and Write needs filesystem; written `Write`, line 7 of main.haro)"
+   ],
+   "exit": 1,
+   "absent": [
+    "kept.txt"
+   ]
   },
   {
    "id": "E01",
@@ -1337,7 +1454,7 @@
     ]
    ],
    "has": [
-    "Haro refused this statement (MAY_NOT_END -- `Made` is total, and `Point.init` is not: write `total` after its header, line 8 of main.haro; written `init`, line 4 of main.haro)"
+    "Haro refused this statement (MAY_NOT_END -- `Made` is total, and `Point.init` is not: write `total` after its header, line 8 of main.haro; written `Point`, line 4 of main.haro)"
    ],
    "exit": 1
   },
@@ -1638,6 +1755,91 @@
    ]
   },
   {
+   "id": "E35",
+   "what": "an operator that comes back to itself",
+   "files": {
+    "main.haro": "try\n\tprint Twice(new Money)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Twice(poMoney) total\n\treturn poMoney + 1\nend\nclass Money\n\tiCents = 5\n\tdef Operator(ptSign, pxWith) total\n\t\treturn this + pxWith\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Money.Operator` is total, and `Money.Operator` comes back to itself\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E36",
+   "what": "an object that is made keeps its own init, whatever the program gives to others",
+   "files": {
+    "main.haro": "oThing = new Thing(1)\nAddMethod(oThing, \"Late\", func() { return 2 })\nprint Make(7)\n\nfunc Make(piN) total\n\toThing = new Thing(piN)\n\treturn oThing.iSize\nend\nclass Thing\n\tiSize = 0\n\tdef init(piN) total\n\t\tiSize = piN\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "7\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "E37",
+   "what": "a class whose first values make another of it",
+   "files": {
+    "main.haro": "oNode = Make()\n\nfunc Make total\n\treturn new Node\nend\nclass Node\n\tiSize = 1\n\toNext = new Node\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Make` is total, and the first values of `Node` come back to themselves; written `Node`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E38",
+   "what": "two classes that make each other",
+   "files": {
+    "main.haro": "oOne = Make()\n\nfunc Make total\n\treturn new One\nend\nclass One\n\toTwo = new Two\nend\nclass Two\n\toOne = new One\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Make` is total, and the first values of `One` come back to themselves; written `One`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E39",
+   "what": "a child is made, whose init is its parent's",
+   "files": {
+    "main.haro": "oSmall = Make()\n\nfunc Make total\n\treturn new Small(1)\nend\nclass Big\n\tiSize = 1\n\tdef init(piN)\n\t\tiSize = piN\n\tend\nend\nclass Small from Big\n\tiWidth = 2\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (MAY_NOT_END -- `Make` is total, and `Big.init` is not: write `total` after its header, line 8 of main.haro; written `Small`, line 4 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
    "id": "L01",
    "what": "a count with a float",
    "files": {
@@ -1894,6 +2096,101 @@
    ],
    "has": [
     "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L15",
+   "what": "a count that would pass the largest integer before it stops",
+   "files": {
+    "main.haro": "try\n\tprint Count(9223372036854775806, 9223372036854775807)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Count(pxFrom, pxTo) total\n\tiTurns = 0\n\tfor i = pxFrom to pxTo\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (MAY_NOT_END) : `Count` is total, and a `for` whose count passes 64 bits may never reach its end\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L16",
+   "what": "one that ends a step before it",
+   "files": {
+    "main.haro": "print Count(9223372036854775805, 9223372036854775806)\n\nfunc Count(pxFrom, pxTo) total\n\tiTurns = 0\n\tfor i = pxFrom to pxTo\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L17",
+   "what": "and by a step, up or down",
+   "files": {
+    "main.haro": "try\n\tprint Steps(1, 9223372036854775807, 4611686018427387904)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\ntry\n\tprint Steps(0 - 1, 0 - 9223372036854775807, 0 - 4611686018427387904)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n\nfunc Steps(piFrom, piTo, piStep) total\n\tiTurns = 0\n\tfor i = piFrom to piTo step piStep\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "MAY_NOT_END: Error (MAY_NOT_END) : `Steps` is total, and a `for` whose count passes 64 bits may never reach its end\nafter\nMAY_NOT_END: Error (MAY_NOT_END) : `Steps` is total, and a `for` whose count passes 64 bits may never reach its end\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "L18",
+   "what": "steps that stop in time",
+   "files": {
+    "main.haro": "print Steps(1, 10, 9223372036854775000)\nprint Steps(9, 1, 0 - 3)\nprint Steps(1, 9, 0 - 3)\n\nfunc Steps(piFrom, piTo, piStep) total\n\tiTurns = 0\n\tfor i = piFrom to piTo step piStep\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\n3\n0\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "MAY_NOT_END",
+    "refused"
+   ]
+  },
+  {
+   "id": "L19",
+   "what": "the items of a list by a step",
+   "files": {
+    "main.haro": "print Odd([1, 2, 3, 4, 5])\n\nfunc Odd(pvL) total\n\tiSum = 0\n\tfor xX in pvL step 2\n\t\tiSum = iSum + xX\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "9\n"
    ],
    "exit": 0,
    "lacks": [
@@ -2299,7 +2596,7 @@
     ]
    ],
    "has": [
-    "Haro refused this statement (DOOR_NOT_DECLARED -- `Ran` uses [], and Run needs process; written `Run`, line 11 of main.haro)"
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Ran` uses [], and Run needs process; written `Run`, line 9 of main.haro)"
    ],
    "exit": 1,
    "env": {
@@ -2344,7 +2641,7 @@
     ]
    ],
    "has": [
-    "Haro refused this statement (MAY_NOT_END -- `Ran` is total, and Run waits for someone outside the program; written `Run`, line 11 of main.haro)"
+    "Haro refused this statement (MAY_NOT_END -- `Ran` is total, and Run waits for someone outside the program; written `Run`, line 9 of main.haro)"
    ],
    "exit": 1,
    "env": {
@@ -2626,6 +2923,214 @@
    "absent": [
     "kept.txt"
    ]
+  },
+  {
+   "id": "K10",
+   "what": "a resident: what takes the place of a function that ends says that it ends",
+   "files": {
+    "main.haro": "print Half(5)\n\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Go(piN) total\n\treturn Half(piN)\nend\nfunc Ask(poThing) total\n\treturn poThing.Size()\nend\nclass Small\n\tiSize = 1\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n",
+    "then.haro": "func Half(piN)\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "--replace",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "refused  then.haro: `Half` is total, and its replacement is not: write `total` after its header"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "K11",
+   "what": "a resident: and so does a method that one may find by its name",
+   "files": {
+    "main.haro": "print Half(5)\n\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Go(piN) total\n\treturn Half(piN)\nend\nfunc Ask(poThing) total\n\treturn poThing.Size()\nend\nclass Small\n\tiSize = 1\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n",
+    "then.haro": "print Ask(new Big)\nclass Big\n\tiSize = 9\n\tdef Size\n\t\treturn iSize\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "refused  then.haro: `Ask` is total and calls a method `Size`, and `Big.Size` is not: write `total` after its header"
+   ],
+   "exit": 0,
+   "on": "native",
+   "lacks": [
+    "\n9\n"
+   ]
+  },
+  {
+   "id": "K12",
+   "what": "a resident: one that says so joins",
+   "files": {
+    "main.haro": "print Half(5)\n\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Go(piN) total\n\treturn Half(piN)\nend\nfunc Ask(poThing) total\n\treturn poThing.Size()\nend\nclass Small\n\tiSize = 1\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n",
+    "then.haro": "print Ask(new Big)\nclass Big\n\tiSize = 9\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "admitted then.haro",
+    "\n9\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "K13",
+   "what": "a resident: a replacement that closes a ring of calls",
+   "files": {
+    "main.haro": "print Half(5)\n\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Go(piN) total\n\treturn Half(piN)\nend\nfunc Ask(poThing) total\n\treturn poThing.Size()\nend\nclass Small\n\tiSize = 1\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n",
+    "then.haro": "func Half(piN) total\n\treturn Go(piN)\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "--replace",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "1 refused",
+    "MAY_NOT_END -- `Half` is total, and comes back to itself through `Go`"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "K14",
+   "what": "a resident: a call of a function that it holds and that is not total",
+   "files": {
+    "main.haro": "print \"here\"\nfunc Loose(piN)\n\treturn piN\nend\n",
+    "then.haro": "print Two(5)\nfunc Two(piN) total\n\treturn Loose(piN)\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "1 refused",
+    "MAY_NOT_END -- `Two` is total, and `Loose` is not: write `total` after its header, line 2 of main.haro"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "K15",
+   "what": "a resident: a library of Haro that it holds is Haro's",
+   "files": {
+    "main.haro": "load \"doors.haro\"\n$sDoors = doors'DEFINE ROOT notes AS (AT \".\", ALLOWS [read]) RATIONALE \"x\"'\n",
+    "then.haro": "print IsObject(Where(\"a.txt\"))\nfunc Where(ptName) uses [] total\n\thNote = $sDoors.Place(\"notes\", ptName)\n\treturn hNote\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "2 admitted, 0 refused, 0 top level(s) stopped",
+    "true\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "K16",
+   "what": "on a kept library: a class whose first values turn",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Make()\n\nfunc Make total\n\toPoint = new Point\n\treturn oPoint.iX\nend\n",
+    "lib.haro": "class Point\n\tiX = 0\n\twhile iX < 3\n\t\tiX = iX + 1\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Haro refused this statement (MAY_NOT_END -- `Make` is total, and a `while`, which the first values of `Point` write, may turn for ever -- a `for` counts its turns; written `Point`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K17",
+   "what": "on a kept library: a function of it that the program breaks, called by another of it",
+   "files": {
+    "main.haro": "load \"lib.haro\"\ntry\n\tprint All(new Loud)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nclass Loud\n\tiSize = 9\n\tdef Size\n\t\treturn iSize\n\tend\nend\n",
+    "lib.haro": "func Ask(poThing) total\n\treturn poThing.Size()\nend\nfunc All(poThing)\n\treturn Ask(poThing)\nend\nclass Small\n\tiSize = 1\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Haro refused this statement (MAY_NOT_END -- `Ask` is total, and `Loud.Size` is not: write `total` after its header, line 10 of main.haro; written `Size`, line 2 of lib.haro)",
+    "after\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K18",
+   "what": "on a kept library: a function that stands before one that is refused",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nQuiet()\n",
+    "lib.haro": "func Quiet uses []\n\tprint \"quiet\"\nend\nfunc Save(ptText) uses []\n\tWrite(\"kept.txt\", ptText)\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "quiet\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
   },
   {
    "id": "G01",

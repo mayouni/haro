@@ -63,6 +63,7 @@ impl<'t> Compiler<'t> {
         self.splice_main(self.base.files);
         self.applies()?;
         self.passes()?;
+        self.keep_promises(&[])?;
         for f in &mut self.funcs[from..] {
             f.poisoned_own = f.poisoned;
         }
@@ -111,6 +112,8 @@ impl<'t> Compiler<'t> {
         self.rows.truncate(code);
         self.file_ids.truncate(code);
         self.fixups.clear();
+        self.forget_marks(code);
+        self.dead.retain(|d| (d.1 as usize) <= code);
         self.refusals.clear();
         self.absent_classes.clear();
         self.natives.clear();

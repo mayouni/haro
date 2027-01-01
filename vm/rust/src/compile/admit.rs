@@ -297,6 +297,8 @@ impl<'t> Compiler<'t> {
             return Err(words!["it replaces nothing: no function or class it defines is in the program (admitfile and admitcode add new ones)"]);
         }
         self.passes().map_err(as_it_is)?;
+        self.joined_promises(&pairs)?;
+        self.keep_promises(&pairs).map_err(as_it_is)?;
         if self.stmts_bad + self.emit_failed > 0 && !planted("refused-statement") {
             return Err(words![self.stmts_bad + self.emit_failed, " statement(s) do not compile"]);
         }

@@ -1,0 +1,207 @@
+{
+ "added": [
+  "E28"
+ ],
+ "added-open": [
+  "U43"
+ ],
+ "arity": [
+  "J03"
+ ],
+ "below": [
+  "E15"
+ ],
+ "called": [
+  "E24"
+ ],
+ "comes-back": [
+  "E09",
+  "E10",
+  "E32",
+  "K13"
+ ],
+ "counter": [
+  "E05",
+  "E06",
+  "E07"
+ ],
+ "dead": [
+  "K18"
+ ],
+ "declared": [
+  "U42"
+ ],
+ "doors": [
+  "U01",
+  "U04",
+  "U05",
+  "U07",
+  "U08",
+  "U09",
+  "U19",
+  "U21",
+  "U23",
+  "U25",
+  "U28",
+  "U32",
+  "U37",
+  "U38",
+  "U39"
+ ],
+ "doortwice": [
+  "F03"
+ ],
+ "entered": [
+  "E29",
+  "E31",
+  "E35"
+ ],
+ "entered-again": [
+  "E35"
+ ],
+ "fact-open": [
+  "C09"
+ ],
+ "fact-refused": [
+  "C10"
+ ],
+ "first-values": [
+  "E18",
+  "K16"
+ ],
+ "float-count": [
+  "L01",
+  "L03",
+  "L04"
+ ],
+ "fresh": [
+  "E36"
+ ],
+ "grew": [
+  "L06",
+  "L07"
+ ],
+ "headorder": [
+  "F09",
+  "F10",
+  "F11"
+ ],
+ "held-loops": [
+  "L01",
+  "L03",
+  "L04",
+  "L06",
+  "L07",
+  "L15",
+  "L17"
+ ],
+ "joined-method": [
+  "K11"
+ ],
+ "lands": [
+  "U45"
+ ],
+ "library-way": [
+  "K17"
+ ],
+ "loaded": [
+  "E25"
+ ],
+ "machine-names": [
+  "U46"
+ ],
+ "one-of-many": [
+  "R01",
+  "R02",
+  "R14"
+ ],
+ "open-functions": [
+  "R02",
+  "R03",
+  "R05",
+  "R07",
+  "R08",
+  "R09",
+  "R12",
+  "R13",
+  "R15",
+  "L10",
+  "J06",
+  "K01",
+  "K07",
+  "K09",
+  "G04"
+ ],
+ "own-files": [
+  "J01",
+  "J02",
+  "J03",
+  "J04",
+  "J05",
+  "J06",
+  "K15"
+ ],
+ "own-open": [
+  "J02",
+  "J04",
+  "J06"
+ ],
+ "own-starts": [
+  "J03",
+  "J05"
+ ],
+ "replaced-total": [
+  "K10"
+ ],
+ "ring": [
+  "G02"
+ ],
+ "sig-word": [
+  "U47"
+ ],
+ "standard": [
+  "U30",
+  "R14"
+ ],
+ "standard-written": [
+  "U30",
+  "L11"
+ ],
+ "text": [
+  "E23"
+ ],
+ "total-callee": [
+  "E11",
+  "E13",
+  "E15",
+  "E17",
+  "E18",
+  "K06",
+  "K14"
+ ],
+ "turns": [
+  "E03",
+  "E04",
+  "K16",
+  "C02",
+  "C10"
+ ],
+ "unused": [
+  "C03"
+ ],
+ "unused-open": [
+  "C04"
+ ],
+ "waits": [
+  "E19",
+  "E20",
+  "E21",
+  "E22",
+  "L11",
+  "J05"
+ ],
+ "wraps": [
+  "L15",
+  "L17"
+ ]
+}

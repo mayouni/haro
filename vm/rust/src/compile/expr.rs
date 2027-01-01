@@ -527,6 +527,7 @@ impl<'t> Compiler<'t> {
         }
         if let Some(l) = self.lookup(name) {
             let r = self.cur().locals[l].reg;
+            self.count_written(r, name);
             self.emit(Op::addi, r, r, 1, one);
             self.emit(Op::r#move, dst, r, 0, 0);
             self.da_write(r);

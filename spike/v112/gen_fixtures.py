@@ -126,9 +126,17 @@ case('R12', 'a method that a program gives to an object', caught('oThing = new T
      [RAN + '`Go` uses [], and Write needs filesystem\nafter\n'], absent=['kept.txt'])
 case('R13', "an object's own way to read an attribute", caught('print Go(new Thing)') + '\nfunc Go(poThing) uses []\n\treturn poThing.tName\nend\nclass Thing\n\ttName = "a"\n\tdef GetTName\n\t\treturn Read("note.txt")\n\tend\nend\n', [RAN + '`Go` uses [], and Read needs filesystem\nafter\n'], files=NOTE)
 held('R14', 'the standard output in a name is no file', 'Go(new Plain, stdout)\n\nfunc Go(poOut, phOut) uses []\n\tpoOut.Say(phOut)\nend\nclass Plain\n\tiSize = 1\n\tdef Say(phOut)\n\t\tFWrite(phOut, "said" + nl)\n\tend\nend\nclass Quiet\n\tiSize = 1\n\tdef Say(phOut)\n\t\tiSize = 2\n\tend\nend\n', 'said\n')
-case('R15', "a library's function, by an Eval", caught('Go()') + '\nfunc Go uses []\n\tEval("StzEngineStringFree(0)")\nend\n', [RAN + '`Go` uses [], and StzEngineStringFree needs dynamic_load\nafter\n'], engine=True, on='native',
-     files={'main.haro': 'load "doors.haro"\nsEngine = doors\'DEFINE ROOT engine AS (VARIABLE "STZ_ENGINE_DIR", ALLOWS [load]) RATIONALE "the engine"\'\nLoadLib(sEngine.Place("engine", "zig-out/bin/stz_string.dll"))\n'
-            + caught('Go()') + '\nfunc Go uses []\n\tEval("StzEngineStringFree(0)")\nend\n'})
+case('R15', "a library's function, by an Eval", caught('Go()') + '\nfunc Go uses []\n\tEval("StzEngineString(`a`)")\nend\n', [RAN + '`Go` uses [], and StzEngineString needs dynamic_load\nafter\n'], engine=True, on='native',
+     files={'main.haro': 'load "doors.haro"\nsEngine = doors\'DEFINE ROOT engine AS (VARIABLE "STZ_ENGINE_DIR", ALLOWS [load]) RATIONALE "the engine"\'\nLoadLib(sEngine.Place("engine", "zig-out/bin/stz_string.dll"))\niOne = StzEngineString("a")\n'
+            + caught('Go()') + '\nfunc Go uses []\n\tEval("StzEngineString(`a`)")\nend\n'})
+
+case('U42', 'what a function says counts, not what it does', 'Go()\n\nfunc Go uses [clock]\n\tStamp()\nend\nfunc Stamp uses [filesystem, clock]\n\tprint Len(Date())\nend\n', [NOT + '`Go` uses [clock], and `Stamp` uses [filesystem, clock]; written `Stamp`, line 4 of main.haro)'], 1)
+held('U43', 'a method that the program gives to an object in the place of one that opens a door', 'oThing = new Thing\nAddMethod(oThing, "Save", func() { print "in its place" })\nGo(oThing)\n\nfunc Go(poThing) uses []\n\tpoThing.Save()\nend\nclass Thing\n\tiSize = 1\n\tdef Save\n\t\tWrite("kept.txt", "a")\n\tend\nend\n', 'in its place\n', absent=['kept.txt'])
+MANY = ''.join('\tif piN > %d\n\t\tiV%d = piN + %d\n\t\tiSum = iSum + iV%d\n\tend\n' % (k, k, k, k) for k in range(300))
+held('U44', 'beside a function that has more names than the machine has registers', 'Go()\nprint Big(3)\n\nfunc Go uses [] total\n\tprint "a"\nend\nfunc Big(piN)\n\tWrite("kept.txt", "a")\n\tiSum = 0\n' + MANY + '\treturn iSum\nend\n', 'a\n12\n')
+case('U45', 'the standard output, or the file that came first', 'Go()\n\nfunc Go uses []\n\tFWrite(Given() else stdout, "a")\nend\nfunc Given maybe\n\treturn none\nend\n', [NOT + '`Go` uses [], and FWrite needs filesystem; written `FWrite`, line 4 of main.haro)'], 1)
+held('U46', 'what an error answers is not a method of the program', 'Go()\n\nfunc Go uses []\n\ttry\n\t\tRaise("no")\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\nclass Letter\n\tiSize = 1\n\tdef Message\n\t\treturn Read("note.txt")\n\tend\nend\n', 'no\n')
+case('U47', 'a method that is refused, and called with less than it takes', 'oDisk = new Disk\noDisk.Save()\n\nclass Disk\n\tiSize = 1\n\tdef Save(ptText = "a", piTimes = 1) uses []\n\t\tWrite("kept.txt", ptText)\n\tend\nend\n', ['Line 7 ' + NOT + '`Disk.Save` uses [], and Write needs filesystem; written `Write`, line 7 of main.haro)'], 1, absent=['kept.txt'])
 
 # ---- E: what ends ---------------------------------------------------------------------------------------------------------------------------------
 held('E01', 'a count of a list', 'print Sum([1, 2, 3])\n\nfunc Sum(pvNumbers) total\n\tiSum = 0\n\tfor i = 1 to Len(pvNumbers)\n\t\tiSum = iSum + pvNumbers[i]\n\tend\n\treturn iSum\nend\n', '6\n')
@@ -151,7 +159,7 @@ held('E14', 'and then it is kept', 'print Size(new Box)\n\nfunc Size(poAny) tota
 case('E15', "a child's method takes its parent's place", 'oC = new Child\n\nclass Parent\n\tiSize = 1\n\tdef Go total\n\t\treturn Step()\n\tend\n\tdef Step total\n\t\treturn 1\n\tend\nend\nclass Child from Parent\n\tiMore = 1\n\tdef Step\n\t\treturn 2\n\tend\nend\nprint oC.Go()\n'.replace('oC', 'oKid'),
      [END + '`Parent.Go` is total, and `Child.Step` is not: write `total` after its header, line 14 of main.haro; written `Step`, line 6 of main.haro)'], 1)
 held('E16', 'an object is made: its first values and its init', 'oPoint = Made(4)\nprint oPoint.iX\n\nfunc Made(piX) total\n\treturn new Point(piX)\nend\nclass Point\n\tiX = Zero()\n\tdef init(piX) total\n\t\tiX = piX\n\tend\nend\nfunc Zero total\n\treturn 0\nend\n', '4\n')
-case('E17', 'an init that is not total', 'oPoint = Made(4)\n\nfunc Made(piX) total\n\treturn new Point(piX)\nend\nclass Point\n\tiX = 0\n\tdef init(piX)\n\t\tiX = piX\n\tend\nend\n', [END + '`Made` is total, and `Point.init` is not: write `total` after its header, line 8 of main.haro; written `init`, line 4 of main.haro)'], 1)
+case('E17', 'an init that is not total', 'oPoint = Made(4)\n\nfunc Made(piX) total\n\treturn new Point(piX)\nend\nclass Point\n\tiX = 0\n\tdef init(piX)\n\t\tiX = piX\n\tend\nend\n', [END + '`Made` is total, and `Point.init` is not: write `total` after its header, line 8 of main.haro; written `Point`, line 4 of main.haro)'], 1)
 case('E18', 'a first value that is not', 'oPoint = Made()\n\nfunc Made total\n\treturn new Point\nend\nclass Point\n\tiX = Zero()\nend\nfunc Zero\n\treturn 0\nend\n', [END + '`Made` is total, and `Zero`, which the first values of `Point` call, is not: write `total` after its header, line 9 of main.haro; written `Point`, line 4 of main.haro)'], 1)
 WAITS = [('E19', 'give tName', 'give'), ('E20', 'WebWait(100)', 'WebWait'), ('E21', 'System("echo a")', 'System'), ('E22', 'iKey = TUIKey()', 'TUIKey')]
 for cid, line, word in WAITS:
@@ -169,6 +177,13 @@ case('E31', "an object's own way to read an attribute", caught('print Go(new Thi
 case('E32', 'three that come back', 'A1()\n\nfunc A1 total\n\tB1()\nend\nfunc B1 total\n\tC1()\nend\nfunc C1 total\n\tA1()\nend\n', [END + '`A1` is total, and comes back to itself through `B1`, `C1`; written `B1`, line 4 of main.haro)'], 1)
 held('E33', 'one that calls a pair is no part of it', 'print Top()\n\nfunc Top total\n\treturn Low(1) + Low(2)\nend\nfunc Low(piN) total\n\treturn piN\nend\n', '3\n')
 case('E34', 'a while in a function that says nothing is the program\'s own affair', 'print Go(3)\n\nfunc Go(piN)\n\twhile piN > 0\n\t\tpiN = piN - 1\n\tend\n\treturn piN\nend\n', '0\n', lacks=['MAY_NOT_END'])
+case('E35', 'an operator that comes back to itself', caught('print Twice(new Money)') + '\nfunc Twice(poMoney) total\n\treturn poMoney + 1\nend\nclass Money\n\tiCents = 5\n\tdef Operator(ptSign, pxWith) total\n\t\treturn this + pxWith\n\tend\nend\n',
+     [LAST + '`Money.Operator` is total, and `Money.Operator` comes back to itself\nafter\n'])
+held('E36', 'an object that is made keeps its own init, whatever the program gives to others', 'oThing = new Thing(1)\nAddMethod(oThing, "Late", func() { return 2 })\nprint Make(7)\n\nfunc Make(piN) total\n\toThing = new Thing(piN)\n\treturn oThing.iSize\nend\nclass Thing\n\tiSize = 0\n\tdef init(piN) total\n\t\tiSize = piN\n\tend\nend\n', '7\n')
+NODE = 'func Make total\n\treturn new Node\nend\nclass Node\n\tiSize = 1\n\toNext = new Node\nend\n'
+case('E37', 'a class whose first values make another of it', 'oNode = Make()\n\n' + NODE, [END + '`Make` is total, and the first values of `Node` come back to themselves; written `Node`, line 4 of main.haro)'], 1)
+case('E38', 'two classes that make each other', 'oOne = Make()\n\nfunc Make total\n\treturn new One\nend\nclass One\n\toTwo = new Two\nend\nclass Two\n\toOne = new One\nend\n', [END + '`Make` is total, and the first values of `One` come back to themselves; written `One`, line 4 of main.haro)'], 1)
+case('E39', 'a child is made, whose init is its parent\'s', 'oSmall = Make()\n\nfunc Make total\n\treturn new Small(1)\nend\nclass Big\n\tiSize = 1\n\tdef init(piN)\n\t\tiSize = piN\n\tend\nend\nclass Small from Big\n\tiWidth = 2\nend\n', [END + '`Make` is total, and `Big.init` is not: write `total` after its header, line 8 of main.haro; written `Small`, line 4 of main.haro)'], 1)
 
 # ---- L: what the run asks of a loop ------------------------------------------------------------------------------------------------------------------
 COUNT = '\nfunc Count(pxFrom, pxTo) total\n\tiTurns = 0\n\tfor i = pxFrom to pxTo\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n'
@@ -187,6 +202,13 @@ case('L11', 'and where it is written', 'print Ask()\n\nfunc Ask total\n\treturn 
 held('L12', 'a file is read to its end', 'print First("note.txt")\n\nfunc First(ptName) uses [filesystem] total\n\thFile = FOpen(ptName, "r")\n\ttLine = FGets(hFile, 50)\n\tFClose(hFile)\n\treturn tLine\nend\n', 'the first note\n', files=NOTE)
 held('L13', 'a loop that is left, one in another, and the next turn', 'print Go(3)\n\nfunc Go(piN) total\n\tiSum = 0\n\tfor i = 1 to piN\n\t\tfor j = i to piN step 2\n\t\t\tif j = 2 loop end\n\t\t\tiSum = iSum + j\n\t\tend\n\t\tif i = 2 exit end\n\tend\n\treturn iSum\nend\n', '4\n')
 held('L14', 'a float counts where nothing is promised', 'print Count(1.0f, 3.0f)\n' + COUNT.replace(' total', ''), '3\n')
+TOP = 'a `for` whose count passes 64 bits may never reach its end'
+case('L15', 'a count that would pass the largest integer before it stops', caught('print Count(9223372036854775806, 9223372036854775807)') + COUNT, [LAST + '`Count` is total, and ' + TOP + '\nafter\n'])
+held('L16', 'one that ends a step before it', 'print Count(9223372036854775805, 9223372036854775806)\n' + COUNT, '2\n')
+STEPS = '\nfunc Steps(piFrom, piTo, piStep) total\n\tiTurns = 0\n\tfor i = piFrom to piTo step piStep\n\t\tiTurns = iTurns + 1\n\tend\n\treturn iTurns\nend\n'
+case('L17', 'and by a step, up or down', caught('print Steps(1, 9223372036854775807, 4611686018427387904)') + caught('print Steps(0 - 1, 0 - 9223372036854775807, 0 - 4611686018427387904)') + STEPS, [('MAY_NOT_END: ' + LAST + '`Steps` is total, and ' + TOP + '\nafter\n') * 2])
+held('L18', 'steps that stop in time', 'print Steps(1, 10, 9223372036854775000)\nprint Steps(9, 1, 0 - 3)\nprint Steps(1, 9, 0 - 3)\n' + STEPS, '1\n3\n0\n')
+held('L19', 'the items of a list by a step', 'print Odd([1, 2, 3, 4, 5])\n\nfunc Odd(pvL) total\n\tiSum = 0\n\tfor xX in pvL step 2\n\t\tiSum = iSum + xX\n\tend\n\treturn iSum\nend\n', '9\n')
 
 # ---- F: the forms ------------------------------------------------------------------------------------------------------------------------------------
 NINE = 'a door is filesystem, process, network, environment, dynamic_load, gpio, threads, clock or inference; written `{}`'
@@ -235,10 +257,10 @@ held('J02', "a root's folder is the declaration's own affair; the file is the fu
      files={'notes/one.txt': 'the first note'}, env=AT, on='native')
 cases[-1]['files']['main.haro'] = cases[-1]['files']['main.haro'].replace('sDoors = doors', '$sDoors = doors')
 case('J03', 'what a declared command starts is a process', DOORS.replace('sDoors', '$sDoors') + 'print Ran("version")\n\nfunc Ran(ptWord) uses []\n\thCall = $sDoors.Invocation("me", [ptWord])\n\trRun = hCall.Run()\n\treturn rRun.iCode\nend\n',
-     [NOT + '`Ran` uses [], and Run needs process; written `Run`, line 11 of main.haro)'], 1, env=AT, on='native')
+     [NOT + '`Ran` uses [], and Run needs process; written `Run`, line 9 of main.haro)'], 1, env=AT, on='native')
 held('J04', 'and is declared as one', DOORS.replace('sDoors', '$sDoors') + 'print Ran("version")\n\nfunc Ran(ptWord) uses [process]\n\thCall = $sDoors.Invocation("me", [ptWord])\n\trRun = hCall.Run()\n\treturn rRun.iCode\nend\n', '0\n', env=AT, on='native')
 case('J05', 'another program may never end', DOORS.replace('sDoors', '$sDoors') + 'print Ran("version")\n\nfunc Ran(ptWord) uses [process] total\n\thCall = $sDoors.Invocation("me", [ptWord])\n\trRun = hCall.Run()\n\treturn rRun.iCode\nend\n',
-     [END + '`Ran` is total, and Run waits for someone outside the program; written `Run`, line 11 of main.haro)'], 1, env=AT, on='native')
+     [END + '`Ran` is total, and Run waits for someone outside the program; written `Run`, line 9 of main.haro)'], 1, env=AT, on='native')
 case('J06', 'a place is made by an Eval, and its file is a door', caught('Go()').replace('sDoors', '$sDoors') + '\nfunc Go uses []\n\tEval("print Read($sDoors.Place(\'notes\', \'one.txt\'))")\nend\n', [RAN + '`Go` uses [], and Read needs filesystem\nafter\n'],
      files={'notes/one.txt': 'the first note'}, env=AT, on='native')
 cases[-1]['files']['main.haro'] = DOORS.replace('sDoors', '$sDoors') + cases[-1]['files']['main.haro']
@@ -258,6 +280,20 @@ case('K06', 'on a kept library: what they do not', 'load "lib.haro"\nprint Go(5)
 case('K07', 'on a kept library: a door of it, refused when running', 'load "lib.haro"\n' + caught('Go("Store")') + '\nfunc Go(ptName) uses []\n\tcall ptName("a")\nend\n', ['path: kept library', RAN + '`Go` uses [], and Write needs filesystem\nafter\n'], absent=['kept.txt'], **ON)
 case('K08', 'a library whose own function is refused', 'load "lib.haro"\n' + caught('Save("a")'), ['path: kept library', 'DOOR_NOT_DECLARED -- `Save` uses [], and Write needs filesystem; written `Write`, line 2 of lib.haro', 'after\n'], **dict(ON, files={'lib.haro': 'func Save(ptText) uses []\n\tWrite("kept.txt", ptText)\nend\n'}))
 case('K09', 'a resident: a file that joins it keeps its promises', 'print "here"\n', [RAN + '`Go` uses [clock], and Write needs filesystem\nafter\n'], files={'then.haro': caught('Go("Keep2")') + '\nfunc Go(ptName) uses [clock]\n\tcall ptName("a")\nend\n' + KEEP.replace('Keep', 'Keep2')}, runs=[['resident', 'main.haro', 'then.haro']], on='native', absent=['kept.txt'])
+
+HALF = 'print Half(5)\n\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\nfunc Go(piN) total\n\treturn Half(piN)\nend\nfunc Ask(poThing) total\n\treturn poThing.Size()\nend\nclass Small\n\tiSize = 1\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n'
+BIG = 'print Ask(new Big)\nclass Big\n\tiSize = 9\n\tdef Size\n\t\treturn iSize\n\tend\nend\n'
+case('K10', 'a resident: what takes the place of a function that ends says that it ends', HALF, ['refused  then.haro: `Half` is total, and its replacement is not: write `total` after its header'], files={'then.haro': 'func Half(piN)\n\treturn piN\nend\n'}, runs=[['resident', 'main.haro', '--replace', 'then.haro']], on='native')
+case('K11', 'a resident: and so does a method that one may find by its name', HALF, ['refused  then.haro: `Ask` is total and calls a method `Size`, and `Big.Size` is not: write `total` after its header'], files={'then.haro': BIG}, runs=[['resident', 'main.haro', 'then.haro']], on='native', lacks=['\n9\n'])
+case('K12', 'a resident: one that says so joins', HALF, ['admitted then.haro', '\n9\n'], files={'then.haro': BIG.replace('Size\n\t\treturn', 'Size total\n\t\treturn')}, runs=[['resident', 'main.haro', 'then.haro']], on='native')
+case('K13', 'a resident: a replacement that closes a ring of calls', HALF, ['1 refused', 'MAY_NOT_END -- `Half` is total, and comes back to itself through `Go`'], files={'then.haro': 'func Half(piN) total\n\treturn Go(piN)\nend\n'}, runs=[['resident', 'main.haro', '--replace', 'then.haro']], on='native')
+case('K14', 'a resident: a call of a function that it holds and that is not total', 'print "here"\nfunc Loose(piN)\n\treturn piN\nend\n', ['1 refused', 'MAY_NOT_END -- `Two` is total, and `Loose` is not: write `total` after its header, line 2 of main.haro'], files={'then.haro': 'print Two(5)\nfunc Two(piN) total\n\treturn Loose(piN)\nend\n'}, runs=[['resident', 'main.haro', 'then.haro']], on='native')
+case('K15', 'a resident: a library of Haro that it holds is Haro\'s', 'load "doors.haro"\n$sDoors = doors\'DEFINE ROOT notes AS (AT ".", ALLOWS [read]) RATIONALE "x"\'\n', ['2 admitted, 0 refused, 0 top level(s) stopped', 'true\n'], files={'then.haro': 'print IsObject(Where("a.txt"))\nfunc Where(ptName) uses [] total\n\thNote = $sDoors.Place("notes", ptName)\n\treturn hNote\nend\n'}, runs=[['resident', 'main.haro', 'then.haro']], on='native')
+case('K16', 'on a kept library: a class whose first values turn', 'load "lib.haro"\nprint Make()\n\nfunc Make total\n\toPoint = new Point\n\treturn oPoint.iX\nend\n', ['path: kept library', END + '`Make` is total, and a `while`, which the first values of `Point` write, may turn for ever -- a `for` counts its turns; written `Point`, line 5 of main.haro)'], 1,
+     **dict(ON, files={'lib.haro': 'class Point\n\tiX = 0\n\twhile iX < 3\n\t\tiX = iX + 1\n\tend\nend\n'}))
+case('K17', 'on a kept library: a function of it that the program breaks, called by another of it', 'load "lib.haro"\n' + caught('print All(new Loud)') + 'class Loud\n\tiSize = 9\n\tdef Size\n\t\treturn iSize\n\tend\nend\n', ['path: kept library', END + '`Ask` is total, and `Loud.Size` is not: write `total` after its header, line 10 of main.haro; written `Size`, line 2 of lib.haro)', 'after\n'],
+     **dict(ON, files={'lib.haro': 'func Ask(poThing) total\n\treturn poThing.Size()\nend\nfunc All(poThing)\n\treturn Ask(poThing)\nend\nclass Small\n\tiSize = 1\n\tdef Size total\n\t\treturn iSize\n\tend\nend\n'}))
+case('K18', 'on a kept library: a function that stands before one that is refused', 'load "lib.haro"\nQuiet()\n', ['path: kept library', 'quiet\n'], **dict(ON, files={'lib.haro': 'func Quiet uses []\n\tprint "quiet"\nend\nfunc Save(ptText) uses []\n\tWrite("kept.txt", ptText)\nend\n'}))
 
 # ---- G: a .ring file ---------------------------------------------------------------------------------------------------------------------------------
 OLD = 'func OldKeep cText\n\twrite("kept.txt", cText)\n\nfunc OldPlain n\n\treturn n + 1\n\nfunc Uses(cActor, cTool)\n\treturn cActor + cTool\n'

@@ -275,6 +275,7 @@ impl Machine {
             if let Some(m) = self.masks.get_mut(self.functions.len()) {
                 *m = f.mask;
             }
+            self.promises |= f.promises();
             self.functions.push(f.clone());
         }
 

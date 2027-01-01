@@ -1,5 +1,6 @@
 //! Objects and names: `new`, a method's call, an object's braces and its attributes by name; and which function, class, method, attribute or
 //! global a name names.
+use super::promise::FRESH;
 use super::reread::misread_eq;
 use super::onto::Want;
 use super::{ACC_BRACE, ACC_CHECK, ACC_NOT_THIS, Brace, Compiler, Fixup, NewEarly, R, Refusal, Stop, compound, in_place, low, op_of};
@@ -254,14 +255,15 @@ impl<'t> Compiler<'t> {
             }
             let args = new_args(n);
             let parens = args.is_some() || n.is(K::NewWithParens) || n.text().contains(&b'(') || n.named_kids().any(|k| k.is(K::CallExpression));
-            if parens && c.method_of(cid, b"init").is_some() {
+            if parens && let Some(init) = c.method_of(cid, b"init") {
                 let win = c.tmp()?;
                 c.emit(Op::r#move, win, obj, 1, 0);
                 let argc = c.args_into(args)?;
                 c.reg(win + argc + 8);
                 let labels = c.label_word(args)?;
                 let k = c.name_index(b"init")?;
-                c.emit(Op::callm, win, argc, labels, i32::from(k));
+                let at = c.emit(Op::callm, win, argc, labels, i32::from(k));
+                c.known_method(at, Some(init | FRESH), Some(cid));
             }
             let header = |k: &Node| matches!(k.kind(), K::QualifiedIdentifier | K::Identifier | K::Arguments | K::CallExpression);
             if let Some(from) = n.named_kids().position(|k| !header(&k)) {
@@ -301,14 +303,17 @@ impl<'t> Compiler<'t> {
             let argc = c.args_into(args)?;
             c.reg(win + argc + 8);
             let k = c.name_index(name)?;
-            match c.recv_class(of).and_then(|cid| c.method_of(cid, name)) {
+            let known = c.recv_class(of).and_then(|cid| c.method_of(cid, name));
+            match known {
                 Some(m) if !c.cur().calls_static.contains(&m) => c.cur_mut().calls_static.push(m),
                 None if !c.cur().calls_named.contains(&k) => c.cur_mut().calls_named.push(k),
                 _ => {}
             }
             c.at_start(callee);
             let labels = c.label_word(args)?;
-            c.emit(Op::callm, win, argc, labels, i32::from(k));
+            let at = c.emit(Op::callm, win, argc, labels, i32::from(k));
+            let under = c.cur().owner.filter(|_| c.is_this(of));
+            c.known_method(at, known.filter(|_| under.is_some()), under);
             c.emit(Op::r#move, dst, win, 1, 0);
             Ok(())
         })

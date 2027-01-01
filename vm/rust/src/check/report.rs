@@ -9,6 +9,7 @@ use super::{Finding, Found, Lines, Severity, census, hook};
 use crate::cli::{Kept, ended, library_of, read, read_with, tell};
 use crate::compile::load::{File, Shelf, folder, same_file, why};
 use crate::compile::onto::Library;
+use crate::compile::promise::Unused;
 use crate::compile::{Compiler, Stop, Trapped};
 use crate::keep::Keep;
 use crate::memory::{Doing, now};
@@ -149,7 +150,8 @@ fn of_program(root: &str, asked: &Asked) -> i32 {
     kept::path_taken(&way);
     let scope = Scope::of(root, asked.all, &files, top);
     let standing = made.as_ref().map_or(vec![], Compiler::standing);
-    let found = look(&files, &scope, &Look { whole: &whole, choices: &choices, named: &asked.named, standing: &standing });
+    let unused = made.as_ref().map_or(vec![], Compiler::doors_unused);
+    let found = look(&files, &scope, &Look { whole: &whole, choices: &choices, named: &asked.named, standing: &standing, unused: &unused });
     if let (true, Some(c)) = (asked.facts, &made) {
         return tell(&facts::write(c, &found, &not_checked(&whole, &asked.named)));
     }
@@ -226,6 +228,7 @@ struct Look<'a, 't> {
     choices: &'a Choices,
     named: &'a Named,
     standing: &'a [Trapped<'t>],
+    unused: &'a [Unused],
 }
 
 /// what is found in each file, the files in their order
@@ -257,6 +260,11 @@ fn look<'t>(files: &[File<'t>], scope: &Scope, l: &Look<'_, 't>) -> Vec<Finding>
         for t in mine {
             let why = if stopped.is_some() { rules::NOT_READ_ON } else { rules::REFUSED_FORM.why };
             found.all.push(refused_form(files, i, t, column(f, &lines, t), why));
+        }
+        for u in l.unused.iter().filter(|u| usize::from(u.file) == i) {
+            let (rule, src) = (&rules::DOOR_UNUSED, f.root.src());
+            let col = src[lines.start(u.row) as usize..].iter().take_while(|b| matches!(b, b' ' | b'\t')).count() as u32 + 1;
+            found.all.push(Finding { file: i, row: u.row, col, rule, words: u.words.clone(), why: Cow::Borrowed(rule.why.as_bytes()) });
         }
         all.append(&mut found.all);
     }

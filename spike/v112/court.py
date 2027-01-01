@@ -35,6 +35,8 @@ import paths
 WORK = os.environ.get('HARO_V112_WORK') or os.path.join(ROOT, 'runtime', 'v112', 'court')
 RUN_MJS = os.path.join(ROOT, 'vm', 'wasm', 'run.mjs')
 WASM = ARG_WASM or (None if VM else (os.environ.get('HARO_WASM') or os.path.join(ROOT, 'vm', 'zig-out-wasm', 'bin', 'haro.wasm')))
+# a loop that a plant leaves without its protection turns for ever
+SECONDS = int(os.environ.get('HARO_V112_SECONDS') or 300)
 # what a case starts by itself is its own: two programs that forge one language at the same moment may read half of its court (HF-235), so the
 # cases that judge are run one after the other, and the others beside them
 FORGES = re.compile(r'load "(signal|doors)\.haro"')
@@ -62,7 +64,7 @@ def one(argv_of, base, c):
             env[k] = v
     try:
         for args in c['runs']:
-            r = subprocess.run(argv_of(d, args), input=c.get('stdin', '').encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=d, timeout=300)
+            r = subprocess.run(argv_of(d, args), input=c.get('stdin', '').encode(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=d, timeout=SECONDS)
         said, rc = (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n'), r.returncode
     except subprocess.TimeoutExpired:
         said, rc = 'TIMEOUT', None

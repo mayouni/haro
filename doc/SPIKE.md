@@ -1982,6 +1982,33 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-twelfth rung -- Haro v0.112, which doors a function uses, and that it ends -- 2027-01-01, built, not installed
+
+HARO-USES-01 (D158, HF-241, HF-242), the first rung of `doc/PROOF.md` section 6 after judged types, on the Principal's "Push, then go on".
+
+    v112/gen_fixtures.py           writes the cases: 177, 152 of them before any code (8f9e818)
+    v112/court.py                  on haro and its checked build, the same bytes, and on haro.wasm
+    v112/twin.py                   programs made at random, whose promises are judged a second time by another method
+    v112/plants.py                 forty-three protections switched off in turn
+    v112/estate.py                 that no program written before hears anything new, and which doors their functions reach
+    vm/rust/src/promise.rs         the nine doors, which built-in opens which, and which of them wait for someone outside
+    vm/rust/src/compile/promise.rs the compiler asks its own code, once every function is written
+    vm/rust/src/run/promise.rs     the machine asks what only the run knows
+
+- **Results.** 177 of 177 cases pass on haro and its checked build, with the same bytes, and the 147 of them that a page can ask on haro.wasm. Each of the forty-three protections switched off fails the cases it exists for.
+- **Before the code** 5 of the 152 cases passed, as they should: names and programs that promise nothing.
+- **A second judge.** 2,000 random programs, 9,666 refusals: the compiler and `twin.py`, which works with sets over the whole program where the compiler reads its own code, name the same functions with the same codes in each. Of the functions admitted as total, 2,071 were called and every one ended; the same file with one of its own answers changed parts from haro, as it must. Six hundred programs are asked at each run of the guard.
+- **Changed in the cases after they were committed**: J03 and J05 named line 11 where the statement is on line 9, and R15 named a function that the engine's library does not have: the three were the desk's own errors. E17 asks for the class's name where it asked for `init`. Twenty-five were added: L15 to L19 (64 bits), K10 to K18 (a running program and a kept library), E35 to E39, U42 to U47.
+- **Found by the plants**: nine protections were asked for by no case as first written, and each has one now: among them a built-in's answer that is an open file or the standard output (U45), a method of an error's own beside one of the program with the same name (U46), and a function of a kept library that the program breaks (K17).
+- **Found while the plants were written**: a class whose first values make another of the same class sent the compiler round for ever; the way is followed once now, and the class is named (E37, E38, which did not end before). A `new` whose `init` is not total was named `init`, a word that the line does not hold: it is the class's name now (E17, E39).
+- **On real libraries.** The two words were added to every function of copies of four of Haro's own libraries (`cond_lib`, `block_lib`, `part_lib`, `pattern_lib`), 178 functions: none opens a door, 114 are total as they stand, and 101 once those that call the others are left out. What is refused is a `while` or a function that comes back to itself. v0.109's 40 cases and v0.111's 48 pass on these copies, so the promises are held while they run.
+- **Counted**: 1,660 tracked `.haro` files in the repositories of this machine, checked by v0.108 and by v0.112: the same report of each, so no program written before is refused or warned. Of the 50,169 functions in the 1,325 files that do not load Softanza's whole library, 15,131 are known to open no door, 31,271 to open one (30,144 of them the engine's library, from Softanza's own files), and of 3,767 only the run knows. This repository's own 782 files say the same on both as well: of their 1,384 functions, 1,130 open no door and 118 open one.
+- **The same as v0.108 where nothing is promised.** 2,980 programs of the move to Rust give the same answers on v0.108 and v0.112, fast and checked, and so do 205 sequences of the command line and of what is kept, and 168 of a running program, asked of the frozen Zig program.
+- **The guard.** 118 stages pass on these builds (545 s in four lanes). The cases of v0.94, v0.101, v0.102 and v0.103 that hold the version's own number say 0.112.
+- **Speed**: the processor at full speed (84 ms), v0.108 and then v0.112, the best of seven runs: five million calls 120 and 119 ms, a list turned over fifty times 139 and 127, three million calls of a method that two classes have 91 and 92, a door opened 300,000 times 407 and 410, Softanza's whole library compiled and started 4,368 and 4,321. With the promises written: 120, 144, 92 and 443. What a promise costs is asked at a door and before a loop.
+- **Not installed.** The builds stand in `runtime/v112/`, and `runtime/v112/env.sh` names them. It changes no library in `spike/`, and none there may write the new words before it is installed.
+- **Left**: what D158 names; HF-242; the loop of HF-241 outside a total function.
+
 ## The hundred-and-eleventh rung -- Haro v0.111, a question about a very large sentence -- 2027-01-01, libraries alone
 
 HARO-LARGEMAP-01 (D99, D157), on the Principal's "Push, then go on".

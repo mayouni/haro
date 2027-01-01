@@ -294,7 +294,7 @@ impl<'t> Compiler<'t> {
     /// a call that an `Eval`'s text makes of a method of its object, or of a function of the program; false when it is neither
     pub fn eval_call(&mut self, n: Node<'t>, callee: &'t [u8], args: Option<Node<'t>>, dst: u8) -> R<bool> {
         if self.asked(|r, c| r.has_method(c, callee)) {
-            self.own_call(n, callee, args, dst)?;
+            self.own_call(n, callee, args, None, dst)?;
             return Ok(true);
         }
         if self.eval.as_ref().is_some_and(|ev| ev.running.has_func(callee)) {

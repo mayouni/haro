@@ -253,6 +253,9 @@ impl Machine {
             }
             return Some(to);
         };
+        if self.promises && self.total_enters(at, m.entry).is_err() {
+            return None;
+        }
         let size = if at.depth > 0 { u32::from(self.frames[at.depth as usize - 1].size) } else { 64 };
         let window = at.base + size;
         if at.depth as usize >= CALLS || window as usize + 64 > REGISTERS {

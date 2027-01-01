@@ -79,7 +79,7 @@ impl<'t> Compiler<'t> {
     }
 
     /// a method of the object the code stands in, called by its name alone
-    pub fn own_call(&mut self, n: Node<'t>, callee: &'t [u8], args: Option<Node<'t>>, dst: u8) -> R {
+    pub fn own_call(&mut self, n: Node<'t>, callee: &'t [u8], args: Option<Node<'t>>, known: Option<u32>, dst: u8) -> R {
         self.scoped(|c| {
             let win = c.tmp()?;
             c.emit(Op::r#move, win, 0, 1, 0);
@@ -88,7 +88,9 @@ impl<'t> Compiler<'t> {
             c.at_start(n);
             let labels = c.label_word(args)?;
             let k = c.name_index(callee)?;
-            c.emit(Op::callm, win, argc, labels, i32::from(k));
+            let at = c.emit(Op::callm, win, argc, labels, i32::from(k));
+            let under = c.cur().owner;
+            c.known_method(at, known, under);
             c.emit(Op::r#move, dst, win, 1, 0);
             Ok(())
         })
@@ -138,7 +140,7 @@ impl<'t> Compiler<'t> {
             && let Some(m) = self.own_method(callee)
         {
             self.cur_mut().calls_static.push(m);
-            return self.own_call(n, callee, node, dst);
+            return self.own_call(n, callee, node, Some(m), dst);
         }
         if self.eval.is_none() && callee.eq_ignore_ascii_case(b"eval") && args.count == 1 {
             self.predeclare_eval(args.at(0))?;

@@ -6,6 +6,7 @@ use crate::decimal::Dec;
 use crate::kept::{In, Pack, pack, put_runs, take_runs};
 use crate::op::Instr;
 use crate::plant::planted;
+use crate::promise::{TOTAL, USES};
 use crate::value::{Mark, NIL, Value};
 
 pub const NO_FN: u32 = u32::MAX;
@@ -31,6 +32,14 @@ pub struct Function {
     /// the class it is a method of
     pub owner: Option<u16>,
     pub locals: Vec<Local>,
+    /// what it says on its header's line (promise.rs)
+    pub promise: u16,
+}
+
+impl Function {
+    pub fn promises(&self) -> bool {
+        self.promise & (USES | TOTAL) != 0
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -118,7 +127,7 @@ pub struct Program {
 // ---- a program as a kept file holds it
 
 pack!(Local, Local { name, reg, boxed });
-pack!(Function, Function { name, entry, frame, mask, owner, locals });
+pack!(Function, Function { name, entry, frame, mask, owner, locals, promise });
 pack!(Method, Method { entry, frame, mask, params, shift });
 pack!(Ask, Ask { name, used, l, item, of, word, head });
 pack!(Class, Class { name, lower, parent, slots, attributes, asks, prologue });
@@ -313,6 +322,7 @@ impl Program {
             mask: f.mask,
             owner: f.owner,
             locals: f.locals.iter().map(|l| Local { name: l.name.to_vec(), reg: l.reg, boxed: l.class.boxed() }).collect(),
+            promise: f.promise,
         }
     }
 

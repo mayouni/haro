@@ -14,6 +14,7 @@ pub mod load;
 mod named;
 mod object;
 pub mod onto;
+pub mod promise;
 mod reread;
 mod share;
 pub(crate) mod spell;
@@ -102,6 +103,10 @@ pub struct Func<'t> {
     pub lambda_at: Option<u32>, pub encl: Option<u32>, pub emitted: bool, pub calls_eval: bool, pub is_main: bool, pub maybe: bool,
     /// what its header says it answers, after `of`: nothing when it says nothing
     pub answers: &'t [u8],
+    /// what its header promises, the bits of promise.rs; and the line of its header
+    pub promise: u16, pub head: u32, pub file: u16,
+    /// what one that says it ends calls, by its number and by a method's name: a file that joins the program later is asked about them
+    pub goes: Vec<u32>, pub asks: Vec<u16>,
     pub sig: Option<&'t [u8]>, pub ofs: Vec<&'t [u8]>, pub sig_fault: Option<(&'t [u8], &'t [u8])>, pub stmts: Vec<Node<'t>>,
     pub reg_top: u16, pub window_full: bool, pub share_tried: bool, pub share: Option<Rc<Map<(u32, u32), Vec<u8>>>>, pub replaced_by: Option<u32>,
 }
@@ -111,7 +116,7 @@ impl<'t> Func<'t> {
             name, node, params: vec![], entry: 0, id: 0, frame: 0, mask: 0, ret: Class::Unknown, hints: vec![], ret_elem: Class::Unknown, called: false,
             tramp: 0, locals: vec![], body_from: 0, owner: None, name_idx: 0, poisoned: false, poisoned_own: false, calls_named: vec![],
             calls_static: vec![], late_calls: 0, calls_late: vec![], captures: vec![], lambda_at: None, encl: None, emitted: false, calls_eval: false,
-            is_main: false, maybe: false, answers: b"", sig: None, ofs: vec![], sig_fault: None, stmts: vec![], reg_top: 0, window_full: false, share_tried: false,
+            is_main: false, maybe: false, answers: b"", promise: 0, head: 0, file: 0, goes: vec![], asks: vec![], sig: None, ofs: vec![], sig_fault: None, stmts: vec![], reg_top: 0, window_full: false, share_tried: false,
             share: None, replaced_by: None,
         }
     }
@@ -194,6 +199,13 @@ pub struct Compiler<'t> {
     pub ret_ext: Map<(usize, u32), u32>, pub absorbed: Vec<collect::Absorbed<'t>>,
     /// how much of each list the library under this program filled, and what a library that is being compiled looks for
     pub base: onto::Base, pub wants: Option<onto::Wants>,
+    /// what the walk of promises reads beside the code (promise.rs): what each call of a method is known to go to, and the same of the library
+    /// under this program; where the turns of a total function may have no end; and the code that no function runs
+    pub sites: Vec<promise::Site>, pub base_sites: &'t [u8], pub unending: Vec<promise::Unending<'t>>, pub dead: Vec<(u32, u32)>,
+    /// the registers of the counts that are open
+    pub counters: Vec<u8>,
+    /// for a check: what each function may reach, by its number
+    pub reaches: Vec<promise::Reach>,
     /// what that library looked for, in order, and the name for which it does not apply
     pub under: Vec<&'t [u8]>, pub blocked: &'t [u8],
 }
@@ -214,7 +226,8 @@ impl<'t> Compiler<'t> {
             spread_direct: 0, spread_dyn: 0, emit_failed: 0, reread: None, reread_at: (0, 0), reread_own: false, reread_origin: Map::default(),
             line_starts: Map::default(), ln_pend: None, ln_open: None, ln_has_next: false, ln_block_quirk: false, tail: None,
             maybe_attrs: Set::default(), maybe_funcs: Map::default(), lenient: true, resident: false, replacing: false, app: None, replaced: vec![], maybe_new: vec![], try_depth: 0, ret_ext: Map::default(),
-            absorbed: vec![], base: onto::Base { files: unit.top, ..Default::default() }, wants: None, under: vec![], blocked: b"",
+            absorbed: vec![], base: onto::Base { files: unit.top, ..Default::default() }, wants: None, sites: vec![], base_sites: b"", unending: vec![], dead: vec![],
+            counters: vec![], reaches: vec![], under: vec![], blocked: b"",
         };
         c.index_files();
         c

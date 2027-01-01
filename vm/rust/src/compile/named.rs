@@ -476,6 +476,11 @@ impl<'t> Compiler<'t> {
         self.marks_of(n).is_some_and(|m| m.unjudged_rows.contains(&n.row()))
     }
 
+    /// what a definition's header promises
+    pub fn promise_row(&self, n: Node<'t>) -> u16 {
+        self.marks_of(n).and_then(|m| m.promises.iter().find(|p| p.0 == n.row())).map_or(0, |p| p.1)
+    }
+
     pub fn maybe_row(&self, n: Node<'t>) -> bool {
         self.marks_of(n).is_some_and(|m| m.maybe_rows.contains(&n.row()))
     }

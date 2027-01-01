@@ -5,6 +5,7 @@ use super::{At, Got, Machine, Next, Raise};
 use crate::builtin::Builtin as B;
 use crate::op::Instr;
 use crate::plant::planted;
+use crate::promise::ASKED;
 use crate::value::{Outside, Value, release};
 use crate::words;
 
@@ -127,6 +128,9 @@ impl Machine {
     fn does(&mut self, at: At, b: B, a: usize, argc: u8, to: u8) -> Got<Option<Value>> {
         for (name, arg, slot) in whole_arguments(b) {
             self.integer(at.pc, at.depth, name, arg, *slot, self.regs[a + usize::from(*slot)])?;
+        }
+        if self.promises && ASKED[b as usize] {
+            self.promised(at, b, a, argc)?;
         }
         if IS_A_DOOR[b as usize] {
             self.at_a_door(at, b, a, argc)?;

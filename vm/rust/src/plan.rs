@@ -9,6 +9,7 @@
 use crate::compile::Compiler;
 use crate::kind::K;
 use crate::plant::planted;
+use crate::promise;
 use std::borrow::Cow;
 use std::collections::HashMap;
 
@@ -54,6 +55,12 @@ pub const R_RECDEF: &str = "a record holds fields and no method; written";
 pub const R_CHOICE: &str = "a choice holds names, one a line, each beginning with a capital; written";
 pub const R_CHOICE2: &str = "a choice names each value once; written";
 pub const R_CHOICE3: &str = "a choice of this name is declared already, with other values; written";
+pub const R_DOOR: &str =
+    "DOOR_UNKNOWN -- a door is filesystem, process, network, environment, dynamic_load, gpio, threads, clock or inference; written";
+pub const R_DOORTWICE: &str = "a door is named once; written";
+pub const R_USES: &str =
+    "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written";
+pub const R_HEADORDER: &str = "a header ends with `of`, `maybe`, `unjudged`, `uses [...]` and `total`, in this order; written";
 pub const R_DEFAULT: &str = "a default is a literal -- a number, a text, true, false, [], [:] or a choice's value -- so a call that leaves it out evaluates nothing; written";
 
 /// what a definition's header ends with when its answer came through a door
@@ -108,6 +115,8 @@ pub struct Marks {
     pub maybe_rows: Vec<u32>,
     /// the rows of the definitions whose header ends with `unjudged`: what they answer came from outside
     pub unjudged_rows: Vec<u32>,
+    /// the rows of the definitions that promise something, and what: the bits of promise.rs
+    pub promises: Vec<(u32, u16)>,
     /// the row and column of each `else` that resolves a maybe, and of each map's `[`
     pub else_at: Vec<(u32, u32)>,
     pub record_rows: Vec<u32>,
@@ -279,7 +288,7 @@ fn bare_list(src: &[u8], from: usize, last: usize) -> bool {
         let s = g;
         g = past_while(src, g, name_byte);
         let w = &src[s..g];
-        if w.is_empty() || (first && (matches!(w, b"print" | b"maybe") || K::word_any_case(w).is_some_and(K::is_keyword))) {
+        if w.is_empty() || (first && (matches!(w, b"print" | b"maybe" | b"uses" | b"total") || K::word_any_case(w).is_some_and(K::is_keyword))) {
             return false;
         }
         first = false;
@@ -330,11 +339,13 @@ struct Pass<'a> {
     langs: Option<&'a [Vec<u8>]>,
     /// where each `of` that was read stands
     ofs_read: Vec<usize>,
+    /// where what the header being read promises stands, `uses [...]` and `total`
+    promise: Option<(usize, usize)>,
 }
 
 /// The token pass: the plan and the marks of a text, or the fault it is refused for. `langs` are the languages the file loads, or None where that is not known: `haro fmt` reads a file alone.
 pub fn read(src: &[u8], who: Who, choices: &mut Choices, langs: Option<&[Vec<u8>]>, lay: Option<&mut Lay>) -> Result<(Plan, Marks), Fault> {
-    let mut p = Pass { langs, ofs_read: vec![], src, plan: Plan::default(), marks: Marks::default(), stack: vec![], brackets: vec![], values: vec![] };
+    let mut p = Pass { langs, ofs_read: vec![], promise: None, src, plan: Plan::default(), marks: Marks::default(), stack: vec![], brackets: vec![], values: vec![] };
     p.scan(who, choices, lay)?;
     // the function an Eval's text is compiled in is written by the compiler, without an `end`
     if let Some(o) = p.stack.iter().find(|o| o.def && !(o.row == 0 && who == Who::Eval)) {
@@ -470,6 +481,13 @@ impl Pass<'_> {
             if !named {
                 continue;
             }
+            if let Some((_, to)) = self.promise.filter(|p| p.0 == s) {
+                self.plan.blanks.push((s as u32, to as u32));
+                last_code = Some(to as u32 - 1);
+                i = to;
+                after_def = false;
+                continue;
+            }
             match w {
                 b"for" | b"foreach" => for_to = Some(self.brackets.len()),
                 b"in" if for_to == Some(self.brackets.len()) => for_to = None,
@@ -536,6 +554,7 @@ impl Pass<'_> {
                     if def_line(src, s) && src[q..].starts_with(UNJUDGED) && !src.get(q + UNJUDGED.len()).copied().is_some_and(word_byte) {
                         q = past(src, q + UNJUDGED.len(), b" \t\r");
                     }
+                    q = self.past_promise(q);
                     if (q >= n || src[q] == b'\n' || line_comment(src, q)) && line_prev != b'\n' {
                         self.plan.maybes.push(s as u32);
                         self.marks.maybe_rows.push(row);
@@ -561,7 +580,7 @@ impl Pass<'_> {
                 }
                 b"unjudged" if line_prev != b'\n' && def_line(src, s) => {
                     // the last word of a definition's header, after its name: what it answers came through a door
-                    let q = past(src, i, b" \t\r");
+                    let q = self.past_promise(past(src, i, b" \t\r"));
                     if q >= n || src[q] == b'\n' || line_comment(src, q) {
                         self.plan.blanks.push((s as u32, i as u32));
                         self.marks.unjudged_rows.push(row);
@@ -702,7 +721,7 @@ impl Pass<'_> {
         if method && self.stack.iter().rev().find(|o| o.def).is_some_and(|o| o.record) {
             return fault(R_RECDEF, name.0..name.1);
         }
-        // A function's or a method's header ends with its name, its parameter list and `maybe`; anything else on its line is refused. A brace
+        // A function's or a method's header ends with its name, its parameter list and the words that say more; anything else on its line is refused. A brace
         // there is left to the rule that names it. The name is read by a name's own bytes, since it may hold `@` and begin with it.
         let ne = past_while(&src[..last.max(k)], k, name_byte);
         if method && ne > k {
@@ -723,12 +742,12 @@ impl Pass<'_> {
                 self.plan.blanks.push((h as u32, of.1 as u32));
                 h = past_blank(line, of.1);
             }
-            if line[h.min(last)..].starts_with(b"maybe") && !line.get(h + 5).copied().is_some_and(word_byte) {
-                h = past_blank(line, h + 5);
+            for said in [&b"maybe"[..], UNJUDGED] {
+                if line[h.min(last)..].starts_with(said) && !line.get(h + said.len()).copied().is_some_and(word_byte) {
+                    h = past_blank(line, h + said.len());
+                }
             }
-            if line[h.min(last)..].starts_with(UNJUDGED) && !line.get(h + UNJUDGED.len()).copied().is_some_and(word_byte) {
-                h = past_blank(line, h + UNJUDGED.len());
-            }
+            h = self.promised(line, h, row)?;
             if h < last && src[h] != b'{' {
                 return fault(R_ONELINE, k..ne);
             }
@@ -741,6 +760,72 @@ impl Pass<'_> {
         let o = self.push(true, row, last, name);
         (o.record, o.class) = (record, class);
         Ok(true)
+    }
+
+    /// What a header promises, from `h` on its line: `uses [...]`, then `total`. Where it ends.
+    fn promised(&mut self, line: &[u8], h: usize, row: u32) -> Result<usize, Fault> {
+        let fault = |why: &'static str, word: (usize, usize)| Err(Fault { why: why.into(), word: line[word.0..word.1].to_vec(), row });
+        let word = |at: usize| (at, past_while(line, at.min(line.len()), word_byte));
+        let (from, mut h, mut said, mut ends) = (h, h, 0, h);
+        loop {
+            let w = word(h);
+            match &line[w.0.min(line.len())..w.1] {
+                b"uses" if said == 0 => {
+                    let (doors, to) = self.doors(line, w, row)?;
+                    (said, ends) = (promise::USES | doors, to);
+                }
+                b"total" if said & promise::TOTAL == 0 => {
+                    said |= promise::TOTAL;
+                    ends = w.1;
+                }
+                b"uses" | b"total" | b"of" | b"maybe" | b"unjudged" if said != 0 && !planted("headorder") => return fault(R_HEADORDER, w),
+                _ => break,
+            }
+            h = past_blank(line, ends);
+        }
+        if said != 0 {
+            self.promise = Some((from, ends));
+            self.marks.promises.push((row, said));
+        }
+        Ok(h)
+    }
+
+    /// the doors of the list after `uses`, and where it ends
+    fn doors(&self, line: &[u8], uses: (usize, usize), row: u32) -> Result<(u16, usize), Fault> {
+        let fault = |why: &'static str, w: &[u8]| Err(Fault { why: why.into(), word: w.to_vec(), row });
+        let form = || fault(R_USES, &line[uses.0..uses.1]);
+        let mut h = past_blank(line, uses.1);
+        if line.get(h) != Some(&b'[') {
+            return form();
+        }
+        h = past_blank(line, h + 1);
+        let mut doors = 0;
+        if line.get(h) == Some(&b']') {
+            return Ok((doors, h + 1));
+        }
+        loop {
+            let to = past_while(line, h, word_byte);
+            if to == h {
+                return form();
+            }
+            let name = &line[h..to];
+            let Some(d) = promise::DOORS.iter().position(|d| d.as_bytes() == name) else { return fault(R_DOOR, name) };
+            if doors >> d & 1 == 1 && !planted("doortwice") {
+                return fault(R_DOORTWICE, name);
+            }
+            doors |= 1 << d;
+            h = past_blank(line, to);
+            match line.get(h) {
+                Some(b']') => return Ok((doors, h + 1)),
+                Some(b',') => h = past_blank(line, h + 1),
+                _ => return form(),
+            }
+        }
+    }
+
+    /// after what the header being read promises, when that stands at `q`
+    fn past_promise(&self, q: usize) -> usize {
+        self.promise.filter(|p| p.0 == q).map_or(q, |p| past(self.src, p.1, b" \t\r"))
     }
 
     /// The letter of what a word after `of` names, when it names something: a language the file loads, a choice, or one of the three things a

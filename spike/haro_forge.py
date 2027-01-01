@@ -4962,6 +4962,27 @@ def stage117():
     return bad
 
 
+V112_COURT, V112_TWIN = (os.path.join(HERE, 'v112', name) for name in ('court.py', 'twin.py'))
+
+
+def stage118():
+    """Haro v0.112 (D51, D56 (f) and (h), D158): a function says which doors it uses and that it ends, and both are held (HARO-USES-01). v112/court.py
+    on haro, its checked build and haro.wasm, the same bytes from the first two; v112/twin.py, programs made at random, whose promises are judged
+    a second time by another method."""
+    print("stage 118 -- which doors a function uses, and that it ends: v112/court.py on haro, its checked build and the browser's, v112/twin.py")
+    bad = 0
+    for court, more in ((V112_COURT, ['--plant'] if PLANT else []),) + (() if PLANT else ((V112_TWIN, []),)):
+        p = subprocess.run([sys.executable, court] + more, stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+        out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+        for line in out.splitlines():
+            if ' FAIL ' in line + ' ' or line.strip().startswith(('NOT RUN', 'v0.112:', 'twin:')):
+                print('  ' + line.strip()[:400])
+        if p.returncode != 0:
+            print(f'  FAIL v112/{os.path.basename(court)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+            bad = 1
+    return bad
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5371,5 +5392,7 @@ if __name__ == '__main__':
         failures += stage116()
     if stage in (None, 117) and os.path.exists(V111_COURT):
         failures += stage117()
+    if stage in (None, 118) and os.path.exists(V112_COURT):
+        failures += stage118()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

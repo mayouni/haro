@@ -84,14 +84,18 @@ pub struct Library<'t> {
     maybe: Vec<&'t [u8]>,
     /// in order
     wants: Vec<&'t [u8]>,
+    /// for the walk of promises: what each call of a method is known to go to, ten bytes each, and the code that no function runs
+    sites: &'t [u8],
+    dead: Vec<(u32, u32)>,
+    unending: Vec<super::promise::Unending<'t>>,
 }
 
 pack!(Source<'t>, Source { path, name, key });
-pack!(Library<'t>, Library { sources, opens, code, rows, file_ids, names, globals, konst, funcs, classes, maybe, wants });
+pack!(Library<'t>, Library { sources, opens, code, rows, file_ids, names, globals, konst, funcs, classes, maybe, wants, sites, dead, unending });
 pack!(Attr<'t>, Attr { name, slot });
 pack!(Hold<'t>, Hold { name, of });
 pack!(Local<'t>, Local { name, reg, class } .. Local { name, reg, class, declared: true, cls: None, cls_bad: false, elem: Class::Ref });
-pack!(Func<'t>, Func { name, params, locals, entry, id, mask, frame, name_idx, owner, ret, ret_elem, poisoned, poisoned_own, is_main, called, emitted, maybe, sig }
+pack!(Func<'t>, Func { name, params, locals, entry, id, mask, frame, name_idx, owner, ret, ret_elem, poisoned, poisoned_own, is_main, called, emitted, maybe, promise, head, file, goes, asks, sig }
     .. Func::new(name, nowhere()));
 pack!(ClassInfo<'t>, ClassInfo { name, parent_name, parent, attrs_fn, attrs_done, attrs, holds, methods, id, is_record, inherited }
     .. ClassInfo::new(name, nowhere(), id));
@@ -151,6 +155,7 @@ impl<'t> Compiler<'t> {
         let mut maybe: Vec<_> = self.maybe_attrs.into_iter().collect();
         maybe.sort_unstable();
         let wants = self.wants.unwrap_or_default().into_inner();
+        let sites: Vec<u8> = self.sites.iter().flat_map(|s| [&s.at.to_le_bytes()[..], &s.to.to_le_bytes(), &s.under.to_le_bytes()].concat()).collect();
         Library {
             sources,
             opens: self.files.iter().fold(0, |all, f| all | opens(f.root.src())),
@@ -164,6 +169,9 @@ impl<'t> Compiler<'t> {
             classes: self.classes,
             maybe,
             wants: wants.into_iter().map(|w| keep.text(w)).collect(),
+            sites: keep.text(sites),
+            dead: self.dead,
+            unending: self.unending,
         }
     }
 
@@ -210,6 +218,7 @@ impl<'t> Compiler<'t> {
         c.maybe_attrs = lib.maybe.into_iter().collect();
         (c.funcs, c.classes) = (lib.funcs, lib.classes);
         c.under = lib.wants;
+        (c.base_sites, c.dead, c.unending) = (lib.sites, lib.dead, lib.unending);
         c
     }
 

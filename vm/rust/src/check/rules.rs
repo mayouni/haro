@@ -124,6 +124,8 @@ pub const INDEX_NOT_INTEGER: Rule = rule(Error, "haro/index-not-integer",
 pub const BUILTIN_REPLACED: Rule = rule(Warn, "haro/builtin-replaced",
     "A call of the built-in, in this program or in a library it loads, reaches this function. Give the function another name, unless that is what \
      is meant.");
+pub const DOOR_UNUSED: Rule = rule(Warn, "haro/door-unused",
+    "The header names a door that no call of this function can open. Take the door's name out: what the line says is then what the function does.");
 pub const BARE_NAME: Rule = rule(Warn, "haro/bare-name",
     "A name is read and nothing is done with it. Print it, give it a value, or take the line out.");
 pub const BARE_WORD: Rule = rule(Error, "haro/bare-name",

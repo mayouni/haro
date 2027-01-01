@@ -21,6 +21,7 @@ mod numbers;
 mod object;
 pub mod outside;
 pub mod program;
+mod promise;
 mod reflect;
 pub mod roots;
 pub(crate) mod resident;
@@ -169,6 +170,8 @@ pub struct Machine {
     of: Vec<u32>,
     file_names: Vec<Vec<u8>>,
     functions: Vec<Function>,
+    /// whether any of them says what it uses, or that it ends
+    promises: bool,
     classes: Vec<Class>,
     names: Vec<Vec<u8>>,
     global_names: Vec<Vec<u8>>,
@@ -324,6 +327,7 @@ impl Machine {
             rows: p.rows,
             of: p.of,
             file_names: p.file_names,
+            promises: p.functions.iter().any(Function::promises),
             functions: p.functions,
             classes: p.classes,
             names: p.names,
@@ -885,6 +889,10 @@ impl Machine {
                 self.set_plain(*at, i.a, if i.c != 0 { Value::Bool(t) } else { Value::Int(i64::from(t)) });
                 go!()
             }
+            Op::held => {
+                got!(self.held_loop(*at, i));
+                go!()
+            }
             Op::forprep => {
                 let next = self.for_prepare(at.base, i);
                 Machine::after(at, next)
@@ -1128,8 +1136,13 @@ impl Machine {
                 }
                 let m = self.methods[slot as usize - 1];
                 let mut argc = i.b;
-                if i.c != 0 || m.params != i.b && m.params != UNCHECKED {
-                    argc = got!(self.fit_method(*at, i, m));
+                if i.c != 0 || m.params != i.b {
+                    if i.c != 0 || m.params != UNCHECKED {
+                        argc = got!(self.fit_method(*at, i, m));
+                    }
+                    if m.params == UNCHECKED && self.promises {
+                        got!(self.total_enters(*at, m.entry));
+                    }
                 }
                 if m.shift && argc > 0 {
                     self.drop_receiver(at.base + u32::from(i.a), argc);

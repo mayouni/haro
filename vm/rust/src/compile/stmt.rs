@@ -9,6 +9,7 @@ use crate::lift;
 use crate::op::Op;
 use crate::plan::trim;
 use crate::plant::planted;
+use crate::promise::TOTAL;
 use crate::tree::Node;
 use crate::words;
 
@@ -299,6 +300,7 @@ impl<'t> Compiler<'t> {
             self.emit(Op::gset, t, 0, 0, g);
         } else if let Some(l) = self.lookup(name) {
             let r = self.cur().locals[l].reg;
+            self.count_written(r, name);
             self.emit(Op::addi, r, r, 1, one);
             self.da_write(r);
         } else if let Some(slot) = self.attr_slot(name) {
@@ -550,6 +552,7 @@ impl<'t> Compiler<'t> {
                 if k.nth(0).is(K::Identifier) {
                     let l = self.define(k.nth(0).text())?;
                     let r = self.cur().locals[l].reg;
+                    self.count_written(r, k.nth(0).text());
                     self.emit(Op::r#move, r, err, 1, 0);
                     self.da_write(r);
                     from = 1;
@@ -711,6 +714,7 @@ impl<'t> Compiler<'t> {
         for p in self.breaks.pop().unwrap_or_default() { self.land(p); }
     }
     fn while_stmt(&mut self, n: Node<'t>) -> R {
+        self.turns("while");
         self.enter_loop();
         let top = self.here();
         let mut no = vec![];
@@ -726,6 +730,7 @@ impl<'t> Compiler<'t> {
     }
     fn do_again_stmt(&mut self, n: Node<'t>) -> R {
         let Some(last) = n.named_count().checked_sub(1) else { return Err(self.nope(n)) };
+        self.turns("do");
         self.enter_loop();
         let top = self.here();
         let da_in = self.da;
@@ -740,8 +745,10 @@ impl<'t> Compiler<'t> {
         Ok(())
     }
     fn for_stmt(&mut self, n: Node<'t>) -> R {
-        let (floor, loops) = (self.floor, self.active_loops.len());
+        let (floor, loops, counts) = (self.floor, self.active_loops.len(), self.counters.len());
+        self.turns("for");
         let r = self.for_body(n);
+        self.counters.truncate(counts);
         self.floor = floor;
         self.active_loops.truncate(loops);
         r?;
@@ -785,8 +792,12 @@ impl<'t> Compiler<'t> {
         if !hidden { self.da_write(ctr); }
         self.expr(n.nth(2), limit)?;
         if step { self.expr(n.nth(3), by)?; }
+        self.counted(ctr, limit, by, step);
         self.emit(Op::forprep, ctr, limit, by, step as i32);
-        if !hidden { self.active_loops.push(name); }
+        if !hidden {
+            self.active_loops.push(name);
+            self.counters.push(ctr);
+        }
         self.enter_loop();
         let first = self.emit(Op::jmp, 0, 0, 0, 0);
         let top = self.here();
@@ -806,8 +817,15 @@ impl<'t> Compiler<'t> {
         self.leave_loop();
         Ok(())
     }
+    /// whether the function being compiled promises to end
+    fn ends(&self) -> bool { self.eval.is_none() && self.cur().promise & TOTAL != 0 && !planted("held-loops") }
+    /// In a function that promises to end a count is exact: it is asked before the first turn.
+    fn counted(&mut self, ctr: u8, limit: u8, by: u8, step: bool) {
+        if self.ends() { self.emit(Op::held, ctr, limit, by, i32::from(step)); }
+    }
     fn for_in_stmt(&mut self, n: Node<'t>) -> R {
         let (floor, loops) = (self.floor, self.active_loops.len());
+        self.turns("for");
         let r = self.for_in_body(n);
         self.floor = floor;
         self.active_loops.truncate(loops);
@@ -844,6 +862,16 @@ impl<'t> Compiler<'t> {
             (list, idx, limit, 0)
         };
         if !step { by = 0; }
+        // how long the list is when the loop begins: in a function that ends it turns no more than that
+        let long = if self.ends() {
+            let long = self.tmp()?;
+            self.floor = self.floor.max(long + 1);
+            self.emit(Op::dlen, long, list, 0, 2);
+            if step { self.counted(idx, long, by, true); }
+            Some(long)
+        } else {
+            None
+        };
         self.active_loops.push(name);
         self.enter_loop();
         let first = self.emit(Op::jmp, 0, 0, 0, 0);
@@ -861,6 +889,7 @@ impl<'t> Compiler<'t> {
         self.land(first);
         (self.row, self.file) = line;
         self.emit(Op::dlen, limit, list, 0, 2);
+        if let Some(long) = long { self.emit(Op::held, limit, long, 0, 2); }
         self.emit(if step { Op::forloops } else { Op::forloop }, idx, limit, by, top as i32);
         self.leave_loop();
         Ok(())

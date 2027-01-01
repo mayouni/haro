@@ -484,6 +484,10 @@ impl Machine {
                 f
             }
         };
+        if self.promises && self.promised_native(at, i.d).is_err() {
+            self.native_failed = false;
+            return Raise;
+        }
         let first = (base + u32::from(i.b)) as usize;
         let given = first..first + usize::from(i.c).min(MOST);
         let answer = match found {
