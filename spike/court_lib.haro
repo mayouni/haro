@@ -448,7 +448,7 @@ func CtSnapshot
 	        $xCourtWorld, $xCourtPoints, $xCourtFloors, $xCourtViews, $xCourtSentenceKinds,
 	        $xCourtToks, $nCourtPos, $xCondDecls, $tCondLang, $tCondOther, $bCondUnread,
 	        $xCondFormats, $xCondToks, $nCondPos, $xCourtExprs, $xCourtWalks, $xCourtAsk, $xCourtRun,
-	        $xCourtSymbols, $xCourtWorldFile, $xCourtFormset, $xCourtNarrate, $xCourtUnderstand]
+	        $xCourtSymbols, $xCourtWorldFile, $xCourtFormset, $xCourtNarrate, $xCourtUnderstand, $mCourtNamed]
 end
 func CtRestore(xS)
 	$tCourtLang = xS[1]
@@ -485,6 +485,7 @@ func CtRestore(xS)
 	$xCourtFormset = xS[32]
 	$xCourtNarrate = xS[33]
 	$xCourtUnderstand = xS[34]
+	$mCourtNamed = xS[35]
 end
 # ---- v0.11: the Diagnostic Contract (C2 v1.2.0) -------------------------------------
 # `diagnose <file> [world]` runs the same court and answers in the family's
@@ -1210,21 +1211,24 @@ func CtDeclare(tSrc)
 	if Len(xDecls) = 0
 		CtFail(1, "A " + $tCourtLang + " file declares nothing")
 	end
-	# one namespace
+	# one namespace; v0.111: what each name is first declared by is kept, by its name alone and by its verb and its name, so that a name is looked
+	# for once and not among all
+	$mCourtNamed = [:]
 	for i = 1 to Len(xDecls)
-		for j = 1 to i - 1
-			if xDecls[i][2] = xDecls[j][2]
-				tMsg = CtRefusalMessage("duplicate_name")
-				if tMsg = "" tMsg = "one namespace, no duplicates" end
-				xCC = CtRefusalCode("duplicate_name", "", "DUPLICATE_NAME")
-				try
-					CtFailC(xDecls[i][3], xCC[1], xCC[2], "'" + String(xDecls[i][2]) + "' is already declared (line " + String(xDecls[j][3]) + "); " + tMsg)
-				catch
-					CtNote(cCatchError)
-				end
-				exit
+		iFirst = $mCourtNamed[xDecls[i][2]] else 0
+		if iFirst = 0
+			$mCourtNamed[xDecls[i][2]] = i
+		else
+			tMsg = CtRefusalMessage("duplicate_name")
+			if tMsg = "" tMsg = "one namespace, no duplicates" end
+			xCC = CtRefusalCode("duplicate_name", "", "DUPLICATE_NAME")
+			try
+				CtFailC(xDecls[i][3], xCC[1], xCC[2], "'" + String(xDecls[i][2]) + "' is already declared (line " + String(xDecls[iFirst][3]) + "); " + tMsg)
+			catch
+				CtNote(cCatchError)
 			end
 		end
+		$mCourtNamed[xDecls[i][1] + " " + xDecls[i][2]] = i
 	end
 	# every clause's value has the seat's shape; every required seat is present
 	for i = 1 to Len(xDecls)
@@ -1567,9 +1571,7 @@ func CtCheckScalar(xDecl, xSeat, tValue)
 	elseif tK = "decl"
 		xK = CtKindByDeclName(xSeat[2])
 		if IsEmpty(xK) return "" end
-		for i = 1 to Len($xCondDecls)
-			if $xCondDecls[i][1] = xK[1] and $xCondDecls[i][2] = tValue return "" end
-		end
+		if HasKey($mCourtNamed, xK[1] + " " + tValue) return "" end
 		# the declaration's own MESSAGES for this seat speaks first (v0.3); its
 		# CODES give the envelope's code (v0.11)
 		xKd = CtKindByVerb(xDecl[1])
@@ -1610,9 +1612,7 @@ func CtCheckUnionWord(xDecl, xSeat, tValue)
 		xK = CtKindByDeclName(xU[2][i][1])
 		if IsEmpty(xK) loop end
 		vVerbs + xK[1]
-		for j = 1 to Len($xCondDecls)
-			if $xCondDecls[j][1] = xK[1] and $xCondDecls[j][2] = tValue return "" end
-		end
+		if HasKey($mCourtNamed, xK[1] + " " + tValue) return "" end
 	end
 	tMsg = xU[3]
 	if tMsg = "" tMsg = "{VERB} {name} " + Upper(xSeat[1]) + " '{value}', which resolves to nothing: no such " + CtJoin(vVerbs, " or ") end

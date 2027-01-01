@@ -1982,6 +1982,32 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-eleventh rung -- Haro v0.111, a question about a very large sentence -- 2027-01-01, libraries alone
+
+HARO-LARGEMAP-01 (D99, D157), on the Principal's "Push, then go on".
+
+    v111/gen_fixtures.py       writes the cases: 48, 34 of them before any code (fe75ef7)
+    v111/court.py              on haro and its checked build, the same bytes; it runs them with v0.108's own court
+    v111/twin.py               questions made at random, each asked of the whole sentence and of the part that it names
+    v111/plants.py             fifty protections switched off in turn
+    part_lib.haro              the rules written again for a question, so that what it names alone is worked out
+    logic_lib.haro             the whole first, then the part; the last four parts kept
+    judge_lib.haro             Ask, Holds and Why from whichever of the two answers
+    rule_lib.haro              the values of a first answer put where the unknowns of a question stand, for its reason
+    court_lib.haro             a name looked for in a map (HF-240)
+
+- **Results.** 48 of 48 cases pass on haro and its checked build, with the same bytes, on v0.103 and on v0.108; v0.108's court (131), v0.109's (40) and v0.110's (93) pass as before. Each of the fifty protections switched off fails the cases it exists for.
+- **Before the code** 4 of the 34 cases passed: two about what fits, and two about what a court says of a name.
+- **The random questions.** 3,900 random languages, 280,800 questions, 72,000 of them on the libraries as they are committed: each has the same answer from the part that it names as from the whole worked out, about one in two hundred with another reason that is as good. Two hundred languages are asked at each run of the guard.
+- **Changed in the cases after they were committed**: two asked for what the desk had reasoned wrongly: L09 expected a town that no way leads to, and L25 a budget that the answer fits. L16 was written again: a condition on the starting town, on a map where the long ways begin at two towns alone; L31 asks a decision about a declaration; L05, L21 and L30 ask more than they did. Fourteen were added (L35 to L48), for protections that no case asked for and for the fault that the random questions found.
+- **Found by the random questions**: the part kept for `p(c, V)` answered `p(V, c)` too, since both were kept under one name; the places are part of it now (L36).
+- **Found by the plants**: checks that nothing needed, and they are gone: whether a relation rests on itself, whether a place stands in a rule, and whether a copy of a relation is asked by one value or by several.
+- **The libraries are live** (HF-236): in a working tree of its own, before they came into this folder, every stage of the guard ran on the shared v0.103: 117 stages, 14 failed, the fourteen that wait for the install (55, 67, 76, 89, 100, 102 and 106 to 113)
+- **The guard.** 117 stages owned, 117 run on the builds of v0.108 in 480 s on four lanes, none failed.
+- **Speed**: a map of 20,000 towns and 60,000 roads is judged in 3.9 s. Its first question takes 6.9 s, 6 of them to read its declarations once; then a question about all the ways from a town or to one takes about 0.3 s, Holds 0.04 to 0.2, Why 0.4 (the processor at about a third of its speed). A run earlier the same evening took 4.1 s for the first question and 0.16 for the next. The reading is the second one of the same text: the first is the court's.
+- **Nothing to install.** The libraries serve the shared v0.103 from this commit on.
+- **Left**: what D157 names; of D99's four tiers Haro uses the first and the solvers.
+
 ## The hundred-and-tenth rung -- Haro v0.110, what a sentence leaves to decide -- 2027-01-01, libraries alone
 
 HARO-DECISIONS-01 (D99, D156), on the Principal's "Push, then go on".
@@ -2007,7 +2033,7 @@ HARO-DECISIONS-01 (D99, D156), on the Principal's "Push, then go on".
 - **Met on the way**: stage 116 failed once on the shared v0.103, of the fault that HF-235 names: two programs that prepare one language at the same moment may read half of its court. Measured again here: 14 starts of 240 on v0.103, 1 of 200 on the Zig v0.103, none of 200 on v0.108, which holds the repair. The courts of v0.108, v0.109 and v0.110 now prepare each language once before they start several programs on it.
 - **Speed**: a program that judges a sentence and asks nothing takes 43 ms compiled whole where it took 39, and 10 ms from a kept image as before. A 9 by 9 Sudoku is solved, and proved to have one solution, in 34 ms; a timetable of 40 lessons over 20 hours and 4 rooms in 150 ms, of 60 over 30 and 6 in 940; a thousand solutions of the first in 2.2 s (the processor at about a third of its speed)
 - **Nothing to install.** The libraries serve the shared v0.103 from this commit on.
-- **Left**: the best solution, why there is none, a number of things taken that is not fixed, a bound in steps (D156); the engine's second tier (D155).
+- **Left**: the best solution, why there is none, a number of things taken that is not fixed, a bound in steps (D156); a question on a large map (D155; built as v0.111).
 
 ## The hundred-and-ninth rung -- Haro v0.109, a question of several conditions -- 2027-01-01, libraries alone
 
@@ -2029,7 +2055,7 @@ HARO-QUESTIONS-01 (D99, D155), on the Principal's "Push, then go on".
 - **The guard.** 115 stages owned, 115 run on v0.108 in 423 s on four lanes, one failed: 55, which asks that haro name the commit it was built from, and that build was made just before v0.108's commit. Both builds were made again from the commit, and it passes.
 - **Speed**: a program that judges a sentence and asks nothing takes 40 ms compiled whole where it took 38, and 10 ms from a kept image as before. Over 200 towns in a row, a question of three conditions takes 3 to 5 ms; over 2,000 in a tree, 10 to 15 ms for 1,810 answers; the first question also waits for the sentence's declarations to be read, 760 ms for 3,999 of them (the processor at about a fifth of its speed)
 - **Nothing to install.** The libraries serve the shared v0.103 from this commit on.
-- **Left**: the engine's second tier, for a question that names its start on a map whose ways pass the million (D155).
+- **Left**: a question that names its start on a map whose ways pass the million (D155; built as v0.111, without the engine's second tier).
 
 ## The hundred-and-eighth rung -- Haro v0.108, facts and rules -- 2027-01-01, built, not installed
 

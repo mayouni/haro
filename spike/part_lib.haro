@@ -1,0 +1,596 @@
+# part_lib.haro -- the part of a sentence that a question names (Haro v0.111, HARO-LARGEMAP-01, D99, D157).
+#
+# The rules of a language may say millions of things about a large sentence, and a question ask about a few of them: where one can go from Fes. This file
+# writes the rules again so that each is asked from the values that the question names, and the engine works out those ways alone. Nothing is worked out
+# here: a rule goes in and rules come out, and Softanza's logic engine runs them (logic_lib.haro).
+#
+# A relation is written again for each manner in which it is asked: for the places whose values are known when it is asked. That is a COPY, and it answers
+# all that the relation says of those values, and may leave out the rest. `way` asked by its first place:
+#
+#     r_way_C1(Here, There) :- road(Here, There), r_way_C1_D(Here).
+#     r_way_C1(Here, There) :- r_way_C1(Here, Between), road(Between, There), r_way_C1_D(Here).
+#     r_way_C1_D(fes).
+#
+# What is asked, _D, is a relation too: a value of the question, or what the facts before it in a rule give. Three readings keep what is asked small:
+#   - a place is KEPT where every rule that goes from the relation to itself leaves its value as it is, as `Here` above. A relation is asked by its kept
+#     places alone where the question gives their values: the ways from Fes answer every question about a way from Fes;
+#   - where the places that are known are the others (`way(Where, fes)` above), the steps of the rule are taken from them first, _E, and what begins them is
+#     looked for after: Goes() says for which rules that is the same;
+#   - a rule that joins a relation to itself, `way(A, B) and way(B, C)`, is read as one that goes on by what the other rules say: the ways are the same.
+# A capital letter in the name of a copy keeps it apart from every relation of a language, and _S before a number from every unknown.
+
+load "rule_lib.haro"
+
+class HaroPart
+	vRules = []       # the rules as they are asked: [premises, what is concluded, name, RATIONALE, the premises as the language wrote them]
+	vGiven = []       # the relations that facts are given for
+	vNames = []       # what rules conclude, each [name, the relation of the language that it is]
+	vCopies = []      # [relation, the places it is asked by, whether by one value, its name, whether it stands on itself alone]
+	vOut = []         # the rules for the engine, in the shape of vRules, with what each is: "", "asked" or "given"
+	vSeeds = []       # the values of the question itself, as facts
+	bWhy = false      # whether a reason is wanted: then every step is one that a rule of the language takes
+	bWhole = false    # whether what must not hold is worked out whole
+	iDone = 0
+
+	def Begin(pvRules, pvFacts, pbWhy, pbWhole)
+		this.bWhy = pbWhy
+		this.bWhole = pbWhole
+		for i = 1 to Len(pvFacts)
+			if not RlHolds(vGiven, pvFacts[i][3]) this.vGiven + pvFacts[i][3] end
+		end
+		for i = 1 to Len(pvRules)
+			this.vRules + [pvRules[i][1], pvRules[i][2], pvRules[i][3], pvRules[i][4], pvRules[i][1]]
+			if RlAt(vNames, pvRules[i][2][3]) = 0 this.vNames + [pvRules[i][2][3], pvRules[i][2][3]] end
+		end
+		for i = 1 to Len(pvRules)
+			iNext = this.Joins(i)
+			if iNext > 0 this.GoOn(i, iNext) end
+		end
+	end
+
+	# ---- what a rule is like ------------------------------------------------------------------------------------------------------------
+
+	# which premise of `way(A, B) and way(B, C)`, THEN `way(A, C)`, is the second way, in whichever order they are written; 0 for any other rule
+	def Joins(piRule)
+		vPremises = vRules[piRule][1]
+		vThen = vRules[piRule][2]
+		if Len(vPremises) != 2 or Len(vThen[4]) != 2 return 0 end
+		for i = 1 to 2
+			if vPremises[i][1] != "fact" return 0 end
+			if vPremises[i][2] or vPremises[i][3] != vThen[3] return 0 end
+		end
+		iFirst = 1
+		if not PtSame(vPremises[1][4][1][2], vThen[4][1][2]) iFirst = 2 end
+		vFirst = vPremises[iFirst][4]
+		vNext = vPremises[3 - iFirst][4]
+		if PtSame(vFirst[1][2], vThen[4][1][2]) and PtSame(vFirst[2][2], vNext[1][2]) and PtSame(vNext[2][2], vThen[4][2][2]) return 3 - iFirst end
+		return 0
+	end
+
+	# such a rule goes on by what the other rules say: they are written under a name of their own, and its second way is asked there. A way is then the first
+	# of the ways that it is made of, and the others one by one
+	def GoOn(piRule, piNext)
+		tName = vRules[piRule][2][3]
+		tOnce = tName + "_X"
+		this.vRules[piRule][1][piNext][3] = tOnce
+		if RlAt(vNames, tOnce) > 0 return end
+		iRules = Len(vRules)
+		for i = 1 to iRules
+			if i = piRule or vRules[i][2][3] != tName loop end
+			vRule = vRules[i]
+			vRule[2][3] = tOnce
+			this.vRules + vRule
+		end
+		this.vNames + [tOnce, tName]
+	end
+
+	def Source(ptName)
+		iAt = RlAt(vNames, ptName)
+		if iAt = 0 return ptName end
+		return vNames[iAt][2]
+	end
+
+	# the places of a relation that every rule from it to itself leaves as they are
+	def Kept(ptName)
+		vKept = []
+		bFirst = true
+		for i = 1 to Len(vRules)
+			if vRules[i][2][3] != ptName loop end
+			vThen = vRules[i][2][4]
+			if bFirst
+				bFirst = false
+				for j = 1 to Len(vThen)
+					vKept + j
+				end
+			end
+			for j = 1 to Len(vRules[i][1])
+				vFact = vRules[i][1][j]
+				if vFact[1] != "fact" loop end
+				if vFact[3] != ptName loop end
+				vStill = []
+				for k = 1 to Len(vKept)
+					if PtSame(vThen[vKept[k]][2], vFact[4][vKept[k]][2]) vStill + vKept[k] end
+				end
+				vKept = vStill
+			end
+		end
+		return vKept
+	end
+
+	# How many times an unknown stands in a rule
+	def Times(piRule, ptUnknown)
+		iTimes = 0
+		for i = 1 to Len(vRules[piRule][2][4])
+			vValue = vRules[piRule][2][4][i][2]
+			if vValue[1] = "unknown" and vValue[2] = ptUnknown iTimes = iTimes + 1 end
+		end
+		for i = 1 to Len(vRules[piRule][1])
+			vValues = RlValuesOf(vRules[piRule][1][i])
+			for j = 1 to Len(vValues)
+				if vValues[j][1] = "unknown" and vValues[j][2] = ptUnknown iTimes = iTimes + 1 end
+			end
+		end
+		return iTimes
+	end
+
+	# whether a rule leaves those places as they are, and says nothing else of their values
+	def Passes(piRule, piPremise, pvPlaces)
+		for i = 1 to Len(pvPlaces)
+			vValue = vRules[piRule][2][4][pvPlaces[i]][2]
+			if not PtSame(vValue, vRules[piRule][1][piPremise][4][pvPlaces[i]][2]) return false end
+			if this.Times(piRule, vValue[2]) != 2 return false end
+		end
+		return true
+	end
+
+	# How each rule of a relation goes on when it is asked by pvPlaces, [rule, "begins", "goes" or "stays", the premise that is the relation itself] each, or
+	# [] when the steps cannot be taken from what is asked. A rule GOES when it changes what is asked and leaves the other places as they are, and STAYS when
+	# it is the other way round; a fact then holds when steps that go lead from what is asked to a rule that begins it, and steps that stay follow. Both
+	# kinds of step say nothing of each other's values, so that their order is nothing to them
+	def Goes(ptName, pvPlaces)
+		vKinds = []
+		bGoes = false
+		for i = 1 to Len(vRules)
+			if vRules[i][2][3] != ptName loop end
+			iSelf = 0
+			for j = 1 to Len(vRules[i][1])
+				vFact = vRules[i][1][j]
+				if vFact[1] != "fact" loop end
+				if vFact[3] = ptName iSelf = j end
+			end
+			if iSelf = 0
+				vKinds + [i, "begins", 0]
+			elseif this.Passes(i, iSelf, PtOthers(Len(vRules[i][2][4]), pvPlaces))
+				if not this.Leads(i, iSelf, pvPlaces) return [] end
+				vKinds + [i, "goes", iSelf]
+				bGoes = true
+			elseif this.Passes(i, iSelf, pvPlaces)
+				vKinds + [i, "stays", iSelf]
+			else
+				return []
+			end
+		end
+		if not bGoes return [] end
+		return vKinds
+	end
+
+	# whether the rest of a rule gives a value to what its next step is asked by
+	def Leads(piRule, piSelf, pvPlaces)
+		vRest = vRules[piRule][1]
+		Del(vRest, piSelf)
+		vBound = RlBound(vRest)
+		for i = 1 to Len(pvPlaces)
+			vValue = vRules[piRule][2][4][pvPlaces[i]][2]
+			if vValue[1] = "unknown" vBound + vValue[2] end
+		end
+		for i = 1 to Len(pvPlaces)
+			vValue = vRules[piRule][1][piSelf][4][pvPlaces[i]][2]
+			if vValue[1] = "any" return false end
+			if vValue[1] = "unknown" and not RlHolds(vBound, vValue[2]) return false end
+		end
+		return true
+	end
+
+	# ---- how a relation is asked --------------------------------------------------------------------------------------------------------
+
+	# the places that a relation is asked by, and whether by one value, of those whose values are known, pvKnown, and those that have one value, pvOne: none
+	# where it is worked out whole already
+	def Places(ptName, pvKnown, pvOne)
+		for i = 1 to Len(vCopies)
+			if vCopies[i][1] = ptName and Len(vCopies[i][2]) = 0 and not vCopies[i][5] return [[], false] end
+		end
+		vKept = PtBoth(pvOne, this.Kept(ptName))
+		if Len(vKept) > 0 return [vKept, true] end
+		for i = 1 to Len(pvOne)
+			if bWhy exit end
+			if Len(this.Goes(ptName, [pvOne[i]])) > 0 return [[pvOne[i]], true] end
+		end
+		return [pvKnown, Len(pvKnown) = Len(pvOne)]
+	end
+
+	# the name of a copy, which is made when it is first asked for
+	def Copy(ptName, pvPlaces, pbOne, pbAlone)
+		for i = 1 to Len(vCopies)
+			if vCopies[i][1] != ptName or vCopies[i][5] != pbAlone loop end
+			if Len(vCopies[i][2]) = Len(pvPlaces) and Len(PtBoth(vCopies[i][2], pvPlaces)) = Len(pvPlaces) return vCopies[i][4] end
+		end
+		tCopy = this.Source(ptName) + "_C" + String(Len(vCopies) + 1)
+		this.vCopies + [ptName, pvPlaces, pbOne, tCopy, pbAlone]
+		return tCopy
+	end
+
+	# A fact that a rule or a question asks about, as it is asked: its relation under the name of a copy. pvBefore is what holds before it, which gives the
+	# values of pvKnown; those of pvOne have one value
+	def Asked(pvFact, pvBefore, pvKnown, pvOne)
+		vFact = pvFact
+		vBy = this.Places(vFact[3], PtPlaces(vFact, pvKnown), PtPlaces(vFact, pvOne))
+		vFact[3] = this.Copy(vFact[3], vBy[1], vBy[2], false)
+		if Len(vBy[1]) = 0 return vFact end
+		vAsks = PtFact(vFact[3] + "_D", vFact[4], vBy[1])
+		bValues = true
+		for i = 1 to Len(vAsks[4])
+			if vAsks[4][i][2][1] = "unknown" bValues = false end
+		end
+		if bValues
+			this.vSeeds + vAsks
+		else
+			this.vOut + [pvBefore, vAsks, "", "", [], "asked"]
+		end
+		return vFact
+	end
+
+	# The premises of a rule as they are asked, in their order. pvFirst is what holds before any of them. What has a value that is known is asked first, a
+	# value of the question before others, and a declaration before a relation
+	def Body(pvPremises, pvFirst, pvKnown, pvOne)
+		vAsked = pvPremises
+		vBefore = pvFirst
+		vKnown = pvKnown
+		vLeft = []
+		for i = 1 to Len(pvPremises)
+			if pvPremises[i][1] = "fact"
+				if not pvPremises[i][2] vLeft + i end
+			end
+		end
+		while Len(vLeft) > 0
+			iBest = 0
+			iMost = -1
+			for i = 1 to Len(vLeft)
+				vFact = pvPremises[vLeft[i]]
+				iWorth = 0
+				if Len(PtPlaces(vFact, vKnown)) > 0 iWorth = 2 end
+				if Len(PtPlaces(vFact, pvOne)) > 0 iWorth = 4 end
+				if RlAt(vNames, vFact[3]) = 0 iWorth = iWorth + 1 end
+				if iWorth <= iMost loop end
+				iMost = iWorth
+				iBest = i
+			end
+			iPlace = vLeft[iBest]
+			Del(vLeft, iBest)
+			vFact = pvPremises[iPlace]
+			if RlAt(vNames, vFact[3]) > 0 vAsked[iPlace] = this.Asked(vFact, PtCompared(vBefore, pvPremises, vKnown), vKnown, pvOne) end
+			vBefore + vAsked[iPlace]
+			vKnown = PtKnown(vKnown, vFact)
+		end
+		vBefore = PtCompared(vBefore, pvPremises, vKnown)
+		for i = 1 to Len(pvPremises)
+			if pvPremises[i][1] != "fact" loop end
+			if not pvPremises[i][2] loop end
+			if RlAt(vNames, pvPremises[i][3]) = 0 loop end
+			if bWhole
+				vAsked[i][3] = this.Copy(pvPremises[i][3], [], true, true)
+			else
+				vAsked[i] = this.Asked(pvPremises[i], vBefore, vKnown, pvOne)
+			end
+		end
+		return vAsked
+	end
+
+	# ---- the copies, written -----------------------------------------------------------------------------------------------------------
+
+	def Say(pvPremises, pvFirst, pvThen, piRule, ptKind)
+		vPremises = pvPremises
+		for i = 1 to Len(pvFirst)
+			vPremises + pvFirst[i]
+		end
+		if piRule = 0
+			this.vOut + [vPremises, pvThen, "", "", [], ptKind]
+		else
+			this.vOut + [vPremises, pvThen, vRules[piRule][3], vRules[piRule][4], vRules[piRule][5], ptKind]
+		end
+	end
+
+	def Write(piCopy)
+		tName = vCopies[piCopy][1]
+		vPlaces = vCopies[piCopy][2]
+		tCopy = vCopies[piCopy][4]
+		if vCopies[piCopy][5]
+			this.Alone(tName, tCopy)
+			return
+		end
+		vKinds = []
+		if Len(vPlaces) > 0 and not bWhy vKinds = this.Goes(tName, vPlaces) end
+		if Len(vKinds) > 0
+			this.Steps(tName, vPlaces, tCopy, vKinds)
+			return
+		end
+		iPlaces = 0
+		for i = 1 to Len(vRules)
+			if vRules[i][2][3] != tName loop end
+			vThen = vRules[i][2]
+			vThen[3] = tCopy
+			iPlaces = Len(vThen[4])
+			vFirst = []
+			vKnown = []
+			vOne = []
+			if Len(vPlaces) > 0
+				vFirst + PtFact(tCopy + "_D", vThen[4], vPlaces)
+				vKnown = PtKnown([], vFirst[1])
+				if vCopies[piCopy][3] vOne = vKnown end
+			end
+			this.Say(this.Body(vRules[i][1], vFirst, vKnown, vOne), vFirst, vThen, i, "")
+		end
+		if not RlHolds(vGiven, this.Source(tName)) return end
+		vAll = PtFresh(iPlaces, [])
+		vFirst = []
+		if Len(vPlaces) > 0 vFirst + PtFact(tCopy + "_D", vAll, vPlaces) end
+		this.Say([["fact", false, this.Source(tName), vAll]], vFirst, ["fact", false, tCopy, vAll], 0, "given")
+	end
+
+	# a copy whose every premise is such a copy too: a relation worked out whole, as the language says it
+	def Alone(ptName, ptCopy)
+		iPlaces = 0
+		for i = 1 to Len(vRules)
+			if vRules[i][2][3] != ptName loop end
+			vThen = vRules[i][2]
+			vThen[3] = ptCopy
+			iPlaces = Len(vThen[4])
+			vPremises = vRules[i][1]
+			for j = 1 to Len(vPremises)
+				if vPremises[j][1] != "fact" loop end
+				if RlAt(vNames, vPremises[j][3]) > 0 vPremises[j][3] = this.Copy(vPremises[j][3], [], true, true) end
+			end
+			this.Say(vPremises, [], vThen, i, "")
+		end
+		if not RlHolds(vGiven, this.Source(ptName)) return end
+		vAll = PtFresh(iPlaces, [])
+		this.Say([["fact", false, this.Source(ptName), vAll]], [], ["fact", false, ptCopy, vAll], 0, "given")
+	end
+
+	# A copy whose steps are taken from what is asked. _E holds what was asked, _S1 and on, beside each value that a step leads to
+	def Steps(ptName, pvPlaces, ptCopy, pvKinds)
+		tSteps = ptCopy + "_E"
+		vStart = []
+		for i = 1 to Len(pvPlaces)
+			vStart + ["", ["unknown", "_S" + String(pvPlaces[i])]]
+		end
+		this.Say([["fact", false, ptCopy + "_D", vStart]], [], ["fact", false, tSteps, PtBeside(vStart, vStart)], 0, "asked")
+		iPlaces = 0
+		for i = 1 to Len(pvKinds)
+			iRule = pvKinds[i][1]
+			vThen = vRules[iRule][2]
+			iPlaces = Len(vThen[4])
+			vFrom = ["fact", false, tSteps, PtBeside(vStart, PtGiven(vThen[4], pvPlaces))]
+			vRest = vRules[iRule][1]
+			if pvKinds[i][2] = "begins"
+				this.Say(this.Body(vRest, [vFrom], PtKnown([], vFrom), []), [vFrom], ["fact", false, ptCopy, PtPut(vThen[4], pvPlaces, vStart)], 0, "")
+				loop
+			end
+			vSelf = vRest[pvKinds[i][3]][4]
+			Del(vRest, pvKinds[i][3])
+			if pvKinds[i][2] = "goes"
+				this.Say(this.Body(vRest, [vFrom], PtKnown([], vFrom), []), [vFrom], ["fact", false, tSteps, PtBeside(vStart, PtGiven(vSelf, pvPlaces))], 0, "asked")
+			else
+				vFrom = ["fact", false, ptCopy, PtPut(vSelf, pvPlaces, vStart)]
+				this.Say(this.Body(vRest, [vFrom], PtKnown([], vFrom), []), [vFrom], ["fact", false, ptCopy, PtPut(vThen[4], pvPlaces, vStart)], 0, "")
+			end
+		end
+		if not RlHolds(vGiven, this.Source(ptName)) return end
+		vAll = PtFresh(iPlaces, [])
+		vFrom = ["fact", false, tSteps, PtBeside(vStart, PtGiven(vAll, pvPlaces))]
+		this.Say([["fact", false, this.Source(ptName), vAll]], [vFrom], ["fact", false, ptCopy, PtPut(vAll, pvPlaces, vStart)], 0, "given")
+	end
+
+	# ---- what is asked of a sentence ----------------------------------------------------------------------------------------------------
+
+	# what one fact is asked as: the name of the copy that answers it
+	def OneFact(pvFact)
+		tCopy = this.Asked(pvFact, [], [], [])[3]
+		this.Written()
+		return tCopy
+	end
+
+	# several conditions, as a rule without a name that concludes the values of pvNames
+	def Several(pvPremises, pvNames)
+		vThen = []
+		for i = 1 to Len(pvNames)
+			vThen + ["", ["unknown", pvNames[i][1]]]
+		end
+		this.vOut + [this.Body(pvPremises, [], [], []), ["fact", false, "", vThen], "", "", pvPremises, ""]
+		this.Written()
+	end
+
+	def Written
+		while iDone < Len(vCopies)
+			this.iDone = iDone + 1
+			this.Write(iDone)
+		end
+	end
+
+	# whether anything is asked by a value: where nothing is, the part is the whole
+	def IsPart
+		return Len(vSeeds) > 0 or Len(this.AsksAbout()) > 0
+	end
+
+	# whether what must not hold would rest on itself in the rules as they are written here
+	def TurnsRound
+		if bWhole return false end
+		return Len(RlCycle(vOut)) > 0
+	end
+
+	# what is asked, each name once: [name, how many values]
+	def AsksAbout
+		vAsks = []
+		for i = 1 to Len(vOut)
+			if vOut[i][6] != "asked" loop end
+			if RlAt(vAsks, vOut[i][2][3]) = 0 vAsks + [vOut[i][2][3], Len(vOut[i][2][4])] end
+		end
+		return vAsks
+	end
+
+	# the rules as a reason names them: as the language wrote them
+	def Shown(pvOut)
+		vShown = []
+		for i = 1 to Len(pvOut)
+			vShown + [pvOut[i][5], pvOut[i][2], pvOut[i][3], pvOut[i][4]]
+		end
+		return vShown
+	end
+
+	# A reason as the engine gives it for these rules, in the words of the language's own: what is asked is left out, a fact that is given stands where a copy
+	# took it from, and a copy has the name of its relation
+	def Told(pvRows, pvOut)
+		vTold = []
+		vTaken = []
+		vGivenHere = []
+		for i = 1 to Len(pvRows)
+			iDepth = Integer(pvRows[i][1])
+			tFact = pvRows[i][2]
+			tHow = pvRows[i][3]
+			while Len(vTaken) > 0
+				if vTaken[Len(vTaken)] < iDepth exit end
+				Del(vTaken, Len(vTaken))
+			end
+			iOpen = SubStr(tFact, "(")
+			tName = tFact
+			tRest = ""
+			if iOpen > 0
+				tName = Left(tFact, iOpen - 1)
+				tRest = RlPiece(tFact, iOpen, Len(tFact))
+			end
+			if Right(tName, 2) = "_D" loop end
+			if Left(tHow, 5) = "rule "
+				if pvOut[Integer(RlPiece(tHow, 6, SubStr(tHow, ":") - 1))][6] = "given"
+					vTaken + iDepth
+					vGivenHere + tFact
+					loop
+				end
+			elseif RlHolds(vGivenHere, tFact)
+				tHow = "given"
+			end
+			if Left(tName, 2) = "r_"
+				for j = 1 to Len(vCopies)
+					if tName = "r_" + vCopies[j][4] tName = "r_" + this.Source(vCopies[j][1]) end
+				end
+			end
+			vTold + [iDepth - Len(vTaken), tName + tRest, tHow]
+		end
+		return vTold
+	end
+end
+
+# ---- values and places ------------------------------------------------------------------------------------------------------------------------
+
+# whether two values are one unknown
+func PtSame(pvOne, pvTwo)
+	return pvOne[1] = "unknown" and pvTwo[1] = "unknown" and pvOne[2] = pvTwo[2]
+end
+
+func PtHas(pvPlaces, piPlace)
+	for i = 1 to Len(pvPlaces)
+		if pvPlaces[i] = piPlace return true end
+	end
+	return false
+end
+
+# the places that both lists name
+func PtBoth(pvOne, pvTwo)
+	vBoth = []
+	for i = 1 to Len(pvOne)
+		if PtHas(pvTwo, pvOne[i]) vBoth + pvOne[i] end
+	end
+	return vBoth
+end
+
+# the places, of so many, that a list leaves out
+func PtOthers(piMany, pvPlaces)
+	vOthers = []
+	for i = 1 to piMany
+		if not PtHas(pvPlaces, i) vOthers + i end
+	end
+	return vOthers
+end
+
+# the places of a fact that have a value: one written there, or an unknown of pvKnown
+func PtPlaces(pvFact, pvKnown)
+	vPlaces = []
+	for i = 1 to Len(pvFact[4])
+		vValue = pvFact[4][i][2]
+		if vValue[1] = "any" loop end
+		if vValue[1] = "unknown" and not RlHolds(pvKnown, vValue[2]) loop end
+		vPlaces + i
+	end
+	return vPlaces
+end
+
+# the unknowns of a fact, after those of pvKnown
+func PtKnown(pvKnown, pvFact)
+	vKnown = pvKnown
+	for i = 1 to Len(pvFact[4])
+		vValue = pvFact[4][i][2]
+		if vValue[1] = "unknown" and not RlHolds(vKnown, vValue[2]) vKnown + vValue[2] end
+	end
+	return vKnown
+end
+
+# what holds before a fact, with each comparison of values that are known by then
+func PtCompared(pvBefore, pvPremises, pvKnown)
+	vBefore = pvBefore
+	for i = 1 to Len(pvPremises)
+		if pvPremises[i][1] != "compare" loop end
+		bKnown = true
+		for j = 3 to 4
+			if pvPremises[i][j][1] = "unknown" and not RlHolds(pvKnown, pvPremises[i][j][2]) bKnown = false end
+		end
+		if bKnown vBefore + pvPremises[i] end
+	end
+	return vBefore
+end
+
+# the values that stand at some places
+func PtGiven(pvGiven, pvPlaces)
+	vHere = []
+	for i = 1 to Len(pvPlaces)
+		vHere + pvGiven[pvPlaces[i]]
+	end
+	return vHere
+end
+
+func PtFact(ptName, pvGiven, pvPlaces)
+	return ["fact", false, ptName, PtGiven(pvGiven, pvPlaces)]
+end
+
+# values with others put at some places
+func PtPut(pvGiven, pvPlaces, pvOthers)
+	vPut = pvGiven
+	for i = 1 to Len(pvPlaces)
+		vPut[pvPlaces[i]] = pvOthers[i]
+	end
+	return vPut
+end
+
+func PtBeside(pvOne, pvTwo)
+	vBeside = pvOne
+	for i = 1 to Len(pvTwo)
+		vBeside + pvTwo[i]
+	end
+	return vBeside
+end
+
+# so many unknowns, each of its own
+func PtFresh(piMany, pvBefore)
+	vFresh = pvBefore
+	for i = 1 to piMany
+		vFresh + ["", ["unknown", "_V" + String(i)]]
+	end
+	return vFresh
+end

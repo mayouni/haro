@@ -563,7 +563,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
     vm/src/          the Zig program, kept at v0.103 as the second one that the comparisons ask, until its removal is asked for. vm/NOTES.md
     spike/           the meta-court (haro.haro, haro_lib.haro), the forge (forge.haro), the libraries, the forged courts and grammars,
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
-                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 116 stages, --stage=N runs one,
+                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 117 stages, --stage=N runs one,
                      --plant must fail it. spike/f/ringflex_record.json: RingFlex's own court's answers, recorded (D41)
                      **spike/*.haro is LIVE for every desk**: the shared haro.exe reads its forge and libraries from this folder (HF-236). Edit a library in a
                      working tree of its own (`git worktree add --detach runtime/vNN/tree`, HARO_HOME naming its spike), and before committing it run the
@@ -587,8 +587,8 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D156; section 15 the v0.3 amendments), `PRINCIPLES.md`,
-`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-239, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
+decisions, D1 to D157; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-240, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **Haro is written in Rust, and the shared haro.exe is that program since 2027-01-01 08:29:50** (D148, D149; HARO-RUSTSWITCH-01). No Zig is written in this repository since
@@ -813,7 +813,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.84 is built** (D102, HF-192, stage 89): TempName seeded in each process and never a taken name
   (TEMPNAME_TAKEN; `HARO_TEMPNAME_SEED` for a court); in a .haro file `0xD800` is an exact integer and `1e3`, `1.5e-3`,
   `1e300f` read by D64 (no f: exact; f: a float); a .ring file refuses an exponent literal. `vm/src/numlit.zig`.
-  **D99, RULED 2026-12-02; its rules are built as v0.108, questions of several conditions as v0.109, decisions and their solutions as v0.110**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
+  **D99, RULED 2026-12-02; its rules are built as v0.108, questions of several conditions as v0.109, decisions and their solutions as v0.110, questions about very large sentences as v0.111**: a logic core in the engine (stzlib-logic, Zig) -- WORLD declares facts and rules,
   ASK asks queries, Haro judges and the engine evaluates; Haro writes no evaluator of its own; one case file of refusals
   shared with the engine's court (codes proposed, HARO-LOGIC-CASES-01); pattern rules stay beside unification.
   **P1 of PARSER.md is built** (D104, HF-193, stage 90): `vm/src/parse.zig`, Haro's own parser for `.haro` files, the
@@ -924,6 +924,12 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
+  **v0.111 is built, of libraries alone: it serves the shared v0.103 already, with nothing to install** (D157, HF-240, stage 117; HARO-LARGEMAP-01): where all that
+  the rules say of a sentence would pass its `BUDGET`, or a million facts, a question that names a value is answered from that value: `sMap.Ask("way(t1, Where)")`,
+  `sMap.Ask("way(Where, t1)")`, `Holds` and `Why`, on a map of 20,000 towns as on a map of ten. Nothing new is written. `spike/part_lib.haro` writes the rules again
+  for what is asked, and the engine's first tier works them out: its second tier was measured and is not used. The `BUDGET` bounds what a question leads to. A
+  reason asks for a relation that goes on at one end: one that goes on at both may pass the `BUDGET` where `Ask` does not. `spike/v111/twin.py` asks random questions
+  of the whole and of the part: run it after any change to these libraries. A court finds a name of a sentence in a map: 8,000 towns are judged in 0.7 s and not in 17.
   **v0.110 is built, of libraries alone: it serves the shared v0.103 already, with nothing to install** (D156, stage 116; HARO-DECISIONS-01; D99's third tier): a
   language says what is to be decided, `DEFINE DECISION timetable AS (FOR "lesson(name: L)", TAKE 1, FROM "hour(at: H) and room(name: R)", THEN "taught(L, H, R)")`,
   and what never holds, `DEFINE RULE r AS (NEVER "taught(A, H, R) and taught(B, H, R) and A != B")`; then `oPlan = sSchool.Solve() else Raise("...")` is a solution,
@@ -934,8 +940,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **v0.109 is built, of libraries alone: it serves the shared v0.103 already, with nothing to install** (D155, stage 115; HARO-QUESTIONS-01): a question joins several
   conditions, as the `WHEN` of a rule does: `sMap.Ask("way(fes, Where) and town(name: Where, people: P) and P > 500000")`, `sMap.Holds("way(fes, tangier) and not
   way(tangier, fes)")`, `sMap.Why("way(fes, T) and town(name: T, people: P)") else "..."`. It works out the rules and facts it rests on alone, within the WORLD's
-  `BUDGET`. In `Holds` and `Why` an unknown joins two conditions, and one that stands once is refused; `_` is any value. A map whose every way would pass the
-  million facts is refused by name: the engine's second tier is for it, a rung of its own.
+  `BUDGET`. In `Holds` and `Why` an unknown joins two conditions, and one that stands once is refused; `_` is any value.
   **v0.108 is built; its libraries serve the shared v0.103 already, its program is NOT installed** (D154, HF-239, stage 114; D99's first rung, HARO-RULES-01): a language
   declares facts and rules, and a program asks a sentence what follows. `DEFINE RELATION way AS (OF [from, to])`, `DEFINE RULE r AS (WHEN "road(from: Here, to: There)",
   THEN "way(Here, There)")`, and in a WORLD `FACTS ["way(fes, sefrou)"]` and `BUDGET 50000`; then `sMap.Ask("way(fes, Where)")` (a list for each way it holds, the
@@ -1010,8 +1015,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.
-  Next: the engine's second tier, for a question on a map too large to be worked out whole
-  (stzlib-logic's R4, committed); then the seat types; then `uses` and `total`.
+  Next: proof (D81, `doc/PROOF.md`); then the seat types; then `uses` and `total`.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text
   lands; Q-B3 the block export of a program is not started; Q-B4 the round-trip court the elders waited for exists -- asking their owners is Central's.
 - **Answered 2026-11-05**: HARO-DISTANCE-01 (HF-141; D50, the author's ruling: no part of Ring is carried with Haro), HARO-ONEHOUR-01 (D51) and -02 (D52). **Next**: what stzlib's sweep on haro.exe sends; zip.zig out (stzlib calls no zip_* since cb6f5de65) with

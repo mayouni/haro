@@ -324,7 +324,16 @@ func HaroFacts(piSaid, pvRules, pvWith, pvFact)
 		end
 		return vFacts
 	end
-	return $vHaroLogic[1].Facts(HaroWorkedOut(piSaid, pvRules, pvWith), pvFact[3], Len(pvFact[4]))
+	vFrom = HaroFrom(piSaid, pvRules, pvWith, pvFact, false)
+	return $vHaroLogic[1].Facts(vFrom[1], vFrom[2], Len(pvFact[4]))
+end
+
+# what answers one fact: [the sentence worked out, the relation's name there, what wrote its rules], the whole of it, or the part that the fact names where the
+# whole would pass the BUDGET (v0.111)
+func HaroFrom(piSaid, pvRules, pvWith, pvFact, pbWhy)
+	vRun = HaroWorkedOut(piSaid, pvRules, pvWith)
+	if vRun[3] != -1 return [vRun, pvFact[3], ""] end
+	return $vHaroLogic[1].Part($vHaroSaid[piSaid][1], $vHaroSaid[piSaid][2], pvRules, $vHaroSaid[piSaid][3], $vHaroSaid[piSaid][4], pvWith, pvFact, pbWhy)
 end
 
 func HaroWorkedOut(piSaid, pvRules, pvWith)
@@ -404,7 +413,10 @@ func HaroHolds(ptLanguage, ptSaid, pvWith, ptQuestion)
 	vFact = vPremises[1]
 	if Len(vFact[4]) > 0 and not HaroIsDeclared(vFact)
 		vValues = HaroGiven(vFact)
-		if Len(vValues) > 0 return $vHaroLogic[1].Has(HaroWorkedOut(iSaid, vRules, pvWith), vFact[3], vValues) end
+		if Len(vValues) > 0
+			vFrom = HaroFrom(iSaid, vRules, pvWith, vFact, false)
+			return $vHaroLogic[1].Has(vFrom[1], vFrom[2], vValues)
+		end
 	end
 	return Len(HaroFirst(iSaid, vRules, pvWith, vFact, vNames)) > 0
 end
@@ -442,10 +454,14 @@ func HaroWhy(ptLanguage, ptSaid, pvWith, ptQuestion)
 		if tAt = "" return "" end
 		return RlFactWritten(vFact[3], vSeats, vValues) + ": " + tAt
 	end
-	vRun = HaroWorkedOut(iSaid, vRules, pvWith)
-	vRows = $vHaroLogic[1].Proof(vRun, vFact[3], vValues)
+	for i = 1 to Len(vValues)
+		if Len(vFact[4]) > 0 vFact[4][i][2] = RlPutValue(["unknown", "V"], [["V", 1]], [vValues[i]]) end
+	end
+	vFrom = HaroFrom(iSaid, vRules, pvWith, vFact, true)
+	vRows = $vHaroLogic[1].Proof(vFrom[1], vFrom[2], vValues)
 	if Len(vRows) = 0 return "" end
-	return RlProof(vRows, vRun, $vHaroSaid[iSaid][4])
+	if Len(vFrom[1]) > 9 vRows = vFrom[3].Told(vRows, vFrom[1][10]) end
+	return RlProof(vRows, vFrom[1], $vHaroSaid[iSaid][4])
 end
 
 # ---- v0.72: the place (doc/DOORS.md rung 1) -----------------------------------------------------------------------------------

@@ -67,7 +67,6 @@ On this machine at a fifth of its full speed, 2,000 towns and 1,999 roads laid a
 ## What it leaves for later
 
 - **A map where everything is joined to everything.** A question about ways works out every way there is, and 2,000 towns in one row have two million: that
-  passes the million facts of a WORLD without a `BUDGET`, and is refused by name. The engine's second tier starts from what the question names, and answered
-  the same kind of question over 20,000 towns in a row in 76 ms; some questions pass its own bound of steps instead. Using it is a rung of its own (D99):
-  its bounds, steps and depth, are to be declared, and five of the shared cases are about them.
+  passes the million facts of a WORLD without a `BUDGET`, and is refused by name. Built since, as v0.111: such a question is answered from what it names
+  (`spike/v111/GRAMMAR.md`).
 - **The question grammar of `ASK`**, which a court reads on its command line, keeps its one form, `SELECT`.

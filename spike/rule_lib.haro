@@ -733,6 +733,14 @@ func RlNeeded(pvRules, pvPremises)
 	return vNames
 end
 
+# whether a rule concludes a relation
+func RlConcluded(pvRules, ptName)
+	for i = 1 to Len(pvRules)
+		if pvRules[i][2][3] = ptName return true end
+	end
+	return false
+end
+
 func RlNameAll(pvNames, pvPremises)
 	for i = 1 to Len(pvPremises)
 		if pvPremises[i][1] != "fact" loop end
@@ -861,6 +869,45 @@ func RlUnknowns(pvPremises)
 		end
 	end
 	return vFound
+end
+
+# what must hold with a name of its own for each _ that stands in a fact: _ of a fact that must not hold stays, which is any value (v0.111)
+func RlEachNamed(pvPremises)
+	vPremises = pvPremises
+	iNamed = 0
+	for i = 1 to Len(vPremises)
+		if vPremises[i][1] != "fact" loop end
+		if vPremises[i][2] loop end
+		for j = 1 to Len(vPremises[i][4])
+			if vPremises[i][4][j][2][1] != "any" loop end
+			iNamed = iNamed + 1
+			vPremises[i][4][j][2] = ["unknown", "_A" + String(iNamed)]
+		end
+	end
+	return vPremises
+end
+
+# what must hold with a value, as it is kept, where each unknown stands
+func RlWithValues(pvPremises, pvNames, pvValues)
+	vPremises = pvPremises
+	for i = 1 to Len(vPremises)
+		if vPremises[i][1] = "compare"
+			vPremises[i][3] = RlPutValue(vPremises[i][3], pvNames, pvValues)
+			vPremises[i][4] = RlPutValue(vPremises[i][4], pvNames, pvValues)
+			loop
+		end
+		for j = 1 to Len(vPremises[i][4])
+			vPremises[i][4][j][2] = RlPutValue(vPremises[i][4][j][2], pvNames, pvValues)
+		end
+	end
+	return vPremises
+end
+
+func RlPutValue(pvValue, pvNames, pvValues)
+	if pvValue[1] != "unknown" return pvValue end
+	tKept = pvValues[RlAt(pvNames, pvValue[2])]
+	if Left(tKept, 1) != "~" return ["number", tKept] end
+	return ["text", RlPiece(tKept, 2, Len(tKept))]
 end
 
 # what the unknowns of one fact, pvNames as RlUnknowns answers them, stand for in a fact that holds, or [] when the fact is not one it asks about; [""] when it is and nothing is unknown

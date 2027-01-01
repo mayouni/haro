@@ -6,9 +6,11 @@
 # names. Nothing is loaded before the first question that needs it; a sentence is worked out once, and the last eight are kept. A question of several
 # conditions is worked out by itself, as a rule without a name over what it rests on, and leaves nothing behind (v0.109). What follows from a solution is
 # worked out in the same way, the facts that were decided beside those of the world (v0.110): pvWith is [its key, those facts, what gives them], and
-# ["", [], []] for the sentence alone.
+# ["", [], []] for the sentence alone. Where all that the rules say would pass the BUDGET, a question that names a value is answered from that value
+# (v0.111, part_lib.haro): the last four such parts are kept.
 
 load "rule_lib.haro"
+load "part_lib.haro"
 load "place_lib.haro"
 
 $vHaroLogic = [new HaroLogic]
@@ -27,6 +29,7 @@ class HaroLogic
 	bReady = false
 	vRuns = []
 	vHeld = []
+	vParts = []
 
 	def Hold(ptLanguage, pvRules)
 		vHeld + [ptLanguage, pvRules, [], false]
@@ -100,43 +103,155 @@ class HaroLogic
 			vSource = vRuns[iSame][5]
 		end
 		if Len(vRuns) >= 8
-			StzEngineLogicFree(vRuns[1][3])
+			if vRuns[1][3] != 0 and vRuns[1][3] != -1 StzEngineLogicFree(vRuns[1][3]) end
 			Del(this.vRuns, 1)
 		end
 		vRuns + [ptLanguage, ptText, 0, vAsked, vSource, vRead, vFacts, pvWith[1], pvWith[3]]
 		return Len(vRuns)
 	end
 
-	# a sentence, or a solution of it, worked out whole, once: its run
+	# a sentence, or a solution of it, worked out whole, once: its run. Its program is -1 when it would pass the BUDGET
 	def Run(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith)
 		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds, pvWith)
 		if vRuns[iRun][3] = 0
 			this.Asks(iRun, vRuns[iRun][6], pvKinds, pvDeclared)
-			this.vRuns[iRun][3] = this.WorkedOut(iRun, vRuns[iRun][6], vRuns[iRun][7], pvRules[4], "the facts of this sentence of `" + ptLanguage + "`, declared and derived,")
+			xProgram = this.Within(iRun, vRuns[iRun][6], vRuns[iRun][7], pvRules[4], [])
+			if xProgram = 0 xProgram = -1 end
+			this.vRuns[iRun][3] = xProgram
 		end
 		return vRuns[iRun]
+	end
+
+	# What one fact is answered by where the whole would pass the BUDGET: [a part of the sentence, worked out; the name that the relation has there; what wrote
+	# its rules, or ""]. The part is what the values of the fact name, or, where it has none, what its relation rests on. It is asked again by the facts that
+	# name the same values
+	def Part(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith, pvFact, pbWhy)
+		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds, pvWith)
+		vPart = ["", pvFact[3], ""]
+		tKey = ptLanguage + Char(10) + pvWith[1] + Char(10) + pvFact[3]
+		if RlConcluded(vRuns[iRun][6], pvFact[3])
+			oPart = this.Parted(iRun, [pvFact], [], false, pbWhy)
+			if oPart.IsPart()
+				vPart = ["", oPart.vCopies[1][4], oPart]
+				tKey = tKey + Char(10) + vPart[2]
+				for i = 1 to Len(oPart.vCopies[1][2])
+					tKey = tKey + " " + String(oPart.vCopies[1][2][i])
+				end
+				for i = 1 to Len(oPart.vSeeds)
+					tKey = tKey + Char(10) + RlEngineFact(oPart.vSeeds[i], [])
+				end
+				if pbWhy tKey = tKey + Char(10) + "why" end
+			end
+		end
+		for i = 1 to Len(vParts)
+			if vParts[i][1] = tKey and vParts[i][2] = ptText return vParts[i][3] end
+		end
+		if vPart[2] != pvFact[3]
+			vPart[1] = this.PartRun(iRun, vPart[3], pvRules[4], pvKinds, pvDeclared)
+		else
+			vRests = this.Rests(iRun, [pvFact])
+			this.Asks(iRun, vRests[1], pvKinds, pvDeclared)
+			xProgram = this.Within(iRun, vRests[1], vRests[2], pvRules[4], [])
+			if xProgram = 0 this.Passes(pvRules[4], "the facts of this sentence of `" + ptLanguage + "`, declared and derived,", true) end
+			vPart[1] = [ptLanguage, ptText, xProgram, vRuns[iRun][4], vRuns[iRun][5], vRests[1], vRests[2], pvWith[1], pvWith[3]]
+		end
+		if Len(vParts) >= 4
+			StzEngineLogicFree(vParts[1][3][1][3])
+			Del(this.vParts, 1)
+		end
+		vParts + [tKey, ptText, vPart]
+		return vPart
+	end
+
+	# the rules and the facts that what is asked rests on
+	def Rests(piRun, pvPremises)
+		vNeeded = RlNeeded(vRuns[piRun][6], pvPremises)
+		vRead = []
+		for i = 1 to Len(vRuns[piRun][6])
+			if RlHolds(vNeeded, vRuns[piRun][6][i][2][3]) vRead + vRuns[piRun][6][i] end
+		end
+		vFacts = []
+		for i = 1 to Len(vRuns[piRun][7])
+			if RlHolds(vNeeded, vRuns[piRun][7][i][3]) vFacts + vRuns[piRun][7][i] end
+		end
+		return [vRead, vFacts]
+	end
+
+	# the rules written again for what is asked: of one fact, or of several conditions and the values of pvNames
+	def Parted(piRun, pvPremises, pvNames, pbSeveral, pbWhy)
+		oPart = new HaroPart
+		oPart.Begin(vRuns[piRun][6], vRuns[piRun][7], pbWhy, false)
+		if pbSeveral oPart.Several(pvPremises, pvNames) else oPart.OneFact(pvPremises[1]) end
+		if not oPart.TurnsRound() return oPart end
+		oPart = new HaroPart
+		oPart.Begin(vRuns[piRun][6], vRuns[piRun][7], pbWhy, true)
+		if pbSeveral oPart.Several(pvPremises, pvNames) else oPart.OneFact(pvPremises[1]) end
+		return oPart
+	end
+
+	# the run of such a part. For a reason what is asked is worked out first, and then given: a reason does not go into why it was asked
+	def PartRun(piRun, poPart, piBudget, pvKinds, pvDeclared)
+		vRead = poPart.vOut
+		this.Asks(piRun, vRead, pvKinds, pvDeclared)
+		vFacts = poPart.vSeeds
+		vNeeded = []
+		for i = 1 to Len(vRead)
+			RlNameAll(vNeeded, vRead[i][1])
+		end
+		for i = 1 to Len(vRuns[piRun][7])
+			if RlHolds(vNeeded, vRuns[piRun][7][i][3]) vFacts + vRuns[piRun][7][i] end
+		end
+		xProgram = this.Within(piRun, vRead, vFacts, piBudget, [])
+		vAsks = poPart.AsksAbout()
+		if xProgram != 0 and poPart.bWhy and Len(vAsks) > 0
+			vAlso = []
+			for i = 1 to Len(vAsks)
+				vFound = StzEngineLogicFacts(xProgram, "r_" + vAsks[i][1])
+				vFlat = []
+				for j = 1 to Len(vFound)
+					for k = 1 to Len(vFound[j])
+						vFlat + vFound[j][k]
+					end
+				end
+				vAlso + [vAsks[i][1], vAsks[i][2], vFlat]
+			end
+			StzEngineLogicFree(xProgram)
+			xProgram = this.Within(piRun, vRead, vFacts, piBudget, vAlso)
+		end
+		if xProgram = 0 this.Passes(piBudget, "what the question names in this sentence of `" + vRuns[piRun][1] + "`, and all that it leads to,", false) end
+		return [vRuns[piRun][1], vRuns[piRun][2], xProgram, vRuns[piRun][4], vRuns[piRun][5], poPart.Shown(vRead), vFacts, vRuns[piRun][8], vRuns[piRun][9], vRead]
+	end
+
+	def Passes(piBudget, ptWhat, pbNamesNone)
+		tWhy = ptWhat + " would pass 1000000 facts, the most for a WORLD that declares no BUDGET"
+		if piBudget > 0 tWhy = ptWhat + " would pass its BUDGET of " + String(piBudget) end
+		if pbNamesNone tWhy = tWhy + ": of a sentence so large, a question that names a value is answered from that value" end
+		RlRefuse("BUDGET_EXCEEDED", tWhy)
 	end
 
 	# What a question of several conditions comes to, [rows, run]: the values of pvNames (ptHow "ask"), one row when it holds ("holds"), or the lines of its
 	# proof ("why"). Only the rules and the facts that it rests on are worked out
 	def Question(ptLanguage, ptText, pvRules, pvKinds, pvDeclared, pvWith, pvPremises, pvNames, ptHow)
 		iRun = this.At(ptLanguage, ptText, pvRules, pvKinds, pvWith)
-		vNeeded = RlNeeded(vRuns[iRun][6], pvPremises)
-		vRead = []
-		for i = 1 to Len(vRuns[iRun][6])
-			if RlHolds(vNeeded, vRuns[iRun][6][i][2][3]) vRead + vRuns[iRun][6][i] end
+		if vRuns[iRun][3] = -1
+			oPart = this.Parted(iRun, pvPremises, pvNames, true, false)
+			if oPart.IsPart() return this.OfPart(iRun, oPart, pvRules, pvKinds, pvDeclared, pvPremises, pvNames, ptHow) end
 		end
-		vFacts = []
-		for i = 1 to Len(vRuns[iRun][7])
-			if RlHolds(vNeeded, vRuns[iRun][7][i][3]) vFacts + vRuns[iRun][7][i] end
-		end
+		vRests = this.Rests(iRun, pvPremises)
+		vRead = vRests[1]
+		vFacts = vRests[2]
 		vGiven = []
 		for i = 1 to Len(pvNames)
 			vGiven + ["", ["unknown", pvNames[i][1]]]
 		end
 		vRead + [pvPremises, ["fact", false, "", vGiven], "", ""]
 		this.Asks(iRun, vRead, pvKinds, pvDeclared)
-		xProgram = this.WorkedOut(iRun, vRead, vFacts, pvRules[4], "what the question rests on in this sentence of `" + ptLanguage + "`, and its answers,")
+		xProgram = this.Within(iRun, vRead, vFacts, pvRules[4], [])
+		if xProgram = 0
+			oPart = this.Parted(iRun, pvPremises, pvNames, true, false)
+			if not oPart.IsPart() this.Passes(pvRules[4], "what the question rests on in this sentence of `" + ptLanguage + "`, and its answers,", true) end
+			return this.OfPart(iRun, oPart, pvRules, pvKinds, pvDeclared, pvPremises, pvNames, ptHow)
+		end
 		vRun = [ptLanguage, ptText, xProgram, vRuns[iRun][4], vRuns[iRun][5], vRead, vFacts, pvWith[1], pvWith[3]]
 		if ptHow = "why"
 			vRows = this.Proof(vRun, "", [])
@@ -144,6 +259,34 @@ class HaroLogic
 			vRows = this.Facts(vRun, "", Len(pvNames))
 		end
 		StzEngineLogicFree(xProgram)
+		return [vRows, vRun]
+	end
+
+	# The same of the part that the question names. A reason is asked for the first values that answer, each put where its unknown stands: every fact of it
+	# then names its own
+	def OfPart(piRun, poPart, pvRules, pvKinds, pvDeclared, pvPremises, pvNames, ptHow)
+		oPart = poPart
+		if ptHow = "why"
+			vPremises = RlEachNamed(pvPremises)
+			vNames = RlUnknowns(vPremises)
+			if Len(vNames) > 32
+				vPremises = pvPremises
+			elseif Len(vNames) > 0
+				vRun = this.PartRun(piRun, this.Parted(piRun, vPremises, vNames, true, false), pvRules[4], pvKinds, pvDeclared)
+				vRows = this.Facts(vRun, "", Len(vNames))
+				StzEngineLogicFree(vRun[3])
+				if Len(vRows) = 0 return [[], vRun] end
+				vPremises = RlWithValues(vPremises, vNames, vRows[1])
+			end
+			oPart = this.Parted(piRun, vPremises, [], true, true)
+		end
+		vRun = this.PartRun(piRun, oPart, pvRules[4], pvKinds, pvDeclared)
+		if ptHow = "why"
+			vRows = oPart.Told(this.Proof(vRun, "", []), vRun[10])
+		else
+			vRows = this.Facts(vRun, "", Len(pvNames))
+		end
+		StzEngineLogicFree(vRun[3])
 		return [vRows, vRun]
 	end
 
@@ -160,6 +303,13 @@ class HaroLogic
 
 	# the engine's program for some rules over a sentence, run; ptWhat is what would pass the BUDGET
 	def WorkedOut(piRun, pvRead, pvFacts, piBudget, ptWhat)
+		xProgram = this.Within(piRun, pvRead, pvFacts, piBudget, [])
+		if xProgram = 0 this.Passes(piBudget, ptWhat, false) end
+		return xProgram
+	end
+
+	# the same, or 0 when it would pass the BUDGET. pvAlso is facts as the engine gave them, [relation, how many values, the values] each
+	def Within(piRun, pvRead, pvFacts, piBudget, pvAlso)
 		vAsked = vRuns[piRun][4]
 		vOrdered = RlOrdered(pvRead)
 		tProgram = ""
@@ -183,13 +333,15 @@ class HaroLogic
 			if Len(vFlats[i][2]) = 0 loop end
 			if StzEngineLogicAddFacts(xProgram, "d" + String(vFlats[i][1]), Len(vUsed[i][2]), vFlats[i][2]) != 0 this.Refused(xProgram) end
 		end
+		for i = 1 to Len(pvAlso)
+			if StzEngineLogicAddFacts(xProgram, "r_" + pvAlso[i][1], pvAlso[i][2], pvAlso[i][3]) != 0 this.Refused(xProgram) end
+		end
 		if piBudget > 0 StzEngineLogicSetBudget(xProgram, piBudget) end
 		if StzEngineLogicRun(xProgram) != 0
 			tName = StzEngineLogicCodeName(9)
 			if Left(StzEngineLogicError(xProgram), Len(tName)) != tName this.Refused(xProgram) end
 			StzEngineLogicFree(xProgram)
-			if piBudget > 0 RlRefuse("BUDGET_EXCEEDED", ptWhat + " would pass its BUDGET of " + String(piBudget)) end
-			RlRefuse("BUDGET_EXCEEDED", ptWhat + " would pass 1000000 facts, the most for a WORLD that declares no BUDGET")
+			return 0
 		end
 		return xProgram
 	end
