@@ -1,5 +1,5 @@
-# Haro's VM and compiler in Rust: the second, whole program of doc/RUST.md (D136). Until it is whole and the Principal says so, the
-# shared haro.exe is the Zig one of vm/src.
+# Haro's VM and compiler (doc/RUST.md). The shared haro.exe of this machine is this program since 2027-01-01 (D149); the Zig one it was
+# written from, vm/src, stays at v0.103 as the second program that the comparisons ask.
 #
 # Rust's standard library alone. The C it links is the C of vm/vendor, compiled by build.rs.
 [package]

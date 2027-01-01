@@ -19,14 +19,17 @@ archive holds the `haro` binary, its LICENSE (MIT) and THIRD-PARTY-NOTICES.txt, 
 ## Building it
 
     python paths.py                                                     what this checkout runs on
-    cd vm && zig build -Doptimize=ReleaseFast -j2                       the Haro VM            vm/zig-out/bin/haro.exe
-    cd vm && zig build -Doptimize=ReleaseSafe -j2 -p zig-out-safe       its checked build      vm/zig-out-safe/bin/haro.exe
-    cd vm && zig build -Dtarget=wasm32-wasi -Doptimize=ReleaseSmall     Haro for a browser     haro.wasm; vm/wasm/haro-web.js holds it in a page
+    cd vm/rust && cargo build --release --bin haro                      the Haro VM            runtime/rust/target/<target>/release/haro.exe
+    cd vm/rust && cargo build --profile checked --bin haro              its checked build      runtime/rust/target/<target>/checked/haro.exe
+    cd vm/rust && cargo build --profile page --target wasm32-wasip1     Haro for a browser     haro.wasm; vm/wasm/haro-web.js holds it in a page
     python spike/haro_forge.py                                          the guard: every rung's court on both builds (109 stages)
     python spike/guard_lanes.py                                         the same stages, side by side in four lanes
     python spike/haro_forge.py --stage=N                                one stage
     python spike/haro_forge.py --plant                                  must FAIL: a check that cannot fail is no check
     python release/build_release.py windows | linux | macos             a release archive
+
+Haro's VM and compiler are written in Rust (1.99.1 or later) with the Rust standard library alone. The four C sources it links are compiled by `zig cc`
+(Zig 0.15.2), which is the linker too; the build runs on Windows, and `--target` names Linux, ARM or the browser. The guard judges `vm/zig-out/bin/haro.exe` and `vm/zig-out-safe/bin/haro.exe`, or the two builds named by `HARO_VM` and `HARO_TWIN`.
 
 Every court runs on the VM and on its checked build, and the two must print the same bytes. Every rung's fixtures are written
 before its code, and every protection is switched off in turn to show the court fails without it.
@@ -35,7 +38,7 @@ before its code, and every protection is switched off in turn to show the court 
 
     CLAUDE.md        the brief, and what is where
     doc/             the design documents:
-      CHARTER.md       the charter: the alphabet, the decisions (D1-D131), the amendments
+      CHARTER.md       the charter: the alphabet, the decisions (D1-D149), the amendments
       PRINCIPLES.md    the founding principles;  GRAMMAR-SKETCH.md  the first grammar
       TYPES.md         Haro's types, rung by rung;  NUMBERS.md  its numbers;  SG1.md  the system grain
       PROOF.md         proof in Haro: the court is the kernel, three verdicts, the order of its rungs

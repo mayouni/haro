@@ -1,8 +1,11 @@
 # The Haro VM and compiler
 
-`haro` is Haro's own VM and compiler: one binary, built from this folder.
+`haro` is Haro's own VM and compiler: one binary.
 
-    zig build -Doptimize=ReleaseFast -j2        -> vm/zig-out/bin/haro.exe     (one heavy job: the grammar's parser is 21 MB of C)
+**Since 2027-01-01 it is the Rust program of `vm/rust/`** (doc/RUST.md, section 17). What this page tells is the program it was written from, `vm/src`, in Zig, kept at v0.103 as the second one that the
+comparisons ask. Build it with `-p <a folder under runtime/>`: without it, `zig build` writes into `vm/zig-out`, which holds the shared program.
+
+    zig build -Doptimize=ReleaseFast -j2 -p ../runtime/zig        -> runtime/zig/bin/haro.exe     (one heavy job: the grammar's parser is 21 MB of C)
 
 ## Where it came from
 

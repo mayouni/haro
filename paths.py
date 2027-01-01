@@ -1,8 +1,8 @@
 """Where Haro finds what it runs on -- one place, so every script agrees.
 
-Haro's courts are code written in .haro files and run on the Haro VM, `haro` (vm/, forked from Ring++'s VM and compiler on
-2026-11-02 and Haro's own from then). Each court is judged twice: on the VM as it ships (ReleaseFast) and on its CHECKED build
-(ReleaseSafe: every integer overflow, bound and refcount checked), and the two must print the same bytes. Since the cut no Ring
+Haro's courts are code written in .haro files and run on the Haro VM, `haro` (vm/rust, in Rust, the shared program since 2027-01-01,
+D149; written from the Zig one of vm/src). Each court is judged twice: on the VM as it ships and on its CHECKED build (every integer
+overflow, bound and refcount checked), and the two must print the same bytes. Since the cut no Ring
 runs in a court.
 
     HARO          this repository's root
@@ -18,8 +18,9 @@ runs in a court.
 
     python paths.py              what this checkout runs on
 
-    zig build -Doptimize=ReleaseFast -j2                       in vm\\     -> HARO_VM
-    zig build -Doptimize=ReleaseSafe -j2 -p zig-out-safe       in vm\\     -> TWIN
+    cargo build --release --bin haro             in vm\\rust     -> runtime\\rust\\target\\<target>\\release\\haro.exe, for HARO_VM
+    cargo build --profile checked --bin haro     in vm\\rust     -> runtime\\rust\\target\\<target>\\checked\\haro.exe, for TWIN
+    vm\\zig-out holds the program every desk of this machine runs. It keeps its old name; no build writes there (D149).
 """
 import os, re, subprocess, sys, time
 
@@ -33,9 +34,13 @@ TWIN = os.environ.get('HARO_TWIN') or os.path.join(VM_DIR, 'zig-out-safe', 'bin'
 
 def two_parsers(exe):
     """the program to ask `haro twin`, which compares two parsers: the Zig one has two, the Rust one has its own alone (doc/RUST.md, section 12).
-    $HARO_ZIG names a build of the Zig program and $HARO_ZIG_TWIN its checked build; with neither, the program judged is asked"""
-    zig = os.environ.get('HARO_ZIG')
-    return exe if not zig else os.environ.get('HARO_ZIG_TWIN') or zig if exe == TWIN else zig
+    $HARO_ZIG names a build of the Zig program and $HARO_ZIG_TWIN its checked build, else runtime/v103x holds both; with none, the program
+    judged is asked"""
+    kept = [os.path.join(HARO, 'runtime', 'v103x', d, 'bin', 'haro.exe') for d in ('inst-fast', 'inst-safe')]
+    zig = os.environ.get('HARO_ZIG') or next(filter(os.path.isfile, kept), None)
+    return exe if not zig else zig if exe != TWIN else os.environ.get('HARO_ZIG_TWIN') or (zig if os.environ.get('HARO_ZIG') else kept[1])
+
+
 OUT = os.path.join(HARO, 'runtime')
 TWIN_OUT = os.path.join(OUT, 'haro-forge-twin')
 ENGINE_DIR = os.environ.get('STZ_ENGINE_DIR') or ''
@@ -127,8 +132,8 @@ def need_ringpp():
 
 def need_bins():
     """Stop when the VM or its checked build is missing, naming which and how to build it."""
-    for name, p, how in (('the Haro VM', HARO_VM, 'zig build -Doptimize=ReleaseFast -j2 in vm/, or HARO_VM=<path>'),
-                         ('its checked build', TWIN, 'zig build -Doptimize=ReleaseSafe -j2 -p zig-out-safe in vm/, or HARO_TWIN=<path>')):
+    for name, p, how in (('the Haro VM', HARO_VM, 'cargo build --release --bin haro in vm/rust, then HARO_VM=<path>'),
+                         ('its checked build', TWIN, 'cargo build --profile checked --bin haro in vm/rust, then HARO_TWIN=<path>')):
         if not os.path.isfile(p):
             sys.exit('no %s at %s -- %s' % (name, p, how))
     return HARO_VM, TWIN

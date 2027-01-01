@@ -88,7 +88,7 @@ Each unit starts with its comparison, committed before its code, and ends when e
 | U4 | the command line, kept images and libraries, the page's program | the forge, whole, on both builds, with its planted faults still caught |
 | U5 | the checker | its words and its facts on every file of the corpus |
 | U6 | the other targets: Linux on x86-64 and on 64-bit ARM (`aarch64-unknown-linux-musl`, static, for the Maqeen box: MAQEEN-FIRSTBOX-HARO-01), macOS, the browser | each target's own court; on Linux without glibc, `Sin` and its family answer from the C library the program holds, as the Zig program does since D139 (`spike/v103/musl/court.py`, which starts an ARM build on an emulated Raspberry Pi 4). That haro opens no library that holds pointers of its own yet: it crashes (harobase fe8746a, AICHA-BOXDATA-01), and U6 answers it: section 15 |
-| U7 | a sweep of stzlib's guards, then the switch | the Principal's word (D136 kept it after the other three repositories; D148 puts it before them) |
+| U7 | a sweep of stzlib's guards, then the switch | done: the sweep 2026-12-31, the switch 2027-01-01 (D148, D149; section 17) |
 
 - **The interface with the engine does not change**: `rpp_init`, `rpp_abi_version` 3. Every library loads as it is.
 - **The speed asked of it**: on the programs U0 names, no more than 5% slower than the Zig build, the best of repeated runs.
@@ -560,3 +560,20 @@ once, with nothing of the person's screen, speakers or camera in its engine. 151
 
 - **What this unit leaves**: macOS, for the first Mac; and the switch, on the Principal's own word, before the other three repositories (D148, 2027-01-01). What it changes for a desk is what v0.98 to v0.103 changed:
   a decimal refused where an integer is wanted, and warnings of `haro check`. It needs a count again on the day, on the version the desks run then, and a notice to every desk.
+
+## 17. The switch, done 2027-01-01: the shared haro.exe is this program
+
+Since 2027-01-01 08:29:50 the `haro.exe` that every desk of this machine runs is Haro in Rust, v0.103, built from haro d7001c6, at the same path. Its checked build and haro.wasm changed with it
+(D149). The three files of v0.97.6 stay beside them, and one command puts them back; both directions were tried on a copy first.
+
+- **The one line of Softanza that v0.98 refuses** was repaired by its desk on stzlib's main before (bda56d56e). Seven more tests of that desk pass on both programs.
+- **Every repository again, by `haro check`**, on the program that was installed: no file that passed fails. Softanza's library whole, at 62e860df7: nothing that was named is gone, and 15 lines are newly
+  named as errors. They are faults of today, which stop v0.97.6 too where a program reaches them; their desk has the list.
+- **The tests of the desks, on both programs**: 239 of Softanza's (system, security, the application server, the reactive part, Testoor), with no wrong answer, in 989 s on v0.97.6 and 397 s on this
+  one; Aicha's 28 guards, where one line of `a7_ear` is refused (INTEGER_EXPECTED) and the 27 others pass; ten of Gobrar's with the same counts. Radar's own desk compared 13 outputs, the same.
+- **The guard asks the Zig program what only it can answer.** Stages 90, 95, 97, 98 and 99 compare two parsers or plant a fault in the Zig source. They take that program from `runtime/v103x`, or from
+  HARO_ZIG and HARO_ZIG_TWIN, and judge the Rust one for the rest.
+- **The guard on the shared path, after the switch**: 109 stages owned, 109 run, 0 failed, in 618 s on four lanes, with nothing named but the page that holds the engine (stage 106). A sentence edited in a declaration's court is judged in 14.8 ms, and a court compiled from nothing in 33.0 ms, under its ceilings of 50 and 150.
+- **What a desk sees**: a built-in that counts takes an integer (INTEGER_EXPECTED), `haro check` names more, a program starts and runs faster, and a kept library is kept again once.
+- **What is left**: macOS, for the first Mac; a release built from this program, and the site's haro.wasm with it; the forty engine modules of a page, built from Rust too (HARO-RUSTWEB-01); and
+  the removal of the Zig program, when the Principal asks for it.

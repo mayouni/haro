@@ -556,9 +556,11 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 ## What is where -- `python paths.py` says it for this checkout
 
     paths.py         one place for where things are; every script asks it, none climbs out of the repository
-    vm/              the Haro VM and compiler: zig build -Doptimize=ReleaseFast -j2              -> vm/zig-out/bin/haro.exe
-                     and its checked build:  zig build -Doptimize=ReleaseSafe -j2 -p zig-out-safe -> vm/zig-out-safe/bin/haro.exe
-                     (one heavy job each: the grammar's parser is 21 MB of C). vm/NOTES.md: what the fork kept and why
+    vm/rust/         the Haro VM and compiler, in Rust: bash runtime/rust/cargo.sh build --release --bin haro, and --profile checked for its
+                     checked build -> runtime/rust/target/x86_64-pc-windows-gnullvm/{release,checked}/haro.exe (doc/RUST.md)
+    vm/zig-out/, vm/zig-out-safe/, vm/zig-out-wasm/   the SHARED program of this machine (haro.exe, its checked build, haro.wasm), v0.103 in Rust
+                     since 2027-01-01; the folders keep their old names. NEVER run `zig build` in vm/ without `-p`: it writes the Zig program there
+    vm/src/          the Zig program, kept at v0.103 as the second one that the comparisons ask, until its removal is asked for. vm/NOTES.md
     spike/           the meta-court (haro.haro, haro_lib.haro), the forge (forge.haro), the libraries, the forged courts and grammars,
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
                      GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 109 stages, --stage=N runs one,
@@ -582,17 +584,17 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D148; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+decisions, D1 to D149; section 15 the v0.3 amendments), `PRINCIPLES.md`,
 `GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-233, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
-**No new Zig is written in this repository since 2026-12-28** (COMPASS-RUSTMOVE-01, LEDGER 580): Haro moves to Rust, RULED (D136, "Yes, as proposed"),
-and `doc/RUST.md` is the map, the order, the date proposed (2027-01-10) and what each unit measured. `vm/rust/` is a second whole program, compared
-with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
+**Haro is written in Rust, and the shared haro.exe is that program since 2027-01-01 08:29:50** (D148, D149; HARO-RUSTSWITCH-01). No Zig is written in this repository since
+2026-12-28 (COMPASS-RUSTMOVE-01, LEDGER 580; D136): a repair, a new form, a built-in or a refusal is written in `vm/rust/` alone, and the freeze of the move is over.
+`doc/RUST.md` is the map and what each unit measured. `vm/rust/` was compared with haro v0.103 (Zig) border by border: **U0 (numbers, table, loop), U1 (reading, `haro fmt`, `haro dump`), U2 (the compiler),
 U3 (the machine and what it opens), U4 (the command line, what is kept, the forge), U5 (`haro check`, its hook, its facts, `census`), U5b (`haro resident`), U6 (Linux,
-the Raspberry Pi 4, the browser) and U7's sweep are done**; macOS, which needs a Mac, and the switch, which D148 (2027-01-01, "Yes, move it first") puts before the other three repositories, on the Principal's final word, are left. **U7** ran 5,670 of Softanza's tests on the
+the Raspberry Pi 4, the browser) U7's sweep and the switch are done**; macOS, which needs a Mac, is left, and so is a release built from it: `release/build_release.py` builds the Zig program still. **U7** ran 5,670 of Softanza's tests on the
 shared program and on the Rust one, with no wrong answer of the Rust one: `python -I spike/rust/u7/sweeping.py` (an hour and a half; `--again` asks those that parted, `--name <words>` shows where; `HARO_RUST` names the
-program), `spike/rust/u7/estate.py` for every `.haro` file of the 14 repositories; the guard passes on it but for 90, 95, 97, 98 and 99, which ask the Zig program's own parsers. U6's comparison is `python -I spike/rust/u6/away.py linux`, `arm` or `web`
+program), `spike/rust/u7/estate.py` for every `.haro` file of the 14 repositories; the guard passes on it whole: stages 90, 95, 97, 98 and 99 compare two parsers and ask the Zig program, `runtime/v103x` or what HARO_ZIG and HARO_ZIG_TWIN name. U6's comparison is `python -I spike/rust/u6/away.py linux`, `arm` or `web`
 (`--packed --kind u3:hand,u4:kept` asks a part again in seconds), its plants `plants.py` beside it, its builds `cargo.sh build --release --target <x86_64-unknown-linux-gnu or
 aarch64-unknown-linux-musl>` and `--profile page --target wasm32-wasip1`: a page's build has that profile, for its size. U5's comparison is `python -I spike/rust/u5/checking.py` (`--zig` first after a program changes; `--kind rules,hook,case` in seconds;
 its Zig program is `runtime/v103x`), its plants `spike/rust/u5/plants.py`; what a program says when no memory is left, `spike/rust/u4/memory.py`.
@@ -604,8 +606,8 @@ is main as it stands, `runtime/v103x`, for every unit (its builds: `inst-fast`, 
 (RADAR-STEPLIMIT-01), in the Rust program alone. U3's comparison runs 2,977 programs on both: `python -I spike/rust/u3/running.py` (`--zig` first after a program changes, `--kind hand,case` in seconds), its plants `spike/rust/u3/plants.py`,
 its time against Zig `spike/rust/u0/loop.py`. U2's comparison is `python -I spike/rust/u2/compiled.py` (two minutes; `--kind case,haro` in ten seconds), its plants `spike/rust/u2/plants.py`.
 Build with `runtime/rust/cargo.sh build --example u1 --release` (and `--profile checked`); compare with `python -I spike/rust/u1/reading.py`,
-under a minute; `spike/rust/u1/plants.py` after a change to a protection. No new form, built-in or refusal during the move; a wrong
-answer in the shared Haro is repaired in the fewest lines of Zig and in Rust the same day.
+under a minute; `spike/rust/u1/plants.py` after a change to a protection.
+**Not in the Rust program** (HARO-RUSTTOOLS-01, the Principal's to say): `time`, `poison`, `usable`, `migrate`, `shadows`, `attrs`, `bench`, `twin` with two parsers, `HARO_PARSER=old`.
 **A kept library could change what a program says** (D142, HF-219; repaired in main, in Zig and in Rust, and in the shared program since v0.97.4, D143; **the release v0.103 has the repair, v0.102 the fault**): a program compiled on a library kept by
 `haro prefix` can crash or answer another thing when it gives a library's function another kind of value than the library does, or declares a name the library looked for. Before believing
 a failure met on a kept library, run the program with `HARO_NOCACHE=1`, which compiles it whole. Its court: `spike/v103/kept/court.py`, in stage 109.
@@ -901,17 +903,15 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   (`fraction` or `whole`; the built-in, its argument, the number, the file, the line): twenty built-ins and FSeek, no refusal. **The
   refusal is RULED** (LEDGER 559; D125, 2026-12-26, "Yes, both"): all twenty and FSeek, by type -- in a `.haro` file such an argument
   takes an integer, and a decimal or a float is refused whatever its value (`Floor(x)`, `Ceil(x)`, `Integer(x)` say what is meant).
-  **v0.98 is built and NOT installed** (D126, HF-207, stage 104): `Error (INTEGER_EXPECTED)`, twenty-eight arguments of twenty-one
+  **v0.98 is built, and in force for every desk since 2027-01-01** (D126, HF-207, stage 104): `Error (INTEGER_EXPECTED)`, twenty-eight arguments of twenty-one
   built-ins; `haro check` names the calls a file shows (`haro/integer-expected`); v0.96's FSeek cases and v0.97's report cases are
   changed by it. Write new Haro code with an integer where a count, a position or an index is wanted: `Floor(nLen / 2)`, never `nLen / 2`.
-  **v0.99 is built and NOT installed** (D127, HF-208, stage 105; HARNESS-NEAR-SHADOW-01): `haro check` names, as a warning
+  **v0.99 is built** (D127, HF-208, stage 105; HARNESS-NEAR-SHADOW-01): `haro check` names, as a warning
   (`haro/builtin-replaced`), a function of a `.haro` file that carries a built-in's name -- it takes the built-in's place in every file
   of the program, the libraries it loads included. Nothing a program does changes; the rule (refuse, by load order, or declared) is
-  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The shared haro.exe stays v0.97.6** (D133, D135, D141, D143, D144, D147) until
-  the desks' reports under `HARO_WHOLE_LOG` are empty (Softanza's tests, 2026-12-31: three calls, all in stzModelFile.haro, HARO-MODELFILE-INTEGER-01); v0.98 and v0.99 stand in `runtime/v99/inst-fast` (checked: `inst-safe`,
-  browser: `inst-wasm`). **Until the install, run the guard with HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE naming the builds of
-  `runtime/v103/`**: on the shared runtime stages 100 and 102 to 109 fail by design.
-  **v0.100 is built and NOT installed** (D128, HF-209, stage 106; the Principal's request of 2026-12-27): a web page holds a whole
+  put to the Principal. **Never name a helper as a built-in** (`Near`, `Find`, `Round`...). **The guard runs on the shared program with nothing named** but the page that holds Softanza's engine: HARO_WASM_ENGINE,
+  `runtime/rust/target-engine/wasm32-wasip1/page/haro.wasm`, for stage 106. A build that is not the shared one is named by HARO_VM, HARO_TWIN and HARO_WASM.
+  **v0.100 is built** (D128, HF-209, stage 106; the Principal's request of 2026-12-27): a web page holds a whole
   Haro program. Under a host that says `HARO_PAGE`, `WebWait`, `give`, `FGets`, `FRead` and `FGetc` end the program's turn and
   `haro_resume` goes on at the instruction that waited (`vm/src/page.zig`); a wait in an `Eval`'s text is `Error (WAIT_IN_EVAL)`;
   a declaration's load has the host run the forge; `haro engine` names the forty modules of Softanza's engine a browser build
@@ -920,17 +920,17 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
-  **v0.103 is built and NOT installed** (D134, HF-212, stage 109; the Principal's "Fix it"): a decimal becomes the float nearest it. Past 2^53 units (16 digits)
+  **v0.103 is built** (D134, HF-212, stage 109; the Principal's "Fix it"): a decimal becomes the float nearest it. Past 2^53 units (16 digits)
   one decimal in four was one float away, so one computed fraction in ten changed on its way from a `.ring` file through a `.haro` function and back; in a
   `.haro` file `Floor` and `Ceil` of an integer or a decimal are exact integers. The shared program has the repair since v0.97.2, the release v0.102 holds the fault. Its builds stand in
   `runtime/v103/`, and in `runtime/v103k/` with D140's repair (HF-217): **in the release, and in haro.exe before v0.97.3, a list of eight pairs or more that was read by its key
   misses a pair added later, or a key written over in its pair, and answers the empty text**. **A repair is timed on a program that uses what it touches
   before it is shared**: this one was right and two hundred times slower at first. Open: HARO-DECIMALROUND-01, `Decimal(f, iPlaces)` rounds a tie away from zero where `Round` and `Text` go to the even digit.
-  **v0.102 is built and NOT installed** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
+  **v0.102 is built** (D130, HF-211, stage 108): **`x -= y` on a decimal or a float left -y in every haro from v0.52 to
   v0.101**, but on a plain name at a program's top -- the release v0.94 has it, the shared program since v0.97.1 and the release v0.102 repair it; write `x = x - y` in a program
   that runs on v0.94. A map finds its key by an index (a million words over 5,003 keys: 15.8 s before, 0.20 s). `haro check` names a name
   alone on its line (`haro/bare-name`: `let vX = ...`). Its builds stand in `runtime/v102/`, and its release notes in `release/notes/`.
-  **v0.101 is built and NOT installed** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI
+  **v0.101 is built** (D129, HF-210, stage 107; the Principal's "Build it"): `haro check --hook`, the command an AI
   assistant's hook runs after an edit -- it reads the hook's JSON from the standard input, and answers in JSON on the standard output
   only when the edited `.haro` file holds an error. **Never tell an assistant by an ending of 2**: PowerShell runs a hook here and folds
   it into 1. A call of a built-in whose answer has one type shows it to `haro check` (`Len`, `Floor`, `FExists`...). Left:
@@ -947,8 +947,11 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   nothing else, its court `spike/v97/kept/`; the file of before is haro.exe.v0973 beside it.
   It was v0.97.5 from 2026-12-30 20:54:59 (haro 41ec632; D144, the Principal's "Repair, then push"): v0.97.4 with HF-228's repair and nothing else, its court
   `spike/v97/lent/`; the file of before is haro.exe.v0974 beside it.
-  **It is v0.97.6 since 2026-12-31 11:35:01** (haro 10f0371; D147, the Principal's "Share, then push"): v0.97.5 with HF-229's repair and nothing else, its court
-  `spike/v97/line/`; the file of before is haro.exe.v0975 beside it. A library kept before it is kept again by `haro prefix`. **Before an install, look for a sweep of another desk on
+  It was v0.97.6 from 2026-12-31 11:35:01 (haro 10f0371; D147, the Principal's "Share, then push"): v0.97.5 with HF-229's repair and nothing else, its court
+  `spike/v97/line/`; the file of before is haro.exe.v0975 beside it.
+  **It is v0.103, in Rust, since 2027-01-01 08:29:50** (built from haro d7001c6; D148, D149: the Principal's "Yes, move it first", then "I let you decide"), its checked build and haro.wasm with
+  it; `haro version` says it. The files of before are haro.exe.v0976 and its two sisters, and `python -I runtime/switch/install.py --root D:/GitHub/haro --back` puts them back. It was counted and
+  tried on every repository first: one line of one file meets a refusal, Aicha's `guards/a7_ear.haro` 195 (AICHA-A7EAR-INTEGER-01). A library kept before it is kept again by `haro prefix`. **Before an install, look for a sweep of another desk on
   the shared program and ask that desk**; a guard run from a worktree under `runtime/` needs `STZLIB` naming the stzlib folder.
   **A stand-in for a door, given by a test, is RULED** (D124, 2026-12-26, "Yes, as proposed"; `doc/DOORS.md` section 8; it answers
   RADAR-DOORSTANDIN-01): a declaration for a name the program declares, given from outside the program; a run names each door stood

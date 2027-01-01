@@ -1928,6 +1928,13 @@ HARO-FLOATDECIMAL-SHARE-01 (D135), on the Principal's "Yes, repair it". Not a ru
 - **The library.** stzlib's own number tests, 410 files of thirteen folders at main 2b7931fa5, on v0.97.1 and on v0.97.2: no difference that comes from the version. 395 give the same output; the others are random draws, timings, a 40-second limit and two tests that write one file at once, each run again. One demo ended once with a crash code: it leaks 7 to 8 KB for each frame it draws, on both versions (8.6 GB in eleven minutes), and waits for a person to close its window; a sweep of the library leaves the `play_` files out.
 - **Installed** 2026-12-28 14:56:24: haro.exe, its checked build and haro.wasm; the notice stood in fifteen mailboxes first.
 
+## Haro v0.103 in Rust -- the shared runtime is the Rust program -- 2027-01-01, installed
+
+HARO-RUSTSWITCH-01 (D148, D149), on the Principal's "Yes, move it first", then "I let you decide". Not a rung: the program of `vm/rust`, compared with v0.103 in Zig since 2026-12-28, in the place of v0.97.6.
+
+- **Results.** 109 stages owned, 109 run, 0 failed, in 618 s on four lanes, with nothing named but the page that holds the engine (stage 106). A sentence edited in a declaration's court is judged in 14.8 ms, and a court compiled from nothing in 33.0 ms, under its ceilings of 50 and 150. What was counted and tried before it, repository by repository, is in `doc/RUST.md`, section 17.
+- **Installed** 2027-01-01 08:29:50: haro.exe, its checked build and haro.wasm; the notice stood in 32 mailboxes first, and the files of v0.97.6 stay beside the new ones.
+
 ## Haro v0.97.6 -- the shared runtime names the line of the statement that failed -- 2026-12-31, built and installed
 
 HARO-WRONGLINE-SHARE-01 (D147), on the Principal's "Share, then push". Not a rung: v0.97.5 with HF-229's repair, for the haro.exe every desk of this machine runs.
