@@ -872,6 +872,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   pool ends at 16 MB or two minutes, the web server refuses a body in chunks, a picture of more than 200 million dots is refused); `runtime/share_read/checkr.py <folder> <tag>` runs their guards.
   Four are of 6bdeef7de since 2026-12-31 22:25:19 (AGENTDOOR-SHARE-01, on the same terms): reactor and ws, whose web server says who called it (stzenginereactorserverlastpeer), and gpu and
   neural, which refuse a picture of more than 200 million dots; `runtime/share_four/checkf.py <folder> <tag>` runs their guards (19 of neural's 1,338 need a 6.2 GB model, alone on the machine).
+  stz_stats is of ee5fafb7f since 2027-01-01 01:54:18 (STATS-COMPLEX-SHARE-01, on the same terms): the sine, the cosine and their family of a complex number.
   A shared change is made by `rename, then copy`, never by writing into a file: files of before are also the live files of other desks' folders.
   **A checked library is copied there without a new question, on five terms** (D138, the Principal's "Yes, on those terms", 2026-12-29; LEDGER 585):
   a named stzlib commit and the sum its desk published; that desk's guards green on the staging folder, before; a notice first and a line in
