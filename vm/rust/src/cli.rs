@@ -14,7 +14,7 @@ use crate::run::resident::resident;
 use crate::run::{Machine, seed};
 use crate::tree::Node;
 use crate::value::Value;
-use crate::{dump, fmt, grammar, graph, lift, memory, page, parse, refuse, twin, words};
+use crate::{dump, fmt, grammar, graph, lift, memory, page, parse, refuse, standin, twin, words};
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -24,6 +24,8 @@ const NUMBER: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_P
 
 const USAGE: &str = "\
 usage: haro <file.haro>            run it
+       haro --standins <file> <file.haro>  run it with the clock that the file declares in place of the machine's
+       haro --steps <n> <file.haro>        run it, and stop it after n steps
        haro version                which haro this is
        haro <command> <file.haro>  exec, dis, dump [--json], fmt, graph, census,
                                    check, call, time, poison,
@@ -61,16 +63,9 @@ fn asked(mut args: Vec<String>) -> i32 {
         }
         ["exec", _, ..] => {
             args.remove(1);
-            exec(args, 0)
+            exec(args, Given::default())
         }
-        ["--steps", ref given @ ..] => match given {
-            [n, file, ..] if a_program(file) && n.parse::<u64>().is_ok_and(|n| n > 0) => {
-                let steps = n.parse().unwrap_or(0);
-                args.drain(1..3);
-                exec(args, steps)
-            }
-            _ => ended(2, "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n"),
-        },
+        ["--steps" | "--standins", ..] => with(args),
         ["fmt", _, ..] => format(&words[1..]),
         ["dump", "--json", file, ..] | ["dump", file, "--json", ..] => json(file),
         ["dump", file, ..] => tree(file),
@@ -88,9 +83,55 @@ fn asked(mut args: Vec<String>) -> i32 {
         ["call", _] => ended(0, "usage: haro call <file.haro> <Func> [int args...]\n"),
         ["call", file, name, ref given @ ..] => call(file, name, given, &args),
         [command, _, ..] if ELSEWHERE.contains(&command) => ended(2, &format!("haro {command}: this haro holds no such command yet\n")),
-        [file, ..] if a_program(file) => exec(args, 0),
+        [file, ..] if a_program(file) => exec(args, Given::default()),
         _ => ended(0, USAGE),
     }
+}
+
+/// What the one who starts a program gives the run, before the program's name; the program is not told.
+#[derive(Default)]
+struct Given {
+    /// how many steps it may take, 0 for no limit
+    steps: u64,
+    /// what stands in for the machine's clock
+    clock: Option<standin::Clock>,
+}
+
+const STEPS: &str = "haro --steps: a number of steps, 1 or more, then the program: haro --steps 1000000 prog.haro\n";
+const STANDINS: &str = "haro --standins: a file of stand-ins, then the program: haro --standins day.standins prog.haro\n";
+
+/// a program with what its run is given, each once and in any order
+fn with(mut args: Vec<String>) -> i32 {
+    let (mut steps, mut file, mut usage) = (None, None, STEPS);
+    while let Some(option) = args.get(1).filter(|a| matches!(a.as_str(), "--steps" | "--standins")).cloned() {
+        let value = args.get(2).cloned();
+        let taken = if option == "--steps" {
+            usage = STEPS;
+            let n = value.and_then(|v| v.parse::<u64>().ok()).filter(|n| *n > 0 && steps.is_none());
+            steps = n.or(steps);
+            n.is_some()
+        } else {
+            usage = STANDINS;
+            let once = (file.is_none() || planted("once")) && value.is_some();
+            file = file.or(value);
+            once
+        };
+        if !taken {
+            return ended(2, usage);
+        }
+        args.drain(1..3);
+    }
+    if !args.get(1).is_some_and(|f| a_program(f)) {
+        return ended(2, usage);
+    }
+    let clock = match file.map(|f| standin::read(&f)).transpose() {
+        Ok(clock) => clock,
+        Err(why) => return ended(2, &why),
+    };
+    if let Some(c) = clock.as_ref().filter(|_| !planted("said")) {
+        eprint!("{}", c.said());
+    }
+    exec(args, Given { steps: steps.unwrap_or(0), clock })
 }
 
 fn a_program(file: &str) -> bool {
@@ -217,8 +258,7 @@ fn on_library(root: &str) -> Result<Result<Ready, String>, i32> {
 }
 
 /// `args`: this haro, the program's file, and what follows it
-/// `steps`: how many the run is given, 0 for no limit
-fn exec(args: Vec<String>, steps: u64) -> i32 {
+fn exec(args: Vec<String>, given: Given) -> i32 {
     let root = &args[1];
     if let Some(said) = refuse::at_start(root) {
         return refused((said, ""));
@@ -226,7 +266,7 @@ fn exec(args: Vec<String>, steps: u64) -> i32 {
     let image = kept::path_for(root, "haroi").filter(|_| kept::enabled() && !kept::on("HARO_NOIMAGE"));
     if let Some(p) = image.as_deref().and_then(|at| from_image(at, root)) {
         kept::path_taken("kept image");
-        return start(p, args, steps);
+        return start(p, args, given);
     }
     let Ready { way, program, from } = match compiled(root) {
         Ok(ready) => ready,
@@ -242,7 +282,7 @@ fn exec(args: Vec<String>, steps: u64) -> i32 {
         }
     }
     memory::give_back();
-    start(program, args, steps)
+    start(program, args, given)
 }
 
 /// the program an earlier run of the file kept, when nothing it was made of changed
@@ -255,7 +295,7 @@ fn from_image(at: &Path, root: &str) -> Option<Program> {
     Some(p)
 }
 
-fn start(p: Program, args: Vec<String>, steps: u64) -> i32 {
+fn start(p: Program, args: Vec<String>, given: Given) -> i32 {
     let Some(start) = p.start else { return 0 };
     match p.whole {
         Whole::Yes => {}
@@ -264,7 +304,10 @@ fn start(p: Program, args: Vec<String>, steps: u64) -> i32 {
     }
     seed();
     let mut m = Machine::new(p, args);
-    m.allow(steps);
+    if let Some(clock) = given.clock {
+        m.stand_in(clock);
+    }
+    m.allow(given.steps);
     m.start(start);
     wait_or_go_on(m);
     0

@@ -11,59 +11,58 @@
    "id": "C01",
    "what": "a program 25 days old reads a clock past the largest 32-bit number, and within a minute of its age",
    "files": {
-    "main.haro": "iNow = Clock()\nprint iNow > 2147483647\nprint iNow >= 2160000 * ClocksPerSecond()\nprint iNow < 2160060 * ClocksPerSecond()\n"
+    "main.haro": "SysSleep(2160000000)\niNow = Clock()\nprint iNow > 2147483647\nprint iNow >= 2160000 * ClocksPerSecond()\nprint iNow < 2160060 * ClocksPerSecond()\n",
+    "old.standins": "DEFINE CLOCK old AS (AT \"2026-01-01 00:00:00 UTC\", STEP 0) RATIONALE \"A program that has run for days\"\n"
    },
    "runs": [
     [
+     "--standins",
+     "old.standins",
      "main.haro"
     ]
    ],
    "has": [
     "true\ntrue\ntrue\n"
    ],
-   "exit": 0,
-   "env": {
-    "HARO_CLOCK_AGE": "2160000000"
-   }
+   "exit": 0
   },
   {
    "id": "C02",
    "what": "a program 30 years old reads its age, to the minute",
    "files": {
-    "main.haro": "iNow = Clock()\nprint iNow >= 946080000 * ClocksPerSecond()\nprint iNow < 946080060 * ClocksPerSecond()\n"
+    "main.haro": "SysSleep(946080000000)\niNow = Clock()\nprint iNow >= 946080000 * ClocksPerSecond()\nprint iNow < 946080060 * ClocksPerSecond()\n",
+    "old.standins": "DEFINE CLOCK old AS (AT \"2026-01-01 00:00:00 UTC\", STEP 0) RATIONALE \"A program that has run for days\"\n"
    },
    "runs": [
     [
+     "--standins",
+     "old.standins",
      "main.haro"
     ]
    ],
    "has": [
     "true\ntrue\n"
    ],
-   "exit": 0,
-   "env": {
-    "HARO_CLOCK_AGE": "946080000000"
-   }
+   "exit": 0
   },
   {
    "id": "C03",
    "what": "the clock goes on across the largest 32-bit number while the program runs: it never goes back",
    "files": {
-    "main.haro": "iStart = Clock()\niNow = iStart\nwhile iNow - iStart < ClocksPerSecond()\n\tiNow = Clock()\n\tif iNow < iStart\n\t\texit\n\tend\nend\nprint iStart > 0\nprint iNow > iStart\nprint iNow > 2147483647\n"
+    "main.haro": "SysSleep(2147483000)\niStart = Clock()\niNow = iStart\nwhile iNow - iStart < ClocksPerSecond()\n\tiNow = Clock()\n\tif iNow < iStart\n\t\texit\n\tend\nend\nprint iStart > 0\nprint iNow > iStart\nprint iNow > 2147483647\n",
+    "old.standins": "DEFINE CLOCK old AS (AT \"2026-01-01 00:00:00 UTC\", STEP 100) RATIONALE \"A program that has run for days\"\n"
    },
    "runs": [
     [
+     "--standins",
+     "old.standins",
      "main.haro"
     ]
    ],
    "has": [
     "true\ntrue\ntrue\n"
    ],
-   "exit": 0,
-   "env": {
-    "HARO_CLOCK_AGE": "2147483000"
-   },
-   "least_ms": 950
+   "exit": 0
   },
   {
    "id": "C04",
@@ -85,58 +84,20 @@
    "id": "C05",
    "what": "a .ring file reads the same clock",
    "files": {
-    "main.ring": "? clock() > 2147483647\n? clock() >= 2160000 * clockspersecond()\n? clock() < 2160060 * clockspersecond()\n"
+    "main.ring": "syssleep(2160000000)\n? clock() > 2147483647\n? clock() >= 2160000 * clockspersecond()\n? clock() < 2160060 * clockspersecond()\n",
+    "old.standins": "DEFINE CLOCK old AS (AT \"2026-01-01 00:00:00 UTC\", STEP 0) RATIONALE \"A program that has run for days\"\n"
    },
    "runs": [
     [
+     "--standins",
+     "old.standins",
      "main.ring"
     ]
    ],
    "has": [
     "1\n1\n1\n"
    ],
-   "exit": 0,
-   "env": {
-    "HARO_CLOCK_AGE": "2160000000"
-   }
-  },
-  {
-   "id": "C06",
-   "what": "an age that is no number is not read",
-   "files": {
-    "main.haro": "print Clock() < 60 * ClocksPerSecond()\n"
-   },
-   "runs": [
-    [
-     "main.haro"
-    ]
-   ],
-   "has": [
-    "true\n"
-   ],
-   "exit": 0,
-   "env": {
-    "HARO_CLOCK_AGE": "abc"
-   }
-  },
-  {
-   "id": "C07",
-   "what": "an age below zero is not read",
-   "files": {
-    "main.haro": "print Clock() >= 0\nprint Clock() < 60 * ClocksPerSecond()\n"
-   },
-   "runs": [
-    [
-     "main.haro"
-    ]
-   ],
-   "has": [
-    "true\ntrue\n"
-   ],
-   "exit": 0,
-   "env": {
-    "HARO_CLOCK_AGE": "-5"
-   }
+   "exit": 0
   },
   {
    "id": "C08",

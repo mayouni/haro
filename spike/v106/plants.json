@@ -1,0 +1,98 @@
+{
+ "seed": [
+  "R03",
+  "R04"
+ ],
+ "dice": [
+  "R09"
+ ],
+ "names": [
+  "R06"
+ ],
+ "step": [
+  "M01",
+  "M02"
+ ],
+ "offset": [
+  "T03",
+  "T04"
+ ],
+ "waits": [
+  "M11"
+ ],
+ "zone": [
+  "T08"
+ ],
+ "said": [
+  "S01"
+ ],
+ "once": [
+  "N19"
+ ],
+ "lastyear": [
+  "T12"
+ ],
+ "daterange": [
+  "T10"
+ ],
+ "lib:one-clock": [
+  "N14"
+ ],
+ "lib:length": [
+  "N04",
+  "N05"
+ ],
+ "lib:signs": [
+  "N21"
+ ],
+ "lib:digits": [
+  "N22"
+ ],
+ "lib:year": [
+  "N09"
+ ],
+ "lib:hour": [
+  "N08"
+ ],
+ "lib:minute": [
+  "N23"
+ ],
+ "lib:second": [
+  "N24"
+ ],
+ "lib:month-past": [
+  "N25"
+ ],
+ "lib:month-none": [
+  "N26"
+ ],
+ "lib:day-none": [
+  "N27"
+ ],
+ "lib:day-past": [
+  "N06",
+  "N07",
+  "N28"
+ ],
+ "lib:century": [
+  "N07"
+ ],
+ "lib:four-centuries": [
+  "T14"
+ ],
+ "lib:april": [
+  "N28"
+ ],
+ "lib:zone-east": [
+  "N10"
+ ],
+ "lib:zone-west": [
+  "N29"
+ ],
+ "lib:back": [
+  "N11"
+ ],
+ "lib:seed": [
+  "N13"
+ ]
+}

@@ -1,0 +1,83 @@
+# standin_lib.haro -- what `haro --standins <file>` asks before it runs a program (v0.106; doc/DOORS.md section 8, D124). haro puts it after the
+# court of the language `standins`, in a program of its own, and reads its one line:
+#   clock <name> <at> <offset> <step> <seed>     the clock that the run is given, a tab between two; `-` for a seed that is not said
+#   refused <why>                                the court's refusal, or one of these two
+#   CLOCK_AT        what stands at AT is no instant: another form, or a day the calendar does not have
+#   STANDIN_TWICE   two clocks: a run has one
+
+func HaroStandinsTold(ptFile)
+	try
+		sGiven = HaroJudge("standins", Read(ptFile))
+		print HaroStandinsRead(CtDeclare(sGiven.Text()))
+	catch eIt
+		print "refused" + Tab + eIt.Message()
+	end
+end
+
+# each declaration as the court reads it: [verb, name, ?, clauses, rationale], a clause [NAME, ?, [shape, value]]
+func HaroStandinsRead(pxDecls)
+	if Len(pxDecls) > 1
+		HaroRefuse("STANDIN_TWICE", "it declares two clocks, " + pxDecls[1][2] + " and " + pxDecls[2][2] + ", and a run has one")
+	end
+	tName = pxDecls[1][2]
+	xClauses = pxDecls[1][4]
+	tAt = ""
+	tOffset = "0"
+	tStep = "0"
+	tSeed = "-"
+	for i = 1 to Len(xClauses)
+		tKey = Lower(xClauses[i][1])
+		if tKey = "at" tAt = xClauses[i][3][2] end
+		if tKey = "offset" tOffset = xClauses[i][3][2] end
+		if tKey = "step" tStep = xClauses[i][3][2] end
+		if tKey = "seed" tSeed = xClauses[i][3][2] end
+	end
+	HaroInstant(tName, tAt)
+	return "clock" + Tab + tName + Tab + tAt + Tab + tOffset + Tab + tStep + Tab + tSeed
+end
+
+func HaroInstant(ptName, ptAt)
+	tSaid = "CLOCK " + ptName + ' stands AT "' + ptAt + '", and '
+	tForm = "0000-00-00 00:00:00 UTC"
+	bOk = Len(ptAt) = Len(tForm)
+	if bOk
+		for i = 1 to Len(tForm)
+			if tForm[i] = "0"
+				if not IsDigit(ptAt[i]) bOk = false end
+			elseif ptAt[i] != tForm[i]
+				bOk = false
+			end
+		end
+	end
+	if bOk
+		iYear = Integer(SubStr(ptAt, 1, 4))
+		iMonth = Integer(SubStr(ptAt, 6, 2))
+		iDay = Integer(SubStr(ptAt, 9, 2))
+		bOk = iYear >= 1900 and iMonth >= 1 and iMonth <= 12 and iDay >= 1
+		bOk = bOk and Integer(SubStr(ptAt, 12, 2)) < 24 and Integer(SubStr(ptAt, 15, 2)) < 60 and Integer(SubStr(ptAt, 18, 2)) < 60
+	end
+	if not bOk
+		HaroRefuse("CLOCK_AT", tSaid + "an instant is written 2026-01-01 00:00:00 UTC, in the years 1900 to 9999")
+	end
+	iDays = HaroDaysOf(iYear, iMonth)
+	if iDay > iDays
+		HaroRefuse("CLOCK_AT", tSaid + "that month has " + String(iDays) + " days")
+	end
+end
+
+func HaroDaysOf(piYear, piMonth)
+	switch piMonth
+	case 2
+		if piYear % 400 = 0 or (piYear % 4 = 0 and piYear % 100 != 0) return 29 end
+		return 28
+	case 4
+		return 30
+	case 6
+		return 30
+	case 9
+		return 30
+	case 11
+		return 30
+	end
+	return 31
+end

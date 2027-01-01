@@ -8,8 +8,7 @@ Three rows, all seen beside v0.95 (HF-204, point 5) or while writing these cases
                           a loop of 2.3 seconds read 2,333,566,800 ticks). It answers 1,000,000,000, the unit the clock counts in.
   HARO-FSEEK-WHOLE-01     in a `.haro` file `FSeek(hF, 2.5, 0)` went to byte 2 without a word. A position with a fraction is refused by name.
 
-No court waits 24.8 days. `HARO_CLOCK_AGE=<milliseconds>` is read once, for a court: the clock answers as if the program had started that
-long before. A value that is no whole number of milliseconds is not read.
+No court waits 24.8 days: a case is given a clock (`haro --standins`, v0.106), and sleeps that long on it.
 
 A case may carry `env` (variables of its run), `on` ("wasm": the browser build alone, under vm/wasm/run.mjs) and `least_ms` (its run takes
 at least that long by the court's own watch: a second by the clock is a second).
@@ -17,6 +16,10 @@ at least that long by the court's own watch: a second by the clock is a second).
 CHANGED BY v0.98 (D125, the Principal's "Yes, both"): FSeek refuses by type, as every whole-number built-in does, under the name
 INTEGER_EXPECTED. The W cases and B03 carry the new words; W06 and W08, which held that a whole decimal or float is taken, now hold that
 an integer is taken however it is made. The clock's cases are as they were written.
+
+CHANGED BY v0.106 (D124 (d), D152): C01, C02, C03 and C05 aged the program by a variable, HARO_CLOCK_AGE, which is gone; they are given a clock and
+sleep on it, and C03's moves a tenth of a second at each reading. C06 and C07, which held what that variable does not read, are gone with it. What
+the machine's own clock answers after 24.8 days is asked of its arithmetic, in vm/rust/src/run/times.rs (`a_program_of_many_days`).
 
   python spike/v96/gen_fixtures.py
 """
@@ -56,29 +59,37 @@ def case(cid, what, main, has, exit_code=0, files=None, name='main.haro', lacks=
     cases.append(c)
 
 
+def aged(ms, step=0):
+    """what a case is given to be so many milliseconds old: a clock, and the sleep it begins with"""
+    return f'SysSleep({ms})\n', f'DEFINE CLOCK old AS (AT "2026-01-01 00:00:00 UTC", STEP {step}) RATIONALE "A program that has run for days"\n'
+
+
+def old(cid, what, ms, main, has, step=0, name='main.haro'):
+    sleep, clock = aged(ms, step)
+    case(cid, what, (sleep.lower() if name.endswith('.ring') else sleep) + main, has, files={'old.standins': clock}, name=name)
+    cases[-1]['runs'] = [['--standins', 'old.standins', name]]
+
+
 def refused(call):
     """the call caught: its words, its code, then where the file stands and what it reads there"""
     return OPEN + f'try\n\tprint {call}\ncatch e\n\tprint e.Message()\n\tprint e.Code()\nend\nprint FTell(hF)\nprint FRead(hF, 1)\nFClose(hF)\n'
 
 
 # ---- the clock past 24.8 days ---------------------------------------------------------------------------------------------------------
-case('C01', 'a program 25 days old reads a clock past the largest 32-bit number, and within a minute of its age',
+old('C01', 'a program 25 days old reads a clock past the largest 32-bit number, and within a minute of its age', D25,
      'iNow = Clock()\nprint iNow > 2147483647\nprint iNow >= 2160000 * ClocksPerSecond()\nprint iNow < 2160060 * ClocksPerSecond()\n',
-     ['true\ntrue\ntrue\n'], env={'HARO_CLOCK_AGE': str(D25)})
-case('C02', 'a program 30 years old reads its age, to the minute',
+     ['true\ntrue\ntrue\n'])
+old('C02', 'a program 30 years old reads its age, to the minute', Y30,
      'iNow = Clock()\nprint iNow >= 946080000 * ClocksPerSecond()\nprint iNow < 946080060 * ClocksPerSecond()\n',
-     ['true\ntrue\n'], env={'HARO_CLOCK_AGE': str(Y30)})
-case('C03', 'the clock goes on across the largest 32-bit number while the program runs: it never goes back',
+     ['true\ntrue\n'])
+old('C03', 'the clock goes on across the largest 32-bit number while the program runs: it never goes back', NEAR,
      WAIT % 'ClocksPerSecond()' + 'print iStart > 0\nprint iNow > iStart\nprint iNow > 2147483647\n',
-     ['true\ntrue\ntrue\n'], env={'HARO_CLOCK_AGE': str(NEAR)}, least_ms=950)
+     ['true\ntrue\ntrue\n'], step=100)
 case('C04', 'a young program reads a small clock, as it did',
      'print Clock() >= 0\nprint Clock() < 60 * ClocksPerSecond()\nprint ClocksPerSecond() > 0\n', ['true\ntrue\ntrue\n'])
-case('C05', 'a .ring file reads the same clock',
+old('C05', 'a .ring file reads the same clock', D25,
      '? clock() > 2147483647\n? clock() >= 2160000 * clockspersecond()\n? clock() < 2160060 * clockspersecond()\n', ['1\n1\n1\n'],
-     name='main.ring', env={'HARO_CLOCK_AGE': str(D25)})
-case('C06', 'an age that is no number is not read', 'print Clock() < 60 * ClocksPerSecond()\n', ['true\n'], env={'HARO_CLOCK_AGE': 'abc'})
-case('C07', 'an age below zero is not read', 'print Clock() >= 0\nprint Clock() < 60 * ClocksPerSecond()\n', ['true\ntrue\n'],
-     env={'HARO_CLOCK_AGE': '-5'})
+     name='main.ring')
 case('C08', 'a second by the clock is a second by the watch',
      WAIT % 'ClocksPerSecond()' + 'print iNow > iStart\n', ['true\n'], least_ms=950)
 

@@ -263,7 +263,7 @@ against Testoor's clock, and 872 of 904 clock reads in stzlib's main were not wr
 
 | rung | what | waits for |
 |---|---|---|
-| 6 | the clock's stand-in: the kind, the four rules of 8.2 (3), the three variables converted | its turn |
+| 6 | the clock's stand-in -- **built, v0.106** (D152): `haro --standins day.standins prog.haro`, in a language of its own, `standins`; two of the three variables are gone, and `HARO_UTC_OFFSET` stays as the browser's time zone; it takes its place in the shared runtime with v0.104 and v0.105 | -- |
 | 7 | the root's stand-in, with the facts naming a filesystem reached outside its roots | rung 4 (`unjudged`, whole) |
 | later | a peer's and a command's | a customer |
 
@@ -280,6 +280,7 @@ recommended and is now ruled after each --
 - **(c) A run says it, and a program cannot ask.** The first line on the standard error and the facts name each door stood in; no
   built-in answers whether a door is stood in; the proof profile refuses such a run. **Ruled: yes.**
 - **(d) The clock first.** One declared clock in place of `HARO_CLOCK_AGE`, `HARO_TEMPNAME_SEED` and `HARO_UTC_OFFSET`, which are
-  removed once Haro's courts are converted. **Ruled: yes.**
+  removed once Haro's courts are converted. **Ruled: yes.** Built as v0.106, where D152 says what it took otherwise: the declaration
+  stands in a language beside `doors`, `AT` says `UTC`, and the third variable stays for the browser.
 - **(e) Chance.** `Random` and `TempName` take their seed from the stood-in clock, with no word of their own. Or the stand-in
   carries a `SEED`. **Ruled: from the clock; a `SEED` when a test needs two runs to differ at one instant.**

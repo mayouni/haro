@@ -238,6 +238,76 @@
       0
      ]
     ]
+   },
+   "onto-haro-record_field": {
+    "why": "a field that a record lacks is refused when the program is compiled, where v0.103 refused it as it ran (v0.105, D151)",
+    "answers": [
+     [
+      "lib starts\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: whole\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "prefix: 1 file(s), 18 function(s), 4 class(es), N MB\n   <folder>\\.kept\\images\\K.harop\n",
+      "",
+      0
+     ],
+     [
+      "lib starts\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: kept library\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "lib starts\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: kept library\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "lib starts\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: kept image\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "([('.haroi', 1), ('.harop', 1)], [])",
+      "",
+      0
+     ]
+    ]
+   },
+   "onto-court-K03": {
+    "why": "a field that a record lacks is refused when the program is compiled, where v0.103 refused it as it ran (v0.105, D151)",
+    "answers": [
+     [
+      "library\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: whole\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "prefix: 1 file(s), 8 function(s), 2 class(es), N MB\n   <folder>\\.kept\\images\\K.harop\n",
+      "",
+      0
+     ],
+     [
+      "library\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: kept library\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "library\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: kept library\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "library\n\nLine 3 Haro refused this statement (`Person` has no field `tNames` -- did you mean tName; written `rP.tNames`, line 3 of main.haro) and did not compile it -- running past it would give a wrong answer \nin file main.haro ",
+      "path: kept image\nnote: a statement in the top level did not compile. It runs to\n      that statement and stops there. Nothing past it is certified\n      correct.\n",
+      1
+     ],
+     [
+      "([('.haroi', 1), ('.harop', 1)], [])",
+      "",
+      0
+     ]
+    ]
    }
   }
  },

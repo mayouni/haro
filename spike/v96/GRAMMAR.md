@@ -21,7 +21,7 @@ a word. A position is a count of bytes; a program that gives 3.5 has made an err
 | K1 | `Clock()` is a whole number of 64 bits on every platform. On Windows it is the time since the program started, in milliseconds, and it goes on past 2,147,483,647 | C01, C02, C03, C05 |
 | K2 | A young program reads the clock it read before: the same meaning on each platform, the same first answers | C04, C08 |
 | K3 | `ClocksPerSecond()` says the unit `Clock()` counts in: 1,000 on Windows, 1,000,000 on Linux and macOS, 1,000,000,000 in the browser build. A second by the clock is a second by the watch | B01, B02, C08 |
-| K4 | `HARO_CLOCK_AGE=<milliseconds>` is for a court: the clock answers as if the program had started that long before. It is read once; a value that is no whole number of milliseconds above zero is not read | C01 to C03, C05, C06, C07 |
+| K4 | A court ages a program on a clock it gives it, and sleeps on (`haro --standins`, v0.106, D124 (d)). Until then the variable `HARO_CLOCK_AGE` did it, which no haro reads any more | C01 to C03, C05 |
 | W1 | In a `.haro` file `FSeek`'s offset and its origin are whole. A number with a fraction is refused, `Error (NOT_WHOLE)`, naming what FSeek takes, the number it was given and its type; the file stays where it stood | W01 to W05, W09, B03 |
 | W2 | A whole number is taken whatever its type: an integer, the decimal `2.0`, the quotient `8 / 2`, the float `3.0f` | W06, W08 |
 | W3 | A `.ring` file reads as Ring reads: the fraction is cut | W07 |
@@ -50,8 +50,8 @@ fraction stops with a named refusal where it moved to another byte; every call t
 shim a page uses. A case may give its run variables (`env`), and may say how long its run takes at least by the court's own watch
 (`least_ms`): that is how a clock that runs fast is caught.
 
-No court waits 24.8 days. With `HARO_CLOCK_AGE` the court gives the clock a program 25 days old, one 30 years old, and one 647
-milliseconds before the largest 32-bit number, which crosses it while it runs. What these cases prove is that a reading past that number
+No court waits 24.8 days. The court gives a program a clock, and the program sleeps on it: one 25 days old, one 30 years old, and one 647
+milliseconds before the largest 32-bit number, which crosses it while it runs (since v0.106; a variable of the machine's clock before). What these cases prove is that a reading past that number
 reaches the program whole. That the performance counter itself goes on is its width, 64 bits of nanoseconds, 584 years.
 
 ## The plants

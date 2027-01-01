@@ -1982,6 +1982,28 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-sixth rung -- Haro v0.106, a test gives a program its clock -- 2027-01-01, built, not installed
+
+HARO-STANDINCLOCK-01 (D124, D152), `doc/DOORS.md` rung 6, on the Principal's "Push, then go on".
+
+    v106/gen_fixtures.py       writes the cases: 81, 68 of them before any code (601f5ec)
+    v106/court.py              on haro and its checked build, the same bytes, and on haro.wasm
+    v106/plants.py             thirty protections switched off in turn: of haro, and of the library that judges a stand-in
+    v106/time/timing.py        seven programs, before and after
+    standins.haro              the language of stand-ins: one kind, CLOCK
+    standin_lib.haro           what haro asks of its court before it runs a program
+    vm/rust/src/standin.rs     the file judged, and the calendar's arithmetic
+    vm/rust/src/run/times.rs   a clock: the machine's, or a given one
+
+- **Results.** 80 of the 81 cases on haro and its checked build with the same bytes, and five on haro.wasm, which takes no stand-in: 85 of 85 pass. The plants: each protection switched off fails the cases it exists for.
+- **Changed in the cases after they were committed**: three expected texts that I had written in other words than Haro's own (T10, T12, S07 before the commit; N15 after it, where the court already refuses a file that declares nothing); `Sec()` and `Today()` lost the parentheses that a definition without parameters does not take; P02 and P04 expected an empty line that no run writes; S05 expected a note of a run that has no stand-in. Thirteen cases were added for protections that no case asked for: T14, M11, R09, N21 to N30. The plants asked for R09: without a given seed, chance begins from the second, and two runs of one second draw alike, so R01 could not tell.
+- **Changed in older courts**: v0.84's and v0.96's, which gave a seed and an age by two variables, give a clock. v0.96's C06 and C07 are gone with the variable they were about. `taken.ring` left the comparison of the two programs (`spike/rust/u3`), since a version before this one cannot be given its draw; v0.84's T03 and T04 hold what it held. Two answers of v0.105 (`onto-court-K03` and `onto-haro-record_field`, a missing field refused at compile) were written into the command line's comparison, where that version had left them out. v0.31's family counts one declaration more, 157 of 166, which is `standins.haro`.
+- **The same as v0.105**: the comparison of U3 (`spike/rust/u3/running.py`), 2,976 programs on both builds, no difference; the command line and what is kept of a program (`spike/rust/u4/commanding.py --kind kept,command`), 205 sequences, none; the resident (`spike/rust/u5b/residing.py`), 168 sequences, none. The help text has two lines more, and the version another number.
+- **The guard.** 112 stages owned, 112 run, in 471 s on four lanes. One failed, stage 36, which counts the declarations of `spike/` and met one more; its count was raised, and it passes.
+- **Speed**: a program without a stand-in takes the time it took: two million readings of `Clock()` 97 ms before and 96 after, 200,000 of `Date()` 91 and 90 (the processor at about 40% of its speed; both programs ran by turns). A stand-in adds 12 ms to a start, 21 ms against 9.
+- **Counted**: no repository of this machine reads either variable but this one (`git grep` in each that tracks `.haro` files, 2027-01-01), and nothing that a program could write is refused that was not.
+- **Not installed.** The builds stand in `runtime/v106/`, and `runtime/v106/env.sh` names them. `standins.haro` and `standin_lib.haro` are two new files of `spike/`, which the shared v0.103 never reads.
+
 ## The hundred-and-fifth rung -- Haro v0.105, an attribute holds what it is declared to hold -- 2027-01-01, built, not installed
 
 HARO-OFHOLDS-01 (D151, HF-237, HF-238), `doc/DOORS.md` rung 5, on the Principal's "Push, then go on".

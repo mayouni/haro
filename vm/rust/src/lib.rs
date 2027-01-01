@@ -35,6 +35,7 @@ pub mod run;
 pub mod say;
 pub mod sha256;
 pub mod sig;
+pub mod standin;
 pub mod sugar;
 pub mod tree;
 pub mod twin;

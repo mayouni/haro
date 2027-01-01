@@ -33,8 +33,8 @@ print Random(1000) = vSeen[1]
 print Random(0)
 iAny = Random()
 print iAny >= 0
-print TempName()
-print TempName()
+print TempName() = TempName()
+print Left(TempName(), Len(TempName()) - 8)
 func Bytes(ptIt)
 	tAll = ""
 	for iAt = 1 to Len(ptIt)

@@ -13,7 +13,7 @@
     "court": "each forged court on each sentence of spike/: check, world, diagnose, narrate",
     "library": "tests of Softanza's library, some of each folder, gathered into a few programs, on the shared engine"
   },
-  "at_least": {"rung": 720, "case": 338, "site": 31, "hand": 42, "grid": 763, "raise": 184, "served": 3, "forge": 30, "meta": 413, "court": 452, "library": 2},
+  "at_least": {"rung": 719, "case": 332, "site": 31, "hand": 42, "grid": 763, "raise": 184, "served": 3, "forge": 30, "meta": 413, "court": 452, "library": 2},
   "library": {"programs": 2, "without": ["grid/stzGrid_defects_narrated.ring", "locale/01_languagename_narrated.ring", "security/secret_memory_narrated.ring"], "each": 8, "folders": ["string", "list", "table", "number", "char", "listofstrings", "graph", "locale", "listofnumbers", "datetime", "regex", "matrix", "json", "hashlist", "math", "natural", "date", "time", "duration", "object", "security", "grid", "calendar", "diagram", "plot"]},
   "plants": {
     "condition": "in a .haro file a condition takes a boolean, asked again of a value the compiler could not know",

@@ -302,10 +302,15 @@ def by_hand_answer(kind, name):
 OF_HARO = re.compile(rb'Error \((NO_COERCION|TYPE_MISMATCH|INTEGER_OVERFLOW|TEXT_IN_PLACE|NUMBER_MIX|TYPE_LETTER)\)')
 
 
+# what a later version says of itself: its number, and since v0.106 the help's two lines on --standins and --steps (D152)
+LATER = re.compile(rb'(?m)^ +haro --(?:standins|steps) <.*\n|(?<=^haro 0\.)\d+(?=, built from )')
+
+
 def agrees(s, a, b):
     """The same answers. Of `haro call` the Zig program loses what the function prints and the place of an error, and it says <nil> for a decimal, a
     boolean and an object, runs no Eval and applies no rule of a .haro file's values (HF-220): there the answer it does say is compared, and the
     words of its error."""
+    a, b = (([(LATER.sub(b'', out), LATER.sub(b'', err), code) for out, err, code in x[0]],) + tuple(x[1:]) for x in (a, b))
     if s.kind != 'call' or len(a[0]) != len(b[0]):
         return a == b
     for (out, err, code), (out_, err_, code_) in zip(*(x[0] for x in (a, b))):

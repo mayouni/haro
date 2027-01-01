@@ -4,6 +4,8 @@ use super::words::BADRANGE;
 use super::{Got, Machine};
 use crate::builtin::Builtin as B;
 use crate::c::{self, Date};
+use crate::plant::planted;
+use crate::standin;
 use crate::value::Value;
 use std::time::Instant;
 
@@ -15,23 +17,81 @@ const FORMS: [&std::ffi::CStr; 21] = [
 /// the days of 400 years, after which the calendar begins again
 const CYCLE: i64 = 146_097;
 
-/// The program's clock. The C runtime's own stops after 24 days on Windows, so what is added to it is measured apart.
-pub(super) struct Clock {
-    began: Instant,
-    ticks: i64,
-    /// how old a court says the program is
-    age: i64,
+/// The program's clock: the machine's, or the one that a test gives this run (`standin.rs`).
+pub(super) enum Clock {
+    /// The C runtime's own stops after 24 days on Windows, so what is added to it is measured apart.
+    Real { began: Instant, ticks: i64 },
+    /// `passed`: the milliseconds since the program started
+    Given { clock: Box<standin::Clock>, passed: i64 },
 }
+
+/// what a clock reads that read `ticks` when the program started, in milliseconds
+fn counted(ticks: i64, since: u128) -> i64 {
+    ticks.saturating_add(i64::try_from(since).unwrap_or(i64::MAX))
+}
+
+/// the zone of a date, in the forms of `TimeList`
+const ZONE: usize = 19;
 
 impl Clock {
     pub fn new() -> Clock {
-        let age = c::variable_number(c"HARO_CLOCK_AGE").filter(|ms| *ms > 0).and_then(|ms| ms.checked_mul(c::CLOCKS / 1000));
-        Clock { began: Instant::now(), ticks: c::ticks(), age: age.unwrap_or(0) }
+        Clock::Real { began: Instant::now(), ticks: c::ticks() }
     }
 
-    fn now(&self) -> i64 {
-        let t = if cfg!(windows) { self.ticks.saturating_add(i64::try_from(self.began.elapsed().as_millis()).unwrap_or(i64::MAX)) } else { c::ticks() };
-        t.saturating_add(self.age)
+    pub fn given(clock: standin::Clock) -> Clock {
+        Clock::Given { clock: Box::new(clock), passed: 0 }
+    }
+
+    /// what has passed on a clock that is given, which then moves by its step
+    fn read(passed: &mut i64, step: i64) -> i64 {
+        let now = *passed;
+        *passed = now.saturating_add(if planted("step") { 0 } else { step });
+        now
+    }
+
+    fn now(&mut self) -> i64 {
+        match self {
+            Clock::Real { began, ticks } if cfg!(windows) => counted(*ticks, began.elapsed().as_millis()),
+            Clock::Real { .. } => c::ticks(),
+            Clock::Given { clock, passed } => Clock::read(passed, clock.step).saturating_mul(c::CLOCKS / 1000),
+        }
+    }
+
+    /// the date and the hour where the program lives, and the name of its zone when that is not the machine's
+    fn date(&mut self) -> Option<(Date, Option<String>)> {
+        let Clock::Given { clock, passed } = self else { return Some((c::local(c::now())?, None)) };
+        let now = clock.from.checked_add(Clock::read(passed, clock.step).div_euclid(1000))?;
+        let now = now + if planted("offset") { 0 } else { clock.offset * 60 };
+        let (day, second) = (now.div_euclid(86_400), now.rem_euclid(86_400));
+        let (year, month, of_month) = standin::day_of(day);
+        let east = clock.offset.abs();
+        let zone = format!("UTC{}{:02}:{:02}", if clock.offset < 0 { '-' } else { '+' }, east / 60, east % 60);
+        let d = Date {
+            sec: (second % 60) as i32,
+            min: (second / 60 % 60) as i32,
+            hour: (second / 3600) as i32,
+            day: of_month as i32,
+            month: month as i32 - 1,
+            year: year as i32 - 1900,
+            // the first of 1970 was a Thursday
+            weekday: (day + 4).rem_euclid(7) as i32,
+            yearday: (day - standin::day_number(year, 1, 1)) as i32,
+            ..Date::default()
+        };
+        (year <= 9999 || planted("lastyear")).then_some((d, Some(zone)))
+    }
+
+    /// whether the clock moves for a program that sleeps: then nothing waits
+    fn sleeps(&mut self, ms: u64) -> bool {
+        let Clock::Given { passed, .. } = self else { return false };
+        *passed = passed.saturating_add(i64::try_from(ms).unwrap_or(i64::MAX));
+        !planted("waits")
+    }
+
+    /// when a day begins on a clock that is given, in seconds since 1970; None on the machine's, which knows its own zone
+    fn begins(&self, [day, month, year]: [i64; 3]) -> Option<i64> {
+        let Clock::Given { clock, .. } = self else { return None };
+        (!planted("zone")).then(|| standin::day_number(year, month, day) * 86_400 - clock.offset * 60)
     }
 }
 
@@ -69,15 +129,21 @@ impl Machine {
                 if !x.is_number() {
                     return self.bad();
                 }
-                std::thread::sleep(std::time::Duration::from_millis(u64::try_from(x.whole()).unwrap_or(0)));
+                let ms = u64::try_from(x.whole()).unwrap_or(0);
+                if !self.clock.sleeps(ms) {
+                    std::thread::sleep(std::time::Duration::from_millis(ms));
+                }
                 Value::text("")
             }
             B::date | B::time | B::timelist => {
-                let Some(now) = c::local(c::now()) else { return self.fail(OVERFLOW) };
+                let Some((now, zone)) = self.clock.date() else { return self.fail(OVERFLOW) };
                 match b {
                     B::date => Value::text(now.text(c"%d/%m/%Y")),
                     B::time => Value::text(now.text(c"%H:%M:%S")),
-                    _ => super::words::vector(FORMS.iter().map(|f| Value::text(now.text(f))).collect()),
+                    _ => super::words::vector(FORMS.iter().enumerate().map(|(i, f)| match &zone {
+                        Some(z) if i == ZONE => Value::text(z.as_str()),
+                        _ => Value::text(now.text(f)),
+                    }).collect()),
                 }
             }
             B::adddays => {
@@ -110,11 +176,28 @@ impl Machine {
     /// when a date begins, here
     fn seconds(&mut self, t: &[u8]) -> Got<i64> {
         let Some([day, month, year]) = date(t) else { return self.bad() };
+        if let Some(s) = self.clock.begins([day, month, year]) {
+            // the years that the clock of every build counts
+            return if (s < 0 || year > 2997) && !planted("daterange") { self.fail(BADRANGE) } else { Ok(s) };
+        }
         let mut d = Date { day: day as i32, month: month as i32 - 1, year: year as i32 - 1900, summer: -1, ..Date::default() };
         match c::seconds(&mut d) {
             -1 => self.fail(BADRANGE),
             _ if d.year > 1097 => self.fail(BADRANGE),
             s => Ok(s),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::counted;
+
+    #[test]
+    fn a_program_of_many_days() {
+        assert_eq!(counted(16, 2_160_000_000), 2_160_000_016);
+        assert_eq!(counted(2_147_483_647, 1), 2_147_483_648);
+        assert_eq!(counted(0, 946_080_000_000), 946_080_000_000);
+        assert_eq!(counted(1, u128::MAX), i64::MAX);
     }
 }

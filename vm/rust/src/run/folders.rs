@@ -16,11 +16,11 @@ pub(super) struct Names([u64; 4]);
 
 impl Names {
     pub fn new() -> Names {
-        let seed = c::variable(c"HARO_TEMPNAME_SEED").and_then(|v| std::str::from_utf8(&v).ok()?.parse().ok());
-        let mut seed: u64 = seed.unwrap_or_else(|| {
-            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64);
-            now ^ u64::from(crate::kept::process()).wrapping_mul(0x9e37_79b9_7f4a_7c15)
-        });
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64);
+        Names::from(now ^ u64::from(crate::kept::process()).wrapping_mul(0x9e37_79b9_7f4a_7c15))
+    }
+
+    pub fn from(mut seed: u64) -> Names {
         Names(std::array::from_fn(|_| {
             seed = seed.wrapping_add(0x9e37_79b9_7f4a_7c15);
             let mut z = seed;

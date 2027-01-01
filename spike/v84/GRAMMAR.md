@@ -16,7 +16,8 @@ taken name, and `Write` to it failed (R35) -- `meta/pycodegraph` stopped at its 
 - The draw is seeded once in each process, from the clock and the process: two runs draw different names.
 - A name is free only when nothing is there. A file, a folder, or a path that could not be asked about is taken.
 - When the hundred names drawn are all taken, `TempName` raises `TEMPNAME_TAKEN` and names the folder, instead of answering one.
-- `HARO_TEMPNAME_SEED` fixes the seed: a court that must make two runs draw alike sets it. Nothing else reads it.
+- A test that must make two runs draw alike gives both one clock, with a `SEED` (`haro --standins`, v0.106, D124 (d)). Until then the
+  variable `HARO_TEMPNAME_SEED` did it, which no haro reads any more; `plants.py` here switches off protections of the Zig program, which did.
 
 ## Hex and exponent literals in a .haro file
 

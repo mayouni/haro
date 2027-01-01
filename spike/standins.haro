@@ -1,0 +1,32 @@
+-- standins.haro -- Haro's standard language of stand-ins (v0.106; DOORS.md section 8, D124): what whoever starts a program gives it in place of a
+-- door, so that a test decides what stands behind it. `haro --standins day.standins prog.haro` takes a file of these; a program's own doors are
+-- declared in doors.haro, whose court knows no stand-in.
+
+DEFINE LANGUAGE standins AS (
+  VERSION "0.106", GRAMMAR "0.106",
+  COURT "v106/fixtures.json",
+  EXTENSION ".standins"
+) RATIONALE "What stands in for a door while a program is tested, given from outside the program"
+
+DEFINE RANGE minutes_east AS (
+  MIN -840, MAX 840,
+  MESSAGE "OFFSET is the minutes east of UTC, from -840 to 840, and {value} is outside that",
+  CODE "CLOCK_OFFSET"
+) RATIONALE "No place on Earth is further from UTC than 14 hours"
+
+DEFINE RANGE step_milliseconds AS (
+  MIN 0, MAX 31536000000,
+  MESSAGE "STEP is the milliseconds a clock moves after each reading, from 0 to 31536000000, and {value} is outside that",
+  CODE "CLOCK_STEP"
+) RATIONALE "A clock stands still or goes forward, by a year at most"
+
+DEFINE RANGE seed_number AS (
+  MIN 0, MAX 4294967295,
+  MESSAGE "SEED is a number that SRandom takes, from 0 to 4294967295, and {value} is outside that",
+  CODE "CLOCK_SEED"
+) RATIONALE "Chance begins from one number"
+
+DEFINE DECLARATION clock AS (
+  VERB "CLOCK",
+  SEATS [at: text, offset: minutes_east?, step: step_milliseconds?, seed: seed_number?]
+) RATIONALE "The instant a program finds when it starts, where it lives, how its clock moves, and what its chance begins from"

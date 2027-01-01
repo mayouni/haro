@@ -254,8 +254,12 @@ fn now() -> u64 {
 
 /// the random numbers of this run begin elsewhere than those of the last one
 pub fn seed() {
+    begin_chance(crate::c::now() as u32);
+}
+
+fn begin_chance(from: u32) {
     // SAFETY: it asks nothing of its caller
-    unsafe { crate::c::srand(crate::c::now() as u32) };
+    unsafe { crate::c::srand(from) };
 }
 
 /// Where the item of an index stands. An index counts from 1; 0 and below, and one that a page's 32 bits do not hold, stand past any length.
@@ -266,6 +270,18 @@ fn item(k: i64) -> usize {
 }
 
 impl Machine {
+    /// the run is given this clock in place of the machine's: its chance begins from it too
+    pub fn stand_in(&mut self, clock: crate::standin::Clock) {
+        let from = clock.chance();
+        if !planted("dice") {
+            begin_chance(from);
+        }
+        if !planted("names") {
+            self.drawn = Some(folders::Names::from(u64::from(from)));
+        }
+        self.clock = times::Clock::given(clock);
+    }
+
     /// `args`: what the program was started with, its own path among them
     pub fn new(p: Program, args: Vec<String>) -> Machine {
         crate::memory::now(crate::memory::Doing::Running);

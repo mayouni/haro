@@ -3,8 +3,8 @@ bytes on both. A case's folder is runtime/v84/court/<build>/<id>/.
 
   files      the program, run once: `prints` is its whole output, or `holds` a part of it
   tempname-two-runs      `print TempName()` run twice, TEMP the case folder: the two names differ
-  tempname-seeded-same   `print TempName()` run twice with HARO_TEMPNAME_SEED=7: the two names are the same
-  tempname-folder        tempname_program run with HARO_TEMPNAME_SEED=7 after a FOLDER was made at the name the seed draws
+  tempname-seeded-same   `print TempName()` run twice with a clock whose SEED is 7 (v0.106): the two names are the same
+  tempname-folder        tempname_program run with that clock after a FOLDER was made at the name the seed draws
                          first: the name it answers is another, and its Write and Read succeed
   D41        the two builds print the same bytes, a case's folder and any drawn name read as one name each
 
@@ -35,14 +35,16 @@ def run(exe, prog, cwd, seed=None):
     env = dict(os.environ)
     env['HARO_NOIMAGE'] = '1'
     env['TEMP'] = env['TMP'] = cwd
-    env.pop('HARO_TEMPNAME_SEED', None)
+    given = []
     if seed is not None:
-        env['HARO_TEMPNAME_SEED'] = seed
+        write(cwd, {'seed.standins': f'DEFINE CLOCK seeded AS (AT "2026-01-01 00:00:00 UTC", SEED {seed}) RATIONALE "Two runs draw alike"\n'})
+        given = ['--standins', 'seed.standins']
     try:
-        r = subprocess.run([exe, prog], capture_output=True, env=env, timeout=120, cwd=cwd)
+        r = subprocess.run([exe] + given + [prog], capture_output=True, env=env, timeout=120, cwd=cwd)
     except subprocess.TimeoutExpired:
         return 'TIMEOUT'
-    return (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n')
+    # what the run says of its stand-in is no answer of the program
+    return re.sub(r'^stand-in: .*\n', '', (r.stdout + r.stderr).decode('utf-8', 'replace').replace('\r\n', '\n'), flags=re.M)
 
 
 def write(d, files):

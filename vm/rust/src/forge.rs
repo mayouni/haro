@@ -167,6 +167,24 @@ fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u3
     Ok(Forged { glue, fault: None, home, out })
 }
 
+/// What a function of a library of Haro's answers on a text that stands in a file beside the court of its language: the first line it prints.
+pub fn told(court: &Forged, library: &str, function: &str, text: &[u8], extension: &str) -> Result<String, String> {
+    if let Some(f) = &court.fault {
+        return Err(format!("{} {}", f.why, String::from_utf8_lossy(&f.word)));
+    }
+    let not = |what: &str| format!("{what} could not be written beside the court");
+    let sum = kept::sum(text);
+    let file = join(&[&court.out, &format!("given-{sum:016x}.{extension}")]);
+    put(&file, &[text, b"\n"].concat()).map_err(|_| not("the text"))?;
+    // the file's path is the program's own text: a path that came on its command line would be one that no root judged
+    let program = join(&[&court.out, &format!("given-{sum:016x}.haro")]);
+    let [library, path] = [format!("{}/{library}", court.home), file.clone()].map(|p| p.replace('\\', "/"));
+    let asks = [&court.glue[..], format!("load \"{library}\"\n{function}(\"{path}\")\n").as_bytes()].concat();
+    put(&program, &asks).map_err(|_| not("the question"))?;
+    let said = answer(&court.home, &[&program], MOST, &format!("{file}.out")).ok_or("the court could not be run")?;
+    Ok(String::from_utf8_lossy(&said).lines().next().unwrap_or_default().to_string())
+}
+
 /// What the court of a language refuses in a literal's text, as its code and its words; None for a sentence.
 pub fn judge(lang: &[u8], court: &Forged, text: &[u8]) -> Option<String> {
     let which = (lang.to_vec(), text.to_vec());

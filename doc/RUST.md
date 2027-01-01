@@ -586,3 +586,4 @@ The Zig program is frozen at v0.103, and the language goes on in this one, so ea
 - **The resident** (`spike/rust/u5b/residing.py`): seven of the 168 sequences do not compare how many instructions ran. An attribute written in its class takes one instruction fewer.
 - **The checker and the machine** (U3, U5): v0.105 was compared with v0.104, the last version before it, and no longer with Zig. HARO_ZIG, HARO_ZIG_CHECKED, HARO_RUST_FAST and HARO_RUST_CHECKED name the
   two programs. A version after this one is compared so too, with the version before it.
+- **A taken draw** (U3): `taken.ring` made every name that one seed draws, and the seed came by a variable which v0.106 no longer reads (D152). The cases T03 and T04 of `spike/v84` hold it. Six of v0.96's cases went with it: four are given a clock, which no version before can be, and two were about the variable. Two programs of v0.62 load a declaration since v0.104, and their court asks them.
