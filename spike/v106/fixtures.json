@@ -1,0 +1,1392 @@
+{
+ "version": "0.106",
+ "task": "HARO-STANDINCLOCK-01",
+ "law": "Haro v0.106 (D124; doc/DOORS.md rung 6): a test gives a program its clock. The fixtures, written before any code.",
+ "cases": [
+  {
+   "id": "T01",
+   "what": "the day and the hour are the stand-in's",
+   "files": {
+    "main.haro": "print Date()\nprint Time()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "01/01/2026\n00:00:00\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T02",
+   "what": "a clock with no STEP stands still, and begins at 0",
+   "files": {
+    "main.haro": "print Clock()\nprint Clock()\nprint Time()\nprint Time()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "0\n0\n00:00:00\n00:00:00\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T03",
+   "what": "one instant, two places: nine hours east",
+   "files": {
+    "main.haro": "print Date()\nprint Time()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", OFFSET 540) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "01/01/2026\n09:00:00\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 540, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T04",
+   "what": "and three hours and a half west, where it is still the day before",
+   "files": {
+    "main.haro": "print Date()\nprint Time()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", OFFSET -210) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "31/12/2025\n20:30:00\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET -210, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T05",
+   "what": "the twenty-one forms of TimeList, and the zone by its distance",
+   "files": {
+    "main.haro": "vNow = TimeList()\nfor i = 1 to Len(vNow)\n\tprint vNow[i]\nend\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 14:04:05 UTC\", OFFSET 60) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "Thu\nThursday\nJan\nJanuary\nThu Jan  1 15:04:05 2026\n01\n15\n03\n001\n01\n04\nPM\n05\n00\n4\n01/01/26\n15:04:05\n26\n2026\nUTC+01:00\n%\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 14:04:05 UTC\", OFFSET 60, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T06",
+   "what": "the zone west of UTC, and a day late in a leap year",
+   "files": {
+    "main.haro": "vNow = TimeList()\nfor i = 1 to Len(vNow)\n\tprint vNow[i]\nend\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2029-01-01 00:00:00 UTC\", OFFSET -210) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "Sun\nSunday\nDec\nDecember\nSun Dec 31 20:30:00 2028\n31\n20\n08\n366\n12\n30\nPM\n00\n53\n0\n12/31/28\n20:30:00\n28\n2028\nUTC-03:30\n%\n",
+   "err": "stand-in: CLOCK fixed AT \"2029-01-01 00:00:00 UTC\", OFFSET -210, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T07",
+   "what": "a .ring file reads the same clock",
+   "files": {
+    "main.ring": "? date()\n? time()\n? clock()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", OFFSET 60) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.ring"
+    ]
+   ],
+   "out": "01/01/2026\n01:00:00\n0\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 60, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T08",
+   "what": "days between two dates are counted in the stand-in's zone, where no day has 25 hours",
+   "files": {
+    "main.haro": "print DiffDays(\"02/11/2026\", \"01/11/2026\")\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "1\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "env": {
+    "TZ": "CET-1CEST"
+   },
+   "on": "native"
+  },
+  {
+   "id": "T09",
+   "what": "without a stand-in the machine's zone counts them",
+   "files": {
+    "main.haro": "print DiffDays(\"02/11/2026\", \"01/11/2026\")\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "2\n",
+   "err": "",
+   "exit": 0,
+   "env": {
+    "TZ": "CET-1CEST"
+   },
+   "on": "native"
+  },
+  {
+   "id": "T10",
+   "what": "a date that the real clock of Windows refuses is refused",
+   "files": {
+    "main.haro": "print DiffDays(\"02/11/1960\", \"01/11/1960\")\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "\nLine 1 Bad parameters value, error in range! \nIn diffdays() in file main.haro ",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 1,
+   "on": "native"
+  },
+  {
+   "id": "T11",
+   "what": "an Eval and a library read it too",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint Today()\nEval(\"print Date()\")\n",
+    "lib.haro": "func Today()\n\treturn Date()\nend\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "01/01/2026\n01/01/2026\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "T12",
+   "what": "the first and the last day of its years",
+   "files": {
+    "main.haro": "print Date()\nSysSleep(1000)\nprint Date()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"9999-12-31 23:59:59 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "31/12/9999\n\nLine 3 Error: Timer Overflow! \nIn date() in file main.haro ",
+   "err": "stand-in: CLOCK fixed AT \"9999-12-31 23:59:59 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 1,
+   "on": "native"
+  },
+  {
+   "id": "T13",
+   "what": "the year 1900, which is no leap year",
+   "files": {
+    "main.haro": "print Date()\nSysSleep(86400000)\nprint Date()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"1900-02-28 12:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "28/02/1900\n01/03/1900\n",
+   "err": "stand-in: CLOCK fixed AT \"1900-02-28 12:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "M01",
+   "what": "STEP moves it after each reading, whichever built-in reads",
+   "files": {
+    "main.haro": "func Sec()\n\treturn Clock() / ClocksPerSecond()\nend\nprint Sec()\nprint Sec()\nprint Time()\nprint Time()\nprint Sec()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", STEP 1500) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "0\n1.5\n00:00:03\n00:00:04\n6\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 1500\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "M02",
+   "what": "TimeList is one reading: its forms are of one instant",
+   "files": {
+    "main.haro": "vNow = TimeList()\nprint vNow[17]\nprint Time()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", STEP 10000) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "00:00:00\n00:00:10\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 10000\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "M03",
+   "what": "SysSleep moves it, and a day passes at once",
+   "files": {
+    "main.haro": "print Date()\nSysSleep(86400000)\nprint Date()\nprint Clock() / ClocksPerSecond()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "01/01/2026\n02/01/2026\n86400\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "most_ms": 20000,
+   "on": "native"
+  },
+  {
+   "id": "M04",
+   "what": "a second more makes the day after the 29th of February",
+   "files": {
+    "main.haro": "print Date()\nSysSleep(1000)\nprint Date()\nprint Time()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2028-02-29 23:59:59 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "29/02/2028\n01/03/2028\n00:00:00\n",
+   "err": "stand-in: CLOCK fixed AT \"2028-02-29 23:59:59 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "M05",
+   "what": "the year 2100 has no 29th of February",
+   "files": {
+    "main.haro": "SysSleep(86400000)\nprint Date()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2100-02-28 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "01/03/2100\n",
+   "err": "stand-in: CLOCK fixed AT \"2100-02-28 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "M06",
+   "what": "thirty years pass, and the clock holds them",
+   "files": {
+    "main.haro": "SysSleep(946080000000)\nprint Clock() / ClocksPerSecond()\nprint Date()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "946080000\n25/12/2055\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "most_ms": 20000,
+   "on": "native"
+  },
+  {
+   "id": "M07",
+   "what": "a clock read past the largest 32-bit number, as after 25 days",
+   "files": {
+    "main.haro": "SysSleep(2147483000)\niStart = Clock()\nwhile Clock() - iStart < ClocksPerSecond()\nend\nprint Clock() > 2147483647\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", STEP 100) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "true\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 100\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "M08",
+   "what": "a sleep of nothing, or of less, moves nothing",
+   "files": {
+    "main.haro": "SysSleep(0)\nSysSleep(-5)\nprint Clock()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "0\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "M09",
+   "what": "a program that waits for a clock that stands still is stopped by --steps",
+   "files": {
+    "main.haro": "print 1\nwhile Clock() < ClocksPerSecond()\nend\nprint 2\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--steps",
+     "200000",
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": null,
+   "exit": 1,
+   "has": [
+    "1\n",
+    "Error (STEP_LIMIT) : the run was given 200000 steps"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "M10",
+   "what": "the two options stand in either order",
+   "files": {
+    "main.haro": "print Date()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "--steps",
+     "200000",
+     "main.haro"
+    ]
+   ],
+   "out": "01/01/2026\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "R01",
+   "what": "two runs draw the same numbers",
+   "files": {
+    "main.haro": "for i = 1 to 5\n\tprint Random(30000)\nend\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "pair": "same",
+   "on": "native"
+  },
+  {
+   "id": "R02",
+   "what": "another instant draws others",
+   "files": {
+    "main.haro": "for i = 1 to 5\n\tprint Random(30000)\nend\n",
+    "b.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-02 00:00:00 UTC\") RATIONALE \"A test\"\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "b.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: CLOCK fixed AT \"2026-01-02 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "pair": "differ",
+   "on": "native"
+  },
+  {
+   "id": "R03",
+   "what": "a SEED draws others at the same instant",
+   "files": {
+    "main.haro": "for i = 1 to 5\n\tprint Random(30000)\nend\n",
+    "b.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", SEED 7) RATIONALE \"A test\"\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "b.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0, SEED 7\n",
+   "exit": 0,
+   "pair": "differ",
+   "on": "native"
+  },
+  {
+   "id": "R04",
+   "what": "and the same SEED the same, at another instant",
+   "files": {
+    "main.haro": "for i = 1 to 5\n\tprint Random(30000)\nend\n",
+    "b.standins": "DEFINE CLOCK fixed AS (AT \"2030-06-01 00:00:00 UTC\", SEED 7) RATIONALE \"A test\"\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", SEED 7) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "b.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: CLOCK fixed AT \"2030-06-01 00:00:00 UTC\", OFFSET 0, STEP 0, SEED 7\n",
+   "exit": 0,
+   "pair": "same",
+   "on": "native"
+  },
+  {
+   "id": "R05",
+   "what": "SRandom is the program's own word, and is obeyed",
+   "files": {
+    "main.haro": "SRandom(3)\nfor i = 1 to 5\n\tprint Random(30000)\nend\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", SEED 7) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0, SEED 7\n",
+   "exit": 0,
+   "pair": "same",
+   "on": "native"
+  },
+  {
+   "id": "R06",
+   "what": "two runs draw the same name for a temporary file",
+   "files": {
+    "main.haro": "print TempName()\nprint TempName()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "pair": "same",
+   "temp": true,
+   "on": "native"
+  },
+  {
+   "id": "R07",
+   "what": "a name that is taken is not given again",
+   "files": {
+    "main.haro": "tName = TempName()\nprint FExists(tName)\nWrite(tName, \"x\")\nprint FExists(tName)\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "false\ntrue\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "temp": true,
+   "on": "native"
+  },
+  {
+   "id": "R08",
+   "what": "the zone changes nothing of chance: it is one instant",
+   "files": {
+    "main.haro": "for i = 1 to 5\n\tprint Random(30000)\nend\n",
+    "b.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", OFFSET 540) RATIONALE \"A test\"\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "b.standins",
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 540, STEP 0\n",
+   "exit": 0,
+   "pair": "same",
+   "on": "native"
+  },
+  {
+   "id": "S01",
+   "what": "the run says each seat, those left out too",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK late_shift AS (AT \"2026-01-01 00:00:00 UTC\", OFFSET 60, STEP 20, SEED 4294967295) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "1\n",
+   "err": "stand-in: CLOCK late_shift AT \"2026-01-01 00:00:00 UTC\", OFFSET 60, STEP 20, SEED 4294967295\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "S02",
+   "what": "the program is not told: its arguments are its own",
+   "files": {
+    "main.haro": "vAll = SysArgv\nprint Len(vAll)\nprint vAll[2]\nprint vAll[3]\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro",
+     "one"
+    ]
+   ],
+   "out": "3\nmain.haro\none\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "S03",
+   "what": "a run with no stand-in says nothing",
+   "files": {
+    "main.haro": "print 1\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "1\n",
+   "err": "",
+   "exit": 0
+  },
+  {
+   "id": "S04",
+   "what": "the stand-in is said first, before what the run says of its path",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "1\n",
+   "err": null,
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "err_begins": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\npath: ",
+   "on": "native"
+  },
+  {
+   "id": "S05",
+   "what": "a program kept from a run with a stand-in reads the real clock in a run without",
+   "files": {
+    "main.haro": "print Date()[7] + Date()[8] + Date()[9] + Date()[10] = \"1999\"\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"1999-05-05 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "false\n",
+   "err": "stand-in: CLOCK fixed AT \"1999-05-05 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null
+   },
+   "on": "native"
+  },
+  {
+   "id": "S06",
+   "what": "and the other way",
+   "files": {
+    "main.haro": "print Date()\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"1999-05-05 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "05/05/1999\n",
+   "err": "stand-in: CLOCK fixed AT \"1999-05-05 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null
+   },
+   "on": "native"
+  },
+  {
+   "id": "S07",
+   "what": "an error names its line as it does without",
+   "files": {
+    "main.haro": "print 1\nprint 1 / 0\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "1\n\nLine 2 Error (R1) : Can't divide by zero \nin file main.haro ",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 1,
+   "on": "native"
+  },
+  {
+   "id": "N01",
+   "what": "a file that is not there",
+   "files": {
+    "main.haro": "print 1\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "none.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: none.standins is refused, and nothing ran -- STANDINS_NOT_READ: no such file can be read\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N02",
+   "what": "a door that no stand-in exists for yet is refused by the court",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE COMMAND c AS (RUNS \"x\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": null,
+   "exit": 2,
+   "has": [
+    "haro --standins: day.standins is refused, and nothing ran -- UNKNOWN"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "N03",
+   "what": "a clock with no instant",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (OFFSET 60) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": null,
+   "exit": 2,
+   "has": [
+    "haro --standins: day.standins is refused, and nothing ran -- "
+   ],
+   "lacks": [
+    "stand-in: "
+   ],
+   "on": "native"
+  },
+  {
+   "id": "N04",
+   "what": "an instant in other words",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"yesterday\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK fixed stands AT \"yesterday\", and an instant is written 2026-01-01 00:00:00 UTC, in the years 1900 to 9999\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N05",
+   "what": "an instant without its zone",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK fixed stands AT \"2026-01-01 00:00:00\", and an instant is written 2026-01-01 00:00:00 UTC, in the years 1900 to 9999\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N06",
+   "what": "a day that the calendar does not have",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-02-30 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK fixed stands AT \"2026-02-30 00:00:00 UTC\", and that month has 28 days\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N07",
+   "what": "the 29th of February of 2100",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2100-02-29 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK fixed stands AT \"2100-02-29 00:00:00 UTC\", and that month has 28 days\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N08",
+   "what": "an hour that no day has",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 24:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK fixed stands AT \"2026-01-01 24:00:00 UTC\", and an instant is written 2026-01-01 00:00:00 UTC, in the years 1900 to 9999\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N09",
+   "what": "a year before 1900",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"1899-12-31 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_AT: CLOCK fixed stands AT \"1899-12-31 00:00:00 UTC\", and an instant is written 2026-01-01 00:00:00 UTC, in the years 1900 to 9999\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N10",
+   "what": "a zone that no place has",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", OFFSET 900) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_OFFSET: OFFSET is the minutes east of UTC, from -840 to 840, and 900 is outside that\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N11",
+   "what": "a clock that goes back",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", STEP -1) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_STEP: STEP is the milliseconds a clock moves after each reading, from 0 to 31536000000, and -1 is outside that\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N12",
+   "what": "a step with a fraction",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", STEP 1.5) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_STEP: STEP is the milliseconds a clock moves after each reading, from 0 to 31536000000, and 1.5 is outside that\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N13",
+   "what": "a seed that SRandom would not take",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\", SEED 4294967296) RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- CLOCK_SEED: SEED is a number that SRandom takes, from 0 to 4294967295, and 4294967296 is outside that\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N14",
+   "what": "two clocks",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\nDEFINE CLOCK late AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- STANDIN_TWICE: it declares two clocks, fixed and late, and a run has one\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N15",
+   "what": "a file that stands in for nothing",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "-- nothing yet\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: day.standins is refused, and nothing ran -- STANDIN_NONE: it declares no CLOCK, so it stands in for nothing\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N16",
+   "what": "no reason given",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\")\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": null,
+   "exit": 2,
+   "has": [
+    "haro --standins: day.standins is refused, and nothing ran -- "
+   ],
+   "lacks": [
+    "stand-in: "
+   ],
+   "on": "native"
+  },
+  {
+   "id": "N17",
+   "what": "the option with no program after its file",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: a file of stand-ins, then the program: haro --standins day.standins prog.haro\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N18",
+   "what": "the option with no file",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: a file of stand-ins, then the program: haro --standins day.standins prog.haro\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N19",
+   "what": "the option given twice",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: a file of stand-ins, then the program: haro --standins day.standins prog.haro\n",
+   "exit": 2,
+   "on": "native"
+  },
+  {
+   "id": "N20",
+   "what": "a haro that finds no forge",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": null,
+   "exit": 2,
+   "env": {
+    "HARO_HOME": "nowhere"
+   },
+   "has": [
+    "haro --standins: day.standins is refused, and nothing ran -- "
+   ],
+   "lacks": [
+    "stand-in: "
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P01",
+   "what": "a program declares no clock among its doors: its court has no such word, when the program is compiled",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"'\nprint Date()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": null,
+   "exit": 1,
+   "has": [
+    "UNKNOWN",
+    "line 2 of main.haro"
+   ],
+   "on": "native"
+  },
+  {
+   "id": "P02",
+   "what": "a test written in Haro makes the stand-in, judges it, and starts its subject with it",
+   "files": {
+    "main.haro": "load \"standins.haro\"\nload \"doors.haro\"\nsDoors = doors'DEFINE ROOT here AS (AT \".\", ALLOWS [read, write]) RATIONALE \"The test's own folder\"\nDEFINE COMMAND subject AS (ITSELF yes, TAKES [option, place, place]) RATIONALE \"The program under test\"'\nsDay = standins.Judge('DEFINE CLOCK fixed AS (AT \"2031-07-09 00:00:00 UTC\") RATIONALE \"A test\"')\nWrite(sDoors.Place(\"here\", \"made.standins\"), sDay.Text())\nhCall = sDoors.Invocation(\"subject\", [\"--standins\", sDoors.Place(\"here\", \"made.standins\"), sDoors.Place(\"here\", \"subject.haro\")])\nrRun = hCall.Run()\nprint rRun.iCode\nprint rRun.tOutput\nprint rRun.tErrors\n",
+    "subject.haro": "print Date()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "0\n09/07/2031\n\nstand-in: CLOCK fixed AT \"2031-07-09 00:00:00 UTC\", OFFSET 0, STEP 0\n\n",
+   "err": "",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "P03",
+   "what": "a sentence of standins changes nothing of the program that holds it",
+   "files": {
+    "main.haro": "load \"standins.haro\"\nsDay = standins'DEFINE CLOCK fixed AS (AT \"1999-01-01 00:00:00 UTC\") RATIONALE \"A test\"'\nprint Date()[7] + Date()[8] = \"19\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "false\n",
+   "err": "",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "P04",
+   "what": "a program started by one that has a stand-in reads the real clock: a stand-in is for one run",
+   "files": {
+    "main.haro": "load \"doors.haro\"\nsDoors = doors'DEFINE ROOT here AS (AT \".\") RATIONALE \"The folder\"\nDEFINE COMMAND other AS (ITSELF yes, TAKES [place]) RATIONALE \"Another program\"'\nrRun = sDoors.Invocation(\"other\", [sDoors.Place(\"here\", \"other.haro\")]).Run()\nprint Date()\nprint rRun.tOutput\n",
+    "other.haro": "print Date() = \"01/01/2026\" and Clock() = 0\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "01/01/2026\nfalse\n\n",
+   "err": "stand-in: CLOCK fixed AT \"2026-01-01 00:00:00 UTC\", OFFSET 0, STEP 0\n",
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "V01",
+   "what": "HARO_CLOCK_AGE is not read any more",
+   "files": {
+    "main.haro": "print Clock() < 60 * ClocksPerSecond()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "true\n",
+   "err": "",
+   "exit": 0,
+   "env": {
+    "HARO_CLOCK_AGE": "2160000000"
+   }
+  },
+  {
+   "id": "V02",
+   "what": "nor HARO_TEMPNAME_SEED: two runs draw two names",
+   "files": {
+    "main.haro": "print TempName()\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "out": null,
+   "err": "",
+   "exit": 0,
+   "pair": "differ",
+   "env": {
+    "HARO_TEMPNAME_SEED": "7"
+   },
+   "temp": true,
+   "on": "native"
+  },
+  {
+   "id": "K01",
+   "what": "without a stand-in a second by the clock is a second by the watch",
+   "files": {
+    "main.haro": "iStart = Clock()\nwhile Clock() - iStart < ClocksPerSecond()\nend\nprint true\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "true\n",
+   "err": "",
+   "exit": 0,
+   "least_ms": 950
+  },
+  {
+   "id": "K02",
+   "what": "and a sleep waits",
+   "files": {
+    "main.haro": "SysSleep(700)\nprint true\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "true\n",
+   "err": "",
+   "exit": 0,
+   "least_ms": 690
+  },
+  {
+   "id": "K03",
+   "what": "and the clock goes on through a sleep",
+   "files": {
+    "main.haro": "iStart = Clock()\nSysSleep(700)\nprint (Clock() - iStart) / ClocksPerSecond() >= 0.6\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "out": "true\n",
+   "err": "",
+   "exit": 0,
+   "on": "windows"
+  },
+  {
+   "id": "B01",
+   "what": "a page gives no stand-in, and says so",
+   "files": {
+    "main.haro": "print 1\n",
+    "day.standins": "DEFINE CLOCK fixed AS (AT \"2026-01-01 00:00:00 UTC\") RATIONALE \"A test\"\n"
+   },
+   "runs": [
+    [
+     "--standins",
+     "day.standins",
+     "main.haro"
+    ]
+   ],
+   "out": "",
+   "err": "haro --standins: a browser's haro takes no stand-ins\n",
+   "exit": 2,
+   "on": "wasm"
+  }
+ ]
+}
