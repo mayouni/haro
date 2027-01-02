@@ -1,0 +1,2238 @@
+{
+ "format": "haro-v116/1",
+ "cases": [
+  {
+   "id": "R01",
+   "what": "both clauses hold",
+   "files": {
+    "main.haro": "print Withdraw(10.00, 4.00)\n\nfunc Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "inside\n6.00\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "R02",
+   "what": "the first does not: the clause, its line, the value, and who called",
+   "files": {
+    "main.haro": "print \"before\"\nprint Withdraw(10.00, -5.00)\n\nfunc Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 5 Error (CONTRACT_REQUIRES) : `Withdraw` requires `pdAmount > 0.00` (line 5 of main.haro), and pdAmount is -5.00",
+    "Called from line 2"
+   ],
+   "exit": 1,
+   "lacks": [
+    "inside"
+   ]
+  },
+  {
+   "id": "R03",
+   "what": "the second does not: each value that it names",
+   "files": {
+    "main.haro": "print Withdraw(10.00, 50.00)\n\nfunc Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Withdraw` requires `pdAmount <= pdBalance` (line 5 of main.haro), and pdAmount is 50.00, pdBalance is 10.00"
+   ],
+   "exit": 1,
+   "lacks": [
+    "inside"
+   ]
+  },
+  {
+   "id": "R04",
+   "what": "an error as any other: caught, with its code, and the program goes on",
+   "files": {
+    "main.haro": "try\n\tprint Withdraw(10.00, -5.00)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "CONTRACT_REQUIRES: Error (CONTRACT_REQUIRES) : `Withdraw` requires `pdAmount > 0.00` (line 8 of main.haro), and pdAmount is -5.00\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "inside"
+   ]
+  },
+  {
+   "id": "R05",
+   "what": "a method, and its object's attribute",
+   "files": {
+    "main.haro": "oShelf = new Shelf\nprint oShelf.Take(2)\ntry\n\tprint oShelf.Take(2)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nclass Shelf\n\tiStock = 3\n\tdef Take(piCount)\n\t\trequires piCount > 0 and piCount <= iStock\n\t\tiStock = iStock - piCount\n\t\treturn iStock\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1\nCONTRACT_REQUIRES: Error (CONTRACT_REQUIRES) : `Shelf.Take` requires `piCount > 0 and piCount <= iStock` (line 12 of main.haro), and piCount is 2, iStock is 1\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "R06",
+   "what": "the same, with `this`",
+   "files": {
+    "main.haro": "oShelf = new Shelf\ntry\n\tprint oShelf.Take(5)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nclass Shelf\n\tiStock = 3\n\tdef Take(piCount)\n\t\trequires this.iStock >= piCount\n\t\tiStock = iStock - piCount\n\t\treturn iStock\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Shelf.Take` requires `this.iStock >= piCount` (line 11 of main.haro), and this.iStock is 3, piCount is 5\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "R07",
+   "what": "what an object is made from",
+   "files": {
+    "main.haro": "try\n\toAge = new Age(-4)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nclass Age\n\tiYears = 0\n\tdef init(piYears)\n\t\trequires piYears >= 0\n\t\tiYears = piYears\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Age.init` requires `piYears >= 0` (line 10 of main.haro), and piYears is -4\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "R08",
+   "what": "a default that the clause does not take",
+   "files": {
+    "main.haro": "try\n\tprint Half()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Half(piN = 3)\n\trequires piN > 5\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "and piN is 3\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "R09",
+   "what": "a global",
+   "files": {
+    "main.haro": "$iMost = 4\ntry\n\tBook(5)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Book(piSeats)\n\trequires piSeats <= $iMost\n\tprint \"booked\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "and piSeats is 5, $iMost is 4\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "booked"
+   ]
+  },
+  {
+   "id": "R10",
+   "what": "a choice",
+   "files": {
+    "main.haro": "choice State\n\tOpen\n\tClosed\nend\ntry\n\tGo(State.Closed)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pkState of State)\n\trequires pkState != State.Closed\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `pkState != State.Closed`"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "R11",
+   "what": "built-ins that read",
+   "files": {
+    "main.haro": "try\n\tName(\"  \")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Name(ptName)\n\trequires Len(Trim(ptName)) > 0\n\tprint \"named\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Name` requires `Len(Trim(ptName)) > 0` (line 7 of main.haro), and ptName is \"  \"\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "named"
+   ]
+  },
+  {
+   "id": "R12",
+   "what": "a clause whose own question cannot be asked: the error is that one, at its line",
+   "files": {
+    "main.haro": "print First([])\n\nfunc First(pvAll)\n\trequires pvAll[1] > 0\n\treturn pvAll[1]\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 4 Error (R2)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "R13",
+   "what": "a clause that is no yes or no",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN)\n\trequires piN\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 4 Error (BOOLEAN_EXPECTED) : a condition takes a boolean, and this is an integer"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "R14",
+   "what": "a function that calls itself",
+   "files": {
+    "main.haro": "print Sum(4)\n\nfunc Sum(piN)\n\trequires piN >= 0\n\tensures result >= piN\n\tif piN = 0\n\t\treturn 0\n\tend\n\treturn piN + Sum(piN - 1)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "10\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "R15",
+   "what": "a comment stands among the clauses",
+   "files": {
+    "main.haro": "try\n\tGo(1)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\t# what it asks for\n\trequires piN > 0   # a count\n\t# and no more\n\n\trequires piN > 1\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Go` requires `piN > 1` (line 12 of main.haro), and piN is 1\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "R16",
+   "what": "a method of a parent",
+   "files": {
+    "main.haro": "try\n\toLow = new Low\n\toLow.Set(0)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nclass High\n\tdef Set(piN)\n\t\trequires piN > 0\n\t\tprint \"set\"\n\tend\nend\nclass Low from High\n\tiOne = 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`High.Set` requires `piN > 0`"
+   ],
+   "exit": 0,
+   "lacks": [
+    "set\n"
+   ]
+  },
+  {
+   "id": "R17",
+   "what": "a long text is cut, and a vector and a map say how much they hold",
+   "files": {
+    "main.haro": "try\n\tGo(\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", [1, 2], [\"ada\": 1])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(ptT, pvV, pmM)\n\trequires Len(ptT) + Len(pvV) + Len(pmM) < 5\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "and ptT is \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...\" (100), pvV is a vector of 2, pmM is a map of 1\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "E01",
+   "what": "what it promises",
+   "files": {
+    "main.haro": "print Lower2(4)\n\nfunc Lower2(piN)\n\tensures result < piN\n\tif piN > 10\n\t\treturn piN\n\tend\n\treturn piN - 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "E02",
+   "what": "and what it does not: at the line of its return",
+   "files": {
+    "main.haro": "print Lower2(40)\n\nfunc Lower2(piN)\n\tensures result < piN\n\tif piN > 10\n\t\treturn piN\n\tend\n\treturn piN - 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 6 Error (CONTRACT_ENSURES) : `Lower2` ensures `result < piN` (line 4 of main.haro), and result is 40, piN is 40",
+    "Called from line 1"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E03",
+   "what": "a function that ends with no return is asked at its end",
+   "files": {
+    "main.haro": "oShelf = new Shelf\ntry\n\toShelf.Take(5)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nclass Shelf\n\tiStock = 3\n\tdef Take(piCount)\n\t\tensures iStock >= 0\n\t\tiStock = iStock - piCount\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_ENSURES) : `Shelf.Take` ensures `iStock >= 0` (line 11 of main.haro), and iStock is -2\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E04",
+   "what": "the line of that end",
+   "files": {
+    "main.haro": "oShelf = new Shelf\noShelf.Take(5)\nclass Shelf\n\tiStock = 3\n\tdef Take(piCount)\n\t\tensures iStock >= 0\n\t\tiStock = iStock - piCount\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 8 Error (CONTRACT_ENSURES) : "
+   ],
+   "exit": 1
+  },
+  {
+   "id": "E05",
+   "what": "a `finally` runs first",
+   "files": {
+    "main.haro": "oBox = new Box\ntry\n\tprint oBox.Go()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nclass Box\n\tiN = 1\n\tdef Go\n\t\tensures iN = 1\n\t\ttry\n\t\t\treturn iN\n\t\tfinally\n\t\t\tiN = 2\n\t\tend\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_ENSURES) : `Box.Go` ensures `iN = 1` (line 11 of main.haro), and iN is 2\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E06",
+   "what": "an answer that may be none",
+   "files": {
+    "main.haro": "print Find2(9) else \"none\"\nprint Find2(3) else \"none\"\nfunc Find2(piN) maybe\n\tensures result absent or result > 0\n\tif piN > 5\n\t\treturn none\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "none\n3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "E07",
+   "what": "the same, when it is there and wrong",
+   "files": {
+    "main.haro": "try\n\tprint Find2(0) else 1\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Find2(piN) maybe\n\tensures result absent or result > 0\n\tif piN > 5\n\t\treturn none\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Find2` ensures `result absent or result > 0` (line 7 of main.haro), and result is 0\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E08",
+   "what": "the same, when it is none and must not be",
+   "files": {
+    "main.haro": "try\n\tprint Find2(9) else 1\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Find2(piN) maybe\n\tensures result present\n\tif piN > 5\n\t\treturn none\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Find2` ensures `result present` (line 7 of main.haro), and result is none\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E09",
+   "what": "a list that the function changes in place, as it stands at the end",
+   "files": {
+    "main.haro": "try\n\tvAll = [1]\n\tFill(vAll)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Fill(pvAll)\n\tensures Len(pvAll) = 3\n\tpvAll + 7\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "and pvAll is a vector of 2\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "E10",
+   "what": "an error of the body is that one: nothing was given back",
+   "files": {
+    "main.haro": "try\n\tGo(3)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\tensures result = 1\n\tRaise(\"mine\")\n\treturn 2\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "mine\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "E11",
+   "what": "what it asks for is asked first, wherever it stands",
+   "files": {
+    "main.haro": "try\n\tprint Go(-1)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\tensures result > 5\n\trequires piN > 0\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "CONTRACT_REQUIRES: "
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT_ENSURES"
+   ]
+  },
+  {
+   "id": "E12",
+   "what": "a return inside a loop and a `try`",
+   "files": {
+    "main.haro": "try\n\tprint Go([4, 9])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\tensures result != 9\n\tfor iOne in pvAll\n\t\ttry\n\t\t\tif iOne = 9\n\t\t\t\treturn iOne\n\t\t\tend\n\t\tcatch e\n\t\t\tprint \"here\"\n\t\tend\n\tend\n\treturn 0\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Go` ensures `result != 9` (line 7 of main.haro), and result is 9\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "here"
+   ]
+  },
+  {
+   "id": "E13",
+   "what": "the answer itself, a record",
+   "files": {
+    "main.haro": "record User\n\ttName\n\tiAge\nend\nrU = Older(User(\"ada\", 36))\nprint rU.iAge\nfunc Older(prUser)\n\tensures result.iAge = prUser.iAge + 1\n\treturn User(prUser.tName, prUser.iAge + 1)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "37\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "E14",
+   "what": "two clauses, the second broken",
+   "files": {
+    "main.haro": "try\n\tprint Go(3)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\tensures result > 0\n\tensures result < 3\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Go` ensures `result < 3` (line 8 of main.haro), and result is 3\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I01",
+   "what": "kept at every turn",
+   "files": {
+    "main.haro": "print Count(6, 2)\n\nfunc Count(piAll, piBy)\n\tiLeft = piAll\n\tiDone = 0\n\twhile iLeft > 0\n\t\tinvariant iLeft >= 0\n\t\tinvariant iLeft + iDone = piAll\n\t\tiLeft = iLeft - piBy\n\t\tiDone = iDone + piBy\n\tend\n\treturn iDone\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "6\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "I02",
+   "what": "asked once more when the condition ends the loop",
+   "files": {
+    "main.haro": "try\n\tprint Count(5, 2)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Count(piAll, piBy)\n\tiLeft = piAll\n\tiDone = 0\n\twhile iLeft > 0\n\t\tinvariant iLeft >= 0\n\t\tinvariant iLeft + iDone = piAll\n\t\tiLeft = iLeft - piBy\n\t\tiDone = iDone + piBy\n\tend\n\treturn iDone\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_INVARIANT) : a loop of `Count` keeps `iLeft >= 0` (line 11 of main.haro), and iLeft is -1\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I03",
+   "what": "asked before the first turn",
+   "files": {
+    "main.haro": "try\n\tGo(0)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\twhile piN > 0\n\t\tinvariant piN > 0\n\t\tpiN = piN - 1\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a loop of `Go` keeps `piN > 0` (line 8 of main.haro), and piN is 0\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I04",
+   "what": "a `for`",
+   "files": {
+    "main.haro": "print Sum([1, 2, 3])\n\nfunc Sum(pvAll)\n\tiSum = 0\n\tfor i = 1 to Len(pvAll)\n\t\tinvariant iSum < 10\n\t\tinvariant i <= Len(pvAll)\n\t\tiSum = iSum + pvAll[i]\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "6\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "I05",
+   "what": "what its last turn breaks is seen when it has ended",
+   "files": {
+    "main.haro": "try\n\tprint Sum([1, 2, 30])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Sum(pvAll)\n\tiSum = 0\n\tfor i = 1 to Len(pvAll)\n\t\tinvariant iSum < 10\n\t\tinvariant i <= Len(pvAll)\n\t\tiSum = iSum + pvAll[i]\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a loop of `Sum` keeps `iSum < 10` (line 10 of main.haro), and iSum is 33\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I06",
+   "what": "a `for` over items",
+   "files": {
+    "main.haro": "try\n\tprint Top([3, 9, 4])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Top(pvAll)\n\tiTop = 0\n\tfor iOne in pvAll\n\t\tinvariant iTop < 9\n\t\tif iOne > iTop\n\t\t\tiTop = iOne\n\t\tend\n\tend\n\treturn iTop\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a loop of `Top` keeps `iTop < 9` (line 10 of main.haro), and iTop is 9\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I07",
+   "what": "a `do`",
+   "files": {
+    "main.haro": "try\n\tGo(3)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\tdo\n\t\tinvariant piN > 0\n\t\tpiN = piN - 2\n\tagain piN > -4\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a loop of `Go` keeps `piN > 0` (line 8 of main.haro), and piN is -1\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I08",
+   "what": "`exit` leaves at once, and asks nothing",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN)\n\twhile true\n\t\tinvariant piN > 0\n\t\tpiN = piN - 5\n\t\texit\n\tend\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "-2\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "I09",
+   "what": "`loop` begins the next turn, and asks",
+   "files": {
+    "main.haro": "try\n\tGo(3)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\twhile piN > -9\n\t\tinvariant piN > 0\n\t\tpiN = piN - 5\n\t\tif true\n\t\t\tloop\n\t\tend\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "and piN is -2\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I10",
+   "what": "at the top of a program",
+   "files": {
+    "main.haro": "iN = 3\nwhile iN > -3\n\tinvariant iN >= 0\n\tiN = iN - 2\nend\nprint \"after\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Line 3 Error (CONTRACT_INVARIANT) : a loop of the program keeps `iN >= 0` (line 3 of main.haro), and iN is -1"
+   ],
+   "exit": 1,
+   "lacks": [
+    "after"
+   ]
+  },
+  {
+   "id": "I11",
+   "what": "a loop inside another, each its own",
+   "files": {
+    "main.haro": "try\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go\n\tiAll = 0\n\tfor i = 1 to 3\n\t\tinvariant iAll <= 4\n\t\tfor j = 1 to 3\n\t\t\tinvariant iAll <= 5\n\t\t\tiAll = iAll + 1\n\t\tend\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "`Go` keeps `iAll <= 5` (line 12 of main.haro), and iAll is 6\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I12",
+   "what": "a `for` that counts down by a step",
+   "files": {
+    "main.haro": "try\n\tGo()\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go\n\tiAll = 9\n\tfor i = 9 to 1 step -4\n\t\tinvariant iAll >= i\n\t\tiAll = iAll - 5\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "keeps `iAll >= i` (line 10 of main.haro), and iAll is 4, i is 5\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "I13",
+   "what": "a loop that turns no time",
+   "files": {
+    "main.haro": "Go()\nprint \"after\"\n\nfunc Go\n\tiAll = 0\n\tfor i = 1 to 0\n\t\tinvariant iAll = 0\n\t\tiAll = 5\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "after\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q01",
+   "what": "every item",
+   "files": {
+    "main.haro": "try\n\tGo([3, 0, 5])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all nMark in pvAll where nMark >= 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q02",
+   "what": "every item but one, which is named",
+   "files": {
+    "main.haro": "try\n\tGo([3, -4, 5])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all nMark in pvAll where nMark >= 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `all nMark in pvAll where nMark >= 0` (line 7 of main.haro), and pvAll is a vector of 3, nMark is -4\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q03",
+   "what": "one item at least",
+   "files": {
+    "main.haro": "try\n\tGo([\"bob\", \"ada\"])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires some tName in pvAll where tName = \"ada\"\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q04",
+   "what": "no item",
+   "files": {
+    "main.haro": "try\n\tGo([\"bob\"])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires some tName in pvAll where tName = \"ada\"\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `some tName in pvAll where tName = \"ada\"` (line 7 of main.haro), and pvAll is a vector of 1\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q05",
+   "what": "of no item, every one does",
+   "files": {
+    "main.haro": "try\n\tGo([])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all nMark in pvAll where nMark > 9\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q06",
+   "what": "of no item, none does",
+   "files": {
+    "main.haro": "try\n\tGo([])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires some nMark in pvAll where nMark < 9\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `some nMark in pvAll where nMark < 9` (line 7 of main.haro), and pvAll is a vector of 0\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q07",
+   "what": "a range, which is empty where its end is under its start",
+   "files": {
+    "main.haro": "try\n\tGo([7])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all i in 1 to Len(pvAll) - 1 where pvAll[i] <= pvAll[i + 1]\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q08",
+   "what": "a range over the whole",
+   "files": {
+    "main.haro": "try\n\tGo([1, 5, 4])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all i in 1 to Len(pvAll) - 1 where pvAll[i] <= pvAll[i + 1]\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `all i in 1 to Len(pvAll) - 1 where pvAll[i] <= pvAll[i + 1]` (line 7 of main.haro), and pvAll is a vector of 3, i is 2\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q09",
+   "what": "a quantifier inside another",
+   "files": {
+    "main.haro": "try\n\tGo([1, 2, 9], [3, 5])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll, pvBest)\n\trequires all iA in pvAll where some iB in pvBest where iB > iA\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `all iA in pvAll where some iB in pvBest where iB > iA` (line 7 of main.haro), and pvAll is a vector of 3, pvBest is a vector of 2, iA is 9\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q10",
+   "what": "a vector contains an item",
+   "files": {
+    "main.haro": "try\n\tGo([3, 4])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires pvAll contains 4\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q11",
+   "what": "and another does not",
+   "files": {
+    "main.haro": "try\n\tGo([3, 5])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires pvAll contains 4\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `pvAll contains 4` (line 7 of main.haro), and pvAll is a vector of 2\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q12",
+   "what": "a text contains a text",
+   "files": {
+    "main.haro": "try\n\tGo(\"ada\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(ptMail)\n\trequires ptMail contains \"@\"\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `ptMail contains \"@\"` (line 7 of main.haro), and ptMail is \"ada\"\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q13",
+   "what": "a list written there contains",
+   "files": {
+    "main.haro": "try\n\tGo(\"blue\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(ptColour)\n\trequires [\"red\", \"green\"] contains ptColour\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `[\"red\", \"green\"] contains ptColour` (line 7 of main.haro), and ptColour is \"blue\"\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q14",
+   "what": "nothing in it",
+   "files": {
+    "main.haro": "try\n\tGo([])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires pvAll nonempty\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `pvAll nonempty` (line 7 of main.haro), and pvAll is a vector of 0\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q15",
+   "what": "the same of a text, and of a map",
+   "files": {
+    "main.haro": "try\n\tGo(\"\", [:])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(ptT, pmM)\n\trequires ptT empty and pmM empty\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q16",
+   "what": "`not` takes the whole of what follows it",
+   "files": {
+    "main.haro": "try\n\tGo([3])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires not pvAll empty and not pvAll contains 4\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q17",
+   "what": "`where` goes on to the end",
+   "files": {
+    "main.haro": "try\n\tGo([3, -1])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all nMark in pvAll where nMark > 0 or nMark = -1\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q18",
+   "what": "or to the parenthesis",
+   "files": {
+    "main.haro": "try\n\tGo([9, 1])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires (some nMark in pvAll where nMark > 5) and Len(pvAll) < 2\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `(some nMark in pvAll where nMark > 5) and Len(pvAll) < 2` (line 7 of main.haro), and pvAll is a vector of 2\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q19",
+   "what": "an item is asked its name's letter",
+   "files": {
+    "main.haro": "try\n\tGo([1, \"b\"])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all iOne in pvAll where iOne > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "TYPE_LETTER: Error (TYPE_LETTER) : `iOne` is lettered i, an integer, and is given a text\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q20",
+   "what": "a map's read, resolved",
+   "files": {
+    "main.haro": "try\n\tGo([\"ada\": 5])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pmAges)\n\trequires (pmAges[\"eve\"] else 0) > 3\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `(pmAges[\"eve\"] else 0) > 3` (line 7 of main.haro), and pmAges is a map of 1\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q21",
+   "what": "the keys of a map",
+   "files": {
+    "main.haro": "try\n\tGo([\"eve\": 5])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pmAges)\n\trequires HasKey(pmAges, \"ada\")\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `HasKey(pmAges, \"ada\")` (line 7 of main.haro), and pmAges is a map of 1\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q22",
+   "what": "a sum of decimals is exact",
+   "files": {
+    "main.haro": "try\n\tGo(0.10, 0.20)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pdA, pdB)\n\trequires pdA + pdB = 0.30\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "gone\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q24",
+   "what": "two types are not compared, and the error is that one",
+   "files": {
+    "main.haro": "try\n\tGo(1, \"1\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN, ptT)\n\trequires piN = ptT\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "TYPE_MISMATCH: "
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone",
+    "CONTRACT"
+   ]
+  },
+  {
+   "id": "Q25",
+   "what": "`contains` of a number",
+   "files": {
+    "main.haro": "try\n\tGo(1)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(piN)\n\trequires piN contains 1\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "TYPE_MISMATCH: Error (TYPE_MISMATCH) : `contains` asks a vector or a text, and this is an integer\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q26",
+   "what": "a yes or no compared with one",
+   "files": {
+    "main.haro": "try\n\tGo([], false)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll, pbNone)\n\trequires (pvAll empty) = pbNone\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `(pvAll empty) = pbNone` (line 7 of main.haro), and pvAll is a vector of 0, pbNone is false\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q27",
+   "what": "an item that is a pair",
+   "files": {
+    "main.haro": "try\n\tGo([[\"a\", 1], [\"b\", 0]])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Go(pvAll)\n\trequires all vPair in pvAll where vPair[2] > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Error (CONTRACT_REQUIRES) : `Go` requires `all vPair in pvAll where vPair[2] > 0` (line 7 of main.haro), and pvAll is a vector of 2, vPair is a vector of 2\nafter\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "Q28",
+   "what": "the words are names everywhere else",
+   "files": {
+    "main.haro": "print Contains(3)\nprint Requires(4)\nRequires(5)\nfunc Contains(piN)\n\treturn piN\nend\nfunc Requires(piN)\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "Q29",
+   "what": "an item whose name a loop of the body has too",
+   "files": {
+    "main.haro": "print Go([1, 2])\n\nfunc Go(pvAll)\n\trequires all iOne in pvAll where iOne > 0\n\tensures all iOne in pvAll where iOne <= result\n\tiSum = 0\n\tfor iOne in pvAll\n\t\tiSum = iSum + iOne\n\tend\n\treturn iSum\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "F01",
+   "what": "after a statement",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\tprint \"a\"\n\trequires piN > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 5 Haro refused this statement (CONTRACT_PLACE -- `requires` and `ensures` stand first in a function's body, before its statements; written `requires`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F02",
+   "what": "in no function",
+   "files": {
+    "main.haro": "print \"before\"\nrequires 3 > 2\nprint \"gone\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (CONTRACT_PLACE -- `requires` and `ensures` stand first in a function's body, before its statements; written `requires`, line 2 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F03",
+   "what": "in a loop",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\twhile piN > 0\n\t\tensures piN > 0\n\t\tprint \"gone\"\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 5 Haro refused this statement (CONTRACT_PLACE -- `requires` and `ensures` stand first in a function's body, before its statements; written `ensures`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F04",
+   "what": "`invariant` in no loop",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\tinvariant piN > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_PLACE -- `invariant` stands first in a loop's body, before its statements; written `invariant`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F05",
+   "what": "`invariant` after a statement of the loop",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\twhile piN > 0\n\t\tpiN = piN - 1\n\t\tinvariant piN > 0\n\tend\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 6 Haro refused this statement (CONTRACT_PLACE -- `invariant` stands first in a loop's body, before its statements; written `invariant`, line 6 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F06",
+   "what": "a function of the program",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires Good(piN)\n\tprint \"gone\"\nend\nfunc Good(piN)\n\treturn piN > 0\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract runs no function of the program: it asks with a condition; written `Good`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F07",
+   "what": "a method",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(poN)\n\trequires poN.Good()\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract runs no function of the program: it asks with a condition; written `Good`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F08",
+   "what": "a built-in that opens a door",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires FExists(\"a.txt\") or piN > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract calls a built-in that reads what it is given and changes nothing; written `FExists`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F09",
+   "what": "a built-in that changes what it is given",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires Len(Add([1], piN)) > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract calls a built-in that reads what it is given and changes nothing; written `Add`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F10",
+   "what": "a value given",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires piN += 1\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract gives no name a value; written `piN += 1`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F11",
+   "what": "a count",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires piN++ > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract gives no name a value; written `piN++`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F12",
+   "what": "an object made",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires IsObject(new Age)\n\tprint \"gone\"\nend\nclass Age\n\tiN = 1\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract makes no object; written `new Age`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F13",
+   "what": "`result` before there is one",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires result > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_NAMES -- `result` is what a function answers, and an `ensures` alone reads it; written `result`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F14",
+   "what": "a name of the body",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\tensures iSum > 0\n\tiSum = 4\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_NAMES -- a contract reads the parameters, the attributes and the globals, and this is none of them; written `iSum`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F15",
+   "what": "a name of an item that is taken",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires all piN in [1, 2] where piN > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_NAMES -- `all` and `some` name each item with a new name, and this one is taken; written `piN`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F16",
+   "what": "a parameter that an `ensures` reads and the body gives another value",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\tensures result > piN\n\tpiN = piN + 1\n\tprint \"gone\"\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 5 Haro refused this statement (CONTRACT_NAMES -- an `ensures` reads what the parameter was given: another value takes another name; written `piN`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F17",
+   "what": "a clause that says nothing",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires true\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (EMPTY_CONTRACT -- this clause speaks of nothing that a call gives or the function answers; written `true`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F18",
+   "what": "another",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\tensures 1 < 2\n\tprint \"gone\"\n\treturn 3\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (EMPTY_CONTRACT -- this clause speaks of nothing that a call gives or the function answers; written `1 < 2`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F19",
+   "what": "one that speaks of its own items alone",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires all i in 1 to 3 where i > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (EMPTY_CONTRACT -- this clause speaks of nothing that a call gives or the function answers; written `all i in 1 to 3 where i > 0`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F20",
+   "what": "`result` of a function that answers nothing",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\tensures result > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_NAMES -- this function gives nothing back with a `return`, so there is no `result`; written `result`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F21",
+   "what": "`absent` of what is never none",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires piN present\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (`absent` and `present` ask a maybe, and this value is never none; written `piN`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F22",
+   "what": "the same of an answer that is never none",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\tensures result present\n\tprint \"gone\"\n\treturn 3\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (`absent` and `present` ask a maybe, and this value is never none; written `result`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F23",
+   "what": "a quantifier with no `where`",
+   "files": {
+    "main.haro": "print \"gone\"\nGo([1])\nfunc Go(pvAll)\n\trequires all nMark in pvAll\n\tprint \"a\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a quantifier is written `all nMark in vMarks where nMark > 0`; written `all`, line 4 of main.haro"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F24",
+   "what": "a condition is missing",
+   "files": {
+    "main.haro": "print \"gone\"\nGo([1])\nfunc Go(pvAll)\n\trequires\n\tprint \"a\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a condition stands after `requires`, on its line; written `requires`, line 4 of main.haro"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F25",
+   "what": "a function written in place",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires IsObject(func (piM) { return piM }) or piN > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract holds no function; written `func (piM) { return piM }`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F26",
+   "what": "an object's own `=` is a function of the program: the run alone meets it",
+   "files": {
+    "main.haro": "oWrap = new Wrap\ntry\n\tGo(oWrap)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nprint oWrap.iN\nfunc Go(poW)\n\trequires poW = 3\n\tprint \"gone\"\nend\nclass Wrap\n\tiN = 3\n\tdef operator(ptSign, xWith)\n\t\tiN = 9\n\t\treturn true\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "CONTRACT_ASKS: Error (CONTRACT_ASKS) : a contract runs no function of the program, and `=` here would run `Wrap.operator`\nafter\n3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F27",
+   "what": "and the same `=` outside a contract runs",
+   "files": {
+    "main.haro": "oWrap = new Wrap\ntry\n\tGo(oWrap)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nprint oWrap = 3\nprint oWrap.iN\nfunc Go(poW)\n\trequires poW = 3\n\tprint \"gone\"\nend\nclass Wrap\n\tiN = 3\n\tdef operator(ptSign, xWith)\n\t\tiN = 9\n\t\treturn true\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "after\n1\n9\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F28",
+   "what": "a clause of an `ensures` is refused before the function begins",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires piN > 0\n\tensures iSum > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 5 Haro refused this statement (CONTRACT_NAMES -- a contract reads the parameters, the attributes and the globals, and this is none of them; written `iSum`, line 5 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "F29",
+   "what": "a word that runs a text",
+   "files": {
+    "main.haro": "print \"before\"\nGo(3)\nfunc Go(piN)\n\trequires Eval(\"return true\") or piN > 0\n\tprint \"gone\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "before\n",
+    "Line 4 Haro refused this statement (CONTRACT_ASKS -- a contract calls a built-in that reads what it is given and changes nothing; written `Eval`, line 4 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "gone"
+   ]
+  },
+  {
+   "id": "T01",
+   "what": "a total function that opens no door",
+   "files": {
+    "main.haro": "print Mean([2, 4])\n\nfunc Mean(pvN) uses [] total\n\trequires pvN nonempty\n\trequires all nOne in pvN where nOne >= 0\n\tensures some nOne in pvN where nOne >= result\n\tnSum = 0\n\tfor nOne in pvN\n\t\tinvariant nSum >= 0\n\t\tnSum = nSum + nOne\n\tend\n\treturn Divide(nSum, Len(pvN), 0)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "T02",
+   "what": "in the proof profile",
+   "files": {
+    "main.haro": "profile proof needs []\nprint Half(8)\n\nfunc Half(piN) total\n\trequires piN >= 0\n\tensures result * 2 <= piN\n\treturn Floor(piN / 2)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "T03",
+   "what": "a clause takes no place from the names of a large function",
+   "files": {
+    "main.haro": "print Go(3)\n\nfunc Go(piN)\n\trequires piN > 0\n\tensures result > 0\n\tiAa = piN + 0\n\tiAb = piN + 1\n\tiAc = piN + 2\n\tiAd = piN + 3\n\tiAe = piN + 4\n\tiAf = piN + 5\n\tiAg = piN + 6\n\tiAh = piN + 7\n\tiAi = piN + 8\n\tiAj = piN + 9\n\tiAk = piN + 10\n\tiAl = piN + 11\n\tiAm = piN + 12\n\tiAn = piN + 13\n\tiAo = piN + 14\n\tiAp = piN + 15\n\tiAq = piN + 16\n\tiAr = piN + 17\n\tiAs = piN + 18\n\tiAt = piN + 19\n\tiAu = piN + 20\n\tiAv = piN + 21\n\tiAw = piN + 22\n\tiAx = piN + 23\n\tiAy = piN + 24\n\tiAz = piN + 25\n\tiBa = piN + 26\n\tiBb = piN + 27\n\tiBc = piN + 28\n\tiBd = piN + 29\n\tiBe = piN + 30\n\tiBf = piN + 31\n\tiBg = piN + 32\n\tiBh = piN + 33\n\tiBi = piN + 34\n\tiBj = piN + 35\n\tiBk = piN + 36\n\tiBl = piN + 37\n\tiBm = piN + 38\n\tiBn = piN + 39\n\tiBo = piN + 40\n\tiBp = piN + 41\n\tiBq = piN + 42\n\tiBr = piN + 43\n\tiBs = piN + 44\n\tiBt = piN + 45\n\tiBu = piN + 46\n\tiBv = piN + 47\n\tiBw = piN + 48\n\tiBx = piN + 49\n\tiBy = piN + 50\n\tiBz = piN + 51\n\tiCa = piN + 52\n\tiCb = piN + 53\n\tiCc = piN + 54\n\tiCd = piN + 55\n\tiCe = piN + 56\n\tiCf = piN + 57\n\tiCg = piN + 58\n\tiCh = piN + 59\n\tiCi = piN + 60\n\tiCj = piN + 61\n\tiCk = piN + 62\n\tiCl = piN + 63\n\tiCm = piN + 64\n\tiCn = piN + 65\n\tiCo = piN + 66\n\tiCp = piN + 67\n\tiCq = piN + 68\n\tiCr = piN + 69\n\tiCs = piN + 70\n\tiCt = piN + 71\n\tiCu = piN + 72\n\tiCv = piN + 73\n\tiCw = piN + 74\n\tiCx = piN + 75\n\tiCy = piN + 76\n\tiCz = piN + 77\n\tiDa = piN + 78\n\tiDb = piN + 79\n\tiDc = piN + 80\n\tiDd = piN + 81\n\tiDe = piN + 82\n\tiDf = piN + 83\n\tiDg = piN + 84\n\tiDh = piN + 85\n\tiDi = piN + 86\n\tiDj = piN + 87\n\tiDk = piN + 88\n\tiDl = piN + 89\n\tiDm = piN + 90\n\tiDn = piN + 91\n\tiDo = piN + 92\n\tiDp = piN + 93\n\tiDq = piN + 94\n\tiDr = piN + 95\n\tiDs = piN + 96\n\tiDt = piN + 97\n\tiDu = piN + 98\n\tiDv = piN + 99\n\tiDw = piN + 100\n\tiDx = piN + 101\n\tiDy = piN + 102\n\tiDz = piN + 103\n\tiEa = piN + 104\n\tiEb = piN + 105\n\tiEc = piN + 106\n\tiEd = piN + 107\n\tiEe = piN + 108\n\tiEf = piN + 109\n\tiEg = piN + 110\n\tiEh = piN + 111\n\tiEi = piN + 112\n\tiEj = piN + 113\n\tiEk = piN + 114\n\tiEl = piN + 115\n\tiEm = piN + 116\n\tiEn = piN + 117\n\tiEo = piN + 118\n\tiEp = piN + 119\n\tiEq = piN + 120\n\tiEr = piN + 121\n\tiEs = piN + 122\n\tiEt = piN + 123\n\tiEu = piN + 124\n\tiEv = piN + 125\n\tiEw = piN + 126\n\tiEx = piN + 127\n\tiEy = piN + 128\n\tiEz = piN + 129\n\tiFa = piN + 130\n\tiFb = piN + 131\n\tiFc = piN + 132\n\tiFd = piN + 133\n\tiFe = piN + 134\n\tiFf = piN + 135\n\tiFg = piN + 136\n\tiFh = piN + 137\n\tiFi = piN + 138\n\tiFj = piN + 139\n\tiFk = piN + 140\n\tiFl = piN + 141\n\tiFm = piN + 142\n\tiFn = piN + 143\n\tiFo = piN + 144\n\tiFp = piN + 145\n\tiFq = piN + 146\n\tiFr = piN + 147\n\tiFs = piN + 148\n\tiFt = piN + 149\n\tiFu = piN + 150\n\tiFv = piN + 151\n\tiFw = piN + 152\n\tiFx = piN + 153\n\tiFy = piN + 154\n\tiFz = piN + 155\n\tiGa = piN + 156\n\tiGb = piN + 157\n\tiGc = piN + 158\n\tiGd = piN + 159\n\tiGe = piN + 160\n\tiGf = piN + 161\n\tiGg = piN + 162\n\tiGh = piN + 163\n\tiGi = piN + 164\n\tiGj = piN + 165\n\tiGk = piN + 166\n\tiGl = piN + 167\n\tiGm = piN + 168\n\tiGn = piN + 169\n\tiGo = piN + 170\n\tiGp = piN + 171\n\tiGq = piN + 172\n\tiGr = piN + 173\n\tiGs = piN + 174\n\tiGt = piN + 175\n\tiGu = piN + 176\n\tiGv = piN + 177\n\tiGw = piN + 178\n\tiGx = piN + 179\n\tiGy = piN + 180\n\tiGz = piN + 181\n\tiHa = piN + 182\n\tiHb = piN + 183\n\tiHc = piN + 184\n\tiHd = piN + 185\n\tiHe = piN + 186\n\tiHf = piN + 187\n\tiHg = piN + 188\n\tiHh = piN + 189\n\tiHi = piN + 190\n\tiHj = piN + 191\n\tiHk = piN + 192\n\tiHl = piN + 193\n\tiHm = piN + 194\n\tiHn = piN + 195\n\tiHo = piN + 196\n\tiHp = piN + 197\n\tiHq = piN + 198\n\tiHr = piN + 199\n\tiHs = piN + 200\n\tiHt = piN + 201\n\tiHu = piN + 202\n\tiHv = piN + 203\n\tiHw = piN + 204\n\tiHx = piN + 205\n\tiHy = piN + 206\n\tiHz = piN + 207\n\tiIa = piN + 208\n\tiIb = piN + 209\n\tiIc = piN + 210\n\tiId = piN + 211\n\tiIe = piN + 212\n\tiIf = piN + 213\n\tiIg = piN + 214\n\tiIh = piN + 215\n\tiIi = piN + 216\n\tiIj = piN + 217\n\tiIk = piN + 218\n\tiIl = piN + 219\n\tiIm = piN + 220\n\tiIn = piN + 221\n\tiIo = piN + 222\n\tiIp = piN + 223\n\tiIq = piN + 224\n\tiIr = piN + 225\n\tiIs = piN + 226\n\tiIt = piN + 227\n\tiIu = piN + 228\n\tiIv = piN + 229\n\treturn iAa + iIv\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "235\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "K01",
+   "what": "run from its kept image",
+   "files": {
+    "main.haro": "try\n\tprint Withdraw(10.00, -5.00)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept image",
+    "`Withdraw` requires `pdAmount > 0.00` (line 8 of main.haro), and pdAmount is -5.00\nafter\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_NOIMAGE": null,
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K02",
+   "what": "on a kept library",
+   "files": {
+    "main.haro": "load \"lib.haro\"\ntry\n\tprint Withdraw(10.00, -5.00)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\ntry\n\tprint Lower2(40)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\ntry\n\toShelf = new Shelf\n\toShelf.Take(9)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\ntry\n\tprint Each([4, 0])\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n",
+    "lib.haro": "func Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\nfunc Lower2(piN)\n\tensures result < piN\n\tif piN > 10\n\t\treturn piN\n\tend\n\treturn piN - 1\nend\nclass Shelf\n\tiStock = 3\n\tdef Take(piCount)\n\t\trequires piCount > 0 and piCount <= iStock\n\t\tiStock = iStock - piCount\n\t\treturn iStock\n\tend\nend\nfunc Each(pvAll)\n\trequires all nOne in pvAll where nOne > 0\n\treturn Len(pvAll)\nend\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "`Withdraw` requires `pdAmount > 0.00` (line 2 of lib.haro), and pdAmount is -5.00\nafter\n",
+    "`Lower2` ensures `result < piN` (line 8 of lib.haro), and result is 40, piN is 40\nafter\n",
+    "`Shelf.Take` requires `piCount > 0 and piCount <= iStock`",
+    "and pvAll is a vector of 2, nOne is 0\nafter\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K03",
+   "what": "a function that an Eval declares",
+   "files": {
+    "main.haro": "try\n\tEval(\"func Ask(piN)\" + nl + \"requires piN > 0\" + nl + \"return piN\" + nl + \"end\" + nl + \"print Ask(4)\" + nl + \"print Ask(-4)\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "4\n",
+    "CONTRACT_REQUIRES: Error (CONTRACT_REQUIRES) : `Ask` requires `piN > 0` (line 2",
+    ", and piN is -4\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K04",
+   "what": "a loop that an Eval turns",
+   "files": {
+    "main.haro": "try\n\tEval(\"iK = 2\" + nl + \"while iK > -2\" + nl + \"invariant iK >= 0\" + nl + \"iK = iK - 1\" + nl + \"end\")\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "CONTRACT_INVARIANT: ",
+    "keeps `iK >= 0`",
+    ", and iK is -1\nafter\n"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "K05",
+   "what": "a resident: a file that joins it",
+   "files": {
+    "main.haro": "print \"here\"\n",
+    "then.haro": "try\n\tprint Ask(-4)\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\nfunc Ask(piN)\n\trequires piN > 0\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "resident",
+     "main.haro",
+     "then.haro"
+    ]
+   ],
+   "has": [
+    "here\n",
+    "`Ask` requires `piN > 0` (line 7 of then.haro), and piN is -4\nafter\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "G01",
+   "what": "a .ring file calls a function that asks",
+   "files": {
+    "main.ring": "load \"ask.haro\"\nsee Ask(4) + nl\nsee Ask(-4)\n",
+    "ask.haro": "func Ask(piN)\n\trequires piN > 0\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "4\n",
+    "`Ask` requires `piN > 0` (line 2 of ask.haro), and piN is -4"
+   ],
+   "exit": 1,
+   "on": "native"
+  },
+  {
+   "id": "G02",
+   "what": "in a .ring file the words are names",
+   "files": {
+    "main.ring": "requires = 3\nensures = 4\nsee requires + ensures\n"
+   },
+   "runs": [
+    [
+     "main.ring"
+    ]
+   ],
+   "has": [
+    "7"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
+   "id": "C01",
+   "what": "nothing of clauses that are as they must be",
+   "files": {
+    "main.haro": "print Withdraw(3.00, 1.00)\nfunc Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\nfunc Lower2(piN)\n\tensures result < piN\n\tif piN > 10\n\t\treturn piN\n\tend\n\treturn piN - 1\nend\nclass Shelf\n\tiStock = 3\n\tdef Take(piCount)\n\t\trequires piCount > 0 and piCount <= iStock\n\t\tiStock = iStock - piCount\n\t\treturn iStock\n\tend\nend\nfunc Find2(piN) maybe\n\tensures result absent or result > 0\n\tif piN > 5\n\t\treturn none\n\tend\n\treturn piN\nend\nfunc Count(piAll, piBy)\n\tiLeft = piAll\n\tiDone = 0\n\twhile iLeft > 0\n\t\tinvariant iLeft >= 0\n\t\tinvariant iLeft + iDone = piAll\n\t\tiLeft = iLeft - piBy\n\t\tiDone = iDone + piBy\n\tend\n\treturn iDone\nend\nfunc Sum(pvAll)\n\tiSum = 0\n\tfor i = 1 to Len(pvAll)\n\t\tinvariant iSum < 10\n\t\tinvariant i <= Len(pvAll)\n\t\tiSum = iSum + pvAll[i]\n\tend\n\treturn iSum\nend\nfunc Each(pvAll)\n\trequires all nOne in pvAll where nOne > 0 and not pvAll empty\n\tensures some iK in 1 to Len(pvAll) where pvAll[iK] = result\n\treturn pvAll[1]\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "0 error, 0 warn"
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ]
+  },
+  {
+   "id": "C02",
+   "what": "a clause that is refused is an error, at its line",
+   "files": {
+    "main.haro": "Go(3)\nfunc Go(piN)\n\trequires FExists(\"a.txt\") or piN > 0\n\tensures iSum > 0\n\treturn piN\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "3:",
+    "4:",
+    "error  haro/refused-form",
+    "CONTRACT_ASKS -- ",
+    "CONTRACT_NAMES -- ",
+    "2 error"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C03",
+   "what": "the facts: each clause, its words and its line",
+   "files": {
+    "main.haro": "print Count(4, 2)\nfunc Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\nfunc Count(piAll, piBy)\n\tiLeft = piAll\n\tiDone = 0\n\twhile iLeft > 0\n\t\tinvariant iLeft >= 0\n\t\tinvariant iLeft + iDone = piAll\n\t\tiLeft = iLeft - piBy\n\t\tiDone = iDone + piBy\n\tend\n\treturn iDone\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "--facts",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "\"contracts\": [{\"kind\": \"requires\", \"text\": \"pdAmount > 0.00\", \"line\": 3}, {\"kind\": \"requires\", \"text\": \"pdAmount <= pdBalance\", \"line\": 4}]",
+    "{\"kind\": \"invariant\", \"text\": \"iLeft >= 0\", \"line\": 12}"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "C04",
+   "what": "a function that has none says nothing of it",
+   "files": {
+    "main.haro": "Go(3)\nfunc Go(piN)\n\tprint piN\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "--facts",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "\"Go\""
+   ],
+   "exit": 0,
+   "lacks": [
+    "contracts"
+   ]
+  },
+  {
+   "id": "C05",
+   "what": "a name that a clause reads and nothing gives",
+   "files": {
+    "main.haro": "Go(3)\nfunc Go(piN)\n\trequires piM > 0\n\tprint piN\nend\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "error",
+    "piM"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C06",
+   "what": "the layout of a file with clauses is as it was",
+   "files": {
+    "main.haro": "func Withdraw(pdBalance, pdAmount)\n\trequires pdAmount > 0.00\n\trequires pdAmount <= pdBalance\n\tprint \"inside\"\n\treturn pdBalance - pdAmount\nend\nfunc Lower2(piN)\n\tensures result < piN\n\tif piN > 10\n\t\treturn piN\n\tend\n\treturn piN - 1\nend\nclass Shelf\n\tiStock = 3\n\tdef Take(piCount)\n\t\trequires piCount > 0 and piCount <= iStock\n\t\tiStock = iStock - piCount\n\t\treturn iStock\n\tend\nend\nfunc Find2(piN) maybe\n\tensures result absent or result > 0\n\tif piN > 5\n\t\treturn none\n\tend\n\treturn piN\nend\nfunc Count(piAll, piBy)\n\tiLeft = piAll\n\tiDone = 0\n\twhile iLeft > 0\n\t\tinvariant iLeft >= 0\n\t\tinvariant iLeft + iDone = piAll\n\t\tiLeft = iLeft - piBy\n\t\tiDone = iDone + piBy\n\tend\n\treturn iDone\nend\nfunc Sum(pvAll)\n\tiSum = 0\n\tfor i = 1 to Len(pvAll)\n\t\tinvariant iSum < 10\n\t\tinvariant i <= Len(pvAll)\n\t\tiSum = iSum + pvAll[i]\n\tend\n\treturn iSum\nend\nfunc Each(pvAll)\n\trequires all nOne in pvAll where nOne > 0 and not pvAll empty\n\tensures some iK in 1 to Len(pvAll) where pvAll[iK] = result\n\treturn pvAll[1]\nend\n"
+   },
+   "runs": [
+    [
+     "fmt",
+     "--check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    ""
+   ],
+   "exit": 0,
+   "lacks": [
+    "CONTRACT",
+    "refused"
+   ],
+   "on": "native"
+  }
+ ]
+}
