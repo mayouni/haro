@@ -5043,6 +5043,27 @@ def stage121():
     return bad
 
 
+V116_COURT, V116_TWIN = (os.path.join(HERE, 'v116', name) for name in ('court.py', 'twin.py'))
+
+
+def stage122():
+    """Haro v0.116 (D62, D162): what a function asks for, what it gives back and what a loop keeps, asked when the program runs (HARO-CONTRACTS-01).
+    v116/court.py on haro, its checked build and haro.wasm, the same bytes from the first two; v116/twin.py, functions made at random, whose first clause
+    that does not hold, and the whole text of its error, are worked out a second time in Python."""
+    print("stage 122 -- contracts: v116/court.py on haro, its checked build and the browser's, v116/twin.py")
+    bad = 0
+    for court, more in ((V116_COURT, ['--plant'] if PLANT else []),) + (() if PLANT else ((V116_TWIN, []),)):
+        p = subprocess.run([sys.executable, court] + more, stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+        out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+        for line in out.splitlines():
+            if ' FAIL ' in line + ' ' or line.strip().startswith(('NOT RUN', 'v0.116', 'PARTED')) or ' functions, ' in line:
+                print('  ' + line.strip()[:400])
+        if p.returncode != 0:
+            print(f'  FAIL v116/{os.path.basename(court)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+            bad = 1
+    return bad
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5460,5 +5481,7 @@ if __name__ == '__main__':
         failures += stage120()
     if stage in (None, 121) and os.path.exists(V115_COURT):
         failures += stage121()
+    if stage in (None, 122) and os.path.exists(V116_COURT):
+        failures += stage122()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

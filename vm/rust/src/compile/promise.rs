@@ -126,7 +126,7 @@ fn asks(op: Op) -> bool {
     let carry = matches!(op, halt | r#move | loadi | loadk | nilr | ldnone | say | gget | gset | ggeta | ggetw | isglob | gattr | sattr | gattrw | vnew | newn | copyv);
     let go = matches!(op, jmp | jmpl | lnhi | ret | trap | r24 | ptry | pend | jfalsy | jtruthy | jnone | truth | lnot);
     let call_ = matches!(op, call | callm | callmq | callmf | calli | callp | ncall | bcall | newobj | gattrn | sattrn);
-    let check = matches!(op, sig | labels | lchk | chkl | nchk | ofck | istag | clsname | choice | Op::asks | held | gorc);
+    let check = matches!(op, sig | labels | lchk | chkl | nchk | ofck | istag | clsname | choice | Op::asks | held | gorc | clause);
     !(carry || go || call_ || check)
 }
 
@@ -311,11 +311,11 @@ impl<'a, 't> Walk<'a, 't> {
         let live = |f: u32| swaps.get(&c.live(f)).copied().unwrap_or(c.live(f));
         let held = if c.resident { c.base.funcs } else { 0 };
         let mut begins: Vec<(u32, u32)> = (held..c.funcs.len()).filter(|&f| c.funcs[f].emitted).map(|f| (c.funcs[f].entry, f as u32)).collect();
-        begins.sort_unstable();
+        begins.ordered();
         let ends = begins.iter().skip(1).map(|b| b.0).chain([c.here()]);
         let spans = begins.iter().zip(ends).map(|(&(at, f), to)| (f, (at, to))).collect();
         let mut dead = c.dead.clone();
-        dead.sort_unstable();
+        dead.ordered();
         let by_entry = if c.resident { Map::default() } else { c.funcs[..c.base.funcs].iter().zip(0..).map(|(f, i)| (f.entry, i)).collect() };
         let mut by_name: Map<u16, Vec<u32>> = Map::default();
         for &m in c.classes.iter().flat_map(|k| &k.methods) {

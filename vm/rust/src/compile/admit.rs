@@ -13,6 +13,7 @@ use crate::keep::Keep;
 use crate::kept::{In, Pack};
 use crate::kind::K;
 use crate::op::Op;
+use crate::order::InOrder;
 use crate::plan::Choices;
 use crate::plant::planted;
 use crate::refuse;
@@ -1015,7 +1016,7 @@ impl<'t> Compiler<'t> {
     fn reads_unset(&self, start: u32) -> Vec<(u16, u32)> {
         let from = self.base.funcs;
         let mut begins: Vec<(u32, u32)> = self.funcs[from..].iter().zip(from as u32..).filter(|f| f.0.emitted).map(|(f, i)| (f.entry - start, i)).collect();
-        begins.sort_unstable();
+        begins.ordered();
         let mut out = vec![];
         for (at, i) in self.code.iter().enumerate().filter(|(_, i)| i.op == Op::r24 && i.d >= 0) {
             let k = begins.partition_point(|b| b.0 as usize <= at);

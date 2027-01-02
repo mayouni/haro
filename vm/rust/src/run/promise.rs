@@ -137,7 +137,7 @@ impl Machine {
     }
 
     /// a function as a refusal names it: a method with its class
-    fn titled(&self, f: u32) -> Vec<u8> {
+    pub(super) fn titled(&self, f: u32) -> Vec<u8> {
         let Some(f) = self.functions.get(f as usize) else { return vec![] };
         match f.owner.and_then(|o| self.classes.get(usize::from(o))) {
             Some(k) => words![&k.name[..], ".", &f.name[..]],

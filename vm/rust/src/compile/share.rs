@@ -69,6 +69,8 @@ impl<'t> Compiler<'t> {
     fn emit_one(&mut self, f: usize) -> R {
         self.active_loops.clear();
         self.counters.clear();
+        self.funcs[f].ensures.clear();
+        self.funcs[f].contracts.clear();
         let id = self.funcs[f].id;
         self.retired.remove(&id);
         self.now = f;
@@ -128,6 +130,10 @@ impl<'t> Compiler<'t> {
                 self.emit(Op::ldnone, r, 0, 0, 0);
             } else {
                 self.load_text(r, b"");
+            }
+            if !self.funcs[f].ensures.is_empty() && !self.funcs[f].stmts.last().is_some_and(|s| s.is(K::ReturnStatement)) {
+                let node = self.funcs[f].node;
+                self.ask_ensures(r, node.end_row() + 1, self.file_of(node.src()))?;
             }
             self.emit(Op::ret, r, 0, 0, 0);
         } else {

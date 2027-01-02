@@ -108,7 +108,7 @@ impl Addition {
         let mut of = vec![NO_FN; c.code.len()];
         let end = j.body_end - j.start;
         let mut begins: Vec<(u32, u32)> = new.iter().zip(from as u32..).filter(|f| f.0.emitted).map(|(f, id)| (f.entry - j.start, id)).collect();
-        begins.sort_unstable();
+        begins.ordered();
         for (k, &(at, id)) in begins.iter().enumerate() {
             let to = begins[k + 1..].iter().map(|b| b.0).find(|b| *b > at).unwrap_or(end);
             of[at as usize..to as usize].fill(id);

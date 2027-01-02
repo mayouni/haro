@@ -4,6 +4,7 @@
 use crate::compile::Compiler;
 use crate::compile::load::path_of;
 use crate::kind::K;
+use crate::order::InOrder;
 use crate::plant::planted;
 use crate::tree::Node;
 use crate::words;
@@ -148,8 +149,8 @@ pub fn of(c: &Compiler) -> (Vec<u8>, Counts) {
     }
     let mut out = vec![];
     for (f, page) in c.files.iter().zip(&mut g.pages) {
-        page.declared.sort();
-        page.calls.sort();
+        page.declared.ordered();
+        page.calls.ordered();
         let declared = page.declared.iter().map(|d| &d.1);
         out.extend(words!["FILE|", f.path, "\n"]);
         for line in declared.chain(&page.loaded).chain(&page.unfinished).chain(&page.calls) {

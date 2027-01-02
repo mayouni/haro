@@ -253,7 +253,7 @@ impl Machine {
             }
             return Some(to);
         };
-        if self.promises && self.total_enters(at, m.entry).is_err() {
+        if self.contract_runs(q.name, m.entry) || self.promises && self.total_enters(at, m.entry).is_err() {
             return None;
         }
         let size = if at.depth > 0 { u32::from(self.frames[at.depth as usize - 1].size) } else { 64 };

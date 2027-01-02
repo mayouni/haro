@@ -5,6 +5,7 @@ use crate::compile::{ClassInfo, Compiler, Func, link};
 use crate::decimal::Dec;
 use crate::kept::{In, Pack, pack, put_runs, take_runs};
 use crate::op::Instr;
+use crate::order::InOrder;
 use crate::plant::planted;
 use crate::promise::{TOTAL, USES};
 use crate::value::{Mark, NIL, Value};
@@ -342,7 +343,7 @@ impl Program {
     fn of_instructions(c: &Compiler, end: u32) -> Vec<u32> {
         let mut of = vec![NO_FN; c.code.len()];
         let mut begins: Vec<(u32, u32)> = c.funcs.iter().zip(0..).map(|(f, id)| (f.entry, id)).filter(|f| f.0 < end).collect();
-        begins.sort_unstable();
+        begins.ordered();
         for (k, &(from, id)) in begins.iter().enumerate() {
             let to = begins[k + 1..].iter().map(|b| b.0).find(|b| *b > from).unwrap_or(end);
             if c.funcs[id as usize].emitted {
@@ -410,7 +411,7 @@ impl Program {
             }
         }
         asks.retain(|a| a.l != 0 || a.of != 0);
-        asks.sort_unstable_by_key(|a| a.name);
+        asks.in_order(|a| a.name);
         asks
     }
 

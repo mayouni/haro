@@ -1982,6 +1982,32 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-sixteenth rung -- Haro v0.116, contracts -- 2027-01-02, built, not installed
+
+HARO-CONTRACTS-01 (D162, HF-248), the third rung of `doc/PROOF.md` section 6, on the Principal's "Push, then go on".
+
+    v116/gen_fixtures.py               writes the cases: 138, 117 of them before any code (49ce29e)
+    v116/court.py                      on haro and its checked build, the same bytes, and on haro.wasm
+    v116/twin.py                       functions made at random, with clauses and a loop, run a second time in Python
+    v116/plants.py                     thirty-four protections switched off in turn
+    vm/rust/src/parse.rs               a clause, a quantifier, and the words that only a clause has
+    vm/rust/src/compile/contract.rs    what a clause may hold, and the condition that it is written as
+    vm/rust/src/run/contract.rs        `contains`, `empty`, and the error of a clause that does not hold
+    vm/rust/src/order.rs               the page's one sort, for thirteen lists more
+
+- **Results.** 138 cases, with the same bytes on haro and on its checked build, and the 132 of them that a page can ask on haro.wasm. Each of the thirty-four protections switched off fails the case it exists for.
+- **A second judge.** `twin.py` makes functions at random, each with clauses on two numbers, a list, a text and a record, and a loop of one of four kinds; it runs the same function in Python, and works out which clause is the first that does not hold, when it is asked, and every word of its error. 9,000 functions, 108,000 calls on the final program: 19,962 answered, 45,244 stopped by a `requires`, 14,865 by an `ensures`, 27,929 by an `invariant`, and none on which the two part.
+- **Changed in the cases after the code spoke.** The first run passed 87 of 117, and 27 of the 30 that failed were faults of the cases: 22 quoted a clause one line too high, where the program was right. The script that writes them now checks each quoted line against the file it names. Five others rested on something false, and were corrected: F07 gave a number to a parameter lettered as an object; F26 and F27 compared an object with a number, which is refused before any operator is asked; T02 wrote a first line that is no form; K03 had a text run as code declare a function, which no `.haro` text may. Twenty-one cases were added: R18, R19, Q30 to Q36, F30 to F37, I14 to I16, C07.
+- **Found by the cases**: `absent` of a value that is never none was refused by naming the word and not the value (F21, F22). `haro check` called `result` and the item of an `all` names that nothing gives a value (C01).
+- **Found by the second judge**: where a clause read five values before the item that an `all` stopped at, the item was left out of the error, which says six at most (Q33). One call in 48,000 showed it.
+- **Found while the switches were tried**: `(result else 1) > 0` was refused, as if the answer of that function were never none (F37).
+- **Found by programs written by hand**, which put a clause beside each other form of the language: the error of a clause about a record, `prUser.iAge > 9 and prUser.tName nonempty`, or of an item that is one, failed with R24 in place of its own words (Q34 to Q36); the second judge makes records since. A float was shown with two places, so `0.001f` was said to be 0.00 (R18), and so it was in the error of a list asked at a float (R19). And `haro check` called every `within` and every `using` an error, since v0.102 (HF-248, C07).
+- **The same as v0.114 where no file has a contract.** 1,660 tracked `.haro` files of this machine, checked by v0.114 and by v0.116: the same report of each, and no line of them begins with one of the three words. 2,980 programs of the move to Rust: six part, on one message, which says a float with its own digits now (R19). 205 sequences of the command line and of what is kept, and 168 of a running program, asked of the frozen Zig program: no difference. 2,300 programs whose clauses were cut, doubled and mixed at random: each answered or refused, none stopped on a fault of haro.
+- **Speed.** the best of seven. Programs without a contract: two million calls, 60 ms with v0.114 and 59 ms now; a loop of four million turns, 31 ms and 29 ms. With one: a `requires` at each of the two million calls 79 ms, an `ensures` 71 ms, the `if` and `Raise` that one would write by hand 66 ms; an `invariant` at each of the four million turns 75 ms, by hand 43 ms; `all` over a list of 200 items, asked 20,000 times, 60 ms, by hand 70 ms.
+- **A page's Haro is smaller than v0.114's.** With this rung it was 704,248 bytes packed, over the 700,000 that D128 allows. Thirteen lists were still put in order by the standard library, which writes its sort again for each kind of list. In a page they share the one that v0.113 wrote (`order.rs`), which has a test beside the standard one now: 687,195 bytes packed, against 690,826.
+- **The guard.** All 122 stages pass on these builds (593 s in four lanes). The cases of v0.94, v0.101, v0.102 and v0.103 that hold the version's own number say 0.116. On the shared v0.103, stage 122 waits for the install, as the seventeen that CLAUDE.md names do.
+- **Left**: what D162 names.
+
 ## The hundred-and-fifteenth rung -- Haro v0.115, numbers by what they are worth, flags by their two words -- 2027-01-02, libraries alone, in place
 
 HARO-NUMBERTEXT-01, HARO-NUMBERSIGN-01 and HARO-FLAGWORD-01 (D161, HF-245 to HF-247), on the Principal's "Push, then go on"; put in place on the Principal's "Yes, put in place" of the same day, given after the count below was shown.

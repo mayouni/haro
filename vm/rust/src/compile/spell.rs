@@ -34,6 +34,7 @@ const HASH: &str = "one spelling: `#`; written";
 const NONE: &str = "`none` stands only where a maybe is declared; written";
 const MAYBE: &str = "a maybe is resolved where it lands -- x = E else D; written";
 const ELSE: &str = "else resolves a maybe, and this value is never none; written";
+const ASKS_MAYBE: &str = "`absent` and `present` ask a maybe, and this value is never none; written";
 const MAP_READ: &str = "a map's read may find nothing -- resolve it where it lands: x = E else D; written";
 
 /// The line of `src` where `at`, a piece of it, was written; None for a piece of another text.
@@ -80,6 +81,11 @@ fn one_word(k: K, parent: K) -> Option<&'static str> {
 /// the words that end a block in a `.ring` file
 fn old_end(k: K) -> bool {
     matches!(k, K::Ok | K::Next | K::Off | K::Done | K::Endif | K::Endwhile | K::Endfor | K::Endswitch | K::Endtry)
+}
+
+/// the clause of a contract that a node stands in
+fn clause_of(n: Node<'_>) -> Option<Node<'_>> {
+    std::iter::successors(Some(n), |n| n.parent()).find(|n| n.is(K::ContractClause))
 }
 
 fn slash_comment(n: Node) -> bool {
@@ -306,7 +312,7 @@ impl<'t> Compiler<'t> {
         }
         if self.is_else(n) {
             let left = n.nth(0);
-            if self.maybe_name(left).is_none() {
+            if self.maybe_name(left).is_none() && (!self.maybe_result(left) || planted("clause-else")) {
                 return self.misspelled(left.text(), ELSE);
             }
             self.absence_in(n.nth(1), Some(n));
@@ -315,7 +321,17 @@ impl<'t> Compiler<'t> {
             }
             return;
         }
-        if let Some(name) = self.maybe_name(n) {
+        if n.is(K::StateCondition) && n.kids().last().is_some_and(|k| matches!(k.kind(), K::IsAbsent | K::IsPresent)) {
+            let of = n.nth(0);
+            if self.maybe_name(of).is_none() && !self.maybe_result(of) && !planted("clause-never-none") {
+                return self.misspelled(of.text(), ASKS_MAYBE);
+            }
+            return of.named_kids().for_each(|k| self.absence_in(k, Some(of)));
+        }
+        if self.maybe_result(n) && !self.asked_absent(n) && !planted("clause-maybe") {
+            return self.misspelled(n.text(), MAYBE);
+        }
+        if let Some(name) = self.maybe_name(n).filter(|_| !self.asked_absent(n)) {
             let assigned = pk == K::AssignmentExpression && parent.is_some_and(|p| p.nth(0).start() == n.start());
             if !assigned && !returned && pk != K::ExpressionStatement {
                 if self.map_read(n) {
@@ -332,6 +348,20 @@ impl<'t> Compiler<'t> {
                 return;
             }
         }
+    }
+
+    /// `result` in a function that may answer none
+    fn maybe_result(&self, n: Node<'t>) -> bool {
+        n.is(K::Identifier) && n.text() == b"result" && self.cur().maybe && clause_of(n).is_some()
+    }
+
+    /// whether the clause that reads this maybe asks it too whether it is there
+    fn asked_absent(&self, n: Node<'t>) -> bool {
+        fn asks(n: Node, of: &[u8]) -> bool {
+            let is = n.is(K::StateCondition) && n.kids().last().is_some_and(|k| matches!(k.kind(), K::IsAbsent | K::IsPresent));
+            is && n.nth(0).text() == of || n.named_kids().any(|k| asks(k, of))
+        }
+        clause_of(n).is_some_and(|c| asks(c, n.text())) && !planted("clause-absent")
     }
 
     /// The first word or sign of a definition's header, or of one it stands in, that has another form in a `.haro` file.

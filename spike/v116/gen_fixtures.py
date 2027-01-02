@@ -31,6 +31,7 @@ the proof profile, K a kept image, a kept library, an Eval and a resident, G a .
 """
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 cases = []
@@ -83,7 +84,7 @@ case('R08', 'a default that the clause does not take', caught('print Half()') + 
 case('R09', 'a global', '$iMost = 4\n' + caught('Book(5)') + func('func Book(piSeats)', 'requires piSeats <= $iMost', 'print "booked"'), 'and piSeats is 5, $iMost is 4\nafter\n', lacks=['booked'])
 case('R10', 'a choice', 'choice State\n\tOpen\n\tClosed\nend\n' + caught('Go(State.Closed)') + func('func Go(pkState of State)', 'requires pkState != State.Closed', 'print "gone"'),
      ASK + '`Go` requires `pkState != State.Closed`', lacks=['gone'])
-case('R11', 'built-ins that read', caught('Name("  ")') + func('func Name(ptName)', 'requires Len(Trim(ptName)) > 0', 'print "named"'), '`Name` requires `Len(Trim(ptName)) > 0` (line 7 of main.haro), and ptName is "  "\nafter\n', lacks=['named'])
+case('R11', 'built-ins that read', caught('Name("  ")') + func('func Name(ptName)', 'requires Len(Trim(ptName)) > 0', 'print "named"'), '`Name` requires `Len(Trim(ptName)) > 0` (line 8 of main.haro), and ptName is "  "\nafter\n', lacks=['named'])
 case('R12', 'a clause whose own question cannot be asked: the error is that one, at its line', 'print First([])\n\n' + func('func First(pvAll)', 'requires pvAll[1] > 0', 'return pvAll[1]'), ['Line 4 Error (R2)'], 1)
 case('R13', 'a clause that is no yes or no', 'print Go(3)\n\n' + func('func Go(piN)', 'requires piN', 'return piN'), ['Line 4 Error (BOOLEAN_EXPECTED) : a condition takes a boolean, and this is an integer'], 1)
 held('R14', 'a function that calls itself', 'print Sum(4)\n\n' + func('func Sum(piN)', 'requires piN >= 0', 'ensures result >= piN', 'if piN = 0', '\treturn 0', 'end', 'return piN + Sum(piN - 1)'), '10\n')
@@ -91,6 +92,8 @@ case('R15', 'a comment stands among the clauses', caught('Go(1)') + 'func Go(piN
 case('R16', 'a method of a parent', caught('oLow = new Low\noLow.Set(0)') + 'class High\n\tdef Set(piN)\n\t\trequires piN > 0\n\t\tprint "set"\n\tend\nend\nclass Low from High\n\tiOne = 1\nend\n', '`High.Set` requires `piN > 0`', lacks=['set\n'])
 case('R17', 'a long text is cut, and a vector and a map say how much they hold', caught('Go("' + 'a' * 100 + '", [1, 2], ["ada": 1])') + func('func Go(ptT, pvV, pmM)', 'requires Len(ptT) + Len(pvV) + Len(pmM) < 5', 'print "gone"'),
      'and ptT is "' + 'a' * 60 + '..." (100), pvV is a vector of 2, pmM is a map of 1\nafter\n', lacks=['gone'])
+case('R18', 'a float and a decimal, every digit of them', caught('Go(0.001f, 1 / 8)') + func('func Go(pfA, pdB)', 'requires pfA > 1.0f and pdB > 3', 'print "gone"'), ', and pfA is 0.001, pdB is 0.125\nafter\n')
+case('R19', 'and so does the error of a list that is asked at a float', caught('vL = [1, 2]\nfA = 0.001f\nprint vL[fA]'), 'this index is the float 0.001f -- ')
 
 # ---- E: what it gives back -------------------------------------------------------------------------------------------------------------------------
 LOW = func('func Lower2(piN)', 'ensures result < piN', 'if piN > 10', '\treturn piN', 'end', 'return piN - 1')
@@ -102,30 +105,33 @@ case('E04', 'the line of that end', 'oShelf = new Shelf\noShelf.Take(5)\nclass S
 case('E05', 'a `finally` runs first', 'oBox = new Box\n' + caught('print oBox.Go()') + 'class Box\n\tiN = 1\n\tdef Go\n\t\tensures iN = 1\n\t\ttry\n\t\t\treturn iN\n\t\tfinally\n\t\t\tiN = 2\n\t\tend\n\tend\nend\n', GIVE + '`Box.Go` ensures `iN = 1` (line 11 of main.haro), and iN is 2\nafter\n')
 FIND = func('func Find2(piN) maybe', 'ensures result absent or result > 0', 'if piN > 5', '\treturn none', 'end', 'return piN')
 held('E06', 'an answer that may be none', 'print Find2(9) else "none"\nprint Find2(3) else "none"\n' + FIND, 'none\n3\n')
-case('E07', 'the same, when it is there and wrong', caught('print Find2(0) else 1') + FIND, '`Find2` ensures `result absent or result > 0` (line 7 of main.haro), and result is 0\nafter\n')
-case('E08', 'the same, when it is none and must not be', caught('print Find2(9) else 1') + FIND.replace('result absent or result > 0', 'result present'), '`Find2` ensures `result present` (line 7 of main.haro), and result is none\nafter\n')
+case('E07', 'the same, when it is there and wrong', caught('print Find2(0) else 1') + FIND, '`Find2` ensures `result absent or result > 0` (line 8 of main.haro), and result is 0\nafter\n')
+case('E08', 'the same, when it is none and must not be', caught('print Find2(9) else 1') + FIND.replace('result absent or result > 0', 'result present'), '`Find2` ensures `result present` (line 8 of main.haro), and result is none\nafter\n')
 case('E09', 'a list that the function changes in place, as it stands at the end', caught('vAll = [1]\nFill(vAll)') + func('func Fill(pvAll)', 'ensures Len(pvAll) = 3', 'pvAll + 7'), 'and pvAll is a vector of 2\nafter\n')
 held('E10', 'an error of the body is that one: nothing was given back', caught('Go(3)') + func('func Go(piN)', 'ensures result = 1', 'Raise("mine")', 'return 2'), 'mine\nafter\n')
 case('E11', 'what it asks for is asked first, wherever it stands', caught('print Go(-1)') + func('func Go(piN)', 'ensures result > 5', 'requires piN > 0', 'return piN'), 'CONTRACT_REQUIRES: ', lacks=['CONTRACT_ENSURES'])
 case('E12', 'a return inside a loop and a `try`', caught('print Go([4, 9])') + func('func Go(pvAll)', 'ensures result != 9', 'for iOne in pvAll', '\ttry', '\t\tif iOne = 9', '\t\t\treturn iOne', '\t\tend', '\tcatch e', '\t\tprint "here"', '\tend', 'end', 'return 0'),
-     '`Go` ensures `result != 9` (line 7 of main.haro), and result is 9\nafter\n', lacks=['here'])
+     '`Go` ensures `result != 9` (line 8 of main.haro), and result is 9\nafter\n', lacks=['here'])
 held('E13', 'the answer itself, a record', 'record User\n\ttName\n\tiAge\nend\nrU = Older(User("ada", 36))\nprint rU.iAge\n' + func('func Older(prUser)', 'ensures result.iAge = prUser.iAge + 1', 'return User(prUser.tName, prUser.iAge + 1)'), '37\n')
-case('E14', 'two clauses, the second broken', caught('print Go(3)') + func('func Go(piN)', 'ensures result > 0', 'ensures result < 3', 'return piN'), '`Go` ensures `result < 3` (line 8 of main.haro), and result is 3\nafter\n')
+case('E14', 'two clauses, the second broken', caught('print Go(3)') + func('func Go(piN)', 'ensures result > 0', 'ensures result < 3', 'return piN'), '`Go` ensures `result < 3` (line 9 of main.haro), and result is 3\nafter\n')
 
 # ---- I: what a loop keeps --------------------------------------------------------------------------------------------------------------------------
 COUNT = 'func Count(piAll, piBy)\n\tiLeft = piAll\n\tiDone = 0\n\twhile iLeft > 0\n\t\tinvariant iLeft >= 0\n\t\tinvariant iLeft + iDone = piAll\n\t\tiLeft = iLeft - piBy\n\t\tiDone = iDone + piBy\n\tend\n\treturn iDone\nend\n'
 held('I01', 'kept at every turn', 'print Count(6, 2)\n\n' + COUNT, '6\n')
 case('I02', 'asked once more when the condition ends the loop', caught('print Count(5, 2)') + COUNT, KEEP + 'a loop of `Count` keeps `iLeft >= 0` (line 11 of main.haro), and iLeft is -1\nafter\n')
-case('I03', 'asked before the first turn', caught('Go(0)') + func('func Go(piN)', 'while piN > 0', '\tinvariant piN > 0', '\tpiN = piN - 1', 'end'), 'a loop of `Go` keeps `piN > 0` (line 8 of main.haro), and piN is 0\nafter\n')
+case('I03', 'asked before the first turn', caught('Go(0)') + func('func Go(piN)', 'while piN > 0', '\tinvariant piN > 0', '\tpiN = piN - 1', 'end'), 'a loop of `Go` keeps `piN > 0` (line 9 of main.haro), and piN is 0\nafter\n')
 SUM = 'func Sum(pvAll)\n\tiSum = 0\n\tfor i = 1 to Len(pvAll)\n\t\tinvariant iSum < 10\n\t\tinvariant i <= Len(pvAll)\n\t\tiSum = iSum + pvAll[i]\n\tend\n\treturn iSum\nend\n'
 held('I04', 'a `for`', 'print Sum([1, 2, 3])\n\n' + SUM, '6\n')
 case('I05', 'what its last turn breaks is seen when it has ended', caught('print Sum([1, 2, 30])') + SUM, 'a loop of `Sum` keeps `iSum < 10` (line 10 of main.haro), and iSum is 33\nafter\n')
 case('I06', 'a `for` over items', caught('print Top([3, 9, 4])') + 'func Top(pvAll)\n\tiTop = 0\n\tfor iOne in pvAll\n\t\tinvariant iTop < 9\n\t\tif iOne > iTop\n\t\t\tiTop = iOne\n\t\tend\n\tend\n\treturn iTop\nend\n', 'a loop of `Top` keeps `iTop < 9` (line 10 of main.haro), and iTop is 9\nafter\n')
-case('I07', 'a `do`', caught('Go(3)') + 'func Go(piN)\n\tdo\n\t\tinvariant piN > 0\n\t\tpiN = piN - 2\n\tagain piN > -4\nend\n', 'a loop of `Go` keeps `piN > 0` (line 8 of main.haro), and piN is -1\nafter\n')
+case('I07', 'a `do`', caught('Go(3)') + 'func Go(piN)\n\tdo\n\t\tinvariant piN > 0\n\t\tpiN = piN - 2\n\tagain piN > -4\nend\n', 'a loop of `Go` keeps `piN > 0` (line 9 of main.haro), and piN is -1\nafter\n')
 held('I08', '`exit` leaves at once, and asks nothing', 'print Go(3)\n\nfunc Go(piN)\n\twhile true\n\t\tinvariant piN > 0\n\t\tpiN = piN - 5\n\t\texit\n\tend\n\treturn piN\nend\n', '-2\n')
 case('I09', '`loop` begins the next turn, and asks', caught('Go(3)') + 'func Go(piN)\n\twhile piN > -9\n\t\tinvariant piN > 0\n\t\tpiN = piN - 5\n\t\tif true\n\t\t\tloop\n\t\tend\n\tend\nend\n', 'and piN is -2\nafter\n')
 case('I10', 'at the top of a program', 'iN = 3\nwhile iN > -3\n\tinvariant iN >= 0\n\tiN = iN - 2\nend\nprint "after"\n', ['Line 3 ' + KEEP + 'a loop of the program keeps `iN >= 0` (line 3 of main.haro), and iN is -1'], 1, lacks=['after'])
 case('I11', 'a loop inside another, each its own', caught('Go()') + 'func Go\n\tiAll = 0\n\tfor i = 1 to 3\n\t\tinvariant iAll <= 4\n\t\tfor j = 1 to 3\n\t\t\tinvariant iAll <= 5\n\t\t\tiAll = iAll + 1\n\t\tend\n\tend\nend\n', '`Go` keeps `iAll <= 5` (line 12 of main.haro), and iAll is 6\nafter\n')
+case('I14', 'a name that the clause did not come to has no value yet, and is not shown', 'iA = 0\nwhile iA > -3\n\tinvariant iA > 0 and iB < 5\n\tiA = iA - 1\n\tif iA < -1\n\t\tiB = 3\n\tend\nend\n', ['and iA is 0 '], 1, lacks=['R24', 'iB is'])
+case('I15', 'the same in a function', caught('Go(3)') + 'func Go(piN)\n\tif piN > 5\n\t\tiB = 1\n\tend\n\twhile piN > -9\n\t\tinvariant piN > 0 and iB < 5\n\t\tpiN = piN - 2\n\tend\nend\n', 'Error (R24)')
+case('I16', 'and when what is before it says no', caught('Go(0)') + 'func Go(piN)\n\tif piN > 5\n\t\tiB = 1\n\tend\n\twhile piN > -9\n\t\tinvariant piN > 0 and iB < 5\n\t\tpiN = piN - 2\n\tend\nend\n', 'and piN is 0\nafter\n', lacks=['R24', 'iB is'])
 case('I12', 'a `for` that counts down by a step', caught('Go()') + 'func Go\n\tiAll = 9\n\tfor i = 9 to 1 step -4\n\t\tinvariant iAll >= i\n\t\tiAll = iAll - 5\n\tend\nend\n', 'keeps `iAll >= i` (line 10 of main.haro), and iAll is 4, i is 5\nafter\n')
 held('I13', 'a loop that turns no time', 'Go()\nprint "after"\n\nfunc Go\n\tiAll = 0\n\tfor i = 1 to 0\n\t\tinvariant iAll = 0\n\t\tiAll = 5\n\tend\nend\n', 'after\n')
 
@@ -133,7 +139,7 @@ held('I13', 'a loop that turns no time', 'Go()\nprint "after"\n\nfunc Go\n\tiAll
 def asked(cid, what, condition, call, says, params='pvAll'):
     """one clause of `Go`, and what a call of it says: None when it holds"""
     main = caught('Go(' + call + ')') + func(f'func Go({params})', 'requires ' + condition, 'print "gone"')
-    (held if says is None else case)(cid, what, main, 'gone\nafter\n' if says is None else ASK + f'`Go` requires `{condition}` (line 7 of main.haro)' + says + '\nafter\n', **({} if says is None else {'lacks': ['gone']}))
+    (held if says is None else case)(cid, what, main, 'gone\nafter\n' if says is None else ASK + f'`Go` requires `{condition}` (line 8 of main.haro)' + says + '\nafter\n', **({} if says is None else {'lacks': ['gone']}))
 
 
 asked('Q01', 'every item', 'all nMark in pvAll where nMark >= 0', '[3, 0, 5]', None)
@@ -164,11 +170,21 @@ asked('Q26', 'a yes or no compared with one', '(pvAll empty) = pbNone', '[], fal
 asked('Q27', 'an item that is a pair', 'all vPair in pvAll where vPair[2] > 0', '[["a", 1], ["b", 0]]', ', and pvAll is a vector of 2, vPair is a vector of 2')
 held('Q28', 'the words are names everywhere else', 'print Contains(3)\nprint Requires(4)\nRequires(5)\n' + func('func Contains(piN)', 'return piN') + func('func Requires(piN)', 'return piN'), '3\n4\n')
 held('Q29', 'an item whose name a loop of the body has too', 'print Go([1, 2])\n\n' + func('func Go(pvAll)', 'requires all iOne in pvAll where iOne > 0', 'ensures all iOne in pvAll where iOne <= result', 'iSum = 0', 'for iOne in pvAll', '\tiSum = iSum + iOne', 'end', 'return iSum'), '3\n')
+asked('Q30', 'an item of an `all` that held is not the one to show', '(all nMark in pvAll where nMark > 0) and Len(pvAll) < 2', '[1, 2]', ', and pvAll is a vector of 2')
+case('Q31', 'what an error says of a text that came from outside came from outside', caught('Go(Read("main.haro"))\n').replace('print e.Code() + ": " + e.Message()', 'Eval(e.Message())') + func('func Go(ptText)', 'requires Len(ptText) < 5', 'print "gone"'), ['UNJUDGED_RUN'], 1, lacks=['gone', 'after'])
+asked('Q32', 'a text is cut between two characters, and a line of it is one line', 'Len(ptT) < 5', '"' + 'é' * 40 + '"', ', and ptT is "' + 'é' * 30 + '..." (80)', 'ptT')
+asked('Q33', 'six values at most, and the item that broke it is one of them', '(all iK in piA to 0 where iK > 9) and (all iL in pvAll where iL > piA + piB + piC + piD)', '[9, 0], 1, 0, 0, 0', ', and piA is 1, pvAll is a vector of 2, piB is 0, piC is 0, piD is 0, iL is 0', 'pvAll, piA, piB, piC, piD')
 
 # ---- F: what is refused when compiling --------------------------------------------------------------------------------------------------------------
 def refused(cid, what, why, written, *lines, head='func Go(piN)', call='Go(3)', row=4, more=''):
     """the function that holds the clause never begins"""
     case(cid, what, f'print "before"\n{call}\n' + func(head, *lines) + more, ['before\n', f'Line {row} {why}; written `{written}`, line {row} of main.haro)'], 1, lacks=['gone'])
+
+
+USER = 'record User\n\ttName\n\tiAge\nend\n'
+case('Q34', 'an item that is a record', USER + caught('Go([User("ada", 36), User("bob", 7)])') + func('func Go(pvAll)', 'requires all rU in pvAll where rU.iAge > 9', 'print "a"'), ASK + '`Go` requires `all rU in pvAll where rU.iAge > 9` (line 12 of main.haro), and pvAll is a vector of 2, rU is a record\nafter\n')
+case('Q35', 'a part of a record, and another that the clause did not come to', USER + caught('Go(User("ada", 7))') + func('func Go(prUser)', 'requires prUser.iAge > 9 and prUser.tName nonempty', 'print "a"'), ASK + '`Go` requires `prUser.iAge > 9 and prUser.tName nonempty` (line 12 of main.haro), and prUser.iAge is 7\nafter\n')
+case('Q36', 'the same, when no part of it was come to for certain', USER + caught('Go(1, User("ada", 7))') + func('func Go(piN, prUser)', 'requires piN > 9 and prUser.tName nonempty', 'print "a"'), ASK + '`Go` requires `piN > 9 and prUser.tName nonempty` (line 12 of main.haro), and piN is 1, prUser is a record\nafter\n')
 
 
 FIRST = PLACE + "`requires` and `ensures` stand first in a function's body, before its statements"
@@ -180,7 +196,7 @@ refused('F04', '`invariant` in no loop', INLOOP, 'invariant', 'invariant piN > 0
 refused('F05', '`invariant` after a statement of the loop', INLOOP, 'invariant', 'while piN > 0', '\tpiN = piN - 1', '\tinvariant piN > 0', 'end', 'print "gone"', row=6)
 CALLS = ASKS + "a contract runs no function of the program: it asks with a condition"
 refused('F06', 'a function of the program', CALLS, 'Good', 'requires Good(piN)', 'print "gone"', more=func('func Good(piN)', 'return piN > 0'))
-refused('F07', 'a method', CALLS, 'Good', 'requires poN.Good()', 'print "gone"', head='func Go(poN)')
+refused('F07', 'a method', CALLS, 'Good', 'requires pxN.Good()', 'print "gone"', head='func Go(pxN)')
 READS = ASKS + 'a contract calls a built-in that reads what it is given and changes nothing'
 refused('F08', 'a built-in that opens a door', READS, 'FExists', 'requires FExists("a.txt") or piN > 0', 'print "gone"')
 refused('F09', 'a built-in that changes what it is given', READS, 'Add', 'requires Len(Add([1], piN)) > 0', 'print "gone"')
@@ -199,20 +215,31 @@ refused('F19', 'one that speaks of its own items alone', SAYS, 'all i in 1 to 3 
 refused('F20', '`result` of a function that answers nothing', NAMES + 'this function gives nothing back with a `return`, so there is no `result`', 'result', 'ensures result > 0', 'print "gone"')
 refused('F21', '`absent` of what is never none', NOT + '`absent` and `present` ask a maybe, and this value is never none', 'piN', 'requires piN present', 'print "gone"')
 refused('F22', 'the same of an answer that is never none', NOT + '`absent` and `present` ask a maybe, and this value is never none', 'result', 'ensures result present', 'print "gone"', 'return 3')
+refused('F36', 'an answer that may be none, read as if it were there', NOT + 'a maybe is resolved where it lands -- x = E else D', 'result', 'ensures result > 0', 'print "gone"', 'return piN', head='func Go(piN) maybe')
+case('F37', 'the same, with what stands in for none', caught('print Go(9) else "none"\nprint Go(0) else 1') + func('func Go(piN) maybe', 'ensures (result else 1) > 0', 'if piN > 5', '\treturn none', 'end', 'return piN'), ['none\n', GIVE + '`Go` ensures `(result else 1) > 0` (line 9 of main.haro), and result is 0\nafter\n'])
 QUANT = 'a quantifier is written `all nMark in vMarks where nMark > 0`'
 case('F23', 'a quantifier with no `where`', 'print "gone"\nGo([1])\n' + func('func Go(pvAll)', 'requires all nMark in pvAll', 'print "a"'), [QUANT + '; written `all`, line 4 of main.haro'], 1, lacks=['gone'])
 case('F24', 'a condition is missing', 'print "gone"\nGo([1])\n' + func('func Go(pvAll)', 'requires', 'print "a"'), ['a condition stands after `requires`, on its line; written `requires`, line 4 of main.haro'], 1, lacks=['gone'])
 refused('F25', 'a function written in place', ASKS + 'a contract holds no function', 'func (piM) { return piM }', 'requires IsObject(func (piM) { return piM }) or piN > 0', 'print "gone"')
 WRAP = 'class Wrap\n\tiN = 3\n\tdef operator(ptSign, xWith)\n\t\tiN = 9\n\t\treturn true\n\tend\nend\n'
-case('F26', "an object's own `=` is a function of the program: the run alone meets it", 'oWrap = new Wrap\n' + caught('Go(oWrap)') + 'print oWrap.iN\n' + func('func Go(poW)', 'requires poW = 3', 'print "gone"') + WRAP,
-     'CONTRACT_ASKS: Error (CONTRACT_ASKS) : a contract runs no function of the program, and `=` here would run `Wrap.operator`\nafter\n3\n', lacks=['gone'])
-case('F27', 'and the same `=` outside a contract runs', 'oWrap = new Wrap\n' + caught('Go(oWrap)') + 'print oWrap = 3\nprint oWrap.iN\n' + func('func Go(poW)', 'requires poW = 3', 'print "gone"') + WRAP, 'after\n1\n9\n', lacks=['gone'])
+case('F26', "an object's own `+` is a function of the program: the run alone meets it", 'oWrap = new Wrap\n' + caught('Go(oWrap)') + 'print oWrap.iN\n' + func('func Go(poW)', 'requires (poW + 1) = 3', 'print "gone"') + WRAP,
+     'CONTRACT_ASKS: Error (CONTRACT_ASKS) : a contract runs no function of the program, and `+` here would run `Wrap.operator`\nafter\n3\n', lacks=['gone'])
+case('F27', 'and the same `+` outside a contract runs', 'oWrap = new Wrap\n' + caught('Go(oWrap)') + 'print oWrap + 3\nprint oWrap.iN\n' + func('func Go(poW)', 'requires (poW + 1) = 3', 'print "gone"') + WRAP, 'after\ntrue\n9\n', lacks=['gone'])
 refused('F28', 'a clause of an `ensures` is refused before the function begins', READ, 'iSum', 'requires piN > 0', 'ensures iSum > 0', 'print "gone"', row=5)
 refused('F29', 'a word that runs a text', READS, 'Eval', 'requires Eval("return true") or piN > 0', 'print "gone"')
+# added when the code was written: what the parser meets on the rest of a clause's line, and what else would run a function or show a value
+ALONE = "a contract's clause stands alone on its line"
+case('F30', 'two clauses on one line', 'print "gone"\nGo(3)\n' + func('func Go(piN)', 'requires piN > 0 requires piN < 9', 'print "a"'), [ALONE + '; written `requires`, line 4 of main.haro'], 1, lacks=['gone'])
+case('F31', 'a name that a clause might have been', 'Go(3)\n' + func('func Go(piN)', 'requires(piN > 0)', 'print "in"'), 'in\n')
+case('F32', 'what reads an attribute for the program is a function of the program', 'oWrap = new Wrap\n' + caught('Go(oWrap)') + 'print oWrap.iN\n' + func('func Go(poW)', 'requires poW.iN > 0', 'print "gone"') + 'class Wrap\n\tiN = 3\n\tdef GetiN\n\t\tprint "read"\n\t\treturn 7\n\tend\nend\n',
+     'CONTRACT_ASKS: Error (CONTRACT_ASKS) : a contract runs no function of the program, and reading an attribute here would run `Wrap.GetiN`\nafter\nread\n7\n', lacks=['gone'])
+case('F33', 'in a class, before its methods', 'print "before"\noAge = new Age\nprint "gone"\nclass Age\n\tiYears = 0\n\trequires iYears >= 0\nend\n', [FIRST + '; written `requires`, line 6 of main.haro)'], 1, lacks=['gone'])
+case('F34', 'a function written in place', 'print "before"\nxF = func (piN) {\n\trequires piN > 0\n\treturn piN\n}\nprint call xF(3)\nprint "gone"\n', ['a function written in place has no contract: give it a name; written `requires`, line 3 of main.haro'], 1, lacks=['gone'])
+case('F35', 'an object whose operator would answer, asked what two numbers are asked, after an error of a clause', 'oWrap = new Wrap\n' + caught('Go(oWrap)') + 'print oWrap + 1\n' + func('func Go(poW)', 'requires Len(poW.iN) > 0', 'print "gone"') + WRAP, 'after\ntrue\n', lacks=['gone', 'CONTRACT'])
 
 # ---- T: with what a header promises, and the proof profile --------------------------------------------------------------------------------------------
 held('T01', 'a total function that opens no door', 'print Mean([2, 4])\n\n' + func('func Mean(pvN) uses [] total', 'requires pvN nonempty', 'requires all nOne in pvN where nOne >= 0', 'ensures some nOne in pvN where nOne >= result', 'nSum = 0', 'for nOne in pvN', '\tinvariant nSum >= 0', '\tnSum = nSum + nOne', 'end', 'return Divide(nSum, Len(pvN), 0)'), '3\n')
-held('T02', 'in the proof profile', 'profile proof needs []\nprint Half(8)\n\n' + func('func Half(piN) total', 'requires piN >= 0', 'ensures result * 2 <= piN', 'return Floor(piN / 2)'), '4\n')
+held('T02', 'in the proof profile', 'profile proof\nprint Half(8)\n\n' + func('func Half(piN) total', 'requires piN >= 0', 'ensures result * 2 <= piN', 'return Floor(piN / 2)'), '4\n')
 held('T03', 'a clause takes no place from the names of a large function', 'print Go(3)\n\nfunc Go(piN)\n\trequires piN > 0\n\tensures result > 0\n' + ''.join(f'\ti{chr(65 + k // 26)}{chr(97 + k % 26)} = piN + {k}\n' for k in range(230)) + '\treturn iAa + iIv\nend\n', '235\n')
 
 # ---- K: kept, loaded, run as a text --------------------------------------------------------------------------------------------------------------------
@@ -221,9 +248,9 @@ LIB = TAKE + LOW + SHELF + 'func Each(pvAll)\n\trequires all nOne in pvAll where
 ON = {'files': {'lib.haro': LIB}, 'runs': [['prefix', 'lib.haro'], ['main.haro']], 'env': {'HARO_PATH': '1'}, 'on': 'native'}
 case('K02', 'on a kept library', 'load "lib.haro"\n' + caught('print Withdraw(10.00, -5.00)') + caught('print Lower2(40)') + caught('oShelf = new Shelf\noShelf.Take(9)') + caught('print Each([4, 0])'),
      ['path: kept library', '`Withdraw` requires `pdAmount > 0.00` (line 2 of lib.haro), and pdAmount is -5.00\nafter\n', '`Lower2` ensures `result < piN` (line 8 of lib.haro), and result is 40, piN is 40\nafter\n', '`Shelf.Take` requires `piCount > 0 and piCount <= iStock`', 'and pvAll is a vector of 2, nOne is 0\nafter\n'], **ON)
-case('K03', 'a function that an Eval declares', caught('Eval("func Ask(piN)" + nl + "requires piN > 0" + nl + "return piN" + nl + "end" + nl + "print Ask(4)" + nl + "print Ask(-4)")'), ['4\n', 'CONTRACT_REQUIRES: ' + ASK + '`Ask` requires `piN > 0` (line 2', ', and piN is -4\nafter\n'])
+case('K03', 'the text of an Eval is no function, and asks for nothing', caught('Eval("iK = 2" + nl + "requires iK > 0" + nl + "print iK")'), ['Error (E1) : ' + FIRST[len(NOT):] + '; written `requires`', 'after\n'], lacks=['2\n'])
 case('K04', 'a loop that an Eval turns', caught('Eval("iK = 2" + nl + "while iK > -2" + nl + "invariant iK >= 0" + nl + "iK = iK - 1" + nl + "end")'), ['CONTRACT_INVARIANT: ', 'keeps `iK >= 0`', ', and iK is -1\nafter\n'])
-case('K05', 'a resident: a file that joins it', 'print "here"\n', ['here\n', '`Ask` requires `piN > 0` (line 7 of then.haro), and piN is -4\nafter\n'], files={'then.haro': caught('print Ask(-4)') + func('func Ask(piN)', 'requires piN > 0', 'return piN')}, runs=[['resident', 'main.haro', 'then.haro']], on='native')
+case('K05', 'a resident: a file that joins it', 'print "here"\n', ['here\n', '`Ask` requires `piN > 0` (line 8 of then.haro), and piN is -4\nafter\n'], files={'then.haro': caught('print Ask(-4)') + func('func Ask(piN)', 'requires piN > 0', 'return piN')}, runs=[['resident', 'main.haro', 'then.haro']], on='native')
 case('G01', 'a .ring file calls a function that asks', 'load "ask.haro"\nsee Ask(4) + nl\nsee Ask(-4)\n', ['4\n', '`Ask` requires `piN > 0` (line 2 of ask.haro), and piN is -4'], 1, name='main.ring', files={'ask.haro': func('func Ask(piN)', 'requires piN > 0', 'return piN')}, on='native')
 case('G02', 'in a .ring file the words are names', 'requires = 3\nensures = 4\nsee requires + ensures\n', '7', name='main.ring', on='native')
 
@@ -237,11 +264,17 @@ case('C03', 'the facts: each clause, its words and its line', 'print Count(4, 2)
 case('C04', 'a function that has none says nothing of it', 'Go(3)\n' + func('func Go(piN)', 'print piN'), '"Go"', lacks=['contracts'], **FACTS)
 case('C05', "a name that a clause reads and nothing gives", 'Go(3)\n' + func('func Go(piN)', 'requires piM > 0', 'print piN'), ['error', 'piM'], 1, **CHECK)
 held('C06', 'the layout of a file with clauses is as it was', ALL, '', runs=[['fmt', '--check', 'main.haro']], on='native')
+held('C07', 'a `within` and a `using` are no names alone on their line (HF-248)', '$iLimit = 3\nGo()\n' + func('func Go', 'within $iLimit = 7', '\tprint $iLimit', 'end', 'using oBox = new Box', '\tprint oBox.iN', 'end') + 'class Box\n\tiN = 1\n\tdef Close\n\t\tiN = 0\n\tend\nend\n', '0 error, 0 warn', **CHECK)
 
 
 def main():
     ids = [c['id'] for c in cases]
     assert len(set(ids)) == len(ids), sorted(i for i in ids if ids.count(i) > 1)
+    # a clause that a case quotes with its line stands on that line of that file
+    for c in cases:
+        for clause, line, name in [m for h in c['has'] for m in re.findall(r'`([^`]+)` \(line (\d+) of ([\w.]+)\)', h)]:
+            text = c['files'][name].split('\n')[int(line) - 1]
+            assert text.strip().split(' ', 1)[-1] == clause, (c['id'], clause, line, text)
     with open(os.path.join(HERE, 'fixtures.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'format': 'haro-v116/1', 'cases': cases}, f, ensure_ascii=False, indent=1)
         f.write('\n')

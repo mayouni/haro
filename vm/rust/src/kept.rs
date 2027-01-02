@@ -5,6 +5,7 @@ use crate::compile::spell::is_sep;
 use crate::decimal::Dec;
 use crate::hash::Quick;
 use crate::op::{Instr, Op};
+use crate::order::InOrder;
 use crate::page::BROWSER;
 use crate::plant::planted;
 use std::fs;
@@ -240,7 +241,7 @@ pub fn prune(just: &Path) {
     if size <= most || planted("prune") {
         return;
     }
-    programs.sort();
+    programs.ordered();
     for (_, len, path) in programs.iter().filter(|p| p.2 != just) {
         if size <= most / 4 * 3 {
             break;

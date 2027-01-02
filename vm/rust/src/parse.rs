@@ -32,6 +32,11 @@ const W_SWITCH: &str = "a `switch` holds its cases, and this stands before the f
 const W_TEXT: &str = "a text is never closed; written";
 const W_COMMENT: &str = "a comment is never closed; written";
 const W_DEEP: &str = "this nests deeper than 1,000 levels; written";
+const W_REQUIRES: &str = "a condition stands after `requires`, on its line; written";
+const W_ENSURES: &str = "a condition stands after `ensures`, on its line; written";
+const W_INVARIANT: &str = "a condition stands after `invariant`, on its line; written";
+const W_ALONE: &str = "a contract's clause stands alone on its line; written";
+const W_EACH: &str = "a quantifier is written `all nMark in vMarks where nMark > 0`; written";
 
 const MAX_DEPTH: u32 = 1000;
 /// a chain of operators or of members is read in a loop, and its tree is as deep as it is long
@@ -457,6 +462,8 @@ struct Parser<'s> {
     /// the last token taken: a value or a name missing is missing after it
     prev: Option<Tok>,
     depth: u32,
+    /// whether the condition of a contract is being read: `all`, `some`, `contains` and the words that ask a value are its own
+    stating: bool,
 }
 
 impl<'s> Parser<'s> {
@@ -478,6 +485,7 @@ impl<'s> Parser<'s> {
             fault: None,
             prev: None,
             depth: 0,
+            stating: false,
         }
     }
 
@@ -1083,6 +1091,7 @@ impl<'s> Parser<'s> {
                 return self.node(ByeStatement, &[word]);
             }
             T::Name if self.block_ahead(t) => return self.block_statement(),
+            T::Name if let Some(word) = self.clause_ahead(t) => return self.contract_clause(word),
             // a word that divides or closes a block, where no block takes it
             T::Word(k) if clause(k) => return self.refuse_tok(W_CLAUSE, t, &[]),
             T::End => return self.error(&[]),
@@ -1288,6 +1297,83 @@ impl<'s> Parser<'s> {
         self.node(K::CatchClause, &kids)
     }
 
+    /// `requires`, `ensures` or `invariant` where a statement begins, and not a name that is given a value or read
+    fn clause_ahead(&mut self, t: Tok) -> Option<(K, &'static str)> {
+        let word = match &self.src[t.s as usize..t.e as usize] {
+            b"requires" => (K::Requires, W_REQUIRES),
+            b"ensures" => (K::Ensures, W_ENSURES),
+            b"invariant" => (K::Invariant, W_INVARIANT),
+            _ => return None,
+        };
+        let back = self.mark();
+        self.advance();
+        let next = self.peek();
+        let name = !next.nl && !next.semi && next.t != T::End && (!starts_expression(&next) || (next.is(K::LBracket) && !next.ws));
+        self.back(back);
+        (!name).then_some(word)
+    }
+
+    /// A clause of a contract: its word and its condition, alone on a line. Where it may stand is the compiler's to say.
+    fn contract_clause(&mut self, (word, why): (K, &'static str)) -> u32 {
+        let w = self.advance();
+        let head = self.token(w, word, false);
+        let t = self.peek();
+        if t.nl || t.semi || t.t == T::End {
+            return self.refuse_after(why, &[head]);
+        }
+        let outside = std::mem::replace(&mut self.stating, !planted("clause-words"));
+        let condition = self.expression(Mode::Expr);
+        self.stating = outside;
+        let condition = self.field(condition, F::Condition);
+        let t = self.peek();
+        if !(t.nl || t.semi || t.t == T::End || t.is(K::RBrace)) && !planted("clause-alone") {
+            return self.refuse_tok(W_ALONE, t, &[head, condition]);
+        }
+        self.node(K::ContractClause, &[head, condition])
+    }
+
+    /// whether the next token is this word of a contract's condition, on the same line or a later one that goes on with it
+    fn says(&self, t: &Tok, words: &[(&[u8], K)]) -> Option<K> {
+        if !self.stating || t.t != T::Name || t.nl {
+            return None;
+        }
+        let w = &self.src[t.s as usize..t.e as usize];
+        words.iter().find(|x| x.0 == w).map(|x| x.1)
+    }
+
+    /// `all nMark in pvMarks where nMark >= 0`: the word, the item's name, `in`, the list or the range, `where`, and a condition that goes on to
+    /// the end of the clause or of the parentheses
+    fn quantifier(&mut self, t: Tok, word: K) -> u32 {
+        let at = self.advance();
+        let head = self.token(at, word, false);
+        let name = self.peek();
+        if !name.plain() || name.nl {
+            return self.refuse_tok(W_EACH, t, &[head]);
+        }
+        self.advance();
+        let name = self.named_as(name, Some(F::Variable));
+        if !self.at(K::In) {
+            return self.refuse_tok(W_EACH, t, &[head, name]);
+        }
+        let of = [self.take(), self.expression(Mode::Simple)];
+        let w = self.peek();
+        if self.says(&w, &[(b"where", K::Where)]).is_none() {
+            return self.refuse_tok(W_EACH, t, &[head, name, of[0], of[1]]);
+        }
+        self.advance();
+        let kids = [head, name, of[0], of[1], self.token(w, K::Where, false), self.expression(Mode::Expr)];
+        let condition = self.field(kids[5], F::Condition);
+        self.node(K::QuantifiedCondition, &[kids[0], kids[1], kids[2], kids[3], kids[4], condition])
+    }
+
+    /// what stands in parentheses after a name, in an index or in a list is an ordinary value, in a contract too
+    fn outside_clause<V>(&mut self, read: impl FnOnce(&mut Self) -> V) -> V {
+        let outside = std::mem::replace(&mut self.stating, false);
+        let v = read(self);
+        self.stating = outside;
+        v
+    }
+
     /// `within $g = v` or `using name = v`, on one line: a block's header
     fn block_ahead(&mut self, t: Tok) -> bool {
         if !matches!(&self.src[t.s as usize..t.e as usize], b"within" | b"using") {
@@ -1388,11 +1474,18 @@ impl<'s> Parser<'s> {
             if links > MAX_CHAIN && !planted("deep") {
                 return self.refuse_tok(W_DEEP, t, &[left]);
             }
-            let tight = tightness(&t);
+            let holds = self.says(&t, &[(b"contains", K::Contains)]);
+            let tight = if holds.is_some() { 6 } else { tightness(&t) };
             if tight <= min || (mode == Mode::Stmt && min == 0 && t.is(K::Assign)) {
                 return left;
             }
-            let kids = [left, self.take(), self.binary(tight, if mode == Mode::Stmt { Mode::Right } else { mode })];
+            let sign = if let Some(k) = holds {
+                self.advance();
+                self.token(t, k, false)
+            } else {
+                self.take()
+            };
+            let kids = [left, sign, self.binary(tight, if mode == Mode::Stmt { Mode::Right } else { mode })];
             left = self.node(K::BinaryExpression, &kids);
         }
     }
@@ -1407,10 +1500,24 @@ impl<'s> Parser<'s> {
             self.node(K::UnaryExpression, &pair)
         } else {
             let base = self.primary();
-            self.chain(base, mode)
+            let value = self.chain(base, mode);
+            self.stated(value)
         };
         self.depth -= 1;
         id
+    }
+
+    /// `pvMarks empty`, `result absent`: what a contract asks of a value, written after it
+    fn stated(&mut self, value: u32) -> u32 {
+        if !self.stating {
+            return value;
+        }
+        let t = self.peek();
+        let asks: [(&[u8], K); 4] = [(b"empty", K::IsEmpty), (b"nonempty", K::IsNonempty), (b"absent", K::IsAbsent), (b"present", K::IsPresent)];
+        let Some(k) = self.says(&t, &asks) else { return value };
+        self.advance();
+        let pair = [value, self.token(t, k, false)];
+        self.node(K::StateCondition, &pair)
     }
 
     /// a node over the one word that is the next token
@@ -1437,13 +1544,14 @@ impl<'s> Parser<'s> {
             T::Word(Super) => return self.over(Super),
             T::Word(True | False) => return self.over(Boolean),
             T::Word(Null) => return self.over(Null),
-            T::Word(New) => return self.new_expression(),
+            T::Word(New) => return self.outside_clause(Self::new_expression),
             T::Word(Call) => {
                 let word = self.take();
                 let what = if self.at(LBrace) { self.brace_block() } else { self.expression(Mode::Expr) };
                 return self.node(CallKeywordExpression, &[word, what]);
             }
-            T::Word(Func | Function | Def) => return self.function_in_place(),
+            T::Word(Func | Function | Def) => return self.outside_clause(Self::function_in_place),
+            T::Name if self.stating && let Some(k) = self.quantified(t) => return self.quantifier(t, k),
             T::Word(_) | T::Name => {
                 self.advance();
                 return self.named_as(t, None);
@@ -1459,7 +1567,7 @@ impl<'s> Parser<'s> {
                 kids.push(self.take());
                 return self.node(ParenthesizedExpression, &kids);
             }
-            T::Sign(LBracket) => return self.list(),
+            T::Sign(LBracket) => return self.outside_clause(Self::list),
             T::Sign(Colon) => {
                 let colon = self.take();
                 let n = self.peek();
@@ -1479,6 +1587,21 @@ impl<'s> Parser<'s> {
             return m;
         }
         self.refuse_after(W_VALUE, &[])
+    }
+
+    /// whether `all` or `some` begins a quantifier here: a name follows it on its line
+    fn quantified(&mut self, t: Tok) -> Option<K> {
+        let k = match &self.src[t.s as usize..t.e as usize] {
+            b"all" => K::EachAll,
+            b"some" => K::EachSome,
+            _ => return None,
+        };
+        let back = self.mark();
+        self.advance();
+        let name = self.peek();
+        let is = name.plain() && !name.nl && self.says(&name, &[(b"contains", K::Contains), (b"empty", K::IsEmpty), (b"nonempty", K::IsNonempty)]).is_none();
+        self.back(back);
+        is.then_some(k)
     }
 
     /// calls, members, indexes, `{ ... }` after a value, `++` and `--`
@@ -1525,7 +1648,7 @@ impl<'s> Parser<'s> {
             let indexed = named || matches!(kind, CallExpression | NewExpression | SelfWord | Super);
             if mode != Mode::Give && (named || kind == CallExpression) && self.opens(LParen) {
                 let mut kids = vec![e];
-                if !self.arguments(&mut kids) {
+                if !self.outside_clause(|p| p.arguments(&mut kids)) {
                     return self.refuse_bracket(W_COMMA, t.s, RParen, &kids);
                 }
                 e = self.node(CallExpression, &kids);
@@ -1533,7 +1656,7 @@ impl<'s> Parser<'s> {
                 // this bracket is no node of the tree
                 self.advance();
                 self.last = Last::Chain;
-                let mut kids = vec![e, self.expression(Mode::Expr)];
+                let mut kids = vec![e, self.outside_clause(|p| p.expression(Mode::Expr))];
                 if !self.at(RBracket) {
                     return self.refuse_bracket(W_INDEX, t.s, RBracket, &kids);
                 }

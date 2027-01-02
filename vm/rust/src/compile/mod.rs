@@ -11,6 +11,7 @@ mod expr;
 pub mod konst;
 pub mod link;
 pub mod load;
+pub mod contract;
 mod named;
 mod object;
 pub mod onto;
@@ -108,6 +109,8 @@ pub struct Func<'t> {
     /// what one that says it ends calls, by its number and by a method's name: a file that joins the program later is asked about them
     pub goes: Vec<u32>, pub asks: Vec<u16>,
     pub sig: Option<&'t [u8]>, pub ofs: Vec<&'t [u8]>, pub sig_fault: Option<(&'t [u8], &'t [u8])>, pub stmts: Vec<Node<'t>>,
+    /// what it ensures, asked where it answers; and every clause it holds, for a check
+    pub ensures: Vec<Node<'t>>, pub contracts: Vec<contract::Clause<'t>>,
     pub reg_top: u16, pub window_full: bool, pub share_tried: bool, pub share: Option<Rc<Map<(u32, u32), Vec<u8>>>>, pub replaced_by: Option<u32>,
 }
 impl<'t> Func<'t> {
@@ -116,7 +119,7 @@ impl<'t> Func<'t> {
             name, node, params: vec![], entry: 0, id: 0, frame: 0, mask: 0, ret: Class::Unknown, hints: vec![], ret_elem: Class::Unknown, called: false,
             tramp: 0, locals: vec![], body_from: 0, owner: None, name_idx: 0, poisoned: false, poisoned_own: false, calls_named: vec![],
             calls_static: vec![], late_calls: 0, calls_late: vec![], captures: vec![], lambda_at: None, encl: None, emitted: false, calls_eval: false,
-            is_main: false, maybe: false, answers: b"", promise: 0, head: 0, file: 0, goes: vec![], asks: vec![], sig: None, ofs: vec![], sig_fault: None, stmts: vec![], reg_top: 0, window_full: false, share_tried: false,
+            is_main: false, maybe: false, answers: b"", promise: 0, head: 0, file: 0, goes: vec![], asks: vec![], sig: None, ofs: vec![], sig_fault: None, stmts: vec![], ensures: vec![], contracts: vec![], reg_top: 0, window_full: false, share_tried: false,
             share: None, replaced_by: None,
         }
     }
@@ -202,6 +205,8 @@ pub struct Compiler<'t> {
     /// what the walk of promises reads beside the code (promise.rs): what each call of a method is known to go to, and the same of the library
     /// under this program; where the turns of a total function may have no end; and the code that no function runs
     pub sites: Vec<promise::Site>, pub base_sites: &'t [u8], pub unending: Vec<promise::Unending<'t>>, pub dead: Vec<(u32, u32)>,
+    /// the line of the clause or of the answer that a contract is asked at, held while it is; and the items it would show, each with its register
+    pub row_held: bool, pub items: Vec<((usize, u32), &'t [u8], u8)>,
     /// the registers of the counts that are open
     pub counters: Vec<u8>,
     /// for a check: what each function may reach, by its number
@@ -229,7 +234,7 @@ impl<'t> Compiler<'t> {
             line_starts: Map::default(), ln_pend: None, ln_open: None, ln_has_next: false, ln_block_quirk: false, tail: None,
             maybe_attrs: Set::default(), maybe_funcs: Map::default(), lenient: true, resident: false, replacing: false, app: None, replaced: vec![], maybe_new: vec![], try_depth: 0, ret_ext: Map::default(),
             absorbed: vec![], base: onto::Base { files: unit.top, ..Default::default() }, wants: None, sites: vec![], base_sites: b"", unending: vec![], dead: vec![],
-            counters: vec![], reaches: vec![], unneeded: vec![], under: vec![], blocked: b"",
+            row_held: false, items: vec![], counters: vec![], reaches: vec![], unneeded: vec![], under: vec![], blocked: b"",
         };
         c.index_files();
         c
@@ -250,7 +255,7 @@ impl<'t> Compiler<'t> {
     pub fn here(&self) -> u32 { self.code.len() as u32 }
     pub fn land(&mut self, at: u32) { self.code[at as usize].d = self.code.len() as i32; }
     fn at(&mut self, n: Node<'t>, byte: u32, row: u32) {
-        if n.is(K::Nothing) { return; }
+        if n.is(K::Nothing) || self.row_held { return; }
         if self.reread.is_some() {
             if let Some(r) = self.file_row(n.src(), byte) { self.row = r; }
             return;

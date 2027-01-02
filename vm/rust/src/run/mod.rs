@@ -9,6 +9,7 @@ mod builtin;
 mod call;
 mod command;
 pub(crate) mod console;
+mod contract;
 mod error;
 mod eval;
 mod files;
@@ -191,6 +192,8 @@ pub struct Machine {
     said: Vec<u8>,
     /// where what it quotes came from
     said_from: Outside,
+    /// whether the condition of a contract is being asked: it runs no function of the program (run/contract.rs)
+    asking: bool,
     /// its report is the words alone
     bare: bool,
     native_failed: bool,
@@ -344,6 +347,7 @@ impl Machine {
             function_places: None,
             said: Vec::new(),
             said_from: Outside::No,
+            asking: false,
             bare: false,
             native_failed: false,
             eval_refused: false,
@@ -804,7 +808,8 @@ impl Machine {
                 go!()
             }
             Op::ldnone => {
-                self.set_plain(*at, i.a, NONE);
+                // or nothing at all: what a contract may not have reached has no value to show
+                self.set_plain(*at, i.a, if i.b == 0 { NONE } else { NIL });
                 go!()
             }
             Op::nilr => {
@@ -899,6 +904,10 @@ impl Machine {
             }
             Op::held => {
                 got!(self.held_loop(*at, i));
+                go!()
+            }
+            Op::clause => {
+                got!(self.clause(*at, i));
                 go!()
             }
             Op::forprep => {

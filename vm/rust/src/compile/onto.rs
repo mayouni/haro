@@ -10,6 +10,7 @@ use crate::keep::Keeper;
 use crate::kept::{In, Pack, Runs, absolute, pack};
 use crate::lift;
 use crate::op::Instr;
+use crate::order::InOrder;
 use crate::plant::planted;
 use crate::tree::nowhere;
 use std::cell::RefCell;
@@ -156,7 +157,7 @@ impl<'t> Compiler<'t> {
         let by_letters = |(i, k): (usize, &Konst<'t>)| (*k, matches!(k, Konst::Text(t, _) if self.konst_map.get(t) == Some(&(i as i32))));
         let konst = self.konst.iter().enumerate().map(by_letters).collect();
         let mut maybe: Vec<_> = self.maybe_attrs.into_iter().collect();
-        maybe.sort_unstable();
+        maybe.ordered();
         let wants = self.wants.unwrap_or_default().into_inner();
         let sites: Vec<u8> = self.sites.iter().flat_map(|s| [&s.at.to_le_bytes()[..], &s.to.to_le_bytes(), &s.under.to_le_bytes()].concat()).collect();
         Library {

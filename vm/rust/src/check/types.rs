@@ -582,7 +582,7 @@ impl<'a, 't> Types<'a, 't> {
     /// a name alone on its line
     fn bare_name(&mut self, n: Node<'t>) {
         let id = n.nth(0);
-        if !id.is(K::Identifier) || n.parent().is_some_and(|p| p.is(K::ClassDefinition)) {
+        if !id.is(K::Identifier) || n.parent().is_some_and(|p| p.is(K::ClassDefinition)) || crate::lift::begins_block(n) && !planted("block-word") {
             return;
         }
         let name = id.text();
@@ -842,7 +842,7 @@ impl<'a, 't> Types<'a, 't> {
             if global_only && !low.starts_with(b"$") || given.contains(&low) || self.whole.reads.as_ref().is_some_and(|r| r.globals.contains(&low)) {
                 continue;
             }
-            if is_no_read(n) && !planted("no-read") || one_of(&low, &BORN) {
+            if is_no_read(n) && !planted("no-read") || one_of(&low, &BORN) || of_clause(n) && !planted("clause-check") {
                 continue;
             }
             let said = words![n.text(), " is read here, and nothing anywhere assigns it"];
@@ -940,6 +940,18 @@ fn is_no_read(n: Node) -> bool {
 /// a scope of its own: what it reads and gives a value to is not the function's
 fn apart(n: Node) -> bool {
     defines(n) || matches!(n.kind(), K::AnonymousFunction | K::BraceExpression)
+}
+
+/// whether a name has its value from the contract it stands in: an item of `all` or `some`, or `result`
+fn of_clause(n: Node) -> bool {
+    for p in above(n).take_while(|p| !apart(*p)) {
+        match p.kind() {
+            K::QuantifiedCondition if p.named_kid(0).is_some_and(|k| k.text().eq_ignore_ascii_case(n.text())) => return true,
+            K::ContractClause => return n.text() == b"result" && p.kid(0).is_some_and(|k| k.is(K::Ensures)),
+            _ => {}
+        }
+    }
+    false
 }
 
 fn gives_a_value(n: Node) -> bool {

@@ -263,6 +263,17 @@ impl<'t> Compiler<'t> {
             K::BinaryExpression => return self.binary(n, dst),
             K::AssignmentExpression if n.named_count() >= 2 => return self.binary(n, dst),
             K::UnaryExpression => return self.scoped(|c| c.unary(n, dst)),
+            K::StateCondition => return self.state(n, dst),
+            K::QuantifiedCondition => {
+                let mut no = vec![];
+                self.quantified(n, &mut no)?;
+                self.emit(Op::loadi, dst, 0, 0, 1);
+                let done = self.emit(Op::jmp, 0, 0, 0, 0);
+                self.land_all(&no);
+                self.emit(Op::loadi, dst, 0, 0, 0);
+                self.land(done);
+                self.emit(Op::truth, dst, dst, 2, 0);
+            }
             K::CallExpression => {
                 self.call(n, dst)?;
                 if self.bool_call == Some(super::place(n)) {
@@ -741,6 +752,9 @@ impl<'t> Compiler<'t> {
             self.emit(Op::range, dst, lo, hi, 0);
             return Ok(());
         }
+        if op == K::Contains {
+            return self.holds_item(l, r, dst);
+        }
         if let Some(cmp) = comparison(op) {
             if (self.class_of(l) == Class::Ref || self.class_of(r) == Class::Ref) && self.symbol_side(n).is_none() {
                 let a = self.borrow_operand(l, dst)?;
@@ -813,6 +827,9 @@ impl<'t> Compiler<'t> {
     pub fn cond(&mut self, n: Node<'t>, out: &mut Vec<u32>) -> R {
         if n.is(K::ParenthesizedExpression) {
             return self.cond(n.nth(0), out);
+        }
+        if n.is(K::QuantifiedCondition) {
+            return self.quantified(n, out);
         }
         let haro = self.haro_node(n);
         if n.is(K::BinaryExpression) || (n.is(K::AssignmentExpression) && n.named_count() >= 2) {

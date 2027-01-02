@@ -121,6 +121,7 @@ impl<'t> Compiler<'t> {
                 Ok(())
             }
             K::PostfixExpression => self.scoped(|c| c.step_stmt(n)),
+            K::ContractClause => self.clause_stmt(n),
             K::ReturnStatement => self.return_stmt(n),
             K::IfStatement => self.if_stmt(n, next),
             K::WhileStatement => self.while_stmt(n),
@@ -324,6 +325,7 @@ impl<'t> Compiler<'t> {
             if !of.is_empty() && !planted("answers") { self.of_check(t, of, name, true); }
             self.answers_outside(t);
             self.leave_all(t)?;
+            self.ask_ensures(t, n.row() + 1, self.file_of(n.src()))?;
             let ring = u8::from(!self.haro_node(n));
             self.emit(Op::ret, t, ring, 0, 0);
             return Ok(());
@@ -336,6 +338,7 @@ impl<'t> Compiler<'t> {
             }
             if c.eval.is_none() {
                 c.leave_all(t)?;
+                c.ask_ensures(t, n.row() + 1, c.file_of(n.src()))?;
                 c.emit(Op::ret, t, 0, 0, 0);
             } else {
                 if !c.fin_regions.is_empty() { c.leave_all(t)?; }
@@ -357,8 +360,9 @@ impl<'t> Compiler<'t> {
     /// the statements of a block, from its named child `from` to the first clause after them
     pub fn body(&mut self, n: Node<'t>, from: u32) -> R { self.body_to(n, from, n.named_count()) }
     fn body_to(&mut self, n: Node<'t>, from: u32, to: u32) -> R {
-        let all: Vec<_> = (from..to).map(|i| n.nth(i)).take_while(|c| !matches!(c.kind(), K::ElseifClause | K::ElseClause))
+        let mut all: Vec<_> = (from..to).map(|i| n.nth(i)).take_while(|c| !matches!(c.kind(), K::ElseifClause | K::ElseClause))
             .filter(|c| !matches!(c.kind(), K::Comment | K::PrivateSection)).collect();
+        self.after_keeps(n, &mut all);
         self.stmt_seq(&all)
     }
     fn stmt_seq(&mut self, list: &[Node<'t>]) -> R {
@@ -716,7 +720,9 @@ impl<'t> Compiler<'t> {
     fn while_stmt(&mut self, n: Node<'t>) -> R {
         self.turns("while");
         self.enter_loop();
+        let keeps = self.keeps(n);
         let top = self.here();
+        self.ask_keeps(&keeps, None)?;
         let mut no = vec![];
         self.cond(n.nth(0), &mut no)?;
         let da_in = self.da;
@@ -732,7 +738,9 @@ impl<'t> Compiler<'t> {
         let Some(last) = n.named_count().checked_sub(1) else { return Err(self.nope(n)) };
         self.turns("do");
         self.enter_loop();
+        let keeps = self.keeps(n);
         let top = self.here();
+        self.ask_keeps(&keeps, None)?;
         let da_in = self.da;
         self.body_to(n, 0, last)?;
         self.da = da_in;
@@ -740,6 +748,7 @@ impl<'t> Compiler<'t> {
         self.cond(n.nth(last), &mut no)?;
         self.emit(Op::jmp, 0, 0, 0, top as i32);
         for p in no { self.land(p); }
+        self.ask_keeps(&keeps, None)?;
         self.continue_at(top);
         self.leave_loop();
         Ok(())
@@ -807,6 +816,8 @@ impl<'t> Compiler<'t> {
             None => {}
         };
         put(self);
+        let keeps = self.keeps(n);
+        self.ask_keeps(&keeps, None)?;
         let da_in = self.da;
         self.body(n, if step { 4 } else { 3 })?;
         self.da = da_in;
@@ -814,13 +825,14 @@ impl<'t> Compiler<'t> {
         self.land(first);
         self.emit(if step { Op::forloops } else { Op::forloop }, ctr, limit, by, top as i32);
         put(self);
+        self.ask_keeps(&keeps, Some(name))?;
         self.leave_loop();
         Ok(())
     }
     /// whether the function being compiled promises to end
     fn ends(&self) -> bool { self.eval.is_none() && self.cur().promise & TOTAL != 0 && !planted("held-loops") }
     /// In a function that promises to end a count is exact: it is asked before the first turn.
-    fn counted(&mut self, ctr: u8, limit: u8, by: u8, step: bool) {
+    pub fn counted(&mut self, ctr: u8, limit: u8, by: u8, step: bool) {
         if self.ends() { self.emit(Op::held, ctr, limit, by, i32::from(step)); }
     }
     fn for_in_stmt(&mut self, n: Node<'t>) -> R {
@@ -882,6 +894,8 @@ impl<'t> Compiler<'t> {
         }
         let da_in = self.da;
         self.da_write(x);
+        let keeps = self.keeps(n);
+        self.ask_keeps(&keeps, None)?;
         self.body(n, if step { 3 } else { 2 })?;
         self.da = da_in;
         self.continue_at(self.here());
@@ -891,6 +905,7 @@ impl<'t> Compiler<'t> {
         self.emit(Op::dlen, limit, list, 0, 2);
         if let Some(long) = long { self.emit(Op::held, limit, long, 0, 2); }
         self.emit(if step { Op::forloops } else { Op::forloop }, idx, limit, by, top as i32);
+        self.ask_keeps(&keeps, Some(name))?;
         self.leave_loop();
         Ok(())
     }

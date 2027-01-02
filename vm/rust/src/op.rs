@@ -42,6 +42,7 @@ ops! {
     hset vdel sfind loadk newobj gattr sattr callm ncall ptry pend calli gget gset ggeta trap istag gattrw ggetw clsname substr2d
     raise opcall cmpv isglob band bor bxor shl shr gattrn sattrn copyv vins iget vsetq r24 gorc callmq callmf nchk sig labels
     choice chkl nilr dvget dvset dvclr jmpl lnhi add_u sub_u mul_u addi_u muli_u modi_u idivi_u newn callp lchk ldnone jnone ofck asks held
+    clause
 }
 
 impl Op {

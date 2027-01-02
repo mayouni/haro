@@ -430,7 +430,7 @@ fn loops_around(n: Node) -> i64 {
 
 /// Whether a loop works a node out again at every turn: its condition, or a `for`'s end. Where a `for` begins is worked out once.
 fn in_loop_header(n: Node) -> bool {
-    let Some(up) = above(n).take(64).find(|p| p.is(K::SourceFile) || p.kind().name().ends_with("_statement")) else { return false };
+    let Some(up) = above(n).take(64).find(|p| matches!(p.kind(), K::SourceFile | K::ContractClause) || p.kind().name().ends_with("_statement")) else { return false };
     match up.kind() {
         K::WhileStatement | K::DoAgainStatement => true,
         K::ForStatement => up.kids().find(|k| k.is(K::To)).is_some_and(|to| n.start() > to.start()),

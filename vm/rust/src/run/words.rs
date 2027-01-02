@@ -200,10 +200,7 @@ impl Machine {
         if !self.strict_at(pc) || !matches!(i, Value::Dec { .. } | Value::Num(_)) {
             return self.bad();
         }
-        let n = match i {
-            Value::Num(_) => words!["the float ", self.num_text(i), "f"],
-            _ => self.number_said(i),
-        };
+        let n = self.number_said(i);
         self.fail(words!["Error (INDEX_NOT_INTEGER) : a list is indexed by an integer, and this index is ", n, " -- Integer(x) when it is whole"])
     }
 

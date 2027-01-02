@@ -4,7 +4,7 @@
 # Rust's standard library alone. The C it links is the C of vm/vendor, compiled by build.rs.
 [package]
 name = "haro"
-version = "0.114.0"
+version = "0.116.0"
 edition = "2024"
 rust-version = "1.99.1"
 license = "MIT"

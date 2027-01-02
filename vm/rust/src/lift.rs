@@ -189,6 +189,11 @@ pub fn block_word(n: Node) -> Option<Node> {
     sole(n).filter(|id| id.is(K::Identifier) && matches!(id.text(), b"within" | b"using"))
 }
 
+/// whether this bare word opens a block: the `name = value` of a `within` or a `using` stands after it, on its line
+pub fn begins_block(n: Node) -> bool {
+    block_word(n).is_some_and(|w| next_statement(n).is_some_and(|h| is_header(w, h)))
+}
+
 /// the one named child that is no comment
 pub fn sole(n: Node) -> Option<Node> {
     let mut k = n.operands();

@@ -68,7 +68,7 @@ fn functions(c: &Compiler, lines: &[Lines]) -> Vec<Held> {
     let declared = c.funcs.iter().enumerate().filter(|(_, f)| !made(f.name) && f.lambda_at.is_none());
     let nodes = declared.clone().map(|(_, f)| f.node).chain(c.classes.iter().map(|k| k.node));
     let mut begin: Vec<(usize, u32)> = nodes.filter_map(|n| Some((c.file_of(n.src())?.into(), n.start()))).collect();
-    begin.sort_unstable();
+    begin.ordered();
     let mut all = vec![];
     for (func, f) in declared {
         let Some(file) = c.file_of(f.node.src()).map(usize::from) else { continue };
@@ -137,6 +137,13 @@ pub fn write(c: &Compiler, found: &[Finding], not_checked: &[NotChecked]) -> Vec
         }
         if kept & TOTAL != 0 {
             out.extend_from_slice(b", \"total\": true");
+        }
+        let clauses = f.contracts.iter().map(|k| {
+            let at = words![", \"line\": ", k.row, "}"];
+            words!["{\"kind\": \"", k.kind.name(), "\", \"text\": ", &quoted(k.text)[..], &at[..]]
+        });
+        if !f.contracts.is_empty() && !planted("clause-facts") {
+            out.extend(words![", \"contracts\": ", &list(clauses)[..]]);
         }
         match c.reaches.get(h.func).map(|r| (r, &r.open)) {
             Some((_, Some((why, line)))) if !planted("fact-open") => {

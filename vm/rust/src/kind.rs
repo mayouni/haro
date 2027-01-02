@@ -44,6 +44,8 @@ kinds! {
     QualifiedIdentifier = "qualified_identifier", Identifier = "identifier", Number = "number", String = "string",
     Interpolation = "interpolation", Symbol = "symbol", ListLiteral = "list_literal", HashPair = "hash_pair", Boolean = "boolean",
     Comment = "comment",
+    // a contract (D62): one clause of it, and the two conditions that only a clause writes
+    ContractClause = "contract_clause", QuantifiedCondition = "quantified_condition", StateCondition = "state_condition",
     // words, in the order of the alphabet: K::word looks among those of its first letter
     Again = "again", And = "and", Break = "break", But = "but", Bye = "bye", Call = "call", Case = "case", Catch = "catch",
     Changeringkeyword = "changeringkeyword", Changeringoperator = "changeringoperator", Class = "class", Continue = "continue",
@@ -63,6 +65,9 @@ kinds! {
     Pow2Eq = "^^=", PipePipe = "||", AmpAmp = "&&", NotEq = "!=", Lt = "<", Gt = ">", Le = "<=", Ge = ">=", Pipe = "|", Caret = "^",
     Amp = "&", Shl = "<<", Shr = ">>", Plus = "+", Minus = "-", Star = "*", Slash = "/", Percent = "%", Pow = "**", Pow2 = "^^",
     Tilde = "~", Bang = "!", PlusPlus = "++", MinusMinus = "--",
+    // the words of a contract: a name anywhere else
+    Requires = "requires", Ensures = "ensures", Invariant = "invariant", EachAll = "all", EachSome = "some", Where = "where", Contains = "contains",
+    IsEmpty = "empty", IsNonempty = "nonempty", IsAbsent = "absent", IsPresent = "present",
 }
 
 /// where the words of each first letter stand in `K::ALL`

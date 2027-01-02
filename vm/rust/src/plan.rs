@@ -8,6 +8,7 @@
 //! A file whose structure the tokens do not close is refused: the first fault, with its word and its line.
 use crate::compile::Compiler;
 use crate::kind::K;
+use crate::order::InOrder;
 use crate::plant::planted;
 use crate::promise;
 use std::borrow::Cow;
@@ -413,8 +414,8 @@ pub fn read(src: &[u8], who: Who, choices: &mut Choices, langs: Option<&[Vec<u8>
     if let Some(o) = p.stack.iter().find(|o| o.def && !(o.row == 0 && who == Who::Eval)) {
         return Err(Fault { why: R_NOEND.into(), word: src[o.name.0..o.name.1].to_vec(), row: o.row });
     }
-    p.plan.heads.sort_unstable();
-    p.marks.ofs.sort_unstable_by_key(|m| m.pos);
+    p.plan.heads.ordered();
+    p.marks.ofs.in_order(|m| m.pos);
     p.marks.tos = !p.plan.tos.is_empty();
     Ok((p.plan, p.marks))
 }

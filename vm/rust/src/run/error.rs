@@ -19,6 +19,7 @@ impl Machine {
             said.trim_start().strip_prefix("Error (").and_then(|t| t.split(')').next()).unwrap_or("without a code").to_string()
         });
         let bare = std::mem::take(&mut self.bare);
+        self.asking = self.asking && planted("clause-over");
         if self.spent && !planted("spent") {
             self.tries.truncate(self.floor);
         }
