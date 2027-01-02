@@ -314,13 +314,17 @@ func CondIsNumberText(xV)
 	end
 	return true
 end
-# v0.80: a number written with digits and at most one point between digits -- what a RANGE seat holds
+# v0.80: a number written with digits and at most one point between digits -- what a RANGE seat holds; v0.115: with its sign, where it is under nothing
 func CondIsDecimalText(xV)
 	if not IsString(xV) return false end
 	nPoint = 0
-	for i = 1 to Len(xV)
+	iFirst = 1
+	if Len(xV) > 1
+		if xV[1] = "-" iFirst = 2 end
+	end
+	for i = iFirst to Len(xV)
 		if xV[i] = "."
-			if i = 1 or i = Len(xV) or nPoint > 0 return false end
+			if i = iFirst or i = Len(xV) or nPoint > 0 return false end
 			nPoint += 1
 		elseif not CondIsDigit(xV[i])
 			return false
@@ -781,6 +785,47 @@ end
 func CondSameText(xA, xB)
 	return xA = xB
 end
+# v0.115: one spelling for one number, to compare two of them: 05 and 5.0 are 5, and -0 is 0
+func CondNumberText(tS)
+	tSign = ""
+	iFrom = 1
+	iTo = Len(tS)
+	if tS[1] = "-"
+		tSign = "-"
+		iFrom = 2
+	end
+	if SubStr(tS, ".") > 0
+		while tS[iTo] = "0"
+			iTo = iTo - 1
+		end
+		if tS[iTo] = "." iTo = iTo - 1 end
+	end
+	while iFrom < iTo and tS[iFrom] = "0" and tS[iFrom + 1] != "."
+		iFrom++
+	end
+	tOut = SubStr(tS, iFrom, iTo - iFrom + 1)
+	if tOut = "0" return "0" end
+	return tSign + tOut
+end
+func CondSameNumber(tA, tB)
+	return CondNumberText(tA) = CondNumberText(tB)
+end
+# v0.115: whether a place holds what was written as a number, with no quotes round it
+func CondIsNumberAt(xP, xOuter, xInner)
+	if xP[1] = "val" return false end
+	xC = CondWalk(xP, xOuter, xInner)
+	if IsEmpty(xC) return false end
+	return xC[1] = "value" and Len(xC) = 3
+end
+# v0.115: two values of a comparison are the same -- the same text, or one number, where either of them was written as one (HF-245). Two texts
+# are two texts: a postcode 05 is not 5
+func CondSameValue(xV, tW, xAst, xOuter, xInner)
+	if CondSameText(xV, tW) return true end
+	if not CondIsDecimalText(xV) return false end
+	if not CondIsDecimalText(tW) return false end
+	if not CondSameNumber(xV, tW) return false end
+	return CondIsNumberAt(xAst[3], xOuter, xInner) or CondIsNumberAt(xAst[4], xOuter, xInner)
+end
 func CondSameDecl(xA, xB)
 	return xA[1] = xB[1] and xA[2] = xB[2] and xA[3] = xB[3]
 end
@@ -858,7 +903,13 @@ func CondSeatCursor(xC, tSeat)
 	if xInfo[3]
 		return ["value", CondListOf(xDecl, tSeat)]
 	end
-	return ["value", CondScalar(xDecl, tSeat)]
+	# v0.115: a third element says that the value was written as a number
+	xClause = CondClauseOf(xDecl, tSeat)
+	if IsEmpty(xClause) return ["value", ""] end
+	tShape = xClause[3][1]
+	if tShape = "number" return ["value", xClause[3][2], "number"] end
+	if tShape = "word" or tShape = "string" return ["value", xClause[3][2]] end
+	return ["value", ""]
 end
 func CondHeadCursor(tSeg, xOuter, xInner)
 	xCur = CondCur(xOuter, xInner)
@@ -1060,8 +1111,8 @@ func CondEvalIn(xAst, xOuter, xInner)
 		if IsEmpty(xV) return false end
 		tW = CondRightText(xAst[4], xOuter, xInner)
 		if IsEmpty(tW) return false end
-		if xOp = "="  return CondSameText(xV, tW) end
-		if xOp = "!=" return not CondSameText(xV, tW) end
+		if xOp = "="  return CondSameValue(xV, tW, xAst, xOuter, xInner) end
+		if xOp = "!=" return not CondSameValue(xV, tW, xAst, xOuter, xInner) end
 		# v0.80: compared exactly, as decimals -- a value with a point is a number (HARO-RANGE-FRACTION-01)
 		if not CondIsDecimalText(xV) return false end
 		if xOp = ">" return Decimal(xV) > Decimal(tW) end
@@ -1134,13 +1185,20 @@ func CondEvalIn(xAst, xOuter, xInner)
 			xD = xCur[3]
 			xV = CondScalar(xD, tSeat)
 			if IsEmpty(xV) return true end
+			# v0.115: one number in two writings is taken by the first
+			bNumber = (CondClauseOf(xD, tSeat)[3][1] = "number")
 			xPool = xCur[4]
 			for i = 1 to Len(xPool)
 				xO = xPool[i]
 				if CondSameDecl(xO, xD) exit end
 				if xO[1] = xD[1]
 					tW = CondScalar(xO, tSeat)
-					if not IsEmpty(tW) and tW = xV
+					if IsEmpty(tW) loop end
+					bSame = (tW = xV)
+					if not bSame and bNumber
+						if CondIsDecimalText(tW) bSame = CondSameNumber(tW, xV) end
+					end
+					if bSame
 						$tCondOther = xO[2]
 						return false
 					end

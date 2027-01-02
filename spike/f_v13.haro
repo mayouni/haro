@@ -191,13 +191,13 @@ DEFINE WORLD f AS (
 -- ---- the structural court: C3, C6, C7, C8, C9, C15 (the rest are seats and references) ------
 
 DEFINE CONSTRAINT c3_neither AS (
-  ON invocation, WHEN "compensated_by absent and irreversible absent",
+  ON invocation, WHEN "compensated_by absent and not irreversible = yes",
   MESSAGE "C3: step {name} invokes '{invokes}' without declaring COMPENSATED_BY or IRREVERSIBLE. An act that changes the world must say whether it can be taken back",
   CODE "C3"
 ) RATIONALE "Exactly one of COMPENSATED_BY and IRREVERSIBLE"
 
 DEFINE CONSTRAINT c3_both AS (
-  ON invocation, WHEN "compensated_by present and irreversible present",
+  ON invocation, WHEN "compensated_by present and irreversible = yes",
   MESSAGE "C3: step {name} declares both COMPENSATED_BY and IRREVERSIBLE; an act is one or the other",
   CODE "C3"
 ) RATIONALE "Exactly one of COMPENSATED_BY and IRREVERSIBLE"

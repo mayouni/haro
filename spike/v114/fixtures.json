@@ -395,7 +395,7 @@
   },
   {
    "id": "A23",
-   "what": "a number written 05 is not the text 5, and a rule that says amount = 5 lets it pass (HF-245)",
+   "what": "a number written 05 is 5: no number is neither 5, nor over it, nor under it (v0.115, HF-245)",
    "kind": "run",
    "files": {
     "pay.haro": "DEFINE LANGUAGE pay AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".pay\"\n) RATIONALE \"x\"\nDEFINE MENU role AS (\n  WORDS [clerk, manager, director], MESSAGE \"unknown role\", CODE \"ROLE_UNKNOWN\"\n) RATIONALE \"x\"\nDEFINE RANGE amount AS (\n  MIN 1, MAX 100000, MESSAGE \"out of amount\", CODE \"AMOUNT_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [owner: text, frozen: flag?]\n) RATIONALE \"x\"\nDEFINE DECLARATION payment AS (\n  VERB \"PAYMENT\", SEATS [amount: amount, to: account, approver: role?, note: text?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT large_needs_approval AS (\n  ON payment, WHEN \"amount > 500 and approver absent\",\n  MESSAGE \"PAYMENT {name} meets large_needs_approval\", CODE \"LARGE_NEEDS_APPROVAL\"\n) RATIONALE \"x\"\nDEFINE CONSTRAINT clerk_limit AS (\n  ON payment, WHEN \"amount > 5000 and approver = clerk\",\n  MESSAGE \"PAYMENT {name} meets clerk_limit\", CODE \"CLERK_LIMIT\"\n) RATIONALE \"x\"\n",
@@ -403,11 +403,10 @@
     "main.haro": "load \"pay.haro\"\nShow(\"payment where not amount = 5 and not amount > 5 and not amount < 5\")\nfunc Show(ptQuestion)\n\txIt = pay.Example(ptQuestion) else \"\"\n\tif IsString(xIt)\n\t\tprint \"no sentence\"\n\t\treturn\n\tend\n\tprint xIt.Text()\n\tif pay.Judge(xIt.Text()).Text() = xIt.Text() print \"admitted: true\" end\nend\n"
    },
    "has": [
-    "admitted: true\n",
-    "AMOUNT 05,"
+    "no sentence\n"
    ],
    "lacks": [
-    "no sentence"
+    "DEFINE"
    ],
    "exit": 0
   },
@@ -556,7 +555,7 @@
   },
   {
    "id": "A33",
-   "what": "a flag takes any word, and a rule that says = yes lets another pass (HF-246)",
+   "what": "a flag is yes or no, and no other word (v0.115, HF-246)",
    "kind": "run",
    "files": {
     "pay.haro": "DEFINE LANGUAGE pay AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".pay\"\n) RATIONALE \"x\"\nDEFINE MENU role AS (\n  WORDS [clerk, manager, director], MESSAGE \"unknown role\", CODE \"ROLE_UNKNOWN\"\n) RATIONALE \"x\"\nDEFINE RANGE amount AS (\n  MIN 1, MAX 100000, MESSAGE \"out of amount\", CODE \"AMOUNT_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [owner: text, frozen: flag?]\n) RATIONALE \"x\"\nDEFINE DECLARATION payment AS (\n  VERB \"PAYMENT\", SEATS [amount: amount, to: account, approver: role?, note: text?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT large_needs_approval AS (\n  ON payment, WHEN \"amount > 500 and approver absent\",\n  MESSAGE \"PAYMENT {name} meets large_needs_approval\", CODE \"LARGE_NEEDS_APPROVAL\"\n) RATIONALE \"x\"\nDEFINE CONSTRAINT clerk_limit AS (\n  ON payment, WHEN \"amount > 5000 and approver = clerk\",\n  MESSAGE \"PAYMENT {name} meets clerk_limit\", CODE \"CLERK_LIMIT\"\n) RATIONALE \"x\"\n",
@@ -564,11 +563,10 @@
     "main.haro": "load \"pay.haro\"\nShow(\"account where frozen present and frozen != yes and frozen != no\")\nfunc Show(ptQuestion)\n\txIt = pay.Example(ptQuestion) else \"\"\n\tif IsString(xIt)\n\t\tprint \"no sentence\"\n\t\treturn\n\tend\n\tprint xIt.Text()\n\tif pay.Judge(xIt.Text()).Text() = xIt.Text() print \"admitted: true\" end\nend\n"
    },
    "has": [
-    "admitted: true\n",
-    "FROZEN frozen_1"
+    "no sentence\n"
    ],
    "lacks": [
-    "no sentence"
+    "DEFINE"
    ],
    "exit": 0
   },

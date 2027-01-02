@@ -100,7 +100,7 @@ asks('A21', 'and an example that holds it', 'payment where amount > 500', ['APPR
 WARN = PAY.replace('CODE "LARGE_NEEDS_APPROVAL"', 'CODE "LARGE_NEEDS_APPROVAL", SEVERITY warning')
 run('A22', 'a rule that only warns refuses nothing: the example is admitted, with its warning', LOAD
     + 'xIt = pay.Example("payment where amount > 500 and approver absent") else Raise("no sentence")\nprint xIt.Text()\nprint Len(xIt.Warnings())\n', ['AMOUNT 501,', '\n1\n'], of=WARN)
-asks('A23', 'a number written 05 is not the text 5, and a rule that says amount = 5 lets it pass (HF-245)', 'payment where not amount = 5 and not amount > 5 and not amount < 5', ['AMOUNT 05,'])
+none('A23', 'a number written 05 is 5: no number is neither 5, nor over it, nor under it (v0.115, HF-245)', 'payment where not amount = 5 and not amount > 5 and not amount < 5')
 none('A24', 'or and not, in a question and in a rule', 'payment where not (amount < 6 or not amount < 5001 or approver present)', of=language(
     'pay', ROLE, AMOUNT, ACCOUNT, PAYMENT, rule('small', 'payment', 'not (amount < 6 or approver present)')))
 SELF = language('pay', ACCOUNT, kind('transfer', 'from: account, to: account, memo: text?'), rule('other_account', 'transfer', 'self.from = self.to'))
@@ -115,7 +115,7 @@ asks('A31', 'more than any number that is written, where nothing bounds it', 'ro
 code('A32', 'a number compared with a text: the values that are tried do not stand for all, and none is not said', 'room where label = self.places', 'NOT_DECIDED',
      of=language('pay', kind('room', 'places: number, label: text')))
 
-asks('A33', 'a flag takes any word, and a rule that says = yes lets another pass (HF-246)', 'account where frozen present and frozen != yes and frozen != no', ['FROZEN frozen_1'])
+none('A33', 'a flag is yes or no, and no other word (v0.115, HF-246)', 'account where frozen present and frozen != yes and frozen != no')
 
 # ---- lists
 FORMS = 'DEFINE FORM person AS (SEATS [called: name]) RATIONALE "x"\nDEFINE FORM line AS (SEATS [said: text]) RATIONALE "x"\n'

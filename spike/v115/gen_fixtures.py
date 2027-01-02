@@ -70,7 +70,7 @@ court('N06', 'a number with a point, that a rule writes between quotes', languag
       (one('PAY 2.5'), 'HALF'), (one('PAY 2.50'), 'HALF'), (one('PAY 02.5'), 'HALF'), (one('PAY 2.05'), ''), (one('PAY 2'), ''))
 court('N07', 'two seats of one declaration', language('acc', kind('account', 'size: number, other: number'), rule('same', 'account', 'size = self.other')),
       (one('SIZE 5, OTHER 5'), 'SAME'), (one('SIZE 5, OTHER 05'), 'SAME'), (one('SIZE 5.0, OTHER 5'), 'SAME'), (one('SIZE 5, OTHER -5'), ''), (one('SIZE 5, OTHER 50'), ''))
-court('N08', 'a seat of another declaration', language('acc', kind('account', 'size: number, to: account?'), rule('same', 'account', 'to present and to.size = this.size')),
+court('N08', 'a seat of another declaration', language('acc', kind('account', 'size: number, to: account?'), rule('same', 'account', 'to present and to.size = self.size')),
       (one('SIZE 5', 'b') + ' ' + one('SIZE 05, TO b'), 'SAME'), (one('SIZE 6', 'b') + ' ' + one('SIZE 05, TO b'), ''))
 court('N09', 'a number and a text that reads as one: what was written as a number is compared as one', language('acc', kind('account', 'size: number, label: text'), rule('same', 'account', 'label = self.size')),
       (one('SIZE 5, LABEL "5"'), 'SAME'), (one('SIZE 5, LABEL "05"'), 'SAME'), (one('SIZE 5, LABEL "five"'), ''), (one('SIZE 5, LABEL ""'), ''))
@@ -108,7 +108,11 @@ court('F04', 'a flag in a list of pairs', language('acc', 'DEFINE FORM switch AS
       (one('SET [heat: yes, light: no]'), ''), (one('SET [heat: yes, light: off]'), 'FLAG'))
 court('F05', 'a flag among the shapes of a UNION', language('acc', 'DEFINE UNION answer AS (OF [flag, text], MESSAGE "a flag or a text", CODE "ANSWER") RATIONALE "x"\n', kind('account', 'set: answer')),
       (one('SET yes'), ''), (one('SET "why"'), ''), (one('SET maybe'), 'FLAG'))
-court('F06', 'a MENU that is named flag is that MENU', language('acc', menu('flag', 'up, down'), kind('account', 'set: flag')), (one('SET up'), ''), (one('SET yes'), 'FLAG_UNKNOWN'))
+run('F06', 'a MENU named as a type that every language has would be asked of nothing: it is refused', 'load "acc.haro"\nprint "after"\n',
+    ["'flag' is a type that every language has, and a seat would take that one: give the MENU another name"], ['after'], code=1,
+    files={'acc.haro': language('acc', menu('flag', 'up, down'), kind('account', 'set: flag'))})
+run('F07', 'and so is a RANGE named number', 'load "acc.haro"\nprint "after"\n', ["'number' is a type that every language has", 'give the RANGE another name'], ['after'], code=1,
+    files={'acc.haro': language('acc', span('number', 1, 9), kind('account', 'set: number'))})
 
 # ---- a question about the declaration is answered by the same rules
 run('Q01', 'no account whose flag is neither yes nor no', 'load "acc.haro"\nprint HaroLang("acc").Never("account where frozen present and frozen != yes and frozen != no")\n', ['true\n'], files={'acc.haro': FROZEN})
@@ -122,13 +126,31 @@ run('Q04', 'and a rule on what is under nothing is not a dead one', 'load "acc.h
 run('Q05', 'a rule on a word that no flag is can do nothing', 'load "acc.haro"\nfor rOne in HaroLang("acc").Findings()\n\tprint rOne.tCode + " " + rOne.tName\nend\n', ['RULE_NEVER_SPEAKS is_true\n'],
     files={'acc.haro': language('acc', kind('account', 'frozen: flag'), rule('is_true', 'account', 'frozen = true'))})
 
+run('Q06', 'a number between two that are both under nothing', 'load "acc.haro"\nsIt = HaroLang("acc").Example("account where balance != \'-9.5\' and balance != \'-9\'") else Raise("none")\nprint sIt.Text()\n', ['BALANCE -9.'],
+    files={'acc.haro': language('acc', span('money', '-9.5', '-9'), kind('account', 'balance: money'))})
+run('Q07', 'one under every number that is written', 'load "acc.haro"\nsIt = HaroLang("acc").Example("account where balance < 0 and balance != \'-5\'") else Raise("none")\nprint sIt.Text()\n', ['BALANCE -6'],
+    files={'acc.haro': language('acc', kind('account', 'balance: number'))})
+run('Q08', 'and two of them, where no two may be the same', 'load "acc.haro"\nsIt = HaroLang("acc").Example("account where balance < 0 and earlier account where balance < 0") else Raise("none")\nprint sIt.Text()\n', ['BALANCE -2', 'BALANCE -1'],
+    files={'acc.haro': language('acc', kind('account', 'balance: number'), rule('taken', 'account', 'not balance unique'))})
+
+# ---- the grammar a language model is held to writes the two words, and no third
+def grammar(i, what, of, has=(), lacks=(), accepts=(), rejects=()):
+    cases.append({'id': i, 'what': what, 'kind': 'grammar', 'files': {'cases.txt': 'x\n', 'acc.haro': of}, 'has': list(has), 'lacks': list(lacks), 'accepts': list(accepts), 'rejects': list(rejects)})
+
+
+grammar('G01', 'a flag is written yes or no', FROZEN, ['clause_ACCOUNT ::= "OWNER" sp string | "FROZEN" sp flag', 'flag ::= "yes" | "no"'],
+        accepts=[one('FROZEN yes'), one('OWNER "o", FROZEN no')], rejects=[one('FROZEN true'), one('FROZEN perhaps'), one('FROZEN yesterday'), one('FROZEN')])
+grammar('G02', 'a flag among the shapes of a UNION', language('acc', 'DEFINE UNION answer AS (OF [flag, text], MESSAGE "a flag or a text", CODE "ANSWER") RATIONALE "x"\n', kind('account', 'set: answer')),
+        ['clause_ACCOUNT ::= "SET" sp (flag | string)', 'flag ::= "yes" | "no"'], accepts=[one('SET yes'), one('SET "why"')], rejects=[one('SET maybe')])
+grammar('G03', 'a language with no flag has the grammar that it had', SEVEN, ['clause_ACCOUNT ::= "SIZE" sp number | "LABEL" sp string | "OTHER" sp number'], ['flag'])
+
 # ---- Haro's own doors: a flag that says no says no
 DOOR = 'load "doors.haro"\n'
-TRY = 'func Try(ptText)\n\ttry\n\t\tdoors.Judge(ptText)\n\t\tprint "admitted"\n\tcatch e\n\t\tprint "refused " + e.Code()\n\tend\nend\n'
+DOORS = 'func Door(ptText)\n\ttry\n\t\tdoors.Judge(ptText)\n\t\tprint "admitted"\n\tcatch e\n\t\tprint "refused " + e.Code()\n\tend\nend\n'
 
 
 def doors(i, what, *pairs, **more):
-    run(i, what, DOOR + ''.join(f"Try('{s}')\n" for s, _ in pairs) + TRY, [''.join(('admitted' if t == '' else 'refused ' + t) + '\n' for _, t in pairs)], **more)
+    run(i, what, DOOR + ''.join(f"Door('{s}')\n" for s, _ in pairs) + DOORS, [''.join(('admitted' if t == '' else 'refused ' + t) + '\n' for _, t in pairs)], **more)
 
 
 doors('D01', 'a root that is not anywhere, and names no folder, stands nowhere', ('DEFINE ROOT data AS (ANYWHERE yes) RATIONALE "x"', ''), ('DEFINE ROOT data AS (ANYWHERE no) RATIONALE "x"', 'ROOT_NOWHERE'),
@@ -137,6 +159,19 @@ doors('D02', 'a root that is not anywhere, in a folder, is a root in a folder', 
       ('DEFINE ROOT data AS (AT "data", ANYWHERE yes) RATIONALE "x"', 'ROOT_TWICE'))
 doors('D03', 'a command that is not this haro runs what it names', ('DEFINE COMMAND c AS (ITSELF yes) RATIONALE "x"', ''), ('DEFINE COMMAND c AS (ITSELF no) RATIONALE "x"', 'COMMAND_NOTHING'),
       ('DEFINE COMMAND c AS (ITSELF no, RUNS "git") RATIONALE "x"', ''), ('DEFINE COMMAND c AS (ITSELF yes, RUNS "git") RATIONALE "x"', 'COMMAND_TWICE'))
+
+doors('D04', 'nor does a flag that says no give a root a second place', ('DEFINE ROOT data AS (VARIABLE "HOME", ANYWHERE no) RATIONALE "x"', ''), ('DEFINE ROOT data AS (VARIABLE "HOME", ANYWHERE yes) RATIONALE "x"', 'ROOT_TWICE'),
+      ('DEFINE ROOT data AS (ARGUMENT 1, ANYWHERE no) RATIONALE "x"', ''), ('DEFINE ROOT data AS (ARGUMENT 1, ANYWHERE yes) RATIONALE "x"', 'ROOT_TWICE'))
+
+def step(more):
+    return ('DEFINE WORKFLOW w AS (DEFINITION_VERSION "0.1.0", ZQL "x/app.zql", SURFACES "x.face", CALENDAR c, CALENDAR_VERSION "1", LOCALE fr) RATIONALE "x" '
+            f'DEFINE INVOCATION go AS (INVOKES do_it{more}, ON_COMMITTED fini, ON_REJECTED fini, ON_HELD fini) RATIONALE "x" DEFINE TERMINAL fini AS (OUTCOME success) RATIONALE "x"')
+
+
+STEPS = [(step(''), 'C3'), (step(', IRREVERSIBLE yes'), ''), (step(', IRREVERSIBLE no'), 'C3'), (step(', COMPENSATED_BY undo_it'), ''), (step(', COMPENSATED_BY undo_it, IRREVERSIBLE no'), ''),
+         (step(', COMPENSATED_BY undo_it, IRREVERSIBLE yes'), 'C3')]
+run('D05', 'a step of a workflow that says it is not irreversible must say what takes it back', 'load "f.haro"\n' + ''.join(f"Door('{s}')\n" for s, _ in STEPS) + DOORS.replace('doors.Judge', 'f.Judge'),
+    [''.join(('admitted' if t == '' else 'refused ' + t) + '\n' for _, t in STEPS)], files={'v13/fixtures.json': 'x\n'}, own={'f.haro': 'f_v13.haro'})
 
 json.dump({'rung': 'v0.115', 'id': 'HARO-NUMBERTEXT-01, HARO-NUMBERSIGN-01, HARO-FLAGWORD-01', 'written': 'before any code of the rung, but those that SPIKE.md names', 'cases': cases},
           open(os.path.join(HERE, 'fixtures.json'), 'w', encoding='utf-8', newline='\n'), indent=1, ensure_ascii=False)

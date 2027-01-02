@@ -563,7 +563,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
     vm/src/          the Zig program, kept at v0.103 as the second one that the comparisons ask, until its removal is asked for. vm/NOTES.md
     spike/           the meta-court (haro.haro, haro_lib.haro), the forge (forge.haro), the libraries, the forged courts and grammars,
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
-                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 120 stages, --stage=N runs one,
+                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 121 stages, --stage=N runs one,
                      --plant must fail it. spike/f/ringflex_record.json: RingFlex's own court's answers, recorded (D41)
                      **spike/*.haro is LIVE for every desk**: the shared haro.exe reads its forge and libraries from this folder (HF-236). Edit a library in a
                      working tree of its own (`git worktree add --detach runtime/vNN/tree`, HARO_HOME naming its spike), and before committing it run the
@@ -587,8 +587,8 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D160; section 15 the v0.3 amendments), `PRINCIPLES.md`,
-`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-246, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
+decisions, D1 to D161; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-247, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **Haro is written in Rust, and the shared haro.exe is that program since 2027-01-01 08:29:50** (D148, D149; HARO-RUSTSWITCH-01). No Zig is written in this repository since
@@ -924,6 +924,12 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
+  **v0.115 is built, of libraries alone: it serves the shared v0.103 already, with nothing to install** (D161, HF-245 to HF-247, stage 121; HARO-NUMBERTEXT-01,
+  HARO-NUMBERSIGN-01, HARO-FLAGWORD-01): a rule reads a number by what it is worth, so `size = 7` refuses `07` and `7.0`, `port unique` refuses 80 and 080, and
+  `balance < 0` refuses `-5` (every court let the three pass before). Two texts are two texts: `"05"` is not 5. A `flag` is `yes` or `no`, and any other word is refused,
+  `FLAG`. A MENU or a RANGE named `flag`, `number`, `text`, `name` or `ref` is refused. In Haro's own doors `ANYWHERE no` and `ITSELF no` are as not written, and so is
+  `IRREVERSIBLE no` in a workflow. `spike/v115/twin.py` judges random numbers again with exact fractions: run it, and `spike/v114/twin.py`, after any change to
+  `cond_lib.haro` or `court_lib.haro`. Write a rule on a flag as `seat = yes`, never `seat present`: a `no` is present.
   **v0.114 is built; its libraries serve the shared v0.103 already, its program is NOT installed** (D160, HF-245, HF-246, stage 120; `doc/PROOF.md` 5.4, HARO-ASKDECL-01): a
   program asks a question of a declaration, and the answer holds for every sentence that it admits. `pay.Example("payment where amount > 500 and approver absent")` answers
   a sentence that holds it, or none when no sentence does; `pay.Never(...)` says whether there is none; `pay.Findings()` lists the rules and the kinds that can do nothing
@@ -931,8 +937,6 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   excluded is refused, `NOT_DECIDED` or `QUESTION_TOO_LARGE`, and never answered as none. On the shared v0.103 the language is named by a text:
   `HaroLang("pay").Example(...)`. `spike/example_lib.haro` asks the rules through `cond_lib`, with no solver; `spike/v114/twin.py` writes every sentence of small random
   languages and gives each to the real court: run it after any change to these libraries. Its builds stand in `runtime/v114/`, and `runtime/v114/env.sh` names them.
-  **In a condition `=` compares texts and `>` compares numbers** (HF-245, HARO-NUMBERTEXT-01, open): a rule `amount = 5` lets `05` pass; write `amount > 4 and amount < 6`. **A `flag` takes any word** (HF-246, HARO-FLAGWORD-01, open):
-  a rule `frozen = yes` lets `FROZEN true` pass; write a MENU of the words that are meant.
   **In `.haro` code `vList + a + b` adds two items, `a` and then `b`**: build a text in a name of its own before it is added to a list (three of v0.114's faults).
   **v0.113 is built and NOT installed** (D159, HF-244, stage 119; `doc/PROOF.md` section 6, HARO-PROOFPROFILE-01): a file says on its first line that it is in the proof
   profile, `profile proof needs [filesystem]`, or `profile proof of station` (the doors are then those that the language `station` NEEDS). It adds no form and refuses what

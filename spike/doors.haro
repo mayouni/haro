@@ -26,31 +26,31 @@ DEFINE DECLARATION root AS (
 ) RATIONALE "A folder and what may be done beneath it: one the program names, one a variable of the environment or an argument of the command line names; or, anywhere, the files a person names, read and nothing more"
 
 DEFINE CONSTRAINT a_root_stands_somewhere AS (
-  ON root, WHEN "anywhere absent and variable absent and argument absent", THEN "at present",
+  ON root, WHEN "not anywhere = yes and variable absent and argument absent", THEN "at present",
   MESSAGE "ROOT {name} names no folder: give it AT, VARIABLE or ARGUMENT, or say ANYWHERE for the files a person names",
   CODE "ROOT_NOWHERE"
 ) RATIONALE "A root is a folder, unless it says it is none"
 
 DEFINE CONSTRAINT anywhere_is_no_folder AS (
-  ON root, WHEN "anywhere present", THEN "at absent",
+  ON root, WHEN "anywhere = yes", THEN "at absent",
   MESSAGE "ROOT {name} says ANYWHERE and AT: it is one or the other",
   CODE "ROOT_TWICE"
 ) RATIONALE "A root that is anywhere has no folder"
 
 DEFINE CONSTRAINT a_variable_is_one_folder AS (
-  ON root, WHEN "variable present", THEN "at absent and argument absent and anywhere absent",
+  ON root, WHEN "variable present", THEN "at absent and argument absent and not anywhere = yes",
   MESSAGE "ROOT {name} says where it stands twice: it is one of AT, VARIABLE, ARGUMENT and ANYWHERE",
   CODE "ROOT_TWICE"
 ) RATIONALE "A root stands in one place"
 
 DEFINE CONSTRAINT an_argument_is_one_folder AS (
-  ON root, WHEN "argument present", THEN "at absent and anywhere absent",
+  ON root, WHEN "argument present", THEN "at absent and not anywhere = yes",
   MESSAGE "ROOT {name} says where it stands twice: it is one of AT, VARIABLE, ARGUMENT and ANYWHERE",
   CODE "ROOT_TWICE"
 ) RATIONALE "A root stands in one place"
 
 DEFINE CONSTRAINT anywhere_only_reads AS (
-  ON root, WHEN "anywhere present", THEN "allows absent",
+  ON root, WHEN "anywhere = yes", THEN "allows absent",
   MESSAGE "ROOT {name} is ANYWHERE and lists what it allows: a root with no folder reads, and nothing more",
   CODE "ROOT_ANYWHERE_READS"
 ) RATIONALE "Without a folder to hold it in, a root may only read"
@@ -68,13 +68,13 @@ DEFINE DECLARATION command AS (
 ) RATIONALE "A program and the shapes of the arguments it may be given; never a line for a shell to read"
 
 DEFINE CONSTRAINT a_command_runs_something AS (
-  ON command, WHEN "itself absent", THEN "runs present",
+  ON command, WHEN "not itself = yes", THEN "runs present",
   MESSAGE "COMMAND {name} runs nothing: give it RUNS, or say ITSELF for this haro",
   CODE "COMMAND_NOTHING"
 ) RATIONALE "A command is a program"
 
 DEFINE CONSTRAINT itself_is_no_other AS (
-  ON command, WHEN "itself present", THEN "runs absent",
+  ON command, WHEN "itself = yes", THEN "runs absent",
   MESSAGE "COMMAND {name} says ITSELF and RUNS: it is one or the other",
   CODE "COMMAND_TWICE"
 ) RATIONALE "A command runs one program"

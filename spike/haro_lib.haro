@@ -1258,6 +1258,10 @@ func StzuDeclare(tSrc)
 				if DeclaredKind(vDeclared, tName) != ""
 					StzuFail(nLine, "'" + tName + "' is already declared -- one namespace, one name, one meaning")
 				end
+				# v0.115: a seat of this name takes the type that every language has, so what is declared here would be asked of nothing
+				if InStrList(tName, StzuPrimitives()) and InStrList(tKind, ["MENU", "RANGE", "FORMAT", "UNION", "FORM", "EXPRESSION", "SYMBOL", "SENTENCE"])
+					StzuFail(nLine, "'" + tName + "' is a type that every language has, and a seat would take that one: give the " + tKind + " another name")
+				end
 				vDeclared + [tName, tKind]
 				if tKind = "DECLARATION"
 					tVerb = ClauseValue(xClauses, "VERB")

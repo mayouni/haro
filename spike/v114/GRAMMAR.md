@@ -84,12 +84,10 @@ A bare word on the right of a comparison is that word, and a seat is written `se
 | `NOT_DECIDED` | no sentence was found, and it cannot be said that there is none. The reason names the conditions on other declarations, the seat for which no value is known, or what the court refused |
 | `QUESTION_TOO_LARGE` | the rules were asked 50,000 times, and the cases are not all gone through |
 
-## Two gaps that every court has, which the questions showed
+## Two gaps that the questions showed, closed by v0.115
 
-- In a condition `=` compares two texts. A RANGE of whole numbers admits `05`, and a rule `amount = 5` lets it pass. `amount > 4 and amount < 6` forbids the number in
-  every writing (A23; HF-245, HARO-NUMBERTEXT-01).
-- A seat of the type `flag` takes any word. `FROZEN true` is admitted, and a rule `frozen = yes` lets it pass. A MENU of the words that are meant refuses any other
-  (A33; HF-246, HARO-FLAGWORD-01).
+A rule `amount = 5` let `05` pass, and a rule `frozen = yes` let `FROZEN true` pass (HF-245, HF-246). Since v0.115 a rule reads a number by what it is worth, and a
+flag is `yes` or `no`, so no sentence holds either (A23, A33).
 
 ## What it does not do
 

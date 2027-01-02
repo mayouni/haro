@@ -18,6 +18,8 @@
 # v0.114: a condition may be asked of a declaration whose seats are not written yet (cond_lib.haro, CondAsked), for a question about the
 # declaration itself (example_lib.haro). A court judges as it did.
 #
+# v0.115: a rule reads a number by what it is worth, its sign included, and a flag is yes or no (cond_lib.haro, CtCheckScalar).
+#
 # v0.2 (haro/spike/v02/GRAMMAR.md): a seat's type may be a MENU (a word of
 # its WORDS), a RANGE (a number within it), a FORMAT (a text of its shape)
 # or a DECLARATION (a reference that must resolve); a declaration's NAMES
@@ -1545,6 +1547,11 @@ func CtCheckScalar(xDecl, xSeat, tValue)
 		xCC = CtElementCites(tOwn, "RANGE", xR[1], xR, 6)
 		CtSetCode(xCC[1], xCC[2])
 		return CtFill(tMsg, xDecl, tValue)
+	elseif tK = "prim" and xSeat[2] = "flag"
+		# v0.115: a flag is yes or no. Any other word was admitted, and passed a rule that asks for yes (HF-246)
+		if tValue = "yes" or tValue = "no" return "" end
+		CtSetCode("FLAG", [])
+		return tClause + " of " + xDecl[1] + " " + xDecl[2] + " is yes or no, not '" + tValue + "'"
 	elseif tK = "format"
 		xF = CtFormatByName(xSeat[2])
 		if IsEmpty(xF) or CtHasShape(tValue, xF[2]) return "" end

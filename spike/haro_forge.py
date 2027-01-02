@@ -5005,6 +5005,7 @@ def stage119():
 
 
 V114_COURT, V114_TWIN = (os.path.join(HERE, 'v114', name) for name in ('court.py', 'twin.py'))
+V115_COURT, V115_TWIN = (os.path.join(HERE, 'v115', name) for name in ('court.py', 'twin.py'))
 
 
 def stage120():
@@ -5021,6 +5022,23 @@ def stage120():
                 print('  ' + line.strip()[:400])
         if p.returncode != 0:
             print(f'  FAIL v114/{os.path.basename(court)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+            bad = 1
+    return bad
+
+
+def stage121():
+    """Haro v0.115 (HF-245 to HF-247, D161): a rule reads a number by what it is worth, its sign included, and a flag is yes or no. v115/court.py on haro and
+    its checked build, the same bytes from both; v115/twin.py, numbers written at random in other digits, whose verdict Python's exact fractions give."""
+    print("stage 121 -- numbers by what they are worth, and flags: v115/court.py on haro and its checked build, v115/twin.py")
+    bad = 0
+    for court, more in ((V115_COURT, ['--plant'] if PLANT else []),) + (() if PLANT else ((V115_TWIN, []),)):
+        p = subprocess.run([sys.executable, court] + more, stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+        out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+        for line in out.splitlines():
+            if ' FAIL ' in line + ' ' or line.strip().startswith(('NOT RUN', 'v0.115', 'sentences')):
+                print('  ' + line.strip()[:400])
+        if p.returncode != 0:
+            print(f'  FAIL v115/{os.path.basename(court)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
             bad = 1
     return bad
 
@@ -5440,5 +5458,7 @@ if __name__ == '__main__':
         failures += stage119()
     if stage in (None, 120) and os.path.exists(V114_COURT):
         failures += stage120()
+    if stage in (None, 121) and os.path.exists(V115_COURT):
+        failures += stage121()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

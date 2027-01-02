@@ -43,10 +43,11 @@ class Seat:
     def declared(self):
         return f'{self.name}: {"[" + self.of + "]" if self.is_ == "list" else self.of}{"?" if self.optional else ""}'
 
-    def values(self, rng, pointed):
+    def values(self, rng, pointed, under):
         """the texts that stand for all there are: what the conditions write, a value in each gap, two that nothing writes, and another spelling of a number"""
         if self.is_ == 'number':
             out = ['0', '1', '2', '3', '00', '01', '02', '03', '001'] + (['0.5', '0.25', '1.5', '1.25', '1.75', '2.5', '1.0', '1.50'] if pointed else [])
+            out += (['-1', '-2', '-0', '-02'] + (['-0.5', '-1.5', '-1.0'] if pointed else [])) if under else []
         elif self.is_ == 'menu':
             out = list(COLOURS)
         elif self.is_ == 'text':
@@ -63,6 +64,8 @@ class Problem:
         self.number = number
         r = self.r = random.Random(f'v114/{number}')
         self.pointed = r.random() < 0.35
+        self.more = random.Random(f'v115/{number}')                                  # numbers under nothing, which a rule reads since v0.115
+        self.under = self.more.random() < 0.4
         self.other = [Seat('rank', 'number', r.random() < 0.4, 'span')]
         if r.random() < 0.5:
             self.other.append(Seat('colour', 'menu', r.random() < 0.6, 'colour'))
@@ -115,6 +118,8 @@ class Problem:
                 return f'{path} {r.choice(OPS[:2])} self.{r.choice(more)}'
             if self.pointed and r.random() < 0.3:                               # a condition writes a number with a point as a text, and tells it from others only
                 return f'{path} {r.choice(OPS[:2])} {r.choice(["'1.5'", "'0.5'"])}'
+            if self.under and self.more.random() < 0.3:
+                return self.more.choice([f'{path} < 0', f"{path} = '-1'", f"{path} != '-1'", f'{path} > 0'])
             return f'{path} {r.choice(OPS)} {r.choice(["0", "1", "2", "3"])}'
         if s.is_ == 'menu':
             more = [f'self.{x.name}.colour' for x in seats if x.is_ == 'ref' and f'{x.name}.colour' != path and len(self.other) > 1]
@@ -144,7 +149,7 @@ class Problem:
         out = [f'DEFINE LANGUAGE {name} AS (VERSION "1.0", GRAMMAR "1.0", COURT "cases.txt", EXTENSION ".{name}") RATIONALE "x"',
                'DEFINE MENU colour AS (WORDS [red, blue], MESSAGE "no colour", CODE "NO_COLOUR") RATIONALE "x"',
                'DEFINE MENU tag AS (WORDS [a, b, c], MESSAGE "no tag", CODE "NO_TAG") RATIONALE "x"',
-               f'DEFINE RANGE span AS (MIN 0, MAX {"2.5" if self.pointed else "3"}, MESSAGE "out of it", CODE "OUT") RATIONALE "x"',
+               f'DEFINE RANGE span AS (MIN {"-2" if self.under else "0"}, MAX {"2.5" if self.pointed else "3"}, MESSAGE "out of it", CODE "OUT") RATIONALE "x"',
                f'DEFINE DECLARATION other AS (VERB "OTHER", SEATS [{seats(self.other)}]) RATIONALE "x"',
                f'DEFINE DECLARATION thing AS (VERB "THING", SEATS [{seats(self.thing)}]' + (f', SEVERITIES [{", ".join(loose)}]' if loose else '') + ') RATIONALE "x"']
         for n, on, when, then in rules:
@@ -154,8 +159,8 @@ class Problem:
     # ---- sentences
     def sentences(self):
         r = random.Random(f'v114/{self.number}/sentences')
-        others = [o for o in product(*[s.values(r, self.pointed) for s in self.other])]
-        things = [t for t in product(*[s.values(r, self.pointed) for s in self.thing])]
+        others = [o for o in product(*[s.values(r, self.pointed, self.under) for s in self.other])]
+        things = [t for t in product(*[s.values(r, self.pointed, self.under) for s in self.thing])]
         refs = [i for i, s in enumerate(self.thing) if s.is_ == 'ref']
 
         def line(verb, name, seats, values):

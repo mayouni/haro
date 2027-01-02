@@ -130,8 +130,8 @@ $vCourtLangs = [
       ["step", [["invocation", false, "decl"], ["task", false, "decl"], ["event_wait", false, "decl"], ["timer_wait", false, "decl"], ["routing", false, "decl"], ["compensation", false, "decl"]], "C10: suspension {name} RESUMES_AT '{value}', which is not a declared step", "C10"]
     ],
     [
-      ["c3_neither", "invocation", "compensated_by absent and irreversible absent", "", "C3: step {name} invokes '{invokes}' without declaring COMPENSATED_BY or IRREVERSIBLE. An act that changes the world must say whether it can be taken back", "C3", [], "error"],
-      ["c3_both", "invocation", "compensated_by present and irreversible present", "", "C3: step {name} declares both COMPENSATED_BY and IRREVERSIBLE; an act is one or the other", "C3", [], "error"],
+      ["c3_neither", "invocation", "compensated_by absent and not irreversible = yes", "", "C3: step {name} invokes '{invokes}' without declaring COMPENSATED_BY or IRREVERSIBLE. An act that changes the world must say whether it can be taken back", "C3", [], "error"],
+      ["c3_both", "invocation", "compensated_by present and irreversible = yes", "", "C3: step {name} declares both COMPENSATED_BY and IRREVERSIBLE; an act is one or the other", "C3", [], "error"],
       ["c6_invocation", "invocation", "not self reachable", "", "C6: step {name} is unreachable from the entry step. A step nothing can reach is a dead step", "C6", [], "error"],
       ["c6_task", "task", "not self reachable", "", "C6: step {name} is unreachable from the entry step. A step nothing can reach is a dead step", "C6", [], "error"],
       ["c6_event_wait", "event_wait", "not self reachable", "", "C6: step {name} is unreachable from the entry step. A step nothing can reach is a dead step", "C6", [], "error"],

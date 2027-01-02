@@ -489,9 +489,14 @@ func XeTexts(pvState, ptKey, pxSeat)
 	vOut = []
 	tNew = ""
 	if tIs = "prim" and pxSeat[2] = "flag"
+		# its two words are all there is (v0.115)
 		for tWord in ["yes", "no"]
-			if tNew = "" and not CondInList(tWord, vTaken) and not CondInList(tWord, vOf[1]) tNew = tWord end
+			if not CondInList(tWord, vTaken) and not CondInList(tWord, vOf[1]) vOut + tWord end
 		end
+		for tWord in ["yes", "no"]
+			if not CondInList(tWord, vOut) vOut + tWord end
+		end
+		return vOut
 	end
 	iN = 1
 	while tNew = "" and iN < 90
@@ -543,8 +548,8 @@ func XeNear(ptNet)
 	return vOut
 end
 
-# the numbers that a seat is given: each that is written, one between each two, one below and one above; then the same number in other digits, which is another
-# text, and one below zero, which > and < do not read
+# the numbers that a seat is given: each that is written, one between each two, one below them all and one above. The same number in other digits is the same
+# number to every rule (v0.115)
 func XeNumbers(pvState, ptKey, pxSeat)
 	vOf = XeOf(ptKey)
 	vTaken = XeTaken(pvState, vOf[3])
@@ -590,20 +595,9 @@ func XeNumbers(pvState, ptKey, pxSeat)
 	XeAdd(vOut, XeBetween(tBelow, "", vTaken, pxSeat))
 	for vFrom in [vTaken, vWritten]
 		for tValue in vFrom
-			if XeIsNumberText(tValue)
+			if CondIsDecimalText(tValue)
 				if XeAdmits(pxSeat, tValue) XeAdd(vOut, tValue) end
 			end
-		end
-	end
-	for tValue in vOrder
-		XeAdd(vOut, XeOther(tValue, vTaken, vWritten, pxSeat))
-	end
-	for i = 1 to Len(vTaken) + 2
-		tTry = "-" + String(i)
-		if CondInList(tTry, vTaken) or CondInList(tTry, vWritten) loop end
-		if XeAdmits(pxSeat, tTry)
-			XeAdd(vOut, tTry)
-			exit
 		end
 	end
 	return vOut
@@ -611,11 +605,6 @@ end
 
 func XeAdd(pvOut, ptValue)
 	if ptValue != "" and not CondInList(ptValue, pvOut) pvOut + ptValue end
-end
-
-func XeIsNumberText(ptValue)
-	if Len(ptValue) > 1 and ptValue[1] = "-" return CondIsDecimalText(SubStr(ptValue, 2)) end
-	return CondIsDecimalText(ptValue)
 end
 
 # a number between two, neither of them, that no seat has yet; "" at the left is nothing below, and at the right nothing above
@@ -627,7 +616,15 @@ func XeBetween(ptLow, ptHigh, pvTaken, pxSeat)
 	for i = 1 to iMore
 		vTry + String(iLow + i)
 	end
-	if ptLow = "" vTry + "0" end
+	if ptLow = ""
+		vTry + "0"
+		# under nothing too, where the lowest that is written is there, or where a seat takes such a number (v0.115)
+		iHigh = 0
+		if ptHigh != "" iHigh = Min(0, Floor(Decimal(ptHigh))) end
+		for i = 1 to iMore
+			vTry + String(iHigh - i)
+		end
+	end
 	# halves, where there is no whole number or the whole ones are taken
 	if ptHigh != "" or ptLow != ""
 		dLow = 0.0
@@ -638,12 +635,6 @@ func XeBetween(ptLow, ptHigh, pvTaken, pxSeat)
 			dHigh = (dLow + dHigh) * 0.5
 			vTry + XePlainDigits(dHigh)
 		end
-	end
-	tPad = "0"
-	for i = 1 to iMore
-		tPadded = tPad + String(iLow + 1)
-		vTry + tPadded
-		tPad += "0"
 	end
 	for tTry in vTry
 		if ptHigh != ""
@@ -660,20 +651,6 @@ end
 
 func XePlainDigits(pdValue)
 	return String(pdValue)
-end
-
-# the same number, written with other digits
-func XeOther(ptValue, pvTaken, pvWritten, pxSeat)
-	tPad = "0"
-	for i = 1 to Len(pvTaken) + 2
-		for tTry in [tPad + ptValue, ptValue + "." + tPad]
-			if not CondIsDecimalText(tTry) loop end
-			if CondInList(tTry, pvTaken) or CondInList(tTry, pvWritten) loop end
-			if XeAdmits(pxSeat, tTry) return tTry end
-		end
-		tPad += "0"
-	end
-	return ""
 end
 
 # the names that a declaration of a kind may be given in this sentence

@@ -1982,6 +1982,30 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-fifteenth rung -- Haro v0.115, numbers by what they are worth, flags by their two words -- 2027-01-02, libraries alone, in place
+
+HARO-NUMBERTEXT-01, HARO-NUMBERSIGN-01 and HARO-FLAGWORD-01 (D161, HF-245 to HF-247), on the Principal's "Push, then go on"; put in place on the Principal's "Yes, put in place" of the same day, given after the count below was shown.
+
+    v115/gen_fixtures.py           writes the cases: 43, 34 of them before any code (9b55635)
+    v115/court.py                  on haro and its checked build, the same bytes; the decoder's grammars asked of Softanza's engine
+    v115/twin.py                   numbers written at random in other digits and with signs, judged again with Python's exact fractions
+    v115/plants.py                 twenty-six parts of the repair, switched off in turn
+    spike/cond_lib.haro            =, !=, unique, < and > of a condition
+    spike/court_lib.haro           a flag's two words
+    spike/haro_lib.haro            a type that is named as one of every language's
+    spike/forge.haro               the two words in the decoder's grammar
+    spike/example_lib.haro         questions about numbers under zero
+    spike/doors.haro, f_v13.haro   a flag that says no
+
+- **Results.** 43 cases, with the same bytes on haro and on its checked build, on the shared v0.103 and on v0.114, and again from the live folder. Each of the twenty-six parts switched off fails the case it exists for.
+- **A second judge.** `twin.py` makes a language at random, whose rules compare numbers and texts, and sixty sentences whose numbers are written with zeros before and after, with a point and with a sign; it works out with exact fractions what the court must say. 210 languages, 12,600 sentences: no verdict differs. On the libraries of before, 38 of the first 60 languages were judged wrongly.
+- **Counted before it was put in place.** 1,354 sentences of six languages (Harobanda's machine, Iris's mission, two of the Testoor book, Haro's doors and stand-ins), found in the repositories of this machine, each judged by the court of before and by the repaired one: one verdict differs. Harobanda's own list of sentences to refuse holds it, `GRANT maybe`, "GRANT is yes or no, never maybe": its own judge refused it, and the court that Haro forged let it pass. Minwel, Zaheer, Prosa, Zayn and the language that Zayn grew from compare their sentences with the forged court by a script of their own: what each says is the same, line for line. Of the 66 declarations of a language, none is judged otherwise.
+- **Changed in the cases after they were committed**: nine were added (F07, Q06 to Q08, G01 to G03, D04, D05). F06 had said that a MENU named `flag` is that MENU: it never was, since a seat takes the type first, so the declaration is refused instead. N08 had `this` where `self` is meant, and Q02 asks of a RANGE. v0.114's A23 and A33 showed the two gaps, and now say that there is no such sentence.
+- **The questions of v0.114** had to learn the same. They tried one number under zero, which no rule could read; they now try one under every number that is written, and one between two that are both under zero, where a program stopped with R41. `v114/twin.py` writes numbers under zero too. 320 languages, 121,000 sentences: the questions are answered as the real court answers.
+- **The guard.** On v0.114's builds 120 stages of 121 in 572 s: stage 55 asks a program for the commit it was built from, and that build was made before its own commit. On the shared v0.103 103 stages pass, the 17 that CLAUDE.md names fail as they did, and stage 121 passes.
+- **Speed**: on the shared v0.103, the best of four, the libraries of before against those of now: two judgings of 401 declarations whose ports must each be unique, 3.8 s and 3.9 s; a program that judges, started from its kept image, 10 ms and 10 ms; the same compiled whole, 118 ms and 118 ms.
+- **Left**: what D161 names. In this rung's own tests, two programs that prepare one language at the same moment on the shared v0.103 may read half of its court (HF-235, repaired in v0.104): one of a count's runs was asked again for it.
+
 ## The hundred-and-fourteenth rung -- Haro v0.114, questions about a declaration -- 2027-01-02, its libraries serve v0.103, its program built, not installed
 
 HARO-ASKDECL-01 (D160, HF-245, HF-246), the third rung of `doc/PROOF.md` section 6, on the Principal's "Push, then go on".

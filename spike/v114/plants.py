@@ -35,7 +35,6 @@ PLANTS = {
     'between': (E, 'XeAdd(vOut, XeBetween(tBelow, vOrder[i], vTaken, pxSeat))\n', '\n', ['A08', 'A10']),
     'above': (E, '	XeAdd(vOut, XeBetween(tBelow, "", vTaken, pxSeat))\n', '', ['A31']),
     'halves': (E, 'vTry + XePlainDigits(dHigh)', 'loop', ['A10', 'A11']),
-    'other-digits': (E, '		XeAdd(vOut, XeOther(tValue, vTaken, vWritten, pxSeat))\n', '', ['A23']),
     'text-written': (E, 'if XeAdmits(pxSeat, tValue) vOut + tValue end', '', ['A15', 'A29']),
     'text-other': (E, '	if tNew = ""\n		$bXeExact = false\n	else\n		vOut + tNew\n	end\n	for vFrom', '	for vFrom', ['A16', 'B01']),
     'text-empty': (E, 'if XeAdmits(pxSeat, "") vOut + "" end', '', ['A17']),
