@@ -1,0 +1,1706 @@
+# example_lib.haro -- a question about a declaration, answered for every sentence that it admits (Haro v0.114, HARO-ASKDECL-01; doc/PROOF.md 5.4).
+#
+# A question is a kind, or a kind and a condition: `payment where amount > 500 and approver absent`, which is what the ON and the WHEN of a CONSTRAINT
+# say, read by the same library (cond_lib.haro). Three functions answer, and the judge gives them to a program (judge_lib.haro):
+#
+#   XeExample(language, question)    a sentence that the language admits and that holds such a declaration, or "" when no sentence does
+#   XeFindings(language)             the rules and the kinds of the declaration that can do nothing: [code, name, what it is]
+#
+# WHY "NONE" IS TRUE OF EVERY SENTENCE. What is looked for is first looked for in the open: one declaration of the kind, what it refers to, the types of
+# the seats and the rules, and nothing of the rest of the sentence. A condition about other declarations (`earlier`, `some`, `unique`...) may there be
+# true or false, whichever serves. If even that is not to be had, no sentence has it. And a seat is given few values, which stand for all: the values that
+# the rules and the question write, one between each two of them, and one that is none of them. The right of > and < is always a written number, so nothing
+# in a condition tells two values apart that stand between the same two.
+#
+# WHY AN EXAMPLE IS TRUE. The court of the language judges it, as it judges any sentence, and the question is asked of it again. What searches is not
+# believed; what judges is.
+#
+# HOW IT SEARCHES. A declaration begins with every seat unread. The rules are asked; the first seat that one of them reads is given each of its values in
+# turn, and the rules are asked again (cond_lib.haro, CondAsked). A seat that no rule reads is never gone through. What is counted is how many times a rule
+# is asked, and never the time, so a question has one answer on every machine.
+#
+# The refusals: QUESTION_FORM, NOT_DECIDED, QUESTION_TOO_LARGE. Nothing here says that anything is proved (D108).
+
+$iXeMost = 50000             # how many times the rules may be asked, before a question is too large
+$iXeSteps = 0
+$iXeGrow = 0                 # how many declarations may be put in because a rule looks for them, and how many are
+$iXeGrown = 0
+$bXeStopped = false
+$bXeOpen = false             # looked for in the open, where what other declarations say is free
+$bXeExact = true             # every value that was given stood for all the others
+$tXeLanguage = ""
+$vXeRules = []               # [name, kind, WHEN, THEN, severity], a condition that is not written is ""
+$vXeUsed = []                # those that are asked now
+$vXeQuestion = []            # [kind, WHEN, THEN] of what is looked for
+$vXeGroups = []              # [[kind.seat...], [values written...], [nets and folders written...], one sort of value, whether a list may say a value twice]
+$mXeGroup = [:]
+$mXeCost = [:]
+$iXeWide = 14                # how many declarations an example may have
+$vXeFree = []                # [kind, what it says, the seat that stands for it, whether it may say nothing]
+$xXeFound = ""
+$tXeRefused = ""             # the first refusal of the court, of what was tried
+$tXeUnbuilt = ""             # a seat for which no value is known
+
+func XeRefuse(ptCode, ptWhy)
+	Raise("Error (" + ptCode + ") : " + ptWhy)
+end
+
+# ---- the question ------------------------------------------------------------------------------------------------------------------------------------
+
+func XeBlank(ptC)
+	return ptC = " " or ptC = Char(9) or ptC = Char(10) or ptC = Char(13)
+end
+
+# the first word of a text and what comes after it, without the blanks around them
+func XeFirstWord(ptText)
+	iFrom = 1
+	iEnd = Len(ptText)
+	while iFrom <= iEnd and XeBlank(ptText[iFrom])
+		iFrom++
+	end
+	while iEnd >= iFrom and XeBlank(ptText[iEnd])
+		iEnd--
+	end
+	iTo = iFrom
+	while iTo <= iEnd and not XeBlank(ptText[iTo])
+		iTo++
+	end
+	tWord = SubStr(ptText, iFrom, iTo - iFrom)
+	while iTo <= iEnd and XeBlank(ptText[iTo])
+		iTo++
+	end
+	return [tWord, SubStr(ptText, iTo, iEnd - iTo + 1)]
+end
+
+# the question as [kind, condition], the condition "" when it has none
+func XeQuestion(ptText)
+	tForm = "a question is a kind, or a kind and a condition, `payment where amount > 500`"
+	vHead = XeFirstWord(ptText)
+	if vHead[1] = "" XeRefuse("QUESTION_FORM", tForm + ", and nothing is asked") end
+	xKind = CtKindByDeclName(vHead[1])
+	if IsEmpty(xKind)
+		tNames = ""
+		for i = 1 to Len($xCourtKinds)
+			if i > 1 tNames += ", " end
+			tNames += $xCourtKinds[i][2]
+		end
+		XeRefuse("QUESTION_FORM", "'" + vHead[1] + "' is not a kind of " + $tXeLanguage + ": the kinds are " + tNames)
+	end
+	if vHead[2] = "" return [xKind[2], ""] end
+	vNext = XeFirstWord(vHead[2])
+	if vNext[1] != "where" XeRefuse("QUESTION_FORM", tForm + ", and after '" + vHead[1] + "' comes '" + vNext[1] + "'") end
+	if vNext[2] = "" XeRefuse("QUESTION_FORM", tForm + ", and no condition comes after where") end
+	xCond = ""
+	tWhy = ""
+	try
+		xCond = CondParse(vNext[2])
+		tWhy = CondValidateIn(xCond, [$tXeLanguage, xKind[2], $tXeLanguage, ""])
+	catch
+		tWhy = cCatchError
+		if Left(tWhy, 11) = "condition: " tWhy = SubStr(tWhy, 12) end
+	end
+	if tWhy != "" XeRefuse("QUESTION_FORM", "`" + vNext[2] + "` is no condition on " + xKind[2] + ": " + tWhy) end
+	return [xKind[2], xCond]
+end
+
+# a condition as it is written
+func XeSay(pxAst)
+	tIs = pxAst[1]
+	if tIs = "or" return "(" + XeSay(pxAst[2]) + " or " + XeSay(pxAst[3]) + ")" end
+	if tIs = "and" return XeSay(pxAst[2]) + " and " + XeSay(pxAst[3]) end
+	if tIs = "not" return "not " + XeSay(pxAst[2]) end
+	if tIs = "exists" return "exists " + pxAst[2] end
+	if tIs = "cmp" return XeSay(pxAst[3]) + " " + pxAst[2] + " " + XeSay(pxAst[4]) end
+	if tIs = "has" return XeSay(pxAst[3]) + " " + pxAst[2] end
+	if tIs = "contains" return XeSay(pxAst[2]) + " contains " + XeSay(["val", pxAst[3]]) end
+	if tIs = "rel" return XeSay(pxAst[3]) + " " + pxAst[2] + " " + XeSay(pxAst[4]) end
+	if tIs = "cyclic" return XeSay(pxAst[2]) + " cyclic" end
+	if tIs = "matches" return XeSay(pxAst[2]) + " matches " + pxAst[3] end
+	if tIs = "is" return "self is " + pxAst[2] end
+	if tIs = "reach" return XeSay(pxAst[2]) + " reachable" end
+	if tIs = "refd" return XeSay(pxAst[2]) + " referenced" end
+	if tIs = "keyed" return XeSay(pxAst[2]) + " keyed_by " + XeSay(pxAst[3]) end
+	if tIs = "path" return CondPathText(pxAst) end
+	if tIs = "quant"
+		tOut = pxAst[2] + " " + XeSay(pxAst[3])
+		if not IsEmpty(pxAst[4]) tOut += " named " + XeSay(pxAst[4]) end
+		if not IsEmpty(pxAst[5]) tOut += " where " + XeSay(pxAst[5]) end
+		return tOut
+	end
+	# a value: a word or a number bare, and a text between quotes
+	if XeIsWord(pxAst[2]) or CondIsNumberText(pxAst[2]) return pxAst[2] end
+	return "'" + pxAst[2] + "'"
+end
+
+func XeIsWord(ptText)
+	if Len(ptText) = 0 return false end
+	if CondIsDigit(ptText[1]) return false end
+	for i = 1 to Len(ptText)
+		if not CondIsWordChar(ptText[i]) or BlkIsUpper(ptText[i]) return false end
+	end
+	return true
+end
+
+# ---- what a path reads -------------------------------------------------------------------------------------------------------------------------------
+
+# the declaration and the seat whose value a path gives, [kind, seat], `self` for the name of a declaration; "" when it gives no such value
+func XeValueOf(pxPath, pvCtx)
+	vSegs = pxPath[2]
+	if Len(vSegs) = 1
+		vCur = CondCtxCur(pvCtx)
+		if vSegs[1] = "self" return [vCur[2], "self"] end
+		if vSegs[1] = "this" return [pvCtx[2], "self"] end
+		if IsEmpty(CondViewIn(vCur[1], vSegs[1]))
+			if not IsEmpty(CondSeatInfoIn(vCur[1], vCur[2], vSegs[1])) return [vCur[2], vSegs[1]] end
+		end
+		xType = CondTypePath(pxPath, pvCtx)
+	else
+		vHead = []
+		for i = 1 to Len(vSegs) - 1
+			vHead + vSegs[i]
+		end
+		xType = CondTypePath(["path", vHead], pvCtx)
+		if IsString(xType) return "" end
+		if xType[1] = "decl"
+			if xType[2] != pvCtx[1] return "" end
+			if not IsEmpty(CondSeatInfoIn(xType[2], xType[3], vSegs[Len(vSegs)])) return [xType[3], vSegs[Len(vSegs)]] end
+		end
+		xType = CondTypePath(pxPath, pvCtx)
+	end
+	if IsString(xType) return "" end
+	if xType[1] = "decl" or xType[1] = "set"
+		if xType[2] = pvCtx[1] return [xType[3], "self"] end
+	end
+	return ""
+end
+
+# the seat that a path of this declaration reads, through references that each name one: [the seat's line in the table, its kind, its name]; "" when the
+# path goes another way
+func XeLocal(pxPath, ptKind)
+	vSegs = pxPath[2]
+	iAt = 1
+	tKind = ptKind
+	if vSegs[1] = "self" or vSegs[1] = "this"
+		if Len(vSegs) = 1 return [["self", "name", false, false, "prim"], tKind, "self"] end
+		iAt = 2
+	end
+	for i = iAt to Len(vSegs)
+		if not IsEmpty(CondViewIn($tXeLanguage, vSegs[i])) return "" end
+		xSeat = XeSeatOf(tKind, vSegs[i])
+		if IsEmpty(xSeat) return "" end
+		if i = Len(vSegs) return [xSeat, tKind, vSegs[i]] end
+		if CtTypeKind(xSeat) != "decl" or xSeat[3] return "" end
+		tKind = xSeat[2]
+	end
+	return ""
+end
+
+func XeSeatOf(ptKind, ptSeat)
+	xKind = CtKindByDeclName(ptKind)
+	if IsEmpty(xKind) return "" end
+	for i = 1 to Len(xKind[3])
+		if xKind[3][i][1] = ptSeat return xKind[3][i] end
+	end
+	return ""
+end
+
+# the seat whose type a list's items have: a MENU's words and names as they are, and a FORM of one seat as that seat; "" for a list of pairs
+func XeItemSeat(pxSeat)
+	tIs = CtTypeKind(pxSeat)
+	if tIs = "menu" or tIs = "decl" return [pxSeat[1], pxSeat[2], false, false, tIs] end
+	if tIs = "form"
+		xForm = CtFormByName(pxSeat[2])
+		if IsEmpty(xForm) return "" end
+		if CtIsPairForm(xForm[2]) or Len(xForm[2]) = 0 return "" end
+		return [pxSeat[1], xForm[2][1][2], false, false, CtTypeKind(xForm[2][1])]
+	end
+	return ""
+end
+
+# whether one value of a seat is a value that the conditions compare as it is
+func XePlain(pxSeat)
+	tIs = CtTypeKind(pxSeat)
+	return not pxSeat[3] and (tIs = "prim" or tIs = "menu" or tIs = "range" or tIs = "format" or tIs = "decl")
+end
+
+func XeIsNumber(pxSeat)
+	tIs = CtTypeKind(pxSeat)
+	return not pxSeat[3] and (tIs = "range" or (tIs = "prim" and pxSeat[2] = "number"))
+end
+
+# ---- what the conditions compare, seat by seat ------------------------------------------------------------------------------------------------------
+
+func XeGroup(ptKey)
+	iAt = $mXeGroup[ptKey] else 0
+	if iAt = 0
+		$vXeGroups + [[ptKey], [], [], true, false]
+		iAt = Len($vXeGroups)
+		$mXeGroup[ptKey] = iAt
+	end
+	return iAt
+end
+
+func XeJoin(ptOne, ptOther)
+	iOne = XeGroup(ptOne)
+	iOther = XeGroup(ptOther)
+	if iOne = iOther return end
+	for tKey in $vXeGroups[iOther][1]
+		$vXeGroups[iOne][1] + tKey
+		$mXeGroup[tKey] = iOne
+	end
+	for i = 2 to 3
+		for tValue in $vXeGroups[iOther][i]
+			XeWrite(iOne, i, tValue)
+		end
+	end
+	if $vXeGroups[iOther][5] $vXeGroups[iOne][5] = true end
+	$vXeGroups[iOther][1] = []
+end
+
+func XeWrite(piGroup, piWhere, ptValue)
+	if not CondInList(ptValue, $vXeGroups[piGroup][piWhere]) $vXeGroups[piGroup][piWhere] + ptValue end
+end
+
+# what one condition writes and compares, into the groups
+func XeRead(pxAst, pvCtx)
+	tIs = pxAst[1]
+	if tIs = "and" or tIs = "or"
+		XeRead(pxAst[2], pvCtx)
+		XeRead(pxAst[3], pvCtx)
+	elseif tIs = "not"
+		XeRead(pxAst[2], pvCtx)
+	elseif tIs = "cmp"
+		XeCompared(pxAst[3], pxAst[4], 2, pvCtx)
+	elseif tIs = "contains"
+		xRight = ["val", pxAst[3]]
+		if pxAst[3] = "self" xRight = ["path", ["self"]] end
+		XeCompared(pxAst[2], xRight, 2, pvCtx)
+	elseif tIs = "rel"
+		XeCompared(pxAst[3], pxAst[4], 3, pvCtx)
+	elseif tIs = "keyed"
+		XeCompared(pxAst[2], pxAst[3], 2, pvCtx)
+	elseif tIs = "has"
+		if pxAst[2] = "distinct"
+			vKey = XeValueOf(pxAst[3], pvCtx)
+			if not IsEmpty(vKey) $vXeGroups[XeGroup(vKey[1] + "." + vKey[2])][5] = true end
+		end
+	elseif tIs = "quant"
+		xType = CondTypePath(pxAst[3], pvCtx)
+		if Len(pxAst[3][2]) = 1
+			if not IsEmpty(CondSeatsIn(CondCtxCur(pvCtx)[1], pxAst[3][2][1])) xType = ["set", CondCtxCur(pvCtx)[1], pxAst[3][2][1]] end
+		end
+		if IsString(xType) return end
+		if xType[1] != "set" return end
+		if not IsEmpty(pxAst[4]) and xType[2] = pvCtx[1]
+			tNamed = xType[3] + ".self"
+			if pxAst[4][1] = "val"
+				XeWrite(XeGroup(tNamed), 2, pxAst[4][2])
+			else
+				vKey = XeValueOf(pxAst[4], pvCtx)
+				if not IsEmpty(vKey) XeJoin(tNamed, vKey[1] + "." + vKey[2]) end
+			end
+		end
+		if not IsEmpty(pxAst[5]) XeRead(pxAst[5], [pvCtx[1], pvCtx[2], xType[2], xType[3]]) end
+	end
+end
+
+func XeCompared(pxPath, pxRight, piWhere, pvCtx)
+	vLeft = XeValueOf(pxPath, pvCtx)
+	if IsEmpty(vLeft) return end
+	if pxRight[1] = "val"
+		XeWrite(XeGroup(vLeft[1] + "." + vLeft[2]), piWhere, pxRight[2])
+		return
+	end
+	vRight = XeValueOf(pxRight, pvCtx)
+	if IsEmpty(vRight) return end
+	XeJoin(vLeft[1] + "." + vLeft[2], vRight[1] + "." + vRight[2])
+end
+
+# the rules of the language and the question, read: what they compare, and the references each with the names of what it names
+func XePrepare(ptLanguage, pvQuestion)
+	$tXeLanguage = ptLanguage
+	$vXeGroups = []
+	$mXeGroup = [:]
+	$vXeFree = []
+	$vXeRules = []
+	$iXeSteps = 0
+	$bXeStopped = false
+	$tXeRefused = ""
+	$tXeUnbuilt = ""
+	for i = 1 to Len($xCourtConstraints)
+		xRow = $xCourtConstraints[i]
+		if IsEmpty(CtKindByDeclName(xRow[2])) loop end
+		xThen = ""
+		if xRow[4] != "" xThen = CondParse(xRow[4]) end
+		tSeverity = "error"
+		if Len(xRow) >= 8 tSeverity = xRow[8] end
+		$vXeRules + [xRow[1], xRow[2], CondParse(xRow[3]), xThen, tSeverity]
+	end
+	vAll = []
+	for i = 1 to Len($vXeRules)
+		vAll + [$vXeRules[i][2], $vXeRules[i][3]]
+		vAll + [$vXeRules[i][2], $vXeRules[i][4]]
+	end
+	if Len(pvQuestion) > 0 vAll + pvQuestion end
+	for i = 1 to Len(vAll)
+		if not IsEmpty(vAll[i][2]) XeRead(vAll[i][2], [ptLanguage, vAll[i][1], ptLanguage, ""]) end
+	end
+	for i = 1 to Len($xCourtKinds)
+		xKind = $xCourtKinds[i]
+		for j = 1 to Len(xKind[3])
+			if CtTypeKind(xKind[3][j]) = "decl" XeJoin(xKind[2] + "." + xKind[3][j][1], xKind[3][j][2] + ".self") end
+		end
+	end
+	for i = 1 to Len($vXeGroups)
+		XeSort(i)
+	end
+	XeCosts()
+end
+
+# a group compares values of one sort, or what it finds of them is not said to be all: a number with a text, or two shapes of text, could be equal in a way
+# that the values given here do not show
+func XeSort(piGroup)
+	vSorts = []
+	bWord = false
+	bText = false
+	for tKey in $vXeGroups[piGroup][1]
+		iDot = SubStr(tKey, ".")
+		tKind = Left(tKey, iDot - 1)
+		tSeat = SubStr(tKey, iDot + 1)
+		if tSeat = "self"
+			bWord = true
+			tNames = ""
+			xKind = CtKindByDeclName(tKind)
+			if Len(xKind) >= 4 tNames = xKind[4] end
+			if tNames != ""
+				xMenu = CtMenuByName(tNames)
+				if not IsEmpty(xMenu)
+					for tWord in xMenu[2]
+						XeWrite(piGroup, 2, tWord)
+					end
+				end
+			end
+			loop
+		end
+		xSeat = XeSeatOf(tKind, tSeat)
+		if IsEmpty(xSeat) loop end
+		xItem = xSeat
+		if xSeat[3] xItem = XeItemSeat(xSeat) end
+		if IsEmpty(xItem)
+			if not CondInList("other", vSorts) vSorts + "other" end
+			loop
+		end
+		tIs = CtTypeKind(xItem)
+		if tIs = "menu"
+			for tWord in CtMenuByName(xItem[2])[2]
+				XeWrite(piGroup, 2, tWord)
+			end
+		elseif tIs = "format"
+			tShape = CtFormatByName(xItem[2])[2]
+			if not CondInList(tShape, vSorts) vSorts + tShape end
+		elseif XeIsNumber(xItem)
+			if not CondInList("number", vSorts) vSorts + "number" end
+		elseif tIs = "prim" and xItem[2] = "text"
+			bText = true
+		elseif tIs = "prim" or tIs = "decl" or tIs = "symbol"
+			bWord = true
+		else
+			if not CondInList("other", vSorts) vSorts + "other" end
+		end
+	end
+	bOne = Len(vSorts) = 0 or (Len(vSorts) = 1 and not bWord and not bText)
+	$vXeGroups[piGroup][4] = bOne
+end
+
+# the group that a seat is in, [values written, nets and folders written, the seats compared with it, whether a list may say one twice]
+func XeOf(ptKey)
+	iAt = $mXeGroup[ptKey] else 0
+	if iAt = 0 return [[], [], [ptKey], false] end
+	if not $vXeGroups[iAt][4] $bXeExact = false end
+	return [$vXeGroups[iAt][2], $vXeGroups[iAt][3], $vXeGroups[iAt][1], $vXeGroups[iAt][5]]
+end
+
+# ---- the values that a seat is given ----------------------------------------------------------------------------------------------------------------
+
+# the values that the seats of a group have already
+func XeTaken(pvState, pvKeys)
+	vOut = []
+	for i = 1 to Len(pvState)
+		tKind = CtKindByVerb(pvState[i][1])[2]
+		if CondInList(tKind + ".self", pvKeys) and not CondInList(pvState[i][2], vOut) vOut + pvState[i][2] end
+		for j = 1 to Len(pvState[i][4])
+			xClause = pvState[i][4][j]
+			if xClause[3][1] = "asked" loop end
+			if not CondInList(tKind + "." + Lower(xClause[1]), pvKeys) loop end
+			if xClause[3][1] = "word" or xClause[3][1] = "string" or xClause[3][1] = "number"
+				if not CondInList(xClause[3][2], vOut) vOut + xClause[3][2] end
+			elseif xClause[3][1] = "namelist" or xClause[3][1] = "stringlist"
+				for tItem in xClause[3][2]
+					if not CondInList(tItem, vOut) vOut + tItem end
+				end
+			end
+		end
+	end
+	return vOut
+end
+
+# the court's own word on one value of a seat
+func XeAdmits(pxSeat, ptValue)
+	tIs = CtTypeKind(pxSeat)
+	if tIs = "decl" return true end
+	if tIs = "format"
+		xFormat = CtFormatByName(pxSeat[2])
+		if Len(xFormat) >= 4
+			if xFormat[4] = "case" and ptValue != Lower(ptValue) return false end
+		end
+	end
+	return CtCheckScalar(["", "", 0, [], ""], pxSeat, ptValue) = ""
+end
+
+# a text can hold no quote and no end of line
+func XeWritable(ptText)
+	for i = 1 to Len(ptText)
+		if ptText[i] = '"' or Ascii(ptText[i]) < 32 return false end
+	end
+	return true
+end
+
+# the n-th text of a shape
+func XeShaped(ptShape, piN)
+	tN = String(piN)
+	if ptShape = "duration" or ptShape = "deadline" return tN + " days" end
+	if ptShape = "landmark" return "the " + String(piN + 3) + "th working day of next month" end
+	if ptShape = "absolute_path" return "/path_" + tN end
+	if ptShape = "ipv4" return "10.0.0." + tN end
+	if ptShape = "cidr" return "10.0." + tN + ".0/24" end
+	if ptShape = "mac" return "02:00:00:00:00:" + Right("0" + tN, 2) end
+	if ptShape = "label" return "label-" + tN end
+	if ptShape = "domain" return "host-" + tN + ".example" end
+	if ptShape = "hex64" or ptShape = "hex64_lower" return Right(Copy("0", 64) + tN, 64) end
+	return ""
+end
+
+# the words, or the texts, that a seat is given: one that nothing names, those that are there already, those that are written, and the odd ones
+func XeTexts(pvState, ptKey, pxSeat)
+	vOf = XeOf(ptKey)
+	vTaken = XeTaken(pvState, vOf[3])
+	tIs = CtTypeKind(pxSeat)
+	bText = tIs = "format" or (tIs = "prim" and pxSeat[2] = "text")
+	vOut = []
+	tNew = ""
+	if tIs = "prim" and pxSeat[2] = "flag"
+		for tWord in ["yes", "no"]
+			if tNew = "" and not CondInList(tWord, vTaken) and not CondInList(tWord, vOf[1]) tNew = tWord end
+		end
+	end
+	iN = 1
+	while tNew = "" and iN < 90
+		tTry = pxSeat[1] + "_" + String(iN)
+		if tIs = "format" tTry = XeShaped(CtFormatByName(pxSeat[2])[2], iN) end
+		if tTry != "" and not CondInList(tTry, vTaken) and not CondInList(tTry, vOf[1])
+			if XeAdmits(pxSeat, tTry) tNew = tTry end
+		end
+		iN++
+	end
+	if tNew = ""
+		$bXeExact = false
+	else
+		vOut + tNew
+	end
+	for vFrom in [vTaken, vOf[1]]
+		for tValue in vFrom
+			if CondInList(tValue, vOut) loop end
+			if bText and not XeWritable(tValue) loop end
+			if not bText and not XeIsWord(tValue) loop end
+			if XeAdmits(pxSeat, tValue) vOut + tValue end
+		end
+	end
+	# an address inside a net that is written, a path beneath a folder that is
+	for tNet in vOf[2]
+		for tTry in XeNear(tNet)
+			if bText and not CondInList(tTry, vOut)
+				if XeAdmits(pxSeat, tTry) vOut + tTry end
+			end
+		end
+	end
+	if bText and not CondInList("", vOut)
+		if XeAdmits(pxSeat, "") vOut + "" end
+	end
+	return vOut
+end
+
+func XeNear(ptNet)
+	vOut = [ptNet, ptNet + "/inside"]
+	if CondHasShape(ptNet, "cidr")
+		tBase = CondSplit(ptNet, "/")[1]
+		vParts = CondSplit(tBase, ".")
+		vOut + tBase
+		for i = 1 to 3
+			tNear = vParts[1] + "." + vParts[2] + "." + vParts[3] + "." + String(Integer(vParts[4]) + i)
+			vOut + tNear
+		end
+	end
+	return vOut
+end
+
+# the numbers that a seat is given: each that is written, one between each two, one below and one above; then the same number in other digits, which is another
+# text, and one below zero, which > and < do not read
+func XeNumbers(pvState, ptKey, pxSeat)
+	vOf = XeOf(ptKey)
+	vTaken = XeTaken(pvState, vOf[3])
+	vWritten = []
+	for tValue in vOf[1]
+		vWritten + tValue
+	end
+	if CtTypeKind(pxSeat) = "range"
+		xRange = CtRangeByName(pxSeat[2])
+		for tBound in [CtBoundText(xRange[2]), CtBoundText(xRange[3])]
+			if not CondInList(tBound, vWritten) vWritten + tBound end
+		end
+	end
+	# in their order, each value once
+	vOrder = []
+	for tValue in vWritten
+		if not CondIsDecimalText(tValue) loop end
+		if Len(tValue) > 15
+			$bXeExact = false
+			loop
+		end
+		iAt = Len(vOrder) + 1
+		bThere = false
+		for i = 1 to Len(vOrder)
+			if Decimal(vOrder[i]) = Decimal(tValue)
+				bThere = true
+				exit
+			end
+			if Decimal(vOrder[i]) > Decimal(tValue)
+				iAt = i
+				exit
+			end
+		end
+		if not bThere Insert(vOrder, iAt - 1, tValue) end
+	end
+	vOut = []
+	tBelow = ""
+	for i = 1 to Len(vOrder)
+		XeAdd(vOut, XeBetween(tBelow, vOrder[i], vTaken, pxSeat))
+		if XeAdmits(pxSeat, vOrder[i]) XeAdd(vOut, vOrder[i]) end
+		tBelow = vOrder[i]
+	end
+	XeAdd(vOut, XeBetween(tBelow, "", vTaken, pxSeat))
+	for vFrom in [vTaken, vWritten]
+		for tValue in vFrom
+			if XeIsNumberText(tValue)
+				if XeAdmits(pxSeat, tValue) XeAdd(vOut, tValue) end
+			end
+		end
+	end
+	for tValue in vOrder
+		XeAdd(vOut, XeOther(tValue, vTaken, vWritten, pxSeat))
+	end
+	for i = 1 to Len(vTaken) + 2
+		tTry = "-" + String(i)
+		if CondInList(tTry, vTaken) or CondInList(tTry, vWritten) loop end
+		if XeAdmits(pxSeat, tTry)
+			XeAdd(vOut, tTry)
+			exit
+		end
+	end
+	return vOut
+end
+
+func XeAdd(pvOut, ptValue)
+	if ptValue != "" and not CondInList(ptValue, pvOut) pvOut + ptValue end
+end
+
+func XeIsNumberText(ptValue)
+	if Len(ptValue) > 1 and ptValue[1] = "-" return CondIsDecimalText(SubStr(ptValue, 2)) end
+	return CondIsDecimalText(ptValue)
+end
+
+# a number between two, neither of them, that no seat has yet; "" at the left is nothing below, and at the right nothing above
+func XeBetween(ptLow, ptHigh, pvTaken, pxSeat)
+	iMore = Len(pvTaken) + 2
+	iLow = 0
+	if ptLow != "" iLow = Floor(Decimal(ptLow)) end
+	vTry = []
+	for i = 1 to iMore
+		vTry + String(iLow + i)
+	end
+	if ptLow = "" vTry + "0" end
+	# halves, where there is no whole number or the whole ones are taken
+	if ptHigh != "" or ptLow != ""
+		dLow = 0.0
+		if ptLow != "" dLow = Decimal(ptLow) end
+		dHigh = dLow + 1
+		if ptHigh != "" dHigh = Decimal(ptHigh) end
+		for i = 1 to iMore
+			dHigh = (dLow + dHigh) * 0.5
+			vTry + XePlainDigits(dHigh)
+		end
+	end
+	tPad = "0"
+	for i = 1 to iMore
+		tPadded = tPad + String(iLow + 1)
+		vTry + tPadded
+		tPad += "0"
+	end
+	for tTry in vTry
+		if ptHigh != ""
+			if Decimal(tTry) >= Decimal(ptHigh) loop end
+		end
+		if ptLow != ""
+			if Decimal(tTry) <= Decimal(ptLow) loop end
+		end
+		if CondInList(tTry, pvTaken) loop end
+		if XeAdmits(pxSeat, tTry) return tTry end
+	end
+	return ""
+end
+
+func XePlainDigits(pdValue)
+	return String(pdValue)
+end
+
+# the same number, written with other digits
+func XeOther(ptValue, pvTaken, pvWritten, pxSeat)
+	tPad = "0"
+	for i = 1 to Len(pvTaken) + 2
+		for tTry in [tPad + ptValue, ptValue + "." + tPad]
+			if not CondIsDecimalText(tTry) loop end
+			if CondInList(tTry, pvTaken) or CondInList(tTry, pvWritten) loop end
+			if XeAdmits(pxSeat, tTry) return tTry end
+		end
+		tPad += "0"
+	end
+	return ""
+end
+
+# the names that a declaration of a kind may be given in this sentence
+func XeNames(pvState, ptKind)
+	vOf = XeOf(ptKind + ".self")
+	xKind = CtKindByDeclName(ptKind)
+	tNames = ""
+	if Len(xKind) >= 4 tNames = xKind[4] end
+	vGiven = []
+	for i = 1 to Len(pvState)
+		vGiven + pvState[i][2]
+	end
+	vTaken = XeTaken(pvState, vOf[3])
+	vOut = []
+	xMenu = ""
+	if tNames != "" xMenu = CtMenuByName(tNames) end
+	if IsEmpty(xMenu)
+		bNew = false
+		for tStem in [ptKind + "_", ptKind, "x"]
+			for i = 1 to Len(pvState) + Len(vTaken) + 2
+				tTry = tStem + String(i)
+				if bNew or CondInList(tTry, vGiven) or CondInList(tTry, vTaken) or XeIsWritten(tTry) loop end
+				if XeNamed(tNames, tTry)
+					vOut + tTry
+					bNew = true
+				end
+			end
+		end
+		if not bNew $bXeExact = false end
+	end
+	for vFrom in [vTaken, vOf[1]]
+		for tTry in vFrom
+			if CondInList(tTry, vGiven) or CondInList(tTry, vOut) or not XeIsWord(tTry) loop end
+			if XeNamed(tNames, tTry) vOut + tTry end
+		end
+	end
+	return vOut
+end
+
+# whether a condition writes this value, of whatever seat: a sentence has one declaration of a name, so a name that is written is left to what it is written for
+func XeIsWritten(ptValue)
+	for vGroup in $vXeGroups
+		if CondInList(ptValue, vGroup[2]) return true end
+	end
+	return false
+end
+
+func XeNamed(ptNames, ptName)
+	if ptNames = "" return true end
+	return CtCheckNamed(ptNames, ptName) = ""
+end
+
+# what a reference may name: [name, whether it is a new declaration]
+func XeRefs(pvState, ptKind)
+	vOut = []
+	tVerb = CtKindByDeclName(ptKind)[1]
+	for i = 1 to Len(pvState)
+		if pvState[i][1] = tVerb vOut + [pvState[i][2], false] end
+	end
+	for tName in XeNames(pvState, ptKind)
+		vOut + [tName, true]
+	end
+	return vOut
+end
+
+# ---- the ways in which a seat is written: [clause value or "" when it is absent, the declarations that it makes] --------------------------------------
+
+func XeWays(pvState, piAt, ptSeat)
+	xDecl = pvState[piAt]
+	xKind = CtKindByVerb(xDecl[1])
+	if ptSeat[1] = "~"
+		if Right(ptSeat, 1) = "u" return [[["word", xDecl[2], 0, 0], []], ["", []]] end
+		return [[["word", "yes", 0, 0], []], [["word", "no", 0, 0], []]]
+	end
+	xSeat = XeSeatOf(xKind[2], ptSeat)
+	vWays = []
+	# a list may be left out, as what is optional (court_lib.haro, where what is required is asked for)
+	if xSeat[3] or xSeat[4] vWays + ["", []] end
+	if CtTypeKind(xSeat) = "union" and not xSeat[3]
+		for xAlt in CtUnionByName(xSeat[2])[2]
+			XeWaysOf(vWays, pvState, xKind[2], [xSeat[1], xAlt[1], xAlt[2], false, xAlt[3]])
+		end
+		return XeCheapest(vWays)
+	end
+	XeWaysOf(vWays, pvState, xKind[2], xSeat)
+	return vWays
+end
+
+# the ways that make no declaration, and after them those whose declaration needs the fewest others
+func XeCheapest(pvWays)
+	vOut = []
+	for iCost = 0 to 20
+		for vWay in pvWays
+			iOwn = 0
+			for vMake in vWay[2]
+				iOwn += XeCost(vMake[1])
+			end
+			if iOwn > 20 iOwn = 20 end
+			if iOwn = iCost vOut + vWay end
+		end
+	end
+	return vOut
+end
+
+# how many declarations a kind makes: itself, and what it must name
+func XeCost(ptKind)
+	return $mXeCost[ptKind] else 20
+end
+
+func XeCosts
+	$mXeCost = [:]
+	for iRound = 1 to Len($xCourtKinds)
+		bMoved = false
+		for xKind in $xCourtKinds
+			iAll = 1
+			for xSeat in xKind[3]
+				if xSeat[3] or xSeat[4] loop end
+				vTargets = XeTargets(xSeat)
+				if Len(vTargets) = 0 or CtTypeKind(xSeat) = "form" loop end
+				iLeast = 20
+				for tKind in vTargets
+					if XeCost(tKind) < iLeast iLeast = XeCost(tKind) end
+				end
+				iAll += iLeast
+			end
+			if iAll < XeCost(xKind[2])
+				$mXeCost[xKind[2]] = iAll
+				bMoved = true
+			end
+		end
+		if not bMoved exit end
+	end
+end
+
+func XeWaysOf(pvWays, pvState, ptKind, pxSeat)
+	tIs = CtTypeKind(pxSeat)
+	tKey = ptKind + "." + pxSeat[1]
+	bLoose = XeIsLoose(ptKind, pxSeat[1])
+	if pxSeat[3]
+		if bLoose $bXeExact = false end
+		xItem = XeItemSeat(pxSeat)
+		if IsEmpty(xItem)
+			XePairs(pvWays, pvState, ptKind, pxSeat)
+		else
+			XeLists(pvWays, pvState, tKey, pxSeat, xItem)
+		end
+		return
+	end
+	if tIs = "decl"
+		for vRef in XeRefs(pvState, pxSeat[2])
+			vMakes = []
+			if vRef[2] vMakes + [pxSeat[2], vRef[1]] end
+			pvWays + [["word", vRef[1], 0, 0], vMakes]
+		end
+		if bLoose
+			for tName in XeLooseNames(pvState, tKey, pxSeat)
+				pvWays + [["word", tName, 0, 0], []]
+			end
+		end
+		return
+	end
+	for xValue in XeValues(pvState, tKey, pxSeat)
+		pvWays + [xValue, []]
+	end
+end
+
+# whether the declaration holds a seat as a warning (SEVERITIES, v0.35): what it names may then be nothing, and the sentence is admitted
+func XeIsLoose(ptKind, ptSeat)
+	xKind = CtKindByDeclName(ptKind)
+	if Len(xKind) < 7 return false end
+	for vHeld in xKind[7]
+		if vHeld[1] = ptSeat return vHeld[2] = "warning" end
+	end
+	return false
+end
+
+# the names of nothing that such a seat is given: one that nothing says, those that are written, and those of declarations of another kind
+func XeLooseNames(pvState, ptKey, pxSeat)
+	vOf = XeOf(ptKey)
+	vTaken = XeTaken(pvState, vOf[3])
+	vGiven = []
+	vTheirs = []
+	for xDecl in pvState
+		vGiven + xDecl[2]
+		if xDecl[1] = CtKindByDeclName(pxSeat[2])[1] vTheirs + xDecl[2] end
+	end
+	vOut = []
+	iN = 1
+	while Len(vOut) = 0
+		tTry = pxSeat[1] + "_" + String(iN)
+		if not (CondInList(tTry, vTaken) or CondInList(tTry, vGiven) or XeIsWritten(tTry)) vOut + tTry end
+		iN++
+	end
+	for vFrom in [vGiven, vTaken, vOf[1]]
+		for tName in vFrom
+			if XeIsWord(tName) and not CondInList(tName, vTheirs) and not CondInList(tName, vOut) vOut + tName end
+		end
+	end
+	return vOut
+end
+
+# the values of a seat that holds one, and makes no declaration
+func XeValues(pvState, ptKey, pxSeat)
+	tIs = CtTypeKind(pxSeat)
+	tShape = "word"
+	vTexts = []
+	if tIs = "menu"
+		vTexts = CtMenuByName(pxSeat[2])[2]
+	elseif XeIsNumber(pxSeat)
+		tShape = "number"
+		vTexts = XeNumbers(pvState, ptKey, pxSeat)
+	elseif tIs = "expr"
+		tShape = "string"
+		for tTry in ["1", "true", "'a'", "0"]
+			if Len(vTexts) < 2
+				if XeAdmits(pxSeat, tTry) vTexts + tTry end
+			end
+		end
+	elseif tIs = "sentence"
+		# a file of another language: none is written here
+		tShape = "none"
+		if $bXeOpen vTexts + "a file" end
+	else
+		if tIs = "format" or (tIs = "prim" and pxSeat[2] = "text") tShape = "string" end
+		vTexts = XeTexts(pvState, ptKey, pxSeat)
+	end
+	vOut = []
+	for tText in vTexts
+		vOut + [tShape, tText, 0, 0]
+	end
+	if Len(vOut) = 0 and $tXeUnbuilt = "" $tXeUnbuilt = ptKey end
+	return vOut
+end
+
+# the lists of a seat: one item that nothing names, every set of the items that are written, none at all, and one twice where a rule asks whether they differ
+func XeLists(pvWays, pvState, ptKey, pxSeat, pxItem)
+	vOf = XeOf(ptKey)
+	tShape = "namelist"
+	if CtClauseShape(pxSeat) = "stringlist" tShape = "stringlist" end
+	vCore = []
+	tNew = ""
+	vMade = []
+	if CtTypeKind(pxItem) = "decl"
+		for vRef in XeRefs(pvState, pxItem[2])
+			if vRef[2] and tNew = "" and not CondInList(vRef[1], vOf[1])
+				tNew = vRef[1]
+			elseif Len(vCore) < 3 or CondInList(vRef[1], vOf[1])
+				vCore + vRef[1]
+			end
+			if vRef[2] vMade + vRef[1] end
+		end
+	elseif CtTypeKind(pxItem) = "menu"
+		vNamed = []
+		if XeListed(ptKey, "self")
+			for i = 1 to Len(pvState)
+				vNamed + pvState[i][2]
+			end
+		end
+		for tWord in CtMenuByName(pxItem[2])[2]
+			if XeListed(ptKey, tWord) or CondInList(tWord, vNamed)
+				vCore + tWord
+			elseif tNew = ""
+				tNew = tWord
+			end
+		end
+	else
+		for xValue in XeValues(pvState, ptKey, pxItem)
+			if CondInList(xValue[2], vOf[1]) or CondInList(xValue[2], XeTaken(pvState, vOf[3]))
+				if not CondInList(xValue[2], vCore) vCore + xValue[2] end
+			elseif tNew = ""
+				tNew = xValue[2]
+			end
+		end
+	end
+	if Len(vCore) > 6
+		$bXeExact = false
+		vFew = []
+		for i = 1 to 6
+			vFew + vCore[i]
+		end
+		vCore = vFew
+	end
+	vSets = []
+	if tNew != "" vSets + [tNew] end
+	iSets = 1
+	for i = 1 to Len(vCore)
+		iSets = iSets * 2
+	end
+	for iSize = 1 to Len(vCore)
+		for iSet = 1 to iSets - 1
+			vOne = XeSubset(vCore, iSet)
+			if Len(vOne) = iSize
+				vSets + vOne
+				if tNew != ""
+					vMore = vOne
+					vMore + tNew
+					vSets + vMore
+				end
+			end
+		end
+	end
+	iPlain = Len(vSets)
+	vSets + []
+	if vOf[4]
+		for i = 1 to iPlain
+			vTwice = vSets[i]
+			vTwice + vTwice[Len(vTwice)]
+			vSets + vTwice
+		end
+	end
+	for vSet in vSets
+		vMakes = []
+		for tItem in vSet
+			if CondInList(tItem, vMade) and not XeMaking(vMakes, tItem) vMakes + [pxItem[2], tItem] end
+		end
+		pvWays + [[tShape, vSet, 0, 0], vMakes]
+	end
+end
+
+func XeMaking(pvMakes, ptName)
+	for vMake in pvMakes
+		if vMake[2] = ptName return true end
+	end
+	return false
+end
+
+func XeSubset(pvCore, piSet)
+	vOut = []
+	iLeft = piSet
+	for i = 1 to Len(pvCore)
+		if iLeft % 2 = 1 vOut + pvCore[i] end
+		iLeft = Floor(iLeft / 2)
+	end
+	return vOut
+end
+
+# whether a word of a MENU is one that a condition writes for this seat (a group holds every word of its MENUs)
+func XeListed(ptKey, ptWord)
+	return CondInList(ptKey + " " + ptWord, $vXeListed)
+end
+
+$vXeListed = []
+
+# a list of pairs: one, one for each word that is written, and none
+func XePairs(pvWays, pvState, ptKind, pxSeat)
+	xForm = CtFormByName(pxSeat[2])
+	if IsEmpty(xForm)
+		pvWays + [["namelist", [], 0, 0], []]
+		return
+	end
+	if Len(xForm[2]) < 2
+		pvWays + [["namelist", [], 0, 0], []]
+		return
+	end
+	tKey = ptKind + "." + pxSeat[1]
+	vKeys = XePart(pvState, tKey, xForm[2][1])
+	vValues = XePart(pvState, tKey + ":", xForm[2][2])
+	for i = 1 to Len(vKeys)
+		if i > 3 or Len(vValues) = 0 exit end
+		vMakes = []
+		for vMake in [vKeys[i][2], vValues[1][2]]
+			if Len(vMake) > 0 vMakes + vMake end
+		end
+		tWords = "word"
+		if vValues[1][3] != "" tWords = vValues[1][3] end
+		pvWays + [["pairlist", [[vKeys[i][1], vValues[1][1], tWords, ""]], 0, 0], vMakes]
+	end
+	pvWays + [["namelist", [], 0, 0], []]
+end
+
+# the texts of one half of a pair: [text, the declaration it makes, its shape]
+func XePart(pvState, ptKey, pxSeat)
+	vOut = []
+	tKind = ""
+	if CtTypeKind(pxSeat) = "decl" tKind = pxSeat[2] end
+	if CtTypeKind(pxSeat) = "union"
+		for xAlt in CtUnionByName(pxSeat[2])[2]
+			if tKind = "" and xAlt[3] = "decl" tKind = xAlt[1] end
+		end
+	end
+	if tKind != ""
+		for vRef in XeRefs(pvState, tKind)
+			vMake = []
+			if vRef[2] vMake = [tKind, vRef[1]] end
+			vOut + [vRef[1], vMake, "word"]
+		end
+		return vOut
+	end
+	for xValue in XeValues(pvState, ptKey, [pxSeat[1], pxSeat[2], false, false, CtTypeKind(pxSeat)])
+		vOut + [xValue[2], [], xValue[1]]
+	end
+	return vOut
+end
+
+# ---- a sentence whose seats are not all read yet: a list of [VERB, name, its number, clauses, rationale, how far it is from what is looked for] ----------
+
+func XeDecl(ptKind, ptName, piNumber, piFar)
+	xKind = CtKindByDeclName(ptKind)
+	vClauses = []
+	for i = 1 to Len(xKind[3])
+		vClauses + [Upper(xKind[3][i][1]), piNumber, ["asked", "", 0, 0]]
+	end
+	if $bXeOpen
+		for vFree in $vXeFree
+			if vFree[1] = ptKind
+				vClauses + [vFree[3], piNumber, ["asked", "", 0, 0]]
+				if vFree[4] vClauses + [vFree[3] + "U", piNumber, ["asked", "", 0, 0]] end
+			end
+		end
+	end
+	return [xKind[1], ptName, piNumber, vClauses, "an example", piFar]
+end
+
+func XeAt(pvState, piNumber)
+	for i = 1 to Len(pvState)
+		if pvState[i][3] = piNumber return i end
+	end
+	return 0
+end
+
+# the sentence with one seat written, and what it makes put before the declaration that names it, but never before the one that comes first
+func XeWith(pvState, piAt, ptSeat, pvWay)
+	vState = pvState
+	tClause = Upper(ptSeat)
+	vClauses = []
+	for xClause in vState[piAt][4]
+		if xClause[1] != tClause
+			vClauses + xClause
+		elseif not IsEmpty(pvWay[1])
+			vClauses + [xClause[1], xClause[2], pvWay[1]]
+		end
+	end
+	vState[piAt][4] = vClauses
+	iPlace = piAt
+	if piAt = 1 and XeIsFirst(vState[1][1]) iPlace = 2 end
+	for vMake in pvWay[2]
+		iNumber = 0
+		for i = 1 to Len(vState)
+			if vState[i][3] > iNumber iNumber = vState[i][3] end
+		end
+		Insert(vState, iPlace - 1, XeDecl(vMake[1], vMake[2], iNumber + 1, pvState[piAt][6] + 1))
+		iPlace++
+	end
+	return vState
+end
+
+func XeIsFirst(ptVerb)
+	if $xCourtWorld[2] = "" return false end
+	xKind = CtKindByDeclName($xCourtWorld[2])
+	if IsEmpty(xKind) return false end
+	return xKind[1] = ptVerb
+end
+
+# whether a rule speaks of a declaration: its WHEN holds, and its THEN does not
+func XeSpeaks(pxDecl, pxWhen, pxThen)
+	$iXeSteps++
+	$bCondUnread = false
+	if not IsEmpty(pxWhen)
+		if not CondEval(pxWhen, pxDecl) return false end
+		if $bCondUnread return false end
+	end
+	if IsEmpty(pxThen) return true end
+	bHolds = CondEval(pxThen, pxDecl)
+	if $bCondUnread return false end
+	return not bHolds
+end
+
+# what the rules say of a sentence so far: "no", "yes", or the seat that one of them reads and that is not written yet. The declarations are asked in the
+# order in which they were made and the rules in theirs, from pvMark on, [declaration, rule]: what was said before it was said without reading a seat that is
+# not written, so it stands
+func XeLook(pvState, pvMark)
+	$xCondDecls = pvState
+	$tCondLang = $tXeLanguage
+	if $bXeOpen $tCondLang = "~" end
+	if not $bXeOpen
+		if Len(pvState) > $iXeWide return ["no", [], 0] end
+		for i = 1 to Len(pvState)
+			tSeat = XeUnmade(pvState[i])
+			if tSeat != "" return ["ask", i, tSeat, pvMark] end
+		end
+	end
+	$vCondAsked = []
+	iDecl = pvMark[1]
+	iRule = pvMark[2]
+	try
+		while iDecl <= Len(pvState)
+			xDecl = pvState[XeAt(pvState, iDecl)]
+			if iDecl = 1 and iRule = 0
+				if not XeSpeaks(xDecl, $vXeQuestion[2], $vXeQuestion[3]) return ["no", $vXeQuestion[4], iDecl] end
+			end
+			if iRule = 0 iRule = 1 end
+			while iRule <= Len($vXeUsed)
+				if $bXeOpen and xDecl[6] > 2 exit end
+				if $vXeUsed[iRule][2] = xDecl[1]
+					if XeSpeaks(xDecl, $vXeUsed[iRule][3], $vXeUsed[iRule][4]) return ["no", $vXeUsed[iRule][5], iDecl] end
+				end
+				iRule++
+			end
+			iDecl++
+			iRule = 0
+		end
+	catch
+		if Len($vCondAsked) = 0 Raise(cCatchError) end
+		return ["ask", XeAt(pvState, $vCondAsked[1]), $vCondAsked[2], [iDecl, iRule]]
+	end
+	# what the declaration must refer to, though no rule reads it
+	if $bXeOpen
+		iWitness = XeAt(pvState, 1)
+		tSeat = XeUnmade(pvState[iWitness])
+		if tSeat != "" return ["ask", iWitness, tSeat, [iDecl, iRule]] end
+	end
+	return ["yes"]
+end
+
+# a seat of a declaration that must name another, and does not yet
+func XeUnmade(pxDecl)
+	for xClause in pxDecl[4]
+		if xClause[3][1] != "asked" or xClause[1][1] = "~" loop end
+		xSeat = CtSeatByClause(CtKindByVerb(pxDecl[1]), xClause[1])
+		if xSeat[3] or xSeat[4] loop end
+		if CtTypeKind(xSeat) = "decl" return xSeat[1] end
+		if CtTypeKind(xSeat) = "union"
+			if CtUnionHasDecls(xSeat[2]) return xSeat[1] end
+		end
+	end
+	return ""
+end
+
+func XeSearch(pvState, pvMark)
+	if $iXeSteps > $iXeMost
+		$bXeStopped = true
+		return false
+	end
+	vLook = XeLook(pvState, pvMark)
+	if vLook[1] = "no"
+		if $bXeOpen or $iXeGrown >= $iXeGrow return false end
+		return XeGrow(pvState, vLook[2], vLook[3])
+	end
+	if vLook[1] = "yes"
+		if $bXeOpen return true end
+		return XeArrived(pvState)
+	end
+	for vWay in XeWays(pvState, vLook[2], vLook[3])
+		if XeSearch(XeWith(pvState, vLook[2], vLook[3], vWay), vLook[4]) return true end
+		if $bXeStopped return false end
+	end
+	return false
+end
+
+func XeByCost(pvKinds)
+	vOut = []
+	for iCost = 1 to 20
+		for tKind in pvKinds
+			if XeCost(tKind) = iCost vOut + tKind end
+		end
+	end
+	return vOut
+end
+
+# what a rule looks for among the other declarations and does not find is put there: before the declaration that it speaks of, or at the end
+func XeGrow(pvState, pvKinds, piDecl)
+	$iXeGrown++
+	bFound = false
+	for tKind in XeByCost(pvKinds)
+		vNames = XeNames(pvState, tKind)
+		if bFound or $bXeStopped or Len(vNames) = 0 loop end
+		iNumber = Len(pvState) + 1
+		iPlace = XeAt(pvState, piDecl)
+		if iPlace = 1 and XeIsFirst(pvState[1][1]) iPlace = 2 end
+		for iAt in [iPlace, iNumber]
+			if bFound or $bXeStopped loop end
+			vState = pvState
+			if iAt > Len(vState)
+				vState + XeDecl(tKind, vNames[1], iNumber, 1)
+			else
+				Insert(vState, iAt - 1, XeDecl(tKind, vNames[1], iNumber, 1))
+			end
+			bFound = XeSearch(vState, [1, 0])
+		end
+	end
+	$iXeGrown--
+	return bFound
+end
+
+# ---- in the open ------------------------------------------------------------------------------------------------------------------------------------
+
+# a condition where each part that looks at other declarations is a seat of its own, true or false as it serves
+func XeFreed(pxAst, ptKind)
+	tIs = pxAst[1]
+	if tIs = "and" or tIs = "or" return [tIs, XeFreed(pxAst[2], ptKind), XeFreed(pxAst[3], ptKind)] end
+	if tIs = "not" return ["not", XeFreed(pxAst[2], ptKind)] end
+	if XeKept(pxAst, ptKind) return pxAst end
+	tSays = XeSay(pxAst)
+	iAt = 0
+	for i = 1 to Len($vXeFree)
+		if $vXeFree[i][1] = ptKind and $vXeFree[i][2] = tSays iAt = i end
+	end
+	if iAt = 0
+		iAt = Len($vXeFree) + 1
+		bNothing = not (tIs = "exists" or tIs = "cyclic" or tIs = "reach" or tIs = "refd" or tIs = "keyed" or (tIs = "has" and pxAst[2] = "unique"))
+		if bNothing bNothing = XeMayUnread(pxAst, [$tXeLanguage, ptKind, $tXeLanguage, ""]) end
+		$vXeFree + [ptKind, tSays, "~" + String(iAt), bNothing]
+	end
+	tSeat = "~" + String(iAt)
+	xYes = ["cmp", "=", ["path", [tSeat]], ["val", "yes"]]
+	if not $vXeFree[iAt][4] return xYes end
+	return ["and", ["cmp", "!=", ["path", [tSeat + "u"]], ["val", "~"]], xYes]
+end
+
+# whether a part reads this declaration and what it refers to, and nothing else
+func XeKept(pxAst, ptKind)
+	tIs = pxAst[1]
+	if tIs = "cmp"
+		vLeft = XeLocal(pxAst[3], ptKind)
+		if IsEmpty(vLeft) return false end
+		if not XePlain(vLeft[1]) return false end
+		if pxAst[2] = ">" or pxAst[2] = "<" return XeIsNumber(vLeft[1]) and Len(pxAst[4][2]) <= 15 end
+		if pxAst[4][1] = "val" return true end
+		vRight = XeLocal(pxAst[4], ptKind)
+		if IsEmpty(vRight) return false end
+		return XePlain(vRight[1])
+	end
+	if tIs = "has"
+		if pxAst[2] = "unique" return false end
+		vLeft = XeLocal(pxAst[3], ptKind)
+		if IsEmpty(vLeft) return false end
+		if pxAst[2] = "present" or pxAst[2] = "absent" return true end
+		if not vLeft[1][3] return false end
+		return not IsEmpty(XeItemSeat(vLeft[1]))
+	end
+	if tIs = "contains"
+		vLeft = XeLocal(pxAst[2], ptKind)
+		if IsEmpty(vLeft) return false end
+		if not vLeft[1][3] return false end
+		return not IsEmpty(XeItemSeat(vLeft[1]))
+	end
+	return false
+end
+
+# whether a condition may read through a reference that is absent, and so say nothing
+func XeMayUnread(pxAst, pvCtx)
+	tIs = pxAst[1]
+	if tIs = "val" return false end
+	if tIs = "path"
+		if Len(pxAst[2]) > 1 return true end
+		tSeg = pxAst[2][1]
+		if tSeg = "self" or tSeg = "this" return false end
+		vCur = CondCtxCur(pvCtx)
+		if not IsEmpty(CondViewIn(vCur[1], tSeg)) return true end
+		xInfo = CondSeatInfoIn(vCur[1], vCur[2], tSeg)
+		if IsEmpty(xInfo) return false end
+		return xInfo[4] = "decl" and not xInfo[3]
+	end
+	if tIs = "is" return true end
+	if tIs = "quant"
+		if Len(pxAst[3][2]) > 1 return true end
+		if IsEmpty(CondSeatsIn(CondCtxCur(pvCtx)[1], pxAst[3][2][1])) return true end
+		if not IsEmpty(pxAst[4])
+			if XeMayUnread(pxAst[4], pvCtx) return true end
+		end
+		if IsEmpty(pxAst[5]) return false end
+		vCur = CondCtxCur(pvCtx)
+		return XeMayUnread(pxAst[5], [pvCtx[1], pvCtx[2], vCur[1], pxAst[3][2][1]])
+	end
+	for i = 2 to Len(pxAst)
+		if IsList(pxAst[i])
+			if XeMayUnread(pxAst[i], pvCtx) return true end
+		end
+	end
+	return false
+end
+
+# the words of MENUs that `contains` writes, seat by seat
+func XeWords(pxAst, pvCtx)
+	tIs = pxAst[1]
+	if tIs = "contains"
+		vKey = XeValueOf(pxAst[2], pvCtx)
+		if not IsEmpty(vKey)
+			tWord = vKey[1] + "." + vKey[2] + " " + pxAst[3]
+			if not CondInList(tWord, $vXeListed) $vXeListed + tWord end
+		end
+		return
+	end
+	if tIs = "quant"
+		if not IsEmpty(pxAst[5]) and Len(pxAst[3][2]) = 1
+			XeWords(pxAst[5], [pvCtx[1], pvCtx[2], CondCtxCur(pvCtx)[1], pxAst[3][2][1]])
+		end
+		return
+	end
+	if tIs = "and" or tIs = "or"
+		XeWords(pxAst[2], pvCtx)
+		XeWords(pxAst[3], pvCtx)
+	elseif tIs = "not"
+		XeWords(pxAst[2], pvCtx)
+	end
+end
+
+# the tables of the conditions once more, under the name `~`, with a seat for each part that is free
+func XeOpenTables
+	vOut = []
+	for i = 1 to Len($xCondLangs)
+		if $xCondLangs[i][1] != "~" vOut + $xCondLangs[i] end
+	end
+	xOwn = CondLang($tXeLanguage)
+	xOwn[1] = "~"
+	for i = 1 to Len(xOwn[2])
+		for vFree in $vXeFree
+			if vFree[1] != xOwn[2][i][1] loop end
+			xOwn[2][i][2] + [vFree[3], "flag", false, "prim", ""]
+			if vFree[4] xOwn[2][i][2] + [vFree[3] + "u", vFree[1], false, "decl", "~"] end
+		end
+	end
+	vOut + xOwn
+	$xCondLangs = vOut
+end
+
+# whether a declaration of a kind may be, of which a condition speaks, when these rules hold: "some", "none", or "unknown" when it is not said
+func XeOpen(ptKind, pxWhen, pxThen, pvRules)
+	$bXeOpen = true
+	$bXeExact = true
+	$bXeStopped = false
+	iWas = $iXeMost
+	$iXeMost = $iXeSteps + iWas
+	$vXeQuestion = [ptKind, "", "", []]
+	if not IsEmpty(pxWhen) $vXeQuestion[2] = XeFreed(pxWhen, ptKind) end
+	if not IsEmpty(pxThen) $vXeQuestion[3] = XeFreed(pxThen, ptKind) end
+	$vXeUsed = []
+	for vRule in pvRules
+		xThen = ""
+		if not IsEmpty(vRule[4]) xThen = XeFreed(vRule[4], vRule[2]) end
+		$vXeUsed + [vRule[1], CtKindByDeclName(vRule[2])[1], XeFreed(vRule[3], vRule[2]), xThen, []]
+	end
+	XeOpenTables()
+	bFound = false
+	for tName in XeNames([], ptKind)
+		bFound = XeSearch([XeDecl(ptKind, tName, 1, 0)], [1, 0])
+		if bFound or $bXeStopped exit end
+	end
+	$iXeMost = iWas
+	$bXeOpen = false
+	if bFound return "some" end
+	if $bXeStopped or not $bXeExact return "unknown" end
+	return "none"
+end
+
+# ---- the example ------------------------------------------------------------------------------------------------------------------------------------
+
+# the last seats, the sentence written, and the court's word on it
+func XeArrived(pvState)
+	vState = pvState
+	for i = 1 to Len(vState)
+		vClauses = []
+		for xClause in vState[i][4]
+			if xClause[3][1] != "asked"
+				vClauses + xClause
+				loop
+			end
+			xSeat = CtSeatByClause(CtKindByVerb(vState[i][1]), xClause[1])
+			if xSeat[3] or xSeat[4] loop end
+			bWritten = false
+			for vWay in XeWays(vState, i, xSeat[1])
+				if bWritten or Len(vWay[2]) > 0 loop end
+				vClauses + [xClause[1], xClause[2], vWay[1]]
+				bWritten = true
+			end
+			if not bWritten return false end
+		end
+		vState[i][4] = vClauses
+	end
+	$iXeSteps += 200
+	tText = XeText(vState)
+	oFound = ""
+	try
+		oFound = HaroJudge($tXeLanguage, tText)
+	catch
+		if $tXeRefused = "" $tXeRefused = cCatchError end
+		return false
+	end
+	# the question is asked of what the court read
+	tVerb = CtKindByDeclName($vXeQuestion[1])[1]
+	for xDecl in $xCondDecls
+		if xDecl[1] = tVerb
+			if XeSpeaks(xDecl, $vXeQuestion[2], $vXeQuestion[3])
+				$xXeFound = oFound
+				return true
+			end
+		end
+	end
+	return false
+end
+
+func XeText(pvState)
+	tOut = ""
+	for xDecl in pvState
+		tOut += "DEFINE " + xDecl[1] + " " + xDecl[2] + " AS ("
+		for i = 1 to Len(xDecl[4])
+			if i > 1 tOut += ", " end
+			tOut += xDecl[4][i][1] + " " + XeWritten(xDecl[4][i][3])
+		end
+		tOut += ") RATIONALE " + '"an example"' + Char(10)
+	end
+	return tOut
+end
+
+func XeWritten(pxValue)
+	tShape = pxValue[1]
+	if tShape = "string" return '"' + pxValue[2] + '"' end
+	if tShape = "word" or tShape = "number" return pxValue[2] end
+	tOut = "["
+	for i = 1 to Len(pxValue[2])
+		if i > 1 tOut += ", " end
+		if tShape = "stringlist"
+			tOut += '"' + pxValue[2][i] + '"'
+		elseif tShape = "pairlist"
+			tOut += pxValue[2][i][1] + ": " + XeWritten([pxValue[2][i][3], pxValue[2][i][2]])
+		else
+			tOut += pxValue[2][i]
+		end
+	end
+	return tOut + "]"
+end
+
+# the kinds that a condition looks for among the other declarations
+func XeLookedFor(pvOut, pxAst, ptKind)
+	if not IsList(pxAst) return end
+	if Len(pxAst) = 0 return end
+	if not IsString(pxAst[1]) return end
+	tIs = pxAst[1]
+	if tIs = "exists" XeAdd(pvOut, pxAst[2]) end
+	if tIs = "has"
+		if pxAst[2] = "unique" XeAdd(pvOut, ptKind) end
+	end
+	if tIs = "path" and Len(pxAst[2]) > 0
+		if not IsEmpty(CtKindByDeclName(pxAst[2][1])) XeAdd(pvOut, pxAst[2][1]) end
+	end
+	if tIs = "refd" or tIs = "reach"
+		for xKind in $xCourtKinds
+			for xSeat in xKind[3]
+				if CondInList(ptKind, XeTargets(xSeat)) XeAdd(pvOut, xKind[2]) end
+			end
+		end
+	end
+	for i = 2 to Len(pxAst)
+		XeLookedFor(pvOut, pxAst[i], ptKind)
+	end
+end
+
+# the kinds that a seat may name
+func XeTargets(pxSeat)
+	tIs = CtTypeKind(pxSeat)
+	if tIs = "decl" return [pxSeat[2]] end
+	vOut = []
+	if tIs = "union"
+		for xAlt in CtUnionByName(pxSeat[2])[2]
+			if xAlt[3] = "decl" vOut + xAlt[1] end
+		end
+	elseif tIs = "form"
+		xForm = CtFormByName(pxSeat[2])
+		if IsEmpty(xForm) return vOut end
+		for xPart in xForm[2]
+			for tKind in XeTargets(xPart)
+				vOut + tKind
+			end
+		end
+	end
+	return vOut
+end
+
+# the sentence that is begun with: what every sentence of the language has, and one declaration of the kind
+func XeBegun(ptKind, ptName)
+	xWitness = XeDecl(ptKind, ptName, 1, 0)
+	vState = [xWitness]
+	vOnes = []
+	if $xCourtWorld[2] != "" vOnes + $xCourtWorld[2] end
+	for tOne in $xCourtWorld[1]
+		if not CondInList(tOne, vOnes) vOnes + tOne end
+	end
+	iPlace = 1
+	if XeIsFirst(xWitness[1]) iPlace = 2 end
+	for tOne in vOnes
+		if tOne = ptKind loop end
+		vNames = XeNames(vState, tOne)
+		if Len(vNames) = 0 return [] end
+		xOne = XeDecl(tOne, vNames[1], Len(vState) + 1, 1)
+		if iPlace > Len(vState)
+			vState + xOne
+		else
+			Insert(vState, iPlace - 1, xOne)
+		end
+		iPlace++
+	end
+	return vState
+end
+
+# an example is looked for with no declaration but those that every sentence has, then with one more, two more, and so on: the shortest is found first. Each time
+# a third of what is left is spent at most
+func XeBuild(ptKind, pxCond)
+	$bXeOpen = false
+	$xXeFound = ""
+	vMore = []
+	XeLookedFor(vMore, pxCond, ptKind)
+	$vXeQuestion = [ptKind, pxCond, "", vMore]
+	$vXeUsed = []
+	for vRule in $vXeRules
+		if vRule[5] = "warning" loop end
+		vMore = []
+		XeLookedFor(vMore, vRule[3], vRule[2])
+		XeLookedFor(vMore, vRule[4], vRule[2])
+		$vXeUsed + [vRule[1], CtKindByDeclName(vRule[2])[1], vRule[3], vRule[4], vMore]
+	end
+	iWas = $iXeMost
+	iLeft = iWas
+	bFound = false
+	for iMore = 0 to 9
+		if bFound loop end
+		$iXeGrow = iMore
+		if iMore > 3 $iXeGrow = 3 end
+		$iXeGrown = 0
+		$iXeSteps = 0
+		$iXeMost = Floor(iLeft * 0.34)
+		$bXeStopped = false
+		for tName in XeNames([], ptKind)
+			if bFound or $bXeStopped loop end
+			vState = XeBegun(ptKind, tName)
+			$iXeWide = Len(vState) + iMore
+			if Len(vState) > 0 bFound = XeSearch(vState, [1, 0]) end
+		end
+		iLeft -= $iXeSteps
+	end
+	$iXeMost = iWas
+	return bFound
+end
+
+# the sentence, or "" when no sentence holds what is asked
+func XeExample(ptLanguage, ptQuestion)
+	$tXeLanguage = ptLanguage
+	vQuestion = XeQuestion(ptQuestion)
+	$vXeListed = []
+	XePrepare(ptLanguage, vQuestion)
+	XeGather(vQuestion)
+	vErrors = []
+	for vRule in $vXeRules
+		if vRule[5] != "warning" vErrors + vRule end
+	end
+	tOpen = XeOpen(vQuestion[1], vQuestion[2], "", vErrors)
+	if tOpen = "none" return "" end
+	bTooLarge = $bXeStopped
+	if XeBuild(vQuestion[1], vQuestion[2]) return $xXeFound end
+	tAsked = XeTrim(ptQuestion)
+	if bTooLarge
+		XeRefuse("QUESTION_TOO_LARGE", "`" + tAsked + "` was not answered: the rules of " + ptLanguage + " were asked " + String($iXeMost)
+			+ " times, and the cases are not all gone through")
+	end
+	XeRefuse("NOT_DECIDED", "`" + tAsked + "`: " + XeWhyNot(vQuestion[1]))
+end
+
+func XeTrim(ptText)
+	vWords = XeFirstWord(ptText)
+	if vWords[2] = "" return vWords[1] end
+	return vWords[1] + " " + vWords[2]
+end
+
+func XeGather(pvQuestion)
+	vAll = [pvQuestion]
+	for vRule in $vXeRules
+		vAll + [vRule[2], vRule[3]]
+		vAll + [vRule[2], vRule[4]]
+	end
+	for vOne in vAll
+		if Len(vOne) < 2 loop end
+		if not IsEmpty(vOne[2]) XeWords(vOne[2], [$tXeLanguage, vOne[1], $tXeLanguage, ""]) end
+	end
+end
+
+func XeWhyNot(ptKind)
+	tOut = "no sentence was found that holds one, and it is not said that there is none"
+	tFree = ""
+	for vFree in $vXeFree
+		if vFree[1] = ptKind
+			if tFree != "" tFree += ", " end
+			tFree += "`" + vFree[2] + "`"
+		end
+	end
+	if $tXeUnbuilt != "" return tOut + ": no value is known for " + $tXeUnbuilt end
+	if tFree != "" return tOut + ": what is said of other declarations was looked for and not found, " + tFree end
+	if $tXeRefused != "" return tOut + ": the court refuses what was tried, " + $tXeRefused end
+	return tOut
+end
+
+# ---- what the rules and the kinds can do ------------------------------------------------------------------------------------------------------------
+
+func XeFindings(ptLanguage)
+	$vXeListed = []
+	XePrepare(ptLanguage, [])
+	XeGather([])
+	vErrors = []
+	for vRule in $vXeRules
+		if vRule[5] != "warning" vErrors + vRule end
+	end
+	vOut = []
+	vRefused = []
+	for xKind in $xCourtKinds
+		if XeOpen(xKind[2], "", "", vErrors) = "none"
+			vRefused + xKind[2]
+			vOut + ["KIND_REFUSED", xKind[2], "no sentence holds a declaration of the kind " + xKind[2] + ": the rules leave none"]
+		end
+	end
+	for i = 1 to Len($vXeRules)
+		vRule = $vXeRules[i]
+		tSays = XeSay(vRule[3])
+		if not IsEmpty(vRule[4]) tSays += "` without `" + XeSay(vRule[4]) end
+		if XeOpen(vRule[2], vRule[3], vRule[4], []) = "none"
+			vOut + ["RULE_NEVER_SPEAKS", vRule[1], "the rule " + vRule[1] + " refuses nothing: no " + vRule[2] + " can have `" + tSays + "`"]
+			loop
+		end
+		if XeOpen(vRule[2], "", "", [vRule]) = "none"
+			vOut + ["RULE_ALWAYS_SPEAKS", vRule[1], "the rule " + vRule[1] + " speaks of every " + vRule[2]]
+			loop
+		end
+		if CondInList(vRule[2], vRefused) loop end
+		vOthers = []
+		for vOther in vErrors
+			if vOther[1] != vRule[1] vOthers + vOther end
+		end
+		if XeOpen(vRule[2], vRule[3], vRule[4], vOthers) = "none"
+			vOut + ["RULE_COVERED", vRule[1], "every " + vRule[2] + " that the rule " + vRule[1] + " speaks of is refused by another rule"]
+		end
+	end
+	return vOut
+end

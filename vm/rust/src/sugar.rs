@@ -1,6 +1,6 @@
 //! A program that loads a language's declaration writes the language's name where a type's name stands (doc/TYPES.md, T7):
 //!
-//! - `signal.Judge(tText)` reads `HaroLang("signal").Judge(tText)`;
+//! - `signal.Judge(tText)` reads `HaroLang("signal").Judge(tText)`, and so does every other method of a language, `signal.Never("lamp")` (v0.114);
 //! - `signal'red'`, in any of the three quotes, reads `HaroLang("signal").Judge('red')`, and is judged here, when the program is compiled: a text
 //!   its court refuses is the file's fault, at its line, in the court's words;
 //! `of signal`, which says what a name or an answer holds, is the token pass's to read (plan.rs).
@@ -102,6 +102,13 @@ fn word_byte(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_'
 }
 
+/// Whether a language is asked something where its name ends: `.Judge(`, and since v0.114 `.Example(` and every other method of a language
+fn asks(rest: &[u8]) -> bool {
+    let Some(name) = rest.strip_prefix(b".") else { return false };
+    let n = name.iter().take_while(|b| word_byte(**b)).count();
+    n > 0 && name.get(n) == Some(&b'(') && (name.starts_with(b"Judge(") || !planted("asks-only-judge"))
+}
+
 struct Out<'s> {
     src: &'s [u8],
     text: Vec<u8>,
@@ -160,8 +167,8 @@ pub fn read(src: &[u8], langs: &[Vec<u8>], judge: &mut dyn FnMut(&[u8], &[u8]) -
         let e = i + src[i..].iter().take_while(|b| word_byte(**b)).count();
         let word = &src[i..e];
         let is_lang = |w: &[u8]| langs.iter().any(|l| l == w);
-        if is_lang(word) && src[e..].starts_with(b".Judge(") {
-            if proof && word == b"doors" && fault.is_none() && !planted("own-doors") {
+        if is_lang(word) && asks(&src[e..]) {
+            if proof && word == b"doors" && src[e..].starts_with(b".Judge(") && fault.is_none() && !planted("own-doors") {
                 fault = Some(Fault { why: R_JUDGE.into(), word: b"Judge".to_vec(), row: o.row });
             }
             o.put(i, b"HaroLang(\"");

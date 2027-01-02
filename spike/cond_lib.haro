@@ -742,9 +742,18 @@ func CondClauseOf(xDecl, tSeat)
 	xC = xDecl[4]
 	tN = Upper(tSeat)
 	for i = 1 to Len(xC)
-		if xC[i][1] = tN return xC[i] end
+		if xC[i][1] = tN
+			if xC[i][3][1] = "asked" CondAsked(xDecl[3], tSeat) end
+			return xC[i]
+		end
 	end
 	return ""
+end
+# v0.114: a declaration whose seat is not written yet (example_lib.haro): the condition stops here, and says which seat it reads
+$vCondAsked = []
+func CondAsked(nDecl, tSeat)
+	$vCondAsked = [nDecl, tSeat]
+	Raise("a seat that is not written yet: " + tSeat)
 end
 # the text of a scalar value, or NULL when the seat is absent or a list
 func CondScalar(xDecl, tSeat)

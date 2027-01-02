@@ -11,11 +11,13 @@
 #   HaroInvocationOf(doors, command, arguments)   v0.73: a command of a sentence of doors with its arguments judged; HaroInvocation
 #   HaroEndpointOf(doors, peer, text)   v0.76: an address judged against a peer a sentence of doors declares; HaroEndpoint
 #   HaroAsk, HaroHolds, HaroWhy(sentence, question)   v0.108: what a sentence declares and what the rules of its language derive from it
+#   HaroExample(name, question), HaroFindings(name)   v0.114: a question about the language itself, answered for every sentence it admits
 #
 # A court loaded this way is not the program, and its main does nothing (court_lib.haro, CtIsTheProgram).
 
 load "logic_lib.haro"
 load "solve_lib.haro"
+load "example_lib.haro"
 
 $vHaroLanguages = []
 # v0.75: what each sentence of doors declares, read once -- [text, declarations] -- and how many readings there were
@@ -36,14 +38,19 @@ func HaroLanguageEntry(ptName)
 	Raise("no language called '" + ptName + "' is loaded")
 end
 
-# the court of ptName judges ptText: every table of that language is put back first, since each court's load leaves its own
-func HaroJudge(ptName, ptText)
-	vEntry = HaroLanguageEntry(ptName)
-	$vCourtLangs = vEntry[3]
+# every table of a language, put back: each court's load leaves its own
+func HaroTables(ptName)
+	$vCourtLangs = HaroLanguageEntry(ptName)[3]
 	CtUseLanguage(ptName)
 	CtBuildCondLangs()
 	$tCourtDir = ""
 	$xCourtWorldFile = ""
+end
+
+# the court of ptName judges ptText
+func HaroJudge(ptName, ptText)
+	vEntry = HaroLanguageEntry(ptName)
+	HaroTables(ptName)
 	vFound = CtDiagnoseText(ptText, ptName, "")
 	vWarnings = []
 	for i = 1 to Len(vFound)
@@ -229,6 +236,56 @@ class HaroLanguage
 
 	def Judge(ptText)
 		return HaroJudge(tName, ptText)
+	end
+
+	# v0.114: a sentence that the language admits and that holds what is asked, `pay.Example("payment where amount > 500")`; none when no sentence does
+	def Example(ptQuestion) maybe
+		oFound = HaroExample(tName, ptQuestion)
+		if IsString(oFound) return none end
+		return oFound
+	end
+
+	# v0.114: whether no sentence of the language holds what is asked
+	def Never(ptQuestion)
+		return IsString(HaroExample(tName, ptQuestion))
+	end
+
+	# v0.114: the rules and the kinds of the language that can do nothing, a HaroFinding for each
+	def Findings
+		return HaroFindings(tName)
+	end
+end
+
+# ---- v0.114: a question about a language, answered for every sentence that it admits (example_lib.haro) ------------------------------------------------
+
+record HaroFinding
+	tCode
+	tName
+	tText
+end
+
+func HaroExample(ptName, ptQuestion)
+	HaroQuestioned(ptName)
+	return XeExample(ptName, ptQuestion)
+end
+
+func HaroFindings(ptName)
+	HaroQuestioned(ptName)
+	vrOut = []
+	for vOne in XeFindings(ptName)
+		vrOut + HaroFinding(vOne[1], vOne[2], vOne[3])
+	end
+	return vrOut
+end
+
+# the tables as the court has them when it asks its rules
+func HaroQuestioned(ptName)
+	HaroTables(ptName)
+	$vCourtSentences = []
+	$tCondLang = ptName
+	$xCondFormats = []
+	for i = 1 to Len($xCourtFormats)
+		$xCondFormats + [$xCourtFormats[i][1], $xCourtFormats[i][2]]
 	end
 end
 

@@ -229,7 +229,7 @@ it. Haro checks nothing there: it records {checker, version, spec sha256, source
 |---|---|---|
 | v0.70 (it was v0.69 here; D82 took that number) | judged types and `unjudged` (as planned) | the first half of "always invoked" |
 | v0.112 (D158) for `uses` and `total`; v0.113 (D159) for the profile's own refusals | `uses` and `total` (T9), the proof profile's first refusals | completes "always invoked" and "bounded"; no solver |
-| then | the encoder and the enumerator, with **5.4's questions on a declaration** as their first customer | smallest trusted base; what serves governed agents first |
+| v0.114 (D160), by the enumerator alone: a condition of Haro has few values that stand for all, so no solver was needed | **5.4's questions on a declaration**: an example, none, and the rules that can do nothing; reach and sequence are left | smallest trusted base; what serves governed agents first |
 | then | contracts written and checked when they run (D62's v0.70) | unchanged |
 | then | discharge of contracts, and refusal-freedom (5.3) | the encoder's second customer; needs the VM's meaning encoded, tested by PROOF_UNSOUND |
 | then | 5.5, the two courts compared on generated sentences | needs no rung above; can move earlier |
@@ -257,7 +257,7 @@ its rung starts.** As it was put, class: judgement except (e), which is naming -
 - (c) section 5.2: three verdicts and no fourth; the solver a program beside Haro, two of different make; a step limit;
   PROOF_UNSOUND on the checked build;
 - (d) section 5.6: an export to a proof assistant is in scope, later, as a recorded certificate only;
-- (e) two names: the proof profile's (open since D62), and the word by which a declaration is asked 5.4's questions.
+- (e) two names: the proof profile's (open since D62; `profile proof`, D159), and the word by which a declaration is asked 5.4's questions (`Example`, `Never`, `Findings`, D160).
 
 ## 9. Read
 

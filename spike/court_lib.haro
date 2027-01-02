@@ -15,6 +15,9 @@
 # the Grammar Commons gives every court, so the fixtures' fragments can be
 # compared; where the declaration carries a REFUSAL message, it is spoken.
 #
+# v0.114: a condition may be asked of a declaration whose seats are not written yet (cond_lib.haro, CondAsked), for a question about the
+# declaration itself (example_lib.haro). A court judges as it did.
+#
 # v0.2 (haro/spike/v02/GRAMMAR.md): a seat's type may be a MENU (a word of
 # its WORDS), a RANGE (a number within it), a FORMAT (a text of its shape)
 # or a DECLARATION (a reference that must resolve); a declaration's NAMES

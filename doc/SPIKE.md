@@ -1982,6 +1982,31 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-fourteenth rung -- Haro v0.114, questions about a declaration -- 2027-01-02, its libraries serve v0.103, its program built, not installed
+
+HARO-ASKDECL-01 (D160, HF-245, HF-246), the third rung of `doc/PROOF.md` section 6, on the Principal's "Push, then go on".
+
+    v114/gen_fixtures.py           writes the cases: 100, 85 of them before any code (6278a34)
+    v114/court.py                  on haro and its checked build, the same bytes
+    v114/twin.py                   small languages made at random, every sentence written and given to the real court
+    v114/plants.py                 forty-seven protections of the libraries and one of the program, switched off in turn; and the search spoilt in two ways
+    spike/example_lib.haro         the questions, the values that stand for all, the search, the findings
+    spike/cond_lib.haro            a condition that meets a seat not written yet says which
+    spike/judge_lib.haro           Example, Never and Findings on a language's name
+    vm/rust/src/sugar.rs           a language's name is read before every method, and not before Judge alone
+
+- **Results.** 100 cases, with the same bytes on haro and on its checked build. Written for the shared v0.103, where the language is named by a text, the same 100 pass on it and on its checked build. Each of the forty-eight protections switched off fails the case it exists for. With the search spoilt, so that the rules or the question are not asked while it looks, 12 and 51 cases are no longer decided, and no wrong example is given: the court and the question are asked of every example at the end.
+- **A second judge.** `twin.py` makes a small language at random, with its seats, references, lists, rules and sometimes a reference held as a warning. It writes the sentences one after the other and gives each to the court that Haro forges, one rule at a time, and so knows which rules speak and which sentences are admitted without asking this library anything. 400 languages, about 150,000 sentences: no example is wrong, none is said only where there is none, and the findings are the same. 60 of them on the shared v0.103 too.
+- **Found by the second judge**, all repaired before anything was committed: the words that a rule asks for in a list of a MENU were not counted as written, so a list that holds two of them was said to be in no sentence (B10); two more lines built a text in the same wrong way, for addresses and for numbers in other digits. What it did not find, since its own comparisons of two seats compared a seat with a word, was found while its reading was written: a payment to an account that has the name the payment would have been given was said to be in no sentence (C11). Both judges write names now.
+- **Found by asking what a court lets through that the search did not expect**: a reference that the declaration holds as a warning (v0.35) may name nothing, and the sentence is admitted. Questions took every reference as one that resolves, and said none where the court admits (C13, C14, H10). The second judge writes such languages too.
+- **Changed in the cases after they were committed**: fifteen were added (A30 to A33, B09 to B11, C11 to C14, D11, E07, H09, H10). A27 was changed before any court ran: `self` on the right of a comparison is the name of the declaration. G05 and G06 ask the words of the refusal too. The program of every case that prints an example says `admitted: true` by an `if`, since a boolean is not given to `Text`.
+- **On real declarations.** The 60 declarations of a language that the repositories of this machine hold, asked for an example of each of their kinds and for their findings. Twelve are refused by the meta-court, as before this rung, most of them the cases of a refusal. The 48 others have 195 kinds: 185 have an example, and ten are refused by name, `NOT_DECIDED`, among them those whose seat names a file that must exist. The findings name one rule, in a case that was written to hold a dead rule. The slowest takes 18 seconds: the language F, four times.
+- **The same answers from the courts.** A condition makes one comparison more when it meets a seat that is written (`CondClauseOf`), and nothing else that a court does has changed. Every court that the guard holds says what it said.
+- **The guard.** 120 stages of 120 on v0.114's builds: 119 in one run of 663 s, and stage 120 after the second judge, which did not find its program when nobody named it, was repaired. On the shared v0.103 103 stages pass. The 17 others are those that CLAUDE.md names, and stage 120; they fail for a form or a version that v0.103 has not, and those that an earlier run on it holds fail with the same lines.
+- **Speed**: haro.wasm is 690,826 bytes packed (690,770 in v0.113; the limit is 700,000). On the shared v0.103, the best of seven, the libraries of before against those of now: twelve judgings of 401 declarations, 8.7 s and 8.6 s; a program that judges, started from its kept image, 10 ms and 10 ms; the same compiled whole, 110 ms and 116 ms.
+- **Installed in part.** The libraries stand in `spike/` and serve the shared v0.103, where a program writes `HaroLang("pay").Example(...)`. The program stands in `runtime/v114/`, and `runtime/v114/env.sh` names its builds; `pay.Example(...)` waits for its install, with v0.104 to v0.108, v0.112 and v0.113.
+- **Left**: what D160 names; a seat of a number compared with a seat of a text is not decided where no example is found; HARO-NUMBERTEXT-01 (HF-245) and HARO-FLAGWORD-01 (HF-246), two gaps that every court has.
+
 ## The hundred-and-thirteenth rung -- Haro v0.113, the proof profile -- 2027-01-02, built, not installed
 
 HARO-PROOFPROFILE-01 (D159, HF-244), the second rung of `doc/PROOF.md` section 6, on the Principal's "Push, then go on".

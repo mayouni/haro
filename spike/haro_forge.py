@@ -5004,6 +5004,27 @@ def stage119():
     return bad
 
 
+V114_COURT, V114_TWIN = (os.path.join(HERE, 'v114', name) for name in ('court.py', 'twin.py'))
+
+
+def stage120():
+    """Haro v0.114 (doc/PROOF.md 5.4, D81 (b), D160): a question about a declaration, answered for every sentence that it admits (HARO-ASKDECL-01).
+    v114/court.py on haro and its checked build, the same bytes from both; v114/twin.py, small languages made at random, whose sentences are written one
+    after the other and given to the real court: no example is wrong, and none is said only where there is none."""
+    print("stage 120 -- questions about a declaration: v114/court.py on haro and its checked build, v114/twin.py")
+    bad = 0
+    for court, more in ((V114_COURT, ['--plant'] if PLANT else []),) + (() if PLANT else ((V114_TWIN, []),)):
+        p = subprocess.run([sys.executable, court] + more, stdin=subprocess.DEVNULL, capture_output=True, cwd=HERE, timeout=1800)
+        out = p.stdout.decode('utf-8', 'replace').replace(chr(13) + chr(10), chr(10))
+        for line in out.splitlines():
+            if ' FAIL ' in line + ' ' or line.strip().startswith(('NOT RUN', 'v0.114', 'answers')):
+                print('  ' + line.strip()[:400])
+        if p.returncode != 0:
+            print(f'  FAIL v114/{os.path.basename(court)} exited {p.returncode}' + ('' if out.strip() else ': ' + p.stderr.decode('utf-8', 'replace')[-400:]))
+            bad = 1
+    return bad
+
+
 P1_COURT = os.path.join(HERE, 'p1', 'court.py')
 P1_PLANTS = os.path.join(HERE, 'p1', 'plants.py')
 
@@ -5417,5 +5438,7 @@ if __name__ == '__main__':
         failures += stage118()
     if stage in (None, 119) and os.path.exists(V113_COURT):
         failures += stage119()
+    if stage in (None, 120) and os.path.exists(V114_COURT):
+        failures += stage120()
     print(f'haro_forge: {"FAIL" if failures else "PASS"} ({failures} failure(s), {time.perf_counter()-t0:.1f} s)')
     sys.exit(1 if failures else 0)

@@ -45,7 +45,7 @@ PAY = language('pay', ROLE, AMOUNT, ACCOUNT, PAYMENT, LARGE, CLERK)
 
 LOAD = 'load "pay.haro"\n'
 SHOW = ('func Show(ptQuestion)\n\txIt = pay.Example(ptQuestion) else ""\n\tif IsString(xIt)\n\t\tprint "no sentence"\n\t\treturn\n\tend\n'
-        '\tprint xIt.Text()\n\tprint "admitted: " + Text(pay.Judge(xIt.Text()).Text() = xIt.Text())\nend\n')
+        '\tprint xIt.Text()\n\tif pay.Judge(xIt.Text()).Text() = xIt.Text() print "admitted: true" end\nend\n')
 CODE = 'func CodeOf(ptQuestion)\n\ttry\n\t\tpay.Example(ptQuestion) else ""\n\t\treturn "answered"\n\tcatch e\n\t\treturn e.Code()\n\tend\nend\n'
 LIST = 'for rOne in pay.Findings()\n\tprint "- " + rOne.tCode + " " + rOne.tName\nend\nprint "that is all"\n'
 
@@ -106,8 +106,16 @@ none('A24', 'or and not, in a question and in a rule', 'payment where not (amoun
 SELF = language('pay', ACCOUNT, kind('transfer', 'from: account, to: account, memo: text?'), rule('other_account', 'transfer', 'self.from = self.to'))
 none('A25', 'two seats compared with each other', 'transfer where self.from = self.to', of=SELF)
 asks('A26', 'so a transfer has two accounts', 'transfer', ['FROM account_1, TO account_2', 'DEFINE ACCOUNT account_2'], of=SELF)
-asks('A27', 'a seat compared with the name of its declaration', 'transfer where memo = self', ['DEFINE TRANSFER transfer_1 AS', 'MEMO "self"'], of=SELF)
+asks('A27', 'a seat compared with the name of its declaration', 'transfer where memo = self', ['DEFINE TRANSFER transfer_1 AS', 'MEMO "transfer_1"'], of=SELF)
 asks('A29', 'a text that is the text of another seat', 'transfer where self.memo = self.from', ['FROM account_1', 'MEMO "account_1"'], of=SELF)
+
+asks('A30', 'a RANGE that begins far from nothing, and no rule that says a number', 'room', ['PLACES 50'], of=language('pay', span('places', 50, 60), kind('room', 'places: places')))
+asks('A31', 'more than any number that is written, where nothing bounds it', 'room where places > 5', ['PLACES 6'], of=ROOM)
+
+code('A32', 'a number compared with a text: the values that are tried do not stand for all, and none is not said', 'room where label = self.places', 'NOT_DECIDED',
+     of=language('pay', kind('room', 'places: number, label: text')))
+
+asks('A33', 'a flag takes any word, and a rule that says = yes lets another pass (HF-246)', 'account where frozen present and frozen != yes and frozen != no', ['FROZEN frozen_1'])
 
 # ---- lists
 FORMS = 'DEFINE FORM person AS (SEATS [called: name]) RATIONALE "x"\nDEFINE FORM line AS (SEATS [said: text]) RATIONALE "x"\n'
@@ -121,6 +129,14 @@ none('B05', 'a list of words of a MENU that holds none of them and is not empty'
 asks('B06', 'and is empty', 'team where roles present and not roles contains clerk and not roles contains manager and not roles contains director', ['ROLES []'], of=TEAM)
 asks('B07', 'a word twice, where no rule forbids it', 'team where not roles distinct', ['ROLES [clerk, clerk]'], of=TEAM)
 asks('B08', 'a list of texts', "team where notes contains 'late' and not notes contains 'early'", ['NOTES ["late"]'], of=TEAM)
+
+asks('B09', 'a list is left out as what is optional is: a court asks for no list', 'team where members absent', ['DEFINE TEAM team_1 AS ()'], of=TEAM)
+
+asks('B10', 'the words that a rule asks for in a list of a MENU', 'team where roles contains director', ['ROLES [manager, director]'],
+     of=TEAM + rule('with_a_manager', 'team', 'roles contains director and not roles contains manager'))
+
+asks('B11', 'a name twice, where a rule wants what differs to be refused', 'team where members contains amina', ['MEMBERS [amina, amina]'],
+     of=language('pay', FORMS, kind('team', 'members: [person]'), rule('alike', 'team', 'members distinct')))
 
 # ---- what a reference leads to
 asks('C01', 'an account with the name that the question writes', 'payment where to = treasury', ['DEFINE ACCOUNT treasury AS', 'TO treasury'])
@@ -137,6 +153,15 @@ CHAIN = language('pay', kind('step', 'next: step?, rank: number'), rule('rising'
 asks('C08', 'three steps, one after the other', 'step where next.next.rank = 12 and rank = 3', ['RANK 12', 'RANK 3'], of=CHAIN)
 none('C09', 'the rule is asked of each of them', 'step where next.next.rank = 5', of=CHAIN)
 asks('C10', 'a step may be its own next one', 'step where self.next = self', ['NEXT step_1'], of=language('pay', kind('step', 'next: step?, rank: number')))
+
+asks('C11', 'an account that has the name a payment would be given: a name is of one declaration in a sentence, and the payment has another', 'payment where to = payment_1',
+     ['DEFINE ACCOUNT payment_1 AS', 'DEFINE PAYMENT payment_2 AS', 'TO payment_1'])
+LOOSE = language('pay', ACCOUNT, kind('payment', 'to: account', ', SEVERITIES [to: warning]'), rule('one', 'account', 'frozen absent'), rule('other', 'account', 'frozen present'))
+run('C13', 'a reference that the declaration holds as a warning may name nothing, and no account can be', LOAD + 'sIt = pay.Example("payment") else Raise("none")\nprint sIt.Text()\n'
+    'print Len(sIt.Warnings())\n', ['DEFINE PAYMENT payment_1 AS (TO to_1)', '\n1\n'], ['ACCOUNT'], of=LOOSE)
+LOOSE_LIST = language('pay', ACCOUNT, kind('payment', 'to: [account]', ', SEVERITIES [to: warning]'), rule('one', 'account', 'frozen absent'), rule('other', 'account', 'frozen present'))
+code('C14', 'nor is none said of a list of such references: what is not built is refused', 'payment where to contains rent', 'NOT_DECIDED', ['to contains rent'], of=LOOSE_LIST)
+none('C12', 'and no payment has the name of the account that it is to', 'payment where self = rent and to = rent')
 
 # ---- what other declarations say
 asks('D01', 'another declaration that the question asks for', 'payment where some account where frozen = yes', ['FROZEN yes'])
@@ -155,6 +180,10 @@ asks('D08', 'and what a rule reads of it', 'payment where bank.country = niger',
 none('D09', 'which it refuses', 'payment where bank.country = nowhere', of=WORLD)
 code('D10', 'a second one is in no sentence, and the WORLD is not what the question is answered from', 'bank where earlier bank', 'NOT_DECIDED', ['earlier bank'], of=WORLD)
 
+asks('D11', 'a rule that reads through a reference that is absent, beside an earlier declaration, says nothing either', 'payment where amount > 10 and via absent', ['AMOUNT 11)'],
+     of=language('pay', AMOUNT, ACCOUNT, kind('payment', 'amount: amount, via: account?, note: text?'),
+                 rule('careful', 'payment', '(earlier payment where note = this.via.owner) or amount > 10')), count={'DEFINE PAYMENT': 2})
+
 # ---- the other types of a seat
 NAMED = language('pay', menu('day', 'monday, tuesday'), kind('shift', 'hours: number', ', NAMES day'), rule('short_monday', 'shift', 'self = monday and hours > 4'))
 asks('E01', 'a name that is a word of a MENU', 'shift where hours > 4', ['DEFINE SHIFT tuesday AS (HOURS 5)'], of=NAMED)
@@ -166,6 +195,8 @@ none('E04', 'a rule about a net, asked as it says it', "host where not at within
 asks('E05', 'an address that is another one', "host where back != '10.9.0.1'", ['BACK "'], of=NET)
 EITHER = language('pay', ROLE, ACCOUNT, 'DEFINE UNION payee AS (OF [account, text]) RATIONALE "x"\n', kind('payment', 'to: payee'))
 asks('E06', 'a seat of several types', 'payment', ['DEFINE PAYMENT payment_1 AS (TO '], of=EITHER)
+
+none('E07', 'nor one that the MENU has not', 'shift where self = sunday', of=NAMED)
 
 # ---- what a program is told
 run('F01', 'Never answers true and false', LOAD + 'print pay.Never("payment where amount > 500 and approver absent")\nprint pay.Never("payment where amount > 500")\n', ['true\nfalse\n'])
@@ -191,8 +222,8 @@ code('G01', 'a kind that the language has not', 'invoice where amount > 5', 'QUE
 code('G02', 'a seat that the kind has not', 'payment where colour = red', 'QUESTION_FORM', ["no seat 'colour' on payment"])
 code('G03', 'a question that is not a kind and a condition', 'payment with amount > 5', 'QUESTION_FORM', ['payment where'])
 code('G04', 'a condition that is not one', 'payment where amount >', 'QUESTION_FORM')
-code('G05', 'nothing at all', '', 'QUESTION_FORM')
-code('G06', 'where, and nothing after it', 'payment where', 'QUESTION_FORM')
+code('G05', 'nothing at all', '', 'QUESTION_FORM', ['and nothing is asked'])
+code('G06', 'where, and nothing after it', 'payment where', 'QUESTION_FORM', ['no condition comes after where'])
 WIDE = language('pay', kind('grid', ', '.join(f's{i}: name?' for i in range(1, 15))),
                 *[rule(f'r{i}_{j}', 'grid', f'self.s{i} = self.s{j}') for i in range(1, 15) for j in range(i + 1, 15)],
                 rule('few', 'grid', ' or '.join(f'(s{i} present and s{i} != a and s{i} != b and s{i} != c and s{i} != d and s{i} != e and s{i} != f and s{i} != g and s{i} != h and s{i} != i and s{i} != j and s{i} != k and s{i} != l and s{i} != m)'
@@ -212,8 +243,12 @@ run('H05', 'two rules that leave nothing between them', LOAD + LIST, ['- KIND_RE
 run('H06', 'each finding says what it is in a sentence', LOAD + 'for rOne in pay.Findings()\n\tprint rOne.tText\nend\n', ['never_met', 'payment'], of=PAY + DEAD)
 run('H07', 'what cannot be told is not listed', LOAD + LIST, ['that is all\n'], ['- '], of=PAY + rule('crossed', 'payment', '(some account where frozen = yes) and not exists account'))
 run('H08', 'a rule that only warns, about what another refuses', LOAD + LIST, ['- RULE_COVERED very_large\nthat is all\n'], of=PAY + COVER.replace('CODE "VERY_LARGE"', 'CODE "VERY_LARGE", SEVERITY warning'))
+run('H09', 'and a rule that refuses is not covered by one that only warns', LOAD + LIST, ['that is all\n'], ['- '],
+    of=PAY + COVER.replace('5000', '400000') .replace('amount > 400000', 'amount = 7') + rule('warned', 'payment', 'amount = 7').replace('CODE "WARNED"', 'CODE "WARNED", SEVERITY warning'))
+
+run('H10', 'an account that cannot be takes no payment with it, where the reference is held as a warning', LOAD + LIST, ['- KIND_REFUSED account\nthat is all\n'], of=LOOSE)
 
 cases = [c for c in cases if c]
-json.dump({'rung': 'v0.114', 'id': 'HARO-ASKDECL-01', 'written': 'before any code of the rung', 'cases': cases},
+json.dump({'rung': 'v0.114', 'id': 'HARO-ASKDECL-01', 'written': 'before any code of the rung, but those that SPIKE.md names', 'cases': cases},
           open(os.path.join(HERE, 'fixtures.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
 print(len(cases), 'cases')
