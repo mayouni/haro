@@ -1982,6 +1982,32 @@ HARO-KEYINDEX-SHARE-01 (D141), on the Principal's "Yes, repair it". Not a rung: 
 - **Its pace was measured before the install, and the repair changed for it.** As main had it that evening, a program that writes values by their place and reads by key in turn took 711 ms where v0.97.2 took 3; only a change of a pair's first item counts now (HF-217). K14 pins it: 40,000 pairs in three seconds at most, 0.1 s as measured.
 - **Installed** 2026-12-29 20:45:38: haro.exe, its checked build and haro.wasm; the notice stood in sixteen mailboxes first.
 
+## The hundred-and-thirteenth rung -- Haro v0.113, the proof profile -- 2027-01-02, built, not installed
+
+HARO-PROOFPROFILE-01 (D159, HF-244), the second rung of `doc/PROOF.md` section 6, on the Principal's "Push, then go on".
+
+    v113/gen_fixtures.py                 writes the cases: 126, 115 of them before any code (5037783)
+    v113/court.py                        on haro and its checked build, the same bytes, and on haro.wasm
+    v113/twin.py                         programs of three files made at random, whose refusals are worked out a second time by another method
+    v113/plants.py                       thirty-one protections switched off in turn
+    vm/rust/src/plan.rs                  the first line, read with the file's other marks
+    vm/rust/src/compile/promise/proof.rs the strict walk over the code that the compiler wrote
+    vm/rust/src/compile/call.rs          what stands at a door, asked where it is written
+    vm/rust/src/run/outside.rs           what the machine asks at a door that a file in the profile opens
+
+- **Results.** 126 cases, with the same bytes on haro and on its checked build, and the 125 of them that a page can ask on haro.wasm. Each of the thirty-one protections switched off fails the case it exists for.
+- **A second judge.** `twin.py` writes programs of three files, some in the profile and some not, with classes, methods that several have, objects that pass from name to name, and functions that call one another. It works out with sets over the whole program what the compiler reads in its own code, then runs each program and looks at the doors it opened. 7,500 programs, about 20,000 refusals, and no program on which the two part.
+- **Changed in the cases after they were committed**: eleven were added (C17, C18, D23, F22 to F24, G08, K09, K10, M09, N17). Four were changed: A13 and N03 ask the words of `haro check` too, D04 reads its attribute in a way that haro accepts, and C05 says "no file of the program declares" the name, where its words spoke of a loaded library that no file loads.
+- **Found by the second judge**: a library file that holds nothing stopped the program. The reading of the first line looked at a byte that is not there; repaired before anything was committed (F24).
+- **Found by the cases**: where a class has an operator and a file gives methods, the first values of a class were said to ask for it. Which instructions ask an object for its operator is said once now, in `compile/promise.rs`, for v0.112's promises too (C18). v0.112 took many others for such a question, a read of the object's own attribute among them, so `haro check --facts` named a loaded library for functions that call none. On the 47,610 functions that Softanza's own files hold, the two versions part on 745: v0.112 said of each that it reaches a loaded library, and v0.113 that it opens nothing. The text of the 745 was read by a script, and none of them calls the engine or loads a library. Two were read by hand: `stzDate.Year` answers an attribute, and `StzAddDays` calls the built-in `AddDays`, which opens nothing.
+- **On real libraries.** The profile's line was put on copies of five of Haro's own libraries (`cond_lib`, `block_lib`, `part_lib`, `pattern_lib`, `rule_lib`): their 259 functions pass as they stand.
+- **The same as v0.112 where no file says a profile.** 1,660 tracked `.haro` files of this machine, checked by v0.112 and by v0.113: the same report of each, so no program written before is refused or warned. 2,980 programs of the move to Rust give the same answers, fast and checked, and so do 205 sequences of the command line and of what is kept, and 168 of a running program, asked of the frozen Zig program. v0.112's 177 cases and its second judge pass on these builds.
+- **The guard.** 119 stages pass on these builds (473 s in four lanes). The cases of v0.94, v0.101, v0.102 and v0.103 that hold the version's own number say 0.113.
+- **A page's Haro is smaller than v0.112's.** With this rung it was 717,315 bytes packed, over the 700,000 that D128 allows, and the guard refused it (stage 106). The standard library's sort was written in it some forty times, once for each kind of list, 90 KB in all. In a page one small stable sort serves every list that is put in order by a key (`vm/rust/src/order.rs`, asked against the standard one on 300,000 random lists): 690,770 bytes, where v0.112 had 696,876. The desktop program keeps the standard sort.
+- **Speed**: the processor at full speed (86 ms), v0.112 and then v0.113, the best of nine runs: five million calls 119 and 120 ms, a list turned over fifty times 122 and 123, three million calls of a method that two classes have 91 and 90, a door opened 300,000 times 446 and 448, Softanza's whole library compiled and started 4,212 and 4,127. The same four programs in the profile: 120, 122, 90 and 468.
+- **Not installed.** The builds stand in `runtime/v113/`, and `runtime/v113/env.sh` names them. It changes no library in `spike/`, and none there may say a profile before it is installed.
+- **Left**: what D159 names; an attribute that may hold none is read with `hAt else ...` by its bare name, and `this.hAt else ...` is refused, as in every haro since v0.58.
+
 ## The hundred-and-twelfth rung -- Haro v0.112, which doors a function uses, and that it ends -- 2027-01-01, built, not installed
 
 HARO-USES-01 (D158, HF-241, HF-242), the first rung of `doc/PROOF.md` section 6 after judged types, on the Principal's "Push, then go on".

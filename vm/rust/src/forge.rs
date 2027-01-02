@@ -6,10 +6,11 @@ use crate::compile::load::{join, same_file};
 use crate::hash::Map;
 use crate::json::Json;
 use crate::kept;
+use crate::order::InOrder;
 use crate::page;
 use crate::plan::Fault;
 use crate::plant::planted;
-use crate::sugar::declared_version;
+use crate::sugar::{declared_needs, declared_version};
 use crate::words;
 use std::cell::RefCell;
 use std::path::Path;
@@ -67,6 +68,8 @@ pub struct Forged {
     /// the text that takes its place
     pub glue: Vec<u8>,
     pub fault: Option<Fault>,
+    /// the doors its language NEEDS, the bits of promise.rs
+    pub needs: u16,
     home: String,
     /// the folder its court was written to, empty when it has none
     out: String,
@@ -86,7 +89,9 @@ pub fn forge(exe: &str, path: &str, declaration: &[u8]) -> Rc<Forged> {
     if let Some(f) = DONE.with_borrow(|d| d.forged.get(&which).cloned()) {
         return f;
     }
-    let f = Rc::new(made(exe, path, declaration).unwrap_or_else(|(why, row)| refused(path, why, row)));
+    let mut f = made(exe, path, declaration).unwrap_or_else(|(why, row)| refused(path, why, row));
+    f.needs = declared_needs(declaration);
+    let f = Rc::new(f);
     DONE.with_borrow_mut(|d| d.forged.insert(which, f.clone()));
     f
 }
@@ -96,7 +101,7 @@ fn refused(path: &str, why: String, row: u32) -> Forged {
     let word = Path::new(path).file_name().unwrap_or_default().to_string_lossy();
     let above = row.saturating_sub(1);
     let glue = words!["\n".repeat(above as usize), "# ", word, " was not forged\n"];
-    Forged { glue, fault: Some(Fault { why: why.into(), word: word.as_bytes().to_vec(), row: above }), home: String::new(), out: String::new() }
+    Forged { glue, fault: Some(Fault { why: why.into(), word: word.as_bytes().to_vec(), row: above }), needs: 0, home: String::new(), out: String::new() }
 }
 
 const MOST: usize = 1 << 20;
@@ -137,7 +142,7 @@ fn settle(own: &str, out: &str) -> io::Result<()> {
         return Ok(());
     }
     let mut names: Vec<_> = fs::read_dir(own)?.filter_map(|e| e.ok()?.file_name().into_string().ok()).collect();
-    names.sort_by_key(|n| n == "LANGUAGE");
+    names.in_order(|n| n == "LANGUAGE");
     let moved = names.iter().try_for_each(|n| put(&join(&[out, n]), &fs::read(join(&[own, n]))?));
     let _ = fs::remove_dir_all(own);
     moved
@@ -196,7 +201,7 @@ fn made(exe: &str, path: &str, declaration: &[u8]) -> Result<Forged, (String, u3
         "load \"", whole(&home, "judge_lib.haro"), "\"\nload \"", whole(&out, &format!("{lang}_court.haro")), "\"\nHaroLanguageLoaded(\"", lang,
         "\", \"", version, "\")\n"
     ];
-    Ok(Forged { glue, fault: None, home, out })
+    Ok(Forged { glue, fault: None, needs: 0, home, out })
 }
 
 /// What a function of a library of Haro's answers on a text that stands in a file beside the court of its language: the first line it prints.

@@ -1,5 +1,6 @@
 //! What a statement compiled for an `Eval` does otherwise: the program is running, so what is not in the text is asked of it, and a name that
 //! nothing declares is looked for when the statement runs. And the names a program's own `Eval` is seen to give, declared before it runs.
+use crate::order::InOrder;
 use super::konst::Konst;
 use super::load::{Places, Unit};
 use super::object::args_of;
@@ -188,7 +189,7 @@ impl Report {
         if r.errors.is_empty() {
             r.errors.push((1, SYNTAX));
         }
-        r.errors.sort_by_key(|e| e.0);
+        r.errors.in_order(|e| e.0);
         r.errors.dedup_by_key(|e| e.0);
         let mut out = vec![];
         for (line, said) in &r.errors {

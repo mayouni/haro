@@ -15,6 +15,7 @@
 //!
 //! It refuses, by name, a file the parser reads with an error, and prints the whole file or nothing.
 use crate::kind::K;
+use crate::order::InOrder;
 use crate::plan::trim;
 use crate::plant::planted;
 use crate::tree::Node;
@@ -508,7 +509,7 @@ impl<'s> Reader<'s> {
                 _ => {}
             }
         }
-        c.nested.sort_by_key(|it| it.pos);
+        c.nested.in_order(|it| it.pos);
         Ok(c)
     }
 
@@ -562,7 +563,7 @@ impl<'s> Reader<'s> {
             while let Some(k) = stack.pop() {
                 if k.is(K::Comment) { comments.push(k) } else { stack.extend(&k.kids) }
             }
-            comments.sort_by_key(|k| k.start);
+            comments.in_order(|k| k.start);
         }
         for k in comments.iter().filter(|k| k.start as usize >= from) {
             let end = (k.end as usize - from).min(text.len());

@@ -1,5 +1,6 @@
 //! `haro check <file>`: the program read and compiled as a run would have it, looked at, and what was found written for a reader, for a recorder
 //! (`--facts`) or for an assistant (`--hook`).
+use crate::order::InOrder;
 use super::facts::{self, NotChecked};
 use super::rules::{self, Rule};
 use super::shapes::{Named, Shapes};
@@ -257,7 +258,7 @@ fn look<'t>(files: &[File<'t>], scope: &Scope, l: &Look<'_, 't>) -> Vec<Finding>
         if !scope.0[i] {
             continue;
         }
-        mine.sort_by_key(|t| t.row);
+        mine.in_order(|t| t.row);
         let lines = Lines::of(f.root.src());
         for t in mine {
             let why = if stopped.is_some() { rules::NOT_READ_ON } else { rules::REFUSED_FORM.why };

@@ -11,6 +11,7 @@
 //! rewrite that breaks a file that could be read is not made.
 use crate::grammar;
 use crate::kind::K;
+use crate::order::InOrder;
 use crate::plan::{Insert, find, find_close, name_byte};
 use crate::tree::{Node, Tree};
 
@@ -142,7 +143,7 @@ struct Edit {
 impl Lifted {
     /// The tree of the text with the edits put in; false, and nothing changed, when that text has an error and this one has none.
     fn splice(&mut self, mut edits: Vec<Edit>) -> bool {
-        edits.sort_by_key(|e| (e.pos, !e.close));
+        edits.in_order(|e| (e.pos, !e.close));
         let src = self.tree.src();
         let mut text = Vec::with_capacity(src.len() + edits.iter().map(|e| e.text.len()).sum::<usize>());
         let mut from = 0;

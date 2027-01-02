@@ -255,7 +255,7 @@ the seats SG0 named before the governance seats, because SG2 needs the first and
 3. **second-class values and regions** (T8, X4 X5), with S28 written with a `ref`.
 4. **the profile** (section 3) and **SG0b**, the harder set the Compass deferred until the seats exist (SG0-HARD-SET-01), in the
    grain's spelling against Zig on tasks that need the seats.
-5. **`uses` and `total`** (T9 without `personal`; built as v0.112 for every `.haro` file, D158, the profile's `pure without it` left), the program half of D51 when W7's map lands.
+5. **`uses` and `total`** (T9 without `personal`; built as v0.112 for every `.haro` file, D158; `pure without it` in the proof profile, v0.113, D159), the program half of D51 when W7's map lands.
 6. **the C door** (section 8), and then SG2: numtheory on the register target, then as C through `zig cc` (COMPASS-SYSLANG-03).
 7. **`personal` and `budget`**, with the constitution desk (W6).
 

@@ -155,6 +155,8 @@ pub struct Machine {
     /// the file of each instruction, and whether a file is Haro's: a `.ring` file's numbers are Ring's
     files: Vec<u16>,
     strict: Vec<bool>,
+    /// and whether it is in the proof profile, when one is
+    proof: Vec<bool>,
     lines: Box<[Line; CALLS + 1]>,
     /// the clock the watchdog stops the program at, 0 for none
     watchdog: u64,
@@ -318,6 +320,7 @@ impl Machine {
             methods: p.methods,
             files: p.files,
             strict,
+            proof: p.proof,
             lines: vec![Line::default(); CALLS + 1].into_boxed_slice().try_into().expect("as the registers"),
             watchdog,
             ticks: 0,
@@ -489,6 +492,11 @@ impl Machine {
             Some(f) => self.strict.get(usize::from(*f)).copied().unwrap_or(false),
             None => self.strict_text(pc),
         }
+    }
+
+    /// whether the instruction stands in a file of the proof profile
+    fn proof_at(&self, pc: u32) -> bool {
+        !self.proof.is_empty() && self.files.get(pc as usize).is_some_and(|f| self.proof.get(usize::from(*f)) == Some(&true))
     }
 
     #[cold]

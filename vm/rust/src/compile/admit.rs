@@ -808,6 +808,10 @@ impl Standing {
         if unit.missing > 0 {
             return Err(refused("a load names a file that cannot be opened"));
         }
+        if let Some(at) = unit.files[unit.top..].iter().position(|f| f.profile.is_some()).filter(|_| !planted("proof-joins")) {
+            let who = if at == 0 { "it" } else { super::spell::basename(unit.files[unit.top + at].path) };
+            return Err(refused(&format!("NOT_CLOSED -- {who} is in the proof profile, and a program that takes files while it runs is not closed")));
+        }
         let app = job.app.then(|| keep.text(job.name.as_bytes()));
         ready.sources = unit.files[unit.top..].iter().map(|f| (same_file(f.path), (f.path.to_string(), f.name.to_string()))).collect();
         let mut c = Compiler::of(unit, keep);
@@ -985,7 +989,7 @@ impl Lists<'static> {
         sources: &mut Vec<Source<'static>>,
         maybe: &mut Vec<&'static [u8]>,
     ) -> Option<()> {
-        sources.extend(Vec::<(&str, (&str, &str))>::take(from)?.into_iter().map(|(key, (path, name))| Source { path, name, key }));
+        sources.extend(Vec::<(&str, (&str, &str))>::take(from)?.into_iter().map(|(key, (path, name))| Source { path, name, key, profile: None }));
         self.funcs.append(&mut Pack::take(from)?);
         self.classes.append(&mut Pack::take(from)?);
         for x in replaced {

@@ -61,10 +61,61 @@ pub const R_DOORTWICE: &str = "a door is named once; written";
 pub const R_USES: &str =
     "what a function uses is a list of doors on its header's line -- uses [filesystem, clock], and uses [] for none; written";
 pub const R_HEADORDER: &str = "a header ends with `of`, `maybe`, `unjudged`, `uses [...]` and `total`, in this order; written";
+pub const R_PROFILE: &str = "a profile is one line: profile proof, profile proof needs [filesystem], or profile proof of doors; written";
+pub const R_PROFILENAME: &str = "PROFILE_UNKNOWN -- a profile is `proof`; written";
+pub const R_PROFILEFIRST: &str = "a profile stands before every other statement of its file; written";
+pub const R_PROFILEOF: &str = "`of` names a language that this file loads; written";
+pub const R_PROFILELOAD: &str = "NOT_CLOSED -- a library that is loaded while the program runs is outside the proof profile; written";
 pub const R_DEFAULT: &str = "a default is a literal -- a number, a text, true, false, [], [:] or a choice's value -- so a call that leaves it out evaluates nothing; written";
 
 /// what a definition's header ends with when its answer came through a door
 const UNJUDGED: &[u8] = b"unjudged";
+
+/// Whether a file is in the proof profile, asked before it is read: its first statement says it
+pub fn in_profile(src: &[u8]) -> bool {
+    let from = first_code(src);
+    let rest = |w: &[u8], at: usize| src[at..].starts_with(w).then(|| at + w.len());
+    let named = rest(b"profile", from).map(|at| (at, past_blank(src, at))).filter(|x| x.1 > x.0).and_then(|x| rest(b"proof", x.1));
+    named.is_some_and(|at| !src.get(at).copied().is_some_and(word_byte))
+}
+
+/// where a file's first statement begins: after its byte order mark, its first comments and its empty lines
+pub fn first_code(src: &[u8]) -> usize {
+    let mut i = if src.starts_with(BOM) { BOM.len() } else { 0 };
+    loop {
+        i = past(src, i, b" \t\r\n");
+        if i == src.len() {
+            return i;
+        }
+        let to = if line_comment(src, i) {
+            find(src, i, b'\n')
+        } else if src[i..].starts_with(b"/*") {
+            find_close(src, i + 2).map(|at| at + 2)
+        } else {
+            return i;
+        };
+        let Some(to) = to else { return src.len() };
+        i = to;
+    }
+}
+
+const BOM: &[u8] = b"\xEF\xBB\xBF";
+
+/// where the code of a line ends, read from `i` on: before its comment, and the blanks before that
+fn code_end(src: &[u8], i: usize) -> usize {
+    let (mut j, mut last) = (i, i);
+    while j < src.len() && src[j] != b'\n' && !line_comment(src, j) {
+        if quote(src[j]) {
+            let Some(close) = find(src, j + 1, src[j]) else { break };
+            j = close;
+            last = close + 1;
+        } else if !matches!(src[j], b' ' | b'\t' | b'\r') {
+            last = j + 1;
+        }
+        j += 1;
+    }
+    last
+}
 
 /// Whether the line that holds `at` is a definition's header, and its name stands before `at`
 fn def_line(src: &[u8], at: usize) -> bool {
@@ -108,9 +159,20 @@ pub struct Choice {
     pub row: u32,
 }
 
+/// The first line of a file in the proof profile (D159), `profile proof needs [clock]`: the doors that the file needs, as it lists them, or as the
+/// language that it is `of` NEEDS them; neither when it says nothing.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Profile {
+    pub row: u32,
+    pub doors: u16,
+    pub listed: bool,
+    pub of: Vec<u8>,
+}
+
 /// What the compiler reads beside the tree.
 #[derive(Debug, Default)]
 pub struct Marks {
+    pub profile: Option<Profile>,
     /// the rows that end with `maybe`
     pub maybe_rows: Vec<u32>,
     /// the rows of the definitions whose header ends with `unjudged`: what they answer came from outside
@@ -367,7 +429,8 @@ impl Pass<'_> {
         let src = self.src;
         let n = src.len();
         let fault = |why: &'static str, at: std::ops::Range<usize>, row| Err(Fault { why: why.into(), word: src[at].to_vec(), row });
-        let mut i = 0;
+        // a byte order mark stands before the first line, and not on it
+        let mut i = if src.starts_with(BOM) && !planted("bom-line") { BOM.len() } else { 0 };
         let mut row = 0u32;
         let mut line_start = 0;
         // the last byte of code before this one, blanks left out: a line's end when nothing stands before it on its line. `a` stands for a
@@ -500,6 +563,13 @@ impl Pass<'_> {
                     if valued && !next.is_some_and(|b| b"=,)].:".contains(b)) {
                         self.plan.tos.push(s as u32);
                         (prev, solid, word) = (b'<', b'<', (0, 0));
+                        continue;
+                    }
+                }
+                b"profile" if line_prev == b'\n' && self.brackets.is_empty() => {
+                    if let Some(to) = self.profile((s, i), row, word_after == 0 && who != Who::Eval)? {
+                        last_code = Some(to as u32 - 1);
+                        (i, word) = (to, (0, 0));
                         continue;
                     }
                 }
@@ -693,22 +763,9 @@ impl Pass<'_> {
     /// The header of a definition, from the end of its first word: whether its name is still to come, or the fault.
     fn header(&mut self, (s, i): (usize, usize), row: u32) -> Result<bool, Fault> {
         let src = self.src;
-        let n = src.len();
         let w = &src[s..i];
         let fault = |why: &'static str, at: std::ops::Range<usize>| Err(Fault { why: why.into(), word: src[at].to_vec(), row });
-        // its code ends before the line's comment or its end
-        let mut j = i;
-        let mut last = i;
-        while j < n && src[j] != b'\n' && !line_comment(src, j) {
-            if quote(src[j]) {
-                let Some(close) = find(src, j + 1, src[j]) else { break };
-                j = close;
-                last = close + 1;
-            } else if !matches!(src[j], b' ' | b'\t' | b'\r') {
-                last = j + 1;
-            }
-            j += 1;
-        }
+        let last = code_end(src, i);
         let k = past_blank(src, i);
         let e = past_while(src, k, word_byte);
         let name = if e > k { (k, e) } else { (s, i) };
@@ -760,6 +817,56 @@ impl Pass<'_> {
         let o = self.push(true, row, last, name);
         (o.record, o.class) = (record, class);
         Ok(true)
+    }
+
+    /// `profile proof needs [clock]`, its first word at `(s, i)`: where its line ends, or None where the word is a name as any other.
+    fn profile(&mut self, (s, i): (usize, usize), row: u32, first: bool) -> Result<Option<usize>, Fault> {
+        let line = &self.src[..code_end(self.src, i)];
+        let fault = |why: &'static str, at: (usize, usize)| Err(Fault { why: why.into(), word: line[at.0..at.1.max(at.0 + 1)].to_vec(), row });
+        let word = |at: usize| (at, past_while(line, at, word_byte));
+        let name = word(past_blank(line, i));
+        let said = &line[name.0..name.1];
+        if name.0 == i || said.is_empty() || said == b"of" || said[0].is_ascii_digit() || group_word(said) {
+            return Ok(None);
+        }
+        if !first && !planted("profile-first") {
+            return fault(R_PROFILEFIRST, (s, i));
+        }
+        if said != b"proof" && !planted("profile-name") {
+            return fault(R_PROFILENAME, name);
+        }
+        let mut p = Profile { row, ..Profile::default() };
+        let mut h = past_blank(line, name.1);
+        let w = word(h);
+        match &line[w.0..w.1] {
+            b"needs" => {
+                let (doors, to) = match self.doors(line, w, row) {
+                    Err(f) if f.why == R_USES => return fault(R_PROFILE, w),
+                    Ok((0, _)) => return fault(R_PROFILE, w),
+                    read => read?,
+                };
+                if doors & promise::DYNAMIC_LOAD != 0 && !planted("profile-load") {
+                    return Err(Fault { why: R_PROFILELOAD.into(), word: b"dynamic_load".to_vec(), row });
+                }
+                (p.doors, p.listed) = (doors, true);
+                h = past_blank(line, to);
+            }
+            b"of" => {
+                let Some(l) = of_word(line, h) else { return fault(R_PROFILE, w) };
+                p.of = line[l.0..l.1].to_vec();
+                if self.langs.is_some_and(|all| !all.contains(&p.of)) && !planted("profile-of") {
+                    return fault(R_PROFILEOF, l);
+                }
+                h = past_blank(line, l.1);
+            }
+            _ => {}
+        }
+        if h < line.len() {
+            return fault(R_PROFILE, word(h));
+        }
+        self.plan.blanks.push((s as u32, line.len() as u32));
+        self.marks.profile = Some(p);
+        Ok(Some(line.len()))
     }
 
     /// What a header promises, from `h` on its line: `uses [...]`, then `total`. Where it ends.

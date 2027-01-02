@@ -1,0 +1,98 @@
+{
+ "anywhere": [
+  "D12"
+ ],
+ "beyond": [
+  "N03"
+ ],
+ "bom-line": [
+  "F23"
+ ],
+ "by-default": [
+  "A01"
+ ],
+ "closed": [
+  "C01"
+ ],
+ "fact-profile": [
+  "G05"
+ ],
+ "given": [
+  "C07"
+ ],
+ "given-asked": [
+  "C17",
+  "C18"
+ ],
+ "just-made": [
+  "M05"
+ ],
+ "language-needs": [
+  "N05"
+ ],
+ "library-first": [
+  "K10"
+ ],
+ "library-root": [
+  "K09"
+ ],
+ "main-of-another": [
+  "N17"
+ ],
+ "may": [
+  "M01"
+ ],
+ "own-doors": [
+  "D15"
+ ],
+ "place-held": [
+  "D11",
+  "K02"
+ ],
+ "profile-doors": [
+  "A01"
+ ],
+ "profile-first": [
+  "F04"
+ ],
+ "profile-load": [
+  "F17"
+ ],
+ "profile-load-first": [
+  "K03"
+ ],
+ "profile-name": [
+  "F02"
+ ],
+ "profile-of": [
+  "F18"
+ ],
+ "profile-place": [
+  "D01"
+ ],
+ "proof-joins": [
+  "S03"
+ ],
+ "proof-standins": [
+  "S01"
+ ],
+ "ring-called": [
+  "C11"
+ ],
+ "ring-statement": [
+  "C12"
+ ],
+ "root-held": [
+  "D14",
+  "D23"
+ ],
+ "tops": [
+  "N01"
+ ],
+ "unneeded": [
+  "G03"
+ ],
+ "unneeded-known": [
+  "G08"
+ ]
+}

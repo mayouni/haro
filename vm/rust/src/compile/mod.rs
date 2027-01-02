@@ -206,6 +206,8 @@ pub struct Compiler<'t> {
     pub counters: Vec<u8>,
     /// for a check: what each function may reach, by its number
     pub reaches: Vec<promise::Reach>,
+    /// and the doors that a profile names and nothing in its file needs
+    pub unneeded: Vec<promise::Unused>,
     /// what that library looked for, in order, and the name for which it does not apply
     pub under: Vec<&'t [u8]>, pub blocked: &'t [u8],
 }
@@ -227,7 +229,7 @@ impl<'t> Compiler<'t> {
             line_starts: Map::default(), ln_pend: None, ln_open: None, ln_has_next: false, ln_block_quirk: false, tail: None,
             maybe_attrs: Set::default(), maybe_funcs: Map::default(), lenient: true, resident: false, replacing: false, app: None, replaced: vec![], maybe_new: vec![], try_depth: 0, ret_ext: Map::default(),
             absorbed: vec![], base: onto::Base { files: unit.top, ..Default::default() }, wants: None, sites: vec![], base_sites: b"", unending: vec![], dead: vec![],
-            counters: vec![], reaches: vec![], under: vec![], blocked: b"",
+            counters: vec![], reaches: vec![], unneeded: vec![], under: vec![], blocked: b"",
         };
         c.index_files();
         c

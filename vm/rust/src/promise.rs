@@ -18,6 +18,9 @@ pub const USES: u16 = 1 << 9;
 pub const TOTAL: u16 = 1 << 10;
 /// a function of Haro's own files, which says neither: what it opens is Haro's affair
 pub const OWN: u16 = 1 << 12;
+/// a function of a file in the proof profile (D159), and one of those whose header says no `uses`: there, that is none
+pub const PROOF: u16 = 1 << 13;
+pub const SILENT: u16 = 1 << 14;
 
 /// the doors of a set, in the order of the nine
 pub fn names(doors: u16) -> impl Iterator<Item = &'static str> {

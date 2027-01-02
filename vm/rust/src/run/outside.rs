@@ -1,6 +1,7 @@
 //! Text from outside (doc/DOORS.md, 3.7). A text that came through a door says where it came from, and the mark goes where the text goes. In a
 //! `.haro` file such a text is not run as code, and is no argument of a door: a root judges it, and the door takes the place.
 use super::object::Judged;
+use super::words::type_article;
 use super::{At, Got, Machine};
 use crate::builtin::Builtin as B;
 use crate::plant::planted;
@@ -101,10 +102,27 @@ impl Machine {
         self.strict_at(at.pc) || planted("outside-ring")
     }
 
+    /// In the proof profile a door takes a place, and the root of that place is a folder
+    pub(super) fn judged_place(&mut self, door: &str, v: Value) -> Got<()> {
+        let Value::Obj(o) = v else {
+            if planted("place-held") {
+                return Ok(());
+            }
+            return self.fail(words!["Error (UNJUDGED_DOOR) : in the proof profile `", door, "` takes a place, and this is ", type_article(v)]);
+        };
+        let text = |at: usize| o.slots.get(at).and_then(|v| v.bytes()).unwrap_or_default();
+        if self.is(v, Judged::Place) && text(1).is_empty() && !planted("root-held") {
+            let root = text(0).to_vec();
+            return self.fail(words!["Error (ROOT_ANYWHERE) : in the proof profile a root is a folder, and the root `", root, "` is ANYWHERE"]);
+        }
+        Ok(())
+    }
+
     /// The arguments of a door: none of them came from outside, in a `.haro` file, and a place is the path its root allows
     #[inline(never)]
     pub(super) fn at_a_door(&mut self, at: At, b: B, a: usize, argc: u8) -> Got<()> {
         let mut paths = [None; 2];
+        let proof = self.proof_at(at.pc);
         for (name, arg, slot) in doors(b) {
             let (k, slot) = (a + usize::from(*slot), *slot);
             if slot >= argc {
@@ -117,6 +135,9 @@ impl Machine {
                     continue;
                 }
                 return self.fail(words!["Error (UNJUDGED_DOOR) : ", door_words(name, arg, v.outside())]);
+            }
+            if proof && *arg != "name" {
+                self.judged_place(name, v)?;
             }
             if self.is(v, Judged::Place) {
                 let mode = if argc > 1 { self.regs[a + 1].bytes().unwrap_or_default() } else { b"" };

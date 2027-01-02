@@ -1,4 +1,5 @@
 //! Calls: of a function the program defines, of a method by its name alone, of a built-in, and of a native found when the program runs.
+use super::assign::letter;
 use super::expr::marked;
 use super::object::args_of;
 use super::spell::basename;
@@ -8,7 +9,7 @@ use crate::kind::K;
 use crate::op::Op;
 use crate::plan::trim;
 use crate::plant::planted;
-use crate::run::outside::NAMED_WHY;
+use crate::run::outside::{NAMED_WHY, doors};
 use crate::run::roots::ASKED_WHY;
 use crate::tree::{NONE, Node};
 use crate::words;
@@ -40,6 +41,11 @@ fn line_form(a: Node) -> Line {
         _ => Line::Other,
     }
 }
+
+/// in the proof profile, what a door of the files or of a variable takes, and the door of a command
+const PLACE_WHY: &str = "takes a place, which sDoors.Place(root, text) judges; written";
+const NAME_WHY: &str = "takes the name of a variable, written at the call; written";
+const CALL_WHY: &str = "takes an invocation of a declared command, which sDoors.Invocation(command, arguments) judges; written";
 
 /// the arguments of a call
 #[derive(Clone, Copy)]
@@ -342,6 +348,43 @@ impl<'t> Compiler<'t> {
         Ok(r)
     }
 
+    /// Whether a value shows, where it is written, that a declaration judged it: a name lettered `h`, what `Place` or `Invocation` answers, or a
+    /// function that says so after its header. The run asks what it is.
+    fn shows(&mut self, n: Node<'t>, judged: &[u8]) -> bool {
+        let handle = |t: &[u8], item: bool| letter(t).is_some_and(|p| if item { p.item == b'h' } else { p.l == b'h' });
+        let last = |n: Node<'t>| n.nth(n.named_count().saturating_sub(1)).text();
+        match n.kind() {
+            K::ParenthesizedExpression if n.named_count() == 1 => self.shows(n.nth(0), judged),
+            K::Identifier => handle(n.text(), false),
+            K::MemberExpression => handle(last(n), false),
+            K::SubscriptExpression => handle(if n.nth(0).is(K::MemberExpression) { last(n.nth(0)) } else { n.nth(0).text() }, true),
+            K::CallExpression if n.nth(0).is(K::MemberExpression) => last(n.nth(0)).eq_ignore_ascii_case(judged),
+            K::CallExpression => self.find_func_quiet(n.nth(0).text()).is_some_and(|f| self.funcs[f].answers.get(1..) == Some(judged)),
+            K::BinaryExpression if self.is_else(n) => {
+                let raises = n.nth(1).is(K::CallExpression) && n.nth(1).nth(0).text() == b"Raise";
+                self.shows(n.nth(0), judged) && (raises || self.shows(n.nth(1), judged))
+            }
+            _ => false,
+        }
+    }
+
+    /// in the proof profile, the first argument of a door that no declaration judged, and why it is refused
+    fn unjudged(&mut self, door: &str, asked: &[(&str, u8)], args: Args<'t>) -> Option<(Node<'t>, String)> {
+        for &(what, at) in asked {
+            let n = args.at(u32::from(at));
+            let (why, shown) = match what {
+                "library" => continue,
+                "name" => (NAME_WHY, n.is(K::String)),
+                "command" => (CALL_WHY, self.shows(n, b"invocation")),
+                _ => (PLACE_WHY, self.shows(n, b"place")),
+            };
+            if !shown && !planted("profile-place") {
+                return Some((n, format!("UNJUDGED_DOOR -- in the proof profile `{door}` {why}")));
+            }
+        }
+        None
+    }
+
     fn built_in(&mut self, n: Node<'t>, callee: &'t [u8], args: Args<'t>, dst: u8) -> R {
         let mut b = [0; 256];
         let low = super::low(callee, &mut b).unwrap_or(b"");
@@ -451,6 +494,13 @@ impl<'t> Compiler<'t> {
                 continue;
             }
             let mut guard = false;
+            if haro && self.proof_node(n) {
+                let asked: Vec<_> = doors(b).iter().map(|d| (d.1, d.2)).collect();
+                let (door, asked) = if b == Builtin::system { ("System", vec![("command", 0)]) } else { (doors(b).first().map_or("", |d| d.0), asked) };
+                if let Some((word, why)) = self.unjudged(door, &asked, args) {
+                    return self.refuse_word(word.text(), &why, dst);
+                }
+            }
             if b == Builtin::system && argc == 1 && haro {
                 match line_form(args.at(0)) {
                     Line::Written => {}
@@ -536,6 +586,9 @@ impl<'t> Compiler<'t> {
             }
         }
         let mut guard = false;
+        if low == b"systemcmd" && args.count == 1 && haro && self.proof_node(n) && let Some((word, why)) = self.unjudged("SystemCmd", &[("command", 0)], args) {
+            return self.refuse_word(word.text(), &why, dst);
+        }
         if low == b"systemcmd" && args.count == 1 && haro {
             match line_form(args.at(0)) {
                 Line::Written => {}

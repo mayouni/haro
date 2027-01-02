@@ -114,6 +114,9 @@ case('F17', 'the one door that the profile has not', 'profile proof needs [dynam
 case('F18', 'a language that the file does not load', 'profile proof of station\nprint "a"\n', ['`of` names a language that this file loads; written `station`'], 1)
 held('F19', 'the word is a name everywhere else', 'oMan = new Man("ada")\nprint oMan.profile()\nprint profile(2)\n\nfunc profile(piN)\n\treturn piN\nend\nclass Man\n\ttProfile = ""\n\tdef init(ptName)\n\t\ttProfile = ptName\n\tend\n\tdef profile\n\t\treturn tProfile\n\tend\nend\n', 'ada\n2\n')
 held('F20', 'haro fmt leaves the line as it is', 'profile proof  needs [clock]\nfunc Go uses [clock]\nprint Clock()\nend\n', 'profile proof  needs [clock]\nfunc Go uses [clock]\n\tprint Clock()\nend\n', runs=[['fmt', 'main.haro']])
+held('F22', 'a byte order mark before it', '\ufeff' + CLOCK + 'print Clock() >= 0\n', 'true\n')
+held('F23', 'and before a function, in a file that says no profile', '\ufefffunc Main\n\tprint "a"\nend\n', 'a\n')
+held('F24', 'a file that holds nothing, and one that holds a comment', CLOCK + 'load "a.haro"\nload "b.haro"\nprint "a"\n', 'a\n', files={'a.haro': '', 'b.haro': '# nothing'})
 held('F21', 'in a text it is a text', 'tSay = "\nprofile proof\n"\nprint Len(tSay)\n', '15\n')
 
 # ---- A: a function that says nothing uses nothing -----------------------------------------------------------------------------------------------------
@@ -130,7 +133,7 @@ held('A09', 'and nothing is asked of them alone', CLOCK + 'oDay = new Day\nprint
 held('A10', 'what a program prints is no door', P + 'Tell("a")\n\nfunc Tell(ptText)\n\tprint ptText\n\tFWrite(stdout, "b" + nl)\nend\n', 'a\nb\n')
 held('A11', 'what the judge of places opens is its own affair', DISK + DOORS + 'print Where("one.txt")\n\nfunc Where(ptName)\n\thNote = $sDoors.Place("notes", ptName)\n\treturn hNote.Path()\nend\n', 'notes/one.txt\n', files=NOTE)
 held('A12', 'a function that ends and says so', P + 'print Half(9)\n\nfunc Half(piN) total\n\treturn Floor(piN / 2)\nend\n', '4\n')
-case('A13', 'a function written in place', CLOCK + 'xNow = func() { return Clock() }\nprint "a"\n', ['needs clock', NONE], 1)
+case('A13', 'a function written in place', CLOCK + 'xNow = func() { return Clock() }\nprint "a"\n', ['DOOR_NOT_DECLARED -- a function written in place says no `uses`, which is none in the proof profile, and Clock needs clock'], 1, runs=[['check', 'main.haro']])
 
 # ---- M: a method that is one of several ---------------------------------------------------------------------------------------------------------------
 TWO = 'class Memory\n\ttHeld = ""\n\tdef Keep(ptText)\n\t\ttHeld = ptText\n\tend\nend\nclass Clocked\n\tiAt = 0\n\tdef Keep(ptText) uses [clock]\n\t\tiAt = Clock()\n\tend\nend\n'
@@ -141,6 +144,7 @@ held('M03', 'the door is said', CLOCK + 'Save(new Memory, "a")\n' + SAVE.replace
 LOOSE = {'lib.haro': 'class Clocked\n\tiAt = 0\n\tdef Keep(ptText)\n\t\tiAt = Stamp()\n\tend\nend\n' + STAMP}
 case('M04', 'one of a file that says no profile: the way is said', CLOCK + 'load "lib.haro"\nSave(new Memory, "a")\n' + SAVE + TWO.split('class Clocked')[0], [NOT + '`Save`' + NONE + '`Keep` may be `Clocked.Keep`, which needs clock: `Stamp`, then Clock, line 8 of lib.haro; written `Keep`, line 6 of main.haro)'], 1, files=LOOSE)
 held('M05', 'an object that was just made is known', CLOCK + 'print Go()\n\nfunc Go\n\toMemory = new Memory\n\toMemory.Keep("a")\n\treturn oMemory.tHeld\nend\n' + TWO, 'a\n')
+case('M09', 'nor after another object took its name', CLOCK + 'print Go(new Clocked)\n\nfunc Go(poOther)\n\toMemory = new Memory\n\tif poOther != ""\n\t\toMemory = poOther\n\tend\n\toMemory.Keep("a")\n\treturn 1\nend\n' + TWO, [NOT + '`Go`' + NONE + '`Keep` may be `Clocked.Keep`, which uses [clock]'], 1)
 case('M06', "an object's operator", CLOCK + 'print Twice(new Money)\n\nfunc Twice(poMoney)\n\treturn poMoney + 1\nend\nclass Money\n\tiCents = 2\n\tdef operator(ptSign, pxWith) uses [clock]\n\t\treturn iCents + pxWith + Clock() * 0\n\tend\nend\n', [NOT + '`Twice`' + NONE + 'an operator may be `Money.operator`, which uses [clock]'], 1)
 case('M07', "an object's own way to read an attribute", CLOCK + 'print Go(new Thing)\n\nfunc Go(poThing)\n\treturn poThing.tName\nend\nclass Thing\n\ttName = "a"\n\tdef GetTName uses [clock]\n\t\treturn Len(Date())\n\tend\nend\n', [NOT + '`Go`' + NONE + '`tName` may be `Thing.GetTName`, which uses [clock]; written `tName`, line 5 of main.haro)'], 1)
 held('M08', 'a method that takes another number of arguments is none of them', CLOCK + 'print Go(new Memory)\n\nfunc Go(poStore)\n\tpoStore.Keep("a")\n\treturn poStore.tHeld\nend\n' + TWO.replace('Keep(ptText) uses', 'Keep(ptText, piTimes) uses'), 'a\n')
@@ -148,7 +152,7 @@ held('M08', 'a method that takes another number of arguments is none of them', C
 # ---- N: what the file needs ---------------------------------------------------------------------------------------------------------------------------
 case('N01', 'a statement opens a door that the file does not name: nothing of the program runs', 'profile proof needs [environment]\nprint "before"\nprint Clock()\n', ['Line 3 ' + NEED + 'main.haro needs [environment], and Clock needs clock; written `Clock`, line 3 of main.haro)'], 1, lacks=['before'])
 case('N02', 'a file that names none', P + 'print Clock()\n', [NEED + 'main.haro says no `needs`, which is none in the proof profile, and Clock needs clock; written `Clock`, line 2 of main.haro)'], 1)
-case('N03', 'a function says a door that the file does not', CLOCK + 'print "before"\n\nfunc Save(phNote) uses [clock, filesystem]\n\tWrite(phNote, Text(Clock()))\nend\n', ['DOOR_NOT_NEEDED -- `Save` uses filesystem, and main.haro needs [clock]; written `Save`, line 4 of main.haro'], 1, runs=[['check', 'main.haro']])
+case('N03', 'a function says a door that the file does not', CLOCK + 'print "before"\n\nfunc Save(phNote) uses [clock, filesystem]\n\tWrite(phNote, Text(Clock()))\nend\n', ['DOOR_NOT_NEEDED -- `Save` uses filesystem, and main.haro needs [clock]; written `Save`', '  4:'], 1, runs=[['check', 'main.haro']])
 case('N04', 'and it is refused when it is called', CLOCK + 'print "before"\nSave(1)\n\nfunc Save(piN) uses [environment]\n\tprint "inside"\nend\n', ['before', 'Line 5 ' + NEED + '`Save` uses environment, and main.haro needs [clock]; written `Save`, line 5 of main.haro)'], 1, lacks=['inside'])
 held('N05', 'of the language of doors: its doors are those that the language NEEDS', 'profile proof of doors\n' + DOORS + 'print Read($sDoors.Place("notes", "one.txt"))\n', 'the first note\n', files=NOTE)
 case('N06', 'and no other', 'profile proof of doors\n' + DOORS + 'print Clock()\n', [NEED + 'main.haro is of doors, which needs [filesystem, process, network], and Clock needs clock; written `Clock`, line 4 of main.haro)'], 1)
@@ -163,13 +167,15 @@ held('N14', 'and not those of the others', 'load "lib.haro"\nprint Len(CurrentDi
 case('N15', 'a file in the profile that is loaded by another in it: each holds to its own', 'profile proof needs [clock, environment]\nload "lib.haro"\nprint "main"\n', [NEED + 'lib.haro needs [clock], and ExeFolder needs environment; written `ExeFolder`, line 2 of lib.haro)'], 1, files={'lib.haro': CLOCK + 'print Len(ExeFolder())\n'})
 case('N16', 'what Main opens', CLOCK + 'func Main uses [clock, environment]\n\tprint Len(ExeFolder()) + Clock()\nend\n', ['DOOR_NOT_NEEDED -- `Main` uses environment, and main.haro needs [clock]; written `Main`, line 2 of main.haro'], 1)
 
+case('N17', 'the Main of a file that says no profile', CLOCK + 'load "lib.haro"\nprint "main"\n', [NEED + 'main.haro needs [clock], and `Main` needs environment: ExeFolder, line 2 of lib.haro; written `Main`, line 1 of lib.haro)'], 1, files={'lib.haro': 'func Main\n\tprint Len(ExeFolder())\nend\n'}, lacks=['main\n'])
+
 # ---- C: what only the run knows -----------------------------------------------------------------------------------------------------------------------
 IN = '`Go` is in the proof profile, and '
 case('C01', 'an Eval', P + 'print "before"\nGo()\n\nfunc Go\n\tprint "inside"\n\tEval("print 1")\nend\n', ['before', 'Line 7 ' + SHUT + IN + 'Eval runs a text that only the run knows; written `Eval`, line 7 of main.haro)'], 1, lacks=['inside'])
 case('C02', 'a function that a value names', P + 'Go("Say")\n\nfunc Go(ptName)\n\tcall ptName()\nend\nfunc Say\n\tprint "said"\nend\n', [SHUT + IN + '`call` runs a function that only the run knows; written `call`, line 5 of main.haro)'], 1)
 case('C03', 'a statement of the program: nothing of it runs', P + 'print "before"\nEval("print 1")\n', ['Line 3 ' + SHUT + 'main.haro is in the proof profile, and Eval runs a text that only the run knows; written `Eval`, line 3 of main.haro)'], 1, lacks=['before'])
 case('C04', 'a library that is loaded', P + 'Go()\n\nfunc Go\n\tLoadLib("x.dll")\nend\n', [SHUT + IN + 'LoadLib loads functions that Haro does not read; written `LoadLib`, line 5 of main.haro)'], 1)
-case('C05', 'a function that no file declares', P + 'Go()\n\nfunc Go\n\treturn StzEngineNone(1)\nend\n', [SHUT + IN + 'StzEngineNone is of a loaded library, which Haro does not read; written `StzEngineNone`, line 5 of main.haro)'], 1)
+case('C05', 'a function that no file declares', P + 'Go()\n\nfunc Go\n\treturn StzEngineNone(1)\nend\n', [SHUT + IN + 'no file of the program declares `StzEngineNone`; written `StzEngineNone`, line 5 of main.haro)'], 1)
 case('C06', 'a method given to an object', P + 'oThing = new Thing\nGo(oThing)\n\nfunc Go(poThing)\n\tAddMethod(poThing, "Late", "Say")\nend\nfunc Say\n\tprint "said"\nend\nclass Thing\n\tiSize = 1\nend\n', [SHUT + IN + 'AddMethod gives an object a method that only the run knows; written `AddMethod`, line 6 of main.haro)'], 1)
 ADD = {'lib.haro': 'func Give(poThing)\n\tAddMethod(poThing, "Size", "Other")\nend\nfunc Other\n\treturn 9\nend\n'}
 case('C07', 'where another file gives methods, a method is no longer known', P + 'load "lib.haro"\nprint Go(new Thing)\n\nfunc Go(poThing)\n\treturn poThing.Size()\nend\nclass Thing\n\tiSize = 1\n\tdef Size\n\t\treturn iSize\n\tend\nend\n', [SHUT + IN + 'AddMethod, line 2 of lib.haro, may give an object another `Size`; written `Size`, line 6 of main.haro)'], 1, files=ADD)
@@ -183,12 +189,16 @@ case('C14', 'an Eval in a program that is not in the profile gives a method: the
 case('C15', 'a door first, when both are broken', CLOCK + 'Go()\n\nfunc Go\n\tEval("print 1")\n\tprint Clock()\nend\n', ['Line 6 ' + NOT + '`Go`' + NONE + 'Clock needs clock'], 1)
 held('C16', 'the program asks for the name of a class, of its attributes and of its methods', P + 'oThing = new Thing\nprint ClassName(oThing)\nprint Len(Attributes(oThing))\nprint IsMethod(oThing, "size")\n\nclass Thing\n\tiSize = 1\n\tdef Size\n\t\treturn iSize\n\tend\nend\n', 'thing\n1\ntrue\n')
 
+case('C17', 'nor is what reads an attribute, where an object may be asked for its own way', P + 'load "lib.haro"\nprint Go(new Thing)\n\nfunc Go(poThing)\n\treturn poThing.iSize\nend\nclass Thing\n\tiSize = 1\nend\n', [SHUT + IN + 'AddMethod, line 2 of lib.haro, may give an object its own way to hold `iSize`; written `iSize`, line 6 of main.haro)'], 1,
+     files={'lib.haro': 'func Give(poAny)\n\tAddMethod(poAny, "GetISize", "Other")\n\treturn poAny.GetISize()\nend\nfunc Other\n\treturn 2\nend\n'})
+case('C18', 'nor what answers an operator', P + 'load "lib.haro"\nprint Go(new Money)\n\nfunc Go(poMoney)\n\treturn poMoney + 1\nend\nclass Money\n\tiCents = 2\n\tdef operator(ptSign, pxWith)\n\t\treturn iCents + pxWith\n\tend\nend\n', [SHUT + IN + 'AddMethod, line 2 of lib.haro, may give an object another `operator`; written `+`, line 6 of main.haro)'], 1, files=ADD)
+
 # ---- D: what a door takes -----------------------------------------------------------------------------------------------------------------------------
 PLACE = '`{}` takes a place, which sDoors.Place(root, text) judges; written `{}`, line {} of main.haro)'
 case('D01', "the program's own text", DISK + 'print "before"\nprint Read("one.txt")\n', ['before', 'Line 3 ' + JUDGE + PLACE.format('Read', '"one.txt"', 3)], 1)
 held('D02', 'a place, as it is judged', DISK + DOORS + 'print Read($sDoors.Place("notes", "one.txt"))\n', 'the first note\n', files=NOTE)
 held('D03', 'a place in a name', DISK + DOORS + 'hNote = $sDoors.Place("notes", "one.txt")\nprint Read(hNote)\n', 'the first note\n', files=NOTE)
-held('D04', 'in a parameter, an attribute, and what a function answers', DISK + DOORS + 'print First(Note("one.txt"))\noShelf = new Shelf\noShelf.hAt = Note("one.txt")\nprint oShelf.First()\nprint Read(Note("one.txt"))\n\nfunc Note(ptName) of place\n\treturn $sDoors.Place("notes", ptName)\nend\nfunc First(phNote) uses [filesystem]\n\treturn Read(phNote)\nend\nclass Shelf\n\thAt = none maybe\n\tdef First uses [filesystem]\n\t\treturn Read(this.hAt)\n\tend\nend\n',
+held('D04', 'in a parameter, an attribute, and what a function answers', DISK + DOORS + 'print First(Note("one.txt"))\noShelf = new Shelf\noShelf.hAt = Note("one.txt")\nprint oShelf.First()\nprint Read(Note("one.txt"))\n\nfunc Note(ptName) of place\n\treturn $sDoors.Place("notes", ptName)\nend\nfunc First(phNote) uses [filesystem]\n\treturn Read(phNote)\nend\nclass Shelf\n\thAt = none maybe\n\tdef First uses [filesystem]\n\t\treturn Read(hAt else Raise("no note"))\n\tend\nend\n',
      'the first note\nthe first note\nthe first note\n', files=NOTE)
 case('D05', 'a text in a name', DISK + 'tName = "one.txt"\nprint Read(tName)\n', [JUDGE + PLACE.format('Read', 'tName', 3)], 1)
 case('D06', 'a text put together', DISK + 'print Read("notes/" + "one.txt")\n', [JUDGE + PLACE.format('Read', '"notes/" + "one.txt"', 2)], 1)
@@ -213,6 +223,9 @@ case('D20', 'and in a name', 'profile proof needs [environment]\ntName = "PATH"\
 held('D21', 'in a file that says no profile, a text is a path as it was', 'load "lib.haro"\nprint Read("one.txt")\n', 'a\n', files={'one.txt': 'a', 'lib.haro': DISK + 'func Half(piN)\n\treturn Floor(piN / 2)\nend\n'})
 held('D22', 'the file of a run that its command reads', 'profile proof needs [process]\nload "doors.haro"\n$sDoors = doors\'DEFINE ROOT notes AS (AT "notes") RATIONALE "x"\nDEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE "this haro"\'\nhCall = $sDoors.Invocation("me", ["version"])\nprint hCall.RunReading($sDoors.Place("notes", "one.txt")).iCode\n', '0\n', files=NOTE)
 
+case('D23', 'and not that of a root that is ANYWHERE', 'profile proof needs [process]\nload "doors.haro"\nload "lib.haro"\n$sDoors = doors\'DEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE "this haro"\'\nhCall = $sDoors.Invocation("me", ["version"])\n' + caught('print hCall.RunReading(Any("one.txt")).iCode'),
+     ['ROOT_ANYWHERE: Error (ROOT_ANYWHERE) : in the proof profile a root is a folder, and the root `given` is ANYWHERE\nafter\n'], files={'one.txt': 'a', 'lib.haro': 'load "doors.haro"\n$sAny = doors\'' + ANY + '\'\nfunc Any(ptName) of place\n\treturn $sAny.Place("given", ptName)\nend\n'})
+
 # ---- S: stand-ins, and a program that takes files -----------------------------------------------------------------------------------------------------
 DAY = {'day.standins': 'DEFINE CLOCK fixed AS (AT "2026-01-01 00:00:00 UTC", OFFSET 0, STEP 0) RATIONALE "a day"\n'}
 STOOD = {'runs': [['--standins', 'day.standins', 'main.haro']], 'on': 'native'}
@@ -234,11 +247,16 @@ case('K06', "a kept library's own statements", 'load "lib.haro"\nprint "main"\n'
 case('K07', 'the first file speaks for the statements of the library it stands on', CLOCK + 'load "lib.haro"\nprint "main"\n', ['path: kept library', NEED + 'main.haro needs [clock], and CurrentDir needs filesystem; written `CurrentDir`, line 1 of lib.haro)'], 1, files={'lib.haro': 'tHere = CurrentDir()\n'}, lacks=['main\n'], **ON)
 case('K08', 'through a kept library: what only the run knows', P + 'load "lib.haro"\nGo()\n\nfunc Go\n\tStore()\nend\n', ['path: kept library', SHUT + IN + '`Store` is not closed: through `Keep`, Eval runs a text that only the run knows, line 5 of lib.haro; written `Store`, line 6 of main.haro)'], 1, files={'lib.haro': 'func Store\n\tKeep()\nend\nfunc Keep\n\tEval("print 1")\nend\n'}, **ON)
 
+case('K09', 'a library in the profile speaks for its own statements, and not for those of the files it loads, in a program that is not in it', 'load "lib.haro"\nprint "main"\n', ['path: kept library', 'main\n'], files={'lib.haro': CLOCK + 'load "more.haro"\n$iAt = Clock()\n', 'more.haro': '$tHere = CurrentDir()\n'}, **ON)
+
+case('K10', 'a statement of the program is refused: the statements of the library do not run either', P + 'load "lib.haro"\nprint Clock()\n', ['path: kept library', NEED + 'main.haro says no `needs`, which is none in the proof profile, and Clock needs clock; written `Clock`, line 3 of main.haro)'], 1, files={'lib.haro': 'print "library"\n'}, lacks=['library\n\n', '\nlibrary\n'], **ON)
+
 # ---- G: what haro check says, and its facts ------------------------------------------------------------------------------------------------------------
 CHECK = {'runs': [['check', 'main.haro']]}
 case('G01', "the refusals, each at the run's line and in its words", CLOCK + 'print Read("one.txt")\nprint ExeFolder()\n\nfunc Go\n\tEval("print 1")\nend\nfunc Now\n\treturn Clock()\nend\n', ['2:', 'UNJUDGED_DOOR -- in the proof profile `Read` takes a place', '3:', 'DOOR_NOT_NEEDED -- main.haro needs [clock], and ExeFolder needs environment', '6:', 'NOT_CLOSED -- `Go` is in the proof profile', '9:', 'DOOR_NOT_DECLARED -- `Now` says no `uses`', 'error  haro/refused-form'], 1, **CHECK)
 case('G02', 'a program that keeps to the profile', CLOCK + 'print Now() >= 0\n\nfunc Now uses [clock]\n\treturn Clock()\nend\n', ['0 error, 0 warn'], **CHECK)
 case('G03', 'a door that the file names and that nothing in it needs', 'profile proof needs [clock, network]\nprint Clock()\n', ['1:', 'haro/door-unused', 'main.haro needs network, and nothing in it needs that', '0 error, 1 warn'], **CHECK)
+case('G08', 'nor where a statement is not compiled: what it would open is not known', 'profile proof needs [clock, network]\nprint Clock()\nsee "a"\n', ['1 error, 0 warn'], 1, lacks=['door-unused'], **CHECK)
 held('G04', 'a language that names more than the program needs', 'profile proof of doors\nload "doors.haro"\nprint "a"\n', ['0 error, 0 warn'], **CHECK)
 FACTS = {'runs': [['check', '--facts', 'main.haro']]}
 case('G05', 'the facts of the file and of its functions', CLOCK + 'print Now() >= 0\nprint Half(4)\n\nfunc Now uses [clock]\n\treturn Clock()\nend\nfunc Half(piN)\n\treturn Floor(piN / 2)\nend\n', ['"surface": "haro", "profile": "proof", "needs": ["clock"]', '"name": "Half"', '"uses": []', '"uses": ["clock"]', '"reaches": []'], lacks=['proved', 'total"'], **FACTS)

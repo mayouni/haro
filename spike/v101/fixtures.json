@@ -86,6 +86,6 @@
   {"id": "U01", "what": "haro alone names the command among its uses",
    "files": {}, "args": [], "err_has": ["haro check --hook"], "exit": 0},
   {"id": "V01", "what": "haro version names this rung",
-   "files": {}, "args": ["version"], "out_has": ["haro 0.112, built from "], "err_empty": true, "exit": 0}
+   "files": {}, "args": ["version"], "out_has": ["haro 0.113, built from "], "err_empty": true, "exit": 0}
  ]
 }

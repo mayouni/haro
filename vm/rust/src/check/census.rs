@@ -1,5 +1,6 @@
 //! `haro census`: how much of a program compiles, and what the rest is refused for, the refusals of one kind together.
 use crate::compile::{Compiler, Refusal};
+use crate::order::InOrder;
 use crate::plan::trim;
 use crate::plant::planted;
 use crate::words;
@@ -35,7 +36,7 @@ fn most_first<'t>(names: impl Iterator<Item = &'t [u8]>) -> Vec<(&'t [u8], usize
         }
         all[i].1 += 1;
     }
-    all.sort_by_key(|x| std::cmp::Reverse(x.1));
+    all.in_order(|x| std::cmp::Reverse(x.1));
     all
 }
 
@@ -109,7 +110,7 @@ fn families(all: &[Refusal], out: &mut Vec<u8>) {
         }
         kinds[i].1 += 1;
     }
-    kinds.sort_by_key(|k| std::cmp::Reverse(k.1));
+    kinds.in_order(|k| std::cmp::Reverse(k.1));
     out.extend_from_slice(b"\nwhat it still needs:\n");
     for (family, times, r) in &kinds {
         let wide = 24usize.saturating_sub(family.len());

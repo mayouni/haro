@@ -6,7 +6,12 @@
 //! `of signal`, which says what a name or an answer holds, is the token pass's to read (plan.rs).
 //!
 //! Texts and comments are left alone, and what is put in is kept as inserts, in the file's bytes.
-use crate::plan::{Fault, Insert, find, trim};
+use crate::plan::{Fault, Insert, find, in_profile, trim};
+use crate::plant::planted;
+use crate::promise;
+
+const R_JUDGE: &str =
+    "UNJUDGED_DOOR -- in the proof profile a program writes its doors, doors'DEFINE ROOT ...', and judges no other text as its own; written";
 
 pub struct Sugar {
     pub text: Vec<u8>,
@@ -46,6 +51,41 @@ pub fn declared_version(src: &[u8]) -> &[u8] {
         Some(&src[from..find(src, from, b'"')?])
     };
     of().unwrap_or_default()
+}
+
+/// The words and the signs of a declaration, in order: what its texts and its comments hold is none of them
+fn words_of(src: &[u8]) -> impl Iterator<Item = &[u8]> {
+    let mut i = 0;
+    std::iter::from_fn(move || {
+        while i < src.len() {
+            let from = i;
+            i = match src[i] {
+                q @ (b'"' | b'\'' | b'`') => find(src, i + 1, q).map_or(src.len(), |at| at + 1),
+                b'#' => find(src, i, b'\n').unwrap_or(src.len()),
+                b'-' if src[i..].starts_with(b"--") => find(src, i, b'\n').unwrap_or(src.len()),
+                b if word_byte(b) => i + src[i..].iter().take_while(|b| word_byte(**b)).count(),
+                _ => i + 1,
+            };
+            if !matches!(src[from], b'"' | b'\'' | b'`' | b'#' | b' ' | b'\t' | b'\r' | b'\n') && !src[from..i].starts_with(b"--") {
+                return Some(&src[from..i]);
+            }
+        }
+        None
+    })
+}
+
+/// The doors that a declaration says its language NEEDS, as the bits of promise.rs
+pub fn declared_needs(src: &[u8]) -> u16 {
+    let language = words_of(src).skip_while(|w| *w != b"LANGUAGE").take_while(|w| *w != b"DEFINE");
+    let listed = language.skip_while(|w| *w != b"NEEDS").skip(1).take_while(|w| *w != b"]");
+    listed.filter_map(|w| promise::DOORS.iter().position(|d| d.as_bytes() == w)).fold(0, |all, d| all | 1 << d)
+}
+
+/// What the proof profile refuses of a declaration of doors: a root that is no folder
+pub fn anywhere(src: &[u8]) -> Option<String> {
+    let all: Vec<&[u8]> = words_of(src).collect();
+    let has = all.windows(2).any(|w| w == [&b"ANYWHERE"[..], b"yes"]);
+    has.then(|| "ROOT_ANYWHERE: in the proof profile a root is a folder, and this declaration has one that is ANYWHERE".into())
 }
 
 /// Every file a text loads by a line that begins with `load`, as the line writes it.
@@ -89,6 +129,7 @@ pub fn read(src: &[u8], langs: &[Vec<u8>], judge: &mut dyn FnMut(&[u8], &[u8]) -
     if langs.is_empty() {
         return Sugar { text: src.to_vec(), inserts: vec![], fault: None };
     }
+    let proof = in_profile(src);
     let mut o = Out { src, text: Vec::with_capacity(src.len() + 64), inserts: vec![], row: 0 };
     let mut fault: Option<Fault> = None;
     let mut i = 0;
@@ -120,6 +161,9 @@ pub fn read(src: &[u8], langs: &[Vec<u8>], judge: &mut dyn FnMut(&[u8], &[u8]) -
         let word = &src[i..e];
         let is_lang = |w: &[u8]| langs.iter().any(|l| l == w);
         if is_lang(word) && src[e..].starts_with(b".Judge(") {
+            if proof && word == b"doors" && fault.is_none() && !planted("own-doors") {
+                fault = Some(Fault { why: R_JUDGE.into(), word: b"Judge".to_vec(), row: o.row });
+            }
             o.put(i, b"HaroLang(\"");
             o.copy(i, e);
             o.put(e, b"\")");

@@ -563,7 +563,7 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
     vm/src/          the Zig program, kept at v0.103 as the second one that the comparisons ask, until its removal is asked for. vm/NOTES.md
     spike/           the meta-court (haro.haro, haro_lib.haro), the forge (forge.haro), the libraries, the forged courts and grammars,
                      the letters' declarations (*_vNN.haro) and sentences, and vNN/ per rung: fixtures.json (written FIRST),
-                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 118 stages, --stage=N runs one,
+                     GRAMMAR.md (prose second), court cases. spike/haro_forge.py is THE GUARD: 119 stages, --stage=N runs one,
                      --plant must fail it. spike/f/ringflex_record.json: RingFlex's own court's answers, recorded (D41)
                      **spike/*.haro is LIVE for every desk**: the shared haro.exe reads its forge and libraries from this folder (HF-236). Edit a library in a
                      working tree of its own (`git worktree add --detach runtime/vNN/tree`, HARO_HOME naming its spike), and before committing it run the
@@ -587,8 +587,8 @@ the cut say `haro/X`, `X.ring`, `rnxc` and "the oracle"**: read them as this rep
 
 The records, all in `doc/` (moved from the root 2026-11-13, on the Principal's word: the root holds README, CLAUDE and LICENSE, as in
 every Softanza project; a record named below or in an older text by its bare name is `doc/<name>`): `CHARTER.md` (section 13 the
-decisions, D1 to D158; section 15 the v0.3 amendments), `PRINCIPLES.md`,
-`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-243, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
+decisions, D1 to D159; section 15 the v0.3 amendments), `PRINCIPLES.md`,
+`GRAMMAR-SKETCH.md`, `FINDINGS.md` (HF-1 to HF-244, each measured), `SPIKE.md` (every rung, one section each, and "Next"),
 `CODEGRAPH.md` (the code-graph memo), `TYPES.md` (Haro's types: D55, RULED 2026-11-07, nothing built yet), `BLOCKS.md` (one format and pattern rules, REBOL-06/07: its four questions RULED 2026-11-02),
 `FROM-RINGPP.md`, `NUMBERS.md`, `SG1.md`, `STANDALONE.md`, `PROOF.md` (proof in Haro: PROPOSED 2026-11-13, nothing ruled), `PARSER.md` (Haro's own parser: HARO-PARSER-01, RULED 2026-12-10, in Zig, D103; P1 built, D104).
 **Haro is written in Rust, and the shared haro.exe is that program since 2027-01-01 08:29:50** (D148, D149; HARO-RUSTSWITCH-01). No Zig is written in this repository since
@@ -924,6 +924,17 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   The site's Haro for the browser is put by `python -I site/tools/build.py --web <haro.wasm with the engine>`, from a build made
   from the commit. Its builds stand in `runtime/v100/`: `inst-fast`, `inst-safe`, `inst-wasm` (HARO_WASM), `inst-wasm-engine`
   (HARO_WASM_ENGINE, which stage 106 needs beside HARO_WASM). Haro on a Harobanda machine: `spike/v100/machine/boot.sh`.
+  **v0.113 is built and NOT installed** (D159, HF-244, stage 119; `doc/PROOF.md` section 6, HARO-PROOFPROFILE-01): a file says on its first line that it is in the proof
+  profile, `profile proof needs [filesystem]`, or `profile proof of station` (the doors are then those that the language `station` NEEDS). It adds no form and refuses what
+  an ordinary file may write: a function that says no `uses` uses nothing (`DOOR_NOT_DECLARED`); what the file's statements open and what its headers say is bounded by
+  `needs` (`DOOR_NOT_NEEDED`); what only the run knows is refused wherever it is reached, in other files too (`NOT_CLOSED`: an `Eval`, a `call`, `LoadLib`, `AddMethod`, a
+  function of a `.ring` file); a door takes a place or an invocation, never a text (`UNJUDGED_DOOR`), and no root is `ANYWHERE`; `--standins` and `haro resident` refuse
+  such a program. The program's first file speaks for all its statements. `spike/v113/twin.py` judges random programs a second time: run it after any change to
+  `vm/rust/src/compile/promise.rs` or `promise/proof.rs`. Its builds stand in `runtime/v113/`, and `runtime/v113/env.sh` names them. It holds v0.104 to v0.108 and v0.112:
+  the seven are installed together, on the Principal's word. **No library of `spike/` says a profile before that.** A `.haro` file that begins with a byte order mark and
+  whose first line opens a definition is refused by every haro before it (HF-244).
+  **In `vm/rust/`, put a list in order with `in_order` (`order.rs`), never `sort_by_key`**: each `sort_by_key` adds 4 KB to haro.wasm, which stage 106 holds under 700,000 bytes
+  packed (690,770 in v0.113).
   **v0.112 is built and NOT installed** (D158, HF-241 to HF-243, stage 118; `doc/PROOF.md` section 6, HARO-USES-01): a function says on its header's line which doors it
   uses and that it ends, `func Mean(pvMarks) uses [] total`, `def Save(ptText) uses [filesystem, clock]` (after `of`, `maybe` and `unjudged`; the nine doors of D51;
   `uses []` for none). What the text shows is refused when compiling, `DOOR_NOT_DECLARED` and `MAY_NOT_END`, with the way down to the door, and `haro check` says it;
@@ -983,7 +994,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   or where a `VARIABLE` or an `ARGUMENT` says, or `ANYWHERE yes` (read only), and may allow `load`. `haro check` names what a file shows alone (`haro/unjudged`).
   **Write new Haro code so**: a path from outside is judged by a root first. Its builds stand in `runtime/v104/` (`inst-fast/haro.exe`, `inst-safe/haro.exe`,
   `inst-wasm/haro.wasm`, `inst-wasm-engine/haro.wasm`, `inst-plants`): name them by HARO_VM, HARO_TWIN, HARO_WASM and HARO_WASM_ENGINE, as `runtime/v104/env.sh` does.
-  **Until it is installed the guard on the shared program fails stages 55, 67, 76, 89, 100, 102, 106 to 113 and 118 by design.** It is installed when the desks that `spike/v104/estate.py` names
+  **Until it is installed the guard on the shared program fails stages 55, 67, 76, 89, 100, 102, 106 to 113, 118 and 119 by design.** It is installed when the desks that `spike/v104/estate.py` names
   have converted their programs and the Principal says so. Put to the Principal: HARO-UNJUDGED-02, whether a parameter must say `unjudged` to take such a text.
   **v0.103 is built** (D134, HF-212, stage 109; the Principal's "Fix it"): a decimal becomes the float nearest it. Past 2^53 units (16 digits)
   one decimal in four was one float away, so one computed fraction in ten changed on its way from a `.ring` file through a `.haro` function and back; in a
@@ -1025,7 +1036,7 @@ Each `%NAME%` in this file is a folder of this machine; its value is in `.centra
   **The site is published** at https://mayouni.github.io/haro/ (D119, D120, 2026-12-24, "Publish it"), by `.github/workflows/pages.yml`
   on a push to main that changes `site/`: eight pages in `site/`; its story page alone names Ring, on the Principal's
   request, and the build refuses the name anywhere else; a new release changes RELEASE in `site/tools/build.py`, then `--run`.
-  Next: the proof profile's own refusals, `pure by default` and `NEEDS` as the bound of `uses` (`doc/PROOF.md` section 6); then questions about a declaration; then the seat types.
+  Next: questions about a declaration, asked of all its sentences (the encoder and the enumerator, `doc/PROOF.md` sections 5.4 and 6); then contracts; then the seat types.
 - D43 is the twin-court clause. Of BLOCKS.md's four questions: Q-B1 is built (`?` is C6, and `OPTIONAL` sees it in a rule); Q-B2's two amendments are refused by name until Ringua's text
   lands; Q-B3 the block export of a program is not started; Q-B4 the round-trip court the elders waited for exists -- asking their owners is Central's.
 - **Answered 2026-11-05**: HARO-DISTANCE-01 (HF-141; D50, the author's ruling: no part of Ring is carried with Haro), HARO-ONEHOUR-01 (D51) and -02 (D52). **Next**: what stzlib's sweep on haro.exe sends; zip.zig out (stzlib calls no zip_* since cb6f5de65) with

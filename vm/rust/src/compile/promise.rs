@@ -3,6 +3,12 @@
 //! text that is run, which class an object is of -- is held there (run/promise.rs).
 //!
 //! The code says what calls what, so it is the code that is read, once both passes have written it. Of a library under the program too.
+//!
+//! Of a file in the proof profile (D159), what its functions and its statements may do is refused here whole, and nothing is left to the run:
+//! promise/proof.rs.
+mod proof;
+
+use crate::order::InOrder;
 use super::share::not_compiled;
 use super::spell::basename;
 use super::{Compiler, PROLOGUE, R, Refusal, Trapped};
@@ -12,7 +18,7 @@ use crate::hash::{Map, Set};
 use crate::kept::pack;
 use crate::op::Op;
 use crate::plant::planted;
-use crate::promise::{self, ALL, DOOR_OF, DYNAMIC_LOAD, OWN, PROCESS, TOTAL, USES};
+use crate::promise::{self, ALL, DOOR_OF, DYNAMIC_LOAD, OWN, PROCESS, PROOF, TOTAL, USES};
 use crate::sig::Sig;
 use crate::words;
 use std::cell::{OnceCell, RefCell};
@@ -46,7 +52,8 @@ pack!(Unending<'t>, Unending { at, what, word, row, file });
 const MAY: &str = "may turn for ever -- a `for` counts its turns";
 const TURNS: [(&str, &str); 4] = [("a `while`", MAY), ("a `do`", MAY), ("a `for`", "is held to no end there"), ("", "writes the count of its own `for`")];
 
-/// A door that a header names and that nothing the function calls needs, for a check
+/// A door that a header or a profile names and that nothing it speaks of needs, for a check
+#[derive(Clone)]
 pub struct Unused {
     pub file: u16,
     pub row: u32,
@@ -112,6 +119,17 @@ struct Walk<'a, 't> {
     certain: Map<u32, u16>,
 }
 
+/// Whether an instruction may ask an object for its operator: a sum, an order, an item, a count of items. Those that only carry a value, go to
+/// another place, call, or write into the object they stand in ask nothing.
+fn asks(op: Op) -> bool {
+    use Op::*;
+    let carry = matches!(op, halt | r#move | loadi | loadk | nilr | ldnone | say | gget | gset | ggeta | ggetw | isglob | gattr | sattr | gattrw | vnew | newn | copyv);
+    let go = matches!(op, jmp | jmpl | lnhi | ret | trap | r24 | ptry | pend | jfalsy | jtruthy | jnone | truth | lnot);
+    let call_ = matches!(op, call | callm | callmq | callmf | calli | callp | ncall | bcall | newobj | gattrn | sattrn);
+    let check = matches!(op, sig | labels | lchk | chkl | nchk | ofck | istag | clsname | choice | Op::asks | held | gorc);
+    !(carry || go || call_ || check)
+}
+
 fn quoted(name: &[u8]) -> Vec<u8> {
     words!["`", name, "`"]
 }
@@ -157,12 +175,14 @@ impl<'t> Compiler<'t> {
             self.funcs[i].file = self.file_of(self.funcs[i].node.src()).unwrap_or(0);
         }
         let said: Vec<u32> = (0..self.funcs.len()).filter(|&f| self.funcs[f].promise & (USES | TOTAL) != 0).map(|f| f as u32).collect();
-        if said.is_empty() && !self.census && !self.resident || self.eval.is_some() {
+        let proof = self.files.iter().any(|f| f.profile.is_some());
+        if said.is_empty() && !proof && !self.census && !self.resident || self.eval.is_some() {
             return Ok(());
         }
         let mut w = Walk::of(self, pairs);
         w.settle(&said);
         let reaches = if self.census { w.reaches() } else { vec![] };
+        let held = proof.then(|| proof::Held::of(&w, &said));
         let mut broken: Vec<(u32, (u32, u32), Vec<Broken>)> = vec![];
         let mut goes = vec![];
         for &f in &said {
@@ -171,13 +191,22 @@ impl<'t> Compiler<'t> {
             }
             // one that a running program holds was asked when it came
             let Some(&span) = w.spans.get(&f).filter(|_| self.funcs[f as usize].promise & REFUSED == 0) else { continue };
-            let all: Vec<_> = w.door_broken(f).into_iter().chain(w.end_broken(f)).collect();
+            let doors = match &held {
+                Some(held) if self.funcs[f as usize].promise & PROOF != 0 => held.broken(f),
+                _ => w.door_broken(f).into_iter().collect(),
+            };
+            let all: Vec<_> = doors.into_iter().chain(w.end_broken(f)).collect();
             if !all.is_empty() {
                 broken.push((f, span, all));
             }
         }
+        if let Some(held) = &held {
+            broken.extend(held.tops().into_iter().filter_map(|(f, all)| Some((f, *w.spans.get(&f)?, all))));
+        }
+        let unneeded = held.as_ref().filter(|_| self.census).map_or(vec![], |h| h.unneeded());
         let own: Vec<usize> = (0..w.c.funcs.len()).filter(|&f| w.own(f as u32)).collect();
-        self.reaches = reaches;
+        drop(held);
+        (self.reaches, self.unneeded) = (reaches, unneeded);
         for f in own {
             self.funcs[f].promise |= OWN;
         }
@@ -262,7 +291,7 @@ impl<'t> Compiler<'t> {
             let words = || words!["`", self.titled(f as u32), "` uses ", promise::names(doors).collect::<Vec<_>>().join(", "), ", and nothing it calls needs it"];
             (doors != 0 && known && !planted("unused")).then(|| Unused { file: g.file, row: g.head, words: words() })
         });
-        more.collect()
+        more.chain(self.unneeded.iter().cloned()).collect()
     }
 
     /// a function as a refusal names it: a method with its class, and a class for what gives its objects their first values
@@ -402,6 +431,8 @@ impl<'a, 't> Walk<'a, 't> {
         let mut all = vec![];
         // the registers that hold a standard file, as far as the next place another way leads to
         let mut standard: Vec<(u8, B)> = vec![];
+        // and those that hold an object just made, with its class: of its method, one is known
+        let mut held: Vec<(u8, u16)> = vec![];
         let (mut operators, mut newest) = (false, None);
         let mut at = from;
         while at < to {
@@ -412,6 +443,7 @@ impl<'a, 't> Walk<'a, 't> {
             let i = code[at as usize];
             if lands.contains(&at) && !planted("lands") {
                 standard.clear();
+                held.clear();
             }
             let mut made = None;
             let what = match i.op {
@@ -425,7 +457,12 @@ impl<'a, 't> Walk<'a, 't> {
                 }),
                 Op::callm | Op::callmq | Op::callmf => {
                     let name = i.d as u16;
-                    let (to, fresh) = self.methods(at, name, i.b, i.c != 0);
+                    let (mut to, fresh) = self.methods(at, name, i.b, i.c != 0);
+                    let class = held.iter().find(|h| h.0 == i.a && !fresh && !planted("just-made")).map(|h| h.1);
+                    let owned = |k: u16| to.iter().copied().find(|m| self.c.funcs[*m as usize].owner == Some(k));
+                    if let Some(m) = class.and_then(|k| self.c.lineage(k).find_map(owned)) {
+                        to = vec![m];
+                    }
                     made = self.known(at).filter(|s| s.0 & FRESH != 0).map(|s| s.1);
                     Some(What::Method { name, to, fresh })
                 }
@@ -434,19 +471,26 @@ impl<'a, 't> Walk<'a, 't> {
                 Op::ncall => Some(What::Native(i.d as u16)),
                 Op::bcall => B::ALL.get(i.d as usize).copied().and_then(|b| {
                     let given = standard.iter().find(|s| s.0 == i.b && i.c > 0 && promise::on_a_file(b)).map(|s| s.1);
-                    (DOOR_OF[b as usize] != 0 || promise::waits(b) || promise::runs_a_text(b)).then_some(What::Built(b, given))
+                    (DOOR_OF[b as usize] != 0 || promise::waits(b) || promise::runs_a_text(b) || b == B::addmethod).then_some(What::Built(b, given))
                 }),
                 Op::gattrn | Op::sattrn => {
                     let prefix: &[u8] = if i.op == Op::gattrn { b"get" } else { b"set" };
                     let name = self.c.names.get(i.d as usize).map(|n| [prefix, &n.to_ascii_lowercase()].concat());
-                    let to = name.and_then(|n| self.by_name.get(self.c.name_map.get(&n)?)).cloned();
-                    to.map(What::Asked)
+                    // no class has the method, and the name is there: an object may be given one
+                    let named = name.and_then(|n| self.c.name_map.get(&n));
+                    named.map(|k| What::Asked(self.by_name.get(k).cloned().unwrap_or_default()))
                 }
                 _ => None,
             };
-            let plain = matches!(i.op, Op::halt | Op::r#move | Op::loadi | Op::loadk | Op::jmp | Op::ret | Op::sig | Op::say | Op::gget | Op::gset);
-            operators |= !plain && what.is_none() && i.op != Op::bcall;
+            operators |= what.is_none() && asks(i.op);
             standard.retain(|s| s.0 != i.a);
+            let holds = match i.op {
+                Op::newobj => Some(i.d as u16),
+                Op::r#move => held.iter().find(|h| h.0 == i.b).map(|h| h.1),
+                _ => None,
+            };
+            held.retain(|h| h.0 != i.a);
+            held.extend(holds.map(|k| (i.a, k)));
             if i.op == Op::bcall
                 && !planted("standard-written")
                 && let Some(&b @ (B::stdinv | B::stdoutv | B::stderrv)) = B::ALL.get(i.d as usize)
@@ -456,12 +500,12 @@ impl<'a, 't> Walk<'a, 't> {
             all.extend(what.map(|what| Edge { at, what, made }));
             at += 1;
         }
-        if operators && !self.operator.is_empty() {
+        if operators && self.c.name_map.contains_key(&b"operator"[..]) {
             all.push(Edge { at: from, what: What::Asked(self.operator.clone()), made: None });
         }
         let turns = self.c.unending.iter().enumerate().filter(|u| (from..to).contains(&u.1.at) && !dead.iter().any(|d| (d.0..d.1).contains(&u.1.at)));
         all.extend(turns.map(|(k, u)| Edge { at: u.at, what: What::Turns(k), made: None }));
-        all.sort_by_key(|e| (e.at, !matches!(e.what, What::Turns(_))));
+        all.in_order(|e| (e.at, !matches!(e.what, What::Turns(_))));
         all
     }
 
@@ -479,7 +523,11 @@ impl<'a, 't> Walk<'a, 't> {
             What::Value => b"call".to_vec(),
             What::Late => b"new".to_vec(),
             What::Turns(k) => self.c.unending[*k].word.to_vec(),
-            What::Asked(_) => vec![],
+            What::Asked(_) => {
+                let i = self.c.code[e.at as usize];
+                let named = matches!(i.op, Op::gattrn | Op::sattrn).then(|| self.c.names.get(i.d as usize)).flatten();
+                named.map_or(vec![], |n| n.to_vec())
+            }
         }
     }
 
@@ -528,6 +576,10 @@ impl<'a, 't> Walk<'a, 't> {
 
     /// the functions that these may enter, and they themselves, each after most of those it calls
     fn reached(&self, from: impl Iterator<Item = u32>) -> Vec<u32> {
+        self.reached_through(from, &|g| self.through(g))
+    }
+
+    fn reached_through(&self, from: impl Iterator<Item = u32>, through: &dyn Fn(u32) -> bool) -> Vec<u32> {
         let (mut seen, mut out): (Set<u32>, _) = (Set::default(), vec![]);
         for f in from {
             if !seen.insert(f) {
@@ -537,7 +589,7 @@ impl<'a, 't> Walk<'a, 't> {
             while let Some((f, rest)) = open.last_mut() {
                 match rest.pop() {
                     Some(g) => {
-                        if self.through(g) && seen.insert(g) {
+                        if through(g) && seen.insert(g) {
                             open.push((g, self.calls(g)));
                         }
                     }

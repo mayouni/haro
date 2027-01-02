@@ -9,6 +9,7 @@ use crate::builtin::Builtin;
 use crate::kind::K;
 use crate::op::Op;
 use crate::plan::{Marks, trim};
+use crate::promise::{PROOF, SILENT, USES};
 use crate::sig::{self, Sig};
 use crate::tree::Node;
 use crate::words;
@@ -474,6 +475,20 @@ impl<'t> Compiler<'t> {
     /// whether a definition's header ends with `unjudged`
     pub fn unjudged_row(&self, n: Node<'t>) -> bool {
         self.marks_of(n).is_some_and(|m| m.unjudged_rows.contains(&n.row()))
+    }
+
+    /// What a definition says of its promises, in the file it stands in: in one of the proof profile, a header that says no `uses` says none
+    pub fn in_profile(&self, n: Node<'t>, said: u16) -> u16 {
+        match said & USES {
+            _ if !self.proof_node(n) || planted("by-default") => said,
+            0 => said | PROOF | USES | SILENT,
+            _ => said | PROOF,
+        }
+    }
+
+    /// whether a file in the proof profile holds this
+    pub fn proof_node(&self, n: Node<'t>) -> bool {
+        self.eval.is_none() && self.file_of(self.reread_src(n)).is_some_and(|f| self.files[usize::from(f)].profile.is_some())
     }
 
     /// what a definition's header promises

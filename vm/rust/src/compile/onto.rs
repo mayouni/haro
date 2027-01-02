@@ -2,7 +2,7 @@
 //! the library's, as if both had been compiled together. Where a program would have changed what the library became, the library does not apply
 //! and the program is compiled whole: it declares a name the library looked for.
 use super::konst::{Konst, choice_head, choice_values};
-use super::load::{File, Unit, same_file};
+use super::load::{File, Profile, Unit, same_file};
 use super::{Attr, Class, ClassInfo, Compiler, Func, Hold, Local, R, Stop, link};
 use crate::check::whole::opens;
 use crate::decimal::Dec;
@@ -57,11 +57,13 @@ pub struct Source<'t> {
     pub name: &'t str,
     /// what it is known by, whatever the way to it
     pub key: &'t str,
+    /// what it says on its first line, when it is in the proof profile
+    pub profile: Option<Profile<'t>>,
 }
 
 impl<'t> Source<'t> {
     pub fn file(&self) -> File<'t> {
-        File { path: self.path, name: self.name, haro: lift::is_haro(self.path), root: nowhere(), written: b"", forged: false, inserts: &[], marks: None, fault: None }
+        File { path: self.path, name: self.name, haro: lift::is_haro(self.path), root: nowhere(), written: b"", forged: false, inserts: &[], marks: None, fault: None, profile: self.profile }
     }
 }
 
@@ -90,7 +92,8 @@ pub struct Library<'t> {
     unending: Vec<super::promise::Unending<'t>>,
 }
 
-pack!(Source<'t>, Source { path, name, key });
+pack!(Source<'t>, Source { path, name, key, profile });
+pack!(Profile<'t>, Profile { row, doors, listed, of });
 pack!(Library<'t>, Library { sources, opens, code, rows, file_ids, names, globals, konst, funcs, classes, maybe, wants, sites, dead, unending });
 pack!(Attr<'t>, Attr { name, slot });
 pack!(Hold<'t>, Hold { name, of });
@@ -146,7 +149,7 @@ impl<'t> Compiler<'t> {
         self.join_calls();
         let mut keep = self.keep;
         let mut text = |t: String| std::str::from_utf8(keep.text(t)).unwrap_or_default();
-        let sources = self.files.iter().map(|f| Source { path: text(absolute(f.path)), name: f.name, key: text(same_file(f.path)) }).collect();
+        let sources = self.files.iter().map(|f| Source { path: text(absolute(f.path)), name: f.name, key: text(same_file(f.path)), profile: f.profile }).collect();
         for &n in &self.natives {
             self.looked(Want::Named, self.names[usize::from(n)]);
         }

@@ -122,6 +122,8 @@ pub struct Program {
     pub root: usize,
     /// its root is a `.haro` file
     pub haro: bool,
+    /// whether each file is in the proof profile; nothing when none is
+    pub proof: Vec<bool>,
 }
 
 // ---- a program as a kept file holds it
@@ -203,6 +205,7 @@ impl<'t> Pack<'t> for Program {
         self.whole.put(out);
         self.root.put(out);
         self.haro.put(out);
+        self.proof.put(out);
     }
 
     fn take(from: &mut In<'t>) -> Option<Program> {
@@ -232,6 +235,7 @@ impl<'t> Pack<'t> for Program {
             whole: Pack::take(from)?,
             root: Pack::take(from)?,
             haro: Pack::take(from)?,
+            proof: Pack::take(from)?,
         })
     }
 }
@@ -308,6 +312,7 @@ impl Program {
             },
             root: c.base.files,
             haro: c.files.get(c.base.files).is_some_and(|f| f.haro),
+            proof: if c.files.iter().any(|f| f.profile.is_some()) { c.files.iter().map(|f| f.profile.is_some()).collect() } else { vec![] },
             names,
             consts,
             functions,

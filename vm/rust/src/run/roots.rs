@@ -75,7 +75,7 @@ impl Machine {
     }
 
     /// the file and the line of the program that an instruction serves: what Haro's own judge does is done for the line that asked it
-    fn line_of_program(&self, at: At) -> (u16, u32) {
+    pub(super) fn line_of_program(&self, at: At) -> (u16, u32) {
         let (mut pc, mut depth) = (self.site(at.pc, at.depth), at.depth);
         while depth > 0 && !planted("reached-line") && basename(&String::from_utf8_lossy(&self.file_name(self.file(pc)))).eq_ignore_ascii_case("judge_lib.haro") {
             depth -= 1;

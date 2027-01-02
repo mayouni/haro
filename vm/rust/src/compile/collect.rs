@@ -1,5 +1,6 @@
 //! What a program declares: its functions, classes and globals, the statements each function runs, what a lambda holds of the names around it,
 //! and where each class's attributes stand.
+use crate::order::InOrder;
 use super::reread::{braced_def_end, is_braced_def, misread_target, ret_value};
 use super::spell::EntryFault;
 use super::stmt::for_is_in;
@@ -88,7 +89,7 @@ impl<'t> Compiler<'t> {
         let first = self.funcs.len();
         let mut found = vec![];
         gather(root, &mut found);
-        found.sort_by_key(|p| p.off);
+        found.in_order(|p| p.off);
         let absorbed_from = self.absorbed.len();
         let mut pieces: Vec<Piece<'t>> = vec![];
         let mut it = found.into_iter().peekable();
@@ -220,7 +221,7 @@ impl<'t> Compiler<'t> {
         f.answers = of;
         if let Some(why) = bad.filter(|_| f.sig_fault.is_none()) { f.sig_fault = Some((self.keep.text(why), n.nth(0).text())); }
         f.maybe = self.haro_node(n) && self.maybe_row(n);
-        (f.promise, f.head) = (self.promise_row(n), n.row() + 1);
+        (f.promise, f.head) = (self.in_profile(n, self.promise_row(n)), n.row() + 1);
         if f.maybe { *self.maybe_funcs.entry(f.name).or_default() |= if owner.is_some() { 2 } else { 1 }; }
         self.add_func(f)?;
         Ok(())
@@ -288,6 +289,7 @@ impl<'t> Compiler<'t> {
             self.sign(&mut f, n.nth(i as u32), b"the function");
         }
         f.stmts = n.named_kids().skip(from as usize).collect();
+        (f.promise, f.head) = (self.in_profile(n, 0), n.row() + 1);
         let at = self.add_func(f)? as usize;
         let stmts = self.funcs[at].stmts.clone();
         let mut own = vec![];

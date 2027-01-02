@@ -7,7 +7,7 @@ use crate::hash::Map;
 use crate::keep::Keeper;
 use crate::kind::K;
 use crate::page::BROWSER;
-use crate::plan::{Choices, Fault, Insert, Marks, Who, file_byte};
+use crate::plan::{Choices, Fault, Insert, Marks, Who, file_byte, in_profile};
 use crate::plant::planted;
 use crate::tree::Node;
 use crate::{forge, lift, parse, sugar};
@@ -30,6 +30,17 @@ pub struct File<'t> {
     pub inserts: &'t [Insert],
     pub marks: Option<&'t Marks>,
     pub fault: Option<&'t Fault>,
+    /// what its first line says, when it is in the proof profile
+    pub profile: Option<Profile<'t>>,
+}
+
+/// The profile of a file (plan.rs), as a kept library holds it too: the line it stands on, the doors that the file needs, and where it says them
+#[derive(Clone, Copy)]
+pub struct Profile<'t> {
+    pub row: u32,
+    pub doors: u16,
+    pub listed: bool,
+    pub of: &'t [u8],
 }
 
 impl<'t> File<'t> {
@@ -260,6 +271,7 @@ pub fn first_load(path: &str) -> Option<String> {
         let end: &[u8] = match left {
             [b'#', ..] | [b'/', b'/', ..] => b"\n",
             [b'/', b'*', ..] => b"*/",
+            [b'p', ..] if in_profile(left) && !planted("profile-load-first") => b"\n",
             _ => break,
         };
         left = &left[2..][after(&left[2..], end)?..];
@@ -295,18 +307,25 @@ impl Places {
             return as_ring(written);
         }
         let forged = !itself && sugar::is_declaration(&written);
-        let mut names = vec![];
+        let (mut names, mut langs) = (vec![], vec![]);
         let s = if forged {
             let f = forge::forge(&self.exe, path, &written);
             sugar::Sugar { text: f.glue.clone(), inserts: vec![], fault: f.fault.clone() }
         } else if itself {
             sugar::Sugar { text: written.clone(), inserts: vec![], fault: None }
         } else {
-            let langs = self.languages(&written, folder(path), is_root);
+            langs = self.languages(&written, folder(path), is_root);
             names = langs.iter().map(|l| l.0.clone()).collect::<Vec<_>>();
-            sugar::read(&written, &names, &mut |name, text| langs.iter().find(|l| l.0 == name).and_then(|l| forge::judge(name, &l.1, text)))
+            let proof = in_profile(&written) && !planted("anywhere");
+            sugar::read(&written, &names, &mut |name, text| {
+                let refused = langs.iter().find(|l| l.0 == name).and_then(|l| forge::judge(name, &l.1, text));
+                refused.or_else(|| sugar::anywhere(text).filter(|_| proof && name == b"doors"))
+            })
         };
-        let r = parse::read(&s.text, Who::File(path), choices, Some(&names), parse::Comments::NoOperand);
+        let mut r = parse::read(&s.text, Who::File(path), choices, Some(&names), parse::Comments::NoOperand);
+        if let Some(p) = r.marks.profile.as_mut().filter(|p| !p.of.is_empty() && !planted("language-needs")) {
+            p.doors = langs.iter().find(|l| l.0 == p.of).map_or(0, |l| l.1.needs);
+        }
         // what the court or the forge refused is said before what the parser did
         Some(Held { tree: r.tree, written, forged, inserts: s.inserts, marks: Some(r.marks), fault: s.fault.or(r.fault) })
     }
@@ -421,6 +440,7 @@ impl<'t> Unit<'t> {
                 inserts: &h.inserts,
                 marks: h.marks.as_ref(),
                 fault: h.fault.as_ref(),
+                profile: h.marks.as_ref().and_then(|m| m.profile.as_ref()).map(|p| Profile { row: p.row, doors: p.doors, listed: p.listed, of: &p.of }),
             };
             let mut named = vec![];
             loads(f.root, &mut named);

@@ -4,6 +4,13 @@ pub trait Say {
     fn say(&self, out: &mut Vec<u8>);
 }
 
+/// Every part of every sentence ends here. A page receives Haro over a network, so there this is one function that hundreds of places call, and
+/// not a copy of it in each (D128: under 700,000 bytes, packed).
+#[cfg_attr(target_arch = "wasm32", inline(never))]
+fn put(part: &[u8], out: &mut Vec<u8>) {
+    out.extend_from_slice(part);
+}
+
 impl<T: Say + ?Sized> Say for &T {
     fn say(&self, out: &mut Vec<u8>) {
         (**self).say(out);
@@ -12,7 +19,7 @@ impl<T: Say + ?Sized> Say for &T {
 
 impl Say for str {
     fn say(&self, out: &mut Vec<u8>) {
-        out.extend_from_slice(self.as_bytes());
+        put(self.as_bytes(), out);
     }
 }
 
@@ -30,19 +37,19 @@ impl<T: Say + ToOwned + ?Sized> Say for std::borrow::Cow<'_, T> {
 
 impl Say for [u8] {
     fn say(&self, out: &mut Vec<u8>) {
-        out.extend_from_slice(self);
+        put(self, out);
     }
 }
 
 impl<const N: usize> Say for [u8; N] {
     fn say(&self, out: &mut Vec<u8>) {
-        out.extend_from_slice(self);
+        put(self, out);
     }
 }
 
 impl Say for Vec<u8> {
     fn say(&self, out: &mut Vec<u8>) {
-        out.extend_from_slice(self);
+        put(self, out);
     }
 }
 
@@ -50,7 +57,7 @@ macro_rules! by_display {
     ($($t:ty)*) => {
         $(impl Say for $t {
             fn say(&self, out: &mut Vec<u8>) {
-                out.extend_from_slice(self.to_string().as_bytes());
+                put(self.to_string().as_bytes(), out);
             }
         })*
     };

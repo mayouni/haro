@@ -7,7 +7,8 @@ use crate::compile::onto::Library;
 use crate::compile::{Compiler, Stop};
 use crate::keep::Keep;
 use crate::kept::{self, In, Kind, Pack, Stamp};
-use crate::plan::{Choices, Who};
+use crate::compile::spell::basename;
+use crate::plan::{Choices, Who, in_profile};
 use crate::plant::planted;
 use crate::run::program::{Program, Whole};
 use crate::run::resident::resident;
@@ -123,6 +124,11 @@ fn with(mut args: Vec<String>) -> i32 {
     }
     if !args.get(1).is_some_and(|f| a_program(f)) {
         return ended(2, usage);
+    }
+    let program = &args[1];
+    if file.is_some() && std::fs::read(program).is_ok_and(|t| lift::is_haro(program) && in_profile(&t)) && !planted("proof-standins") {
+        let who = basename(program);
+        return ended(2, &format!("haro --standins: {who} is in the proof profile, where nothing stands in for a door; nothing ran\n"));
     }
     let standins = match file.map(|f| standin::read(&f)).transpose() {
         Ok(all) => all.unwrap_or_default(),

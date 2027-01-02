@@ -386,6 +386,80 @@
    ]
   },
   {
+   "id": "F22",
+   "what": "a byte order mark before it",
+   "files": {
+    "main.haro": "﻿profile proof needs [clock]\nprint Clock() >= 0\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "true\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "DOOR_NOT_NEEDED",
+    "NOT_CLOSED",
+    "UNJUDGED_DOOR",
+    "refused",
+    "Error ("
+   ]
+  },
+  {
+   "id": "F23",
+   "what": "and before a function, in a file that says no profile",
+   "files": {
+    "main.haro": "﻿func Main\n\tprint \"a\"\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "DOOR_NOT_NEEDED",
+    "NOT_CLOSED",
+    "UNJUDGED_DOOR",
+    "refused",
+    "Error ("
+   ]
+  },
+  {
+   "id": "F24",
+   "what": "a file that holds nothing, and one that holds a comment",
+   "files": {
+    "main.haro": "profile proof needs [clock]\nload \"a.haro\"\nload \"b.haro\"\nprint \"a\"\n",
+    "a.haro": "",
+    "b.haro": "# nothing"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "a\n"
+   ],
+   "exit": 0,
+   "lacks": [
+    "DOOR_NOT_DECLARED",
+    "DOOR_NOT_NEEDED",
+    "NOT_CLOSED",
+    "UNJUDGED_DOOR",
+    "refused",
+    "Error ("
+   ]
+  },
+  {
    "id": "F21",
    "what": "in a text it is a text",
    "files": {
@@ -672,12 +746,12 @@
    },
    "runs": [
     [
+     "check",
      "main.haro"
     ]
    ],
    "has": [
-    "needs clock",
-    " says no `uses`, which is none in the proof profile, and "
+    "DOOR_NOT_DECLARED -- a function written in place says no `uses`, which is none in the proof profile, and Clock needs clock"
    ],
    "exit": 1
   },
@@ -790,6 +864,22 @@
    ]
   },
   {
+   "id": "M09",
+   "what": "nor after another object took its name",
+   "files": {
+    "main.haro": "profile proof needs [clock]\nprint Go(new Clocked)\n\nfunc Go(poOther)\n\toMemory = new Memory\n\tif poOther != \"\"\n\t\toMemory = poOther\n\tend\n\toMemory.Keep(\"a\")\n\treturn 1\nend\nclass Memory\n\ttHeld = \"\"\n\tdef Keep(ptText)\n\t\ttHeld = ptText\n\tend\nend\nclass Clocked\n\tiAt = 0\n\tdef Keep(ptText) uses [clock]\n\t\tiAt = Clock()\n\tend\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_DECLARED -- `Go` says no `uses`, which is none in the proof profile, and `Keep` may be `Clocked.Keep`, which uses [clock]"
+   ],
+   "exit": 1
+  },
+  {
    "id": "M06",
    "what": "an object's operator",
    "files": {
@@ -893,7 +983,8 @@
     ]
    ],
    "has": [
-    "DOOR_NOT_NEEDED -- `Save` uses filesystem, and main.haro needs [clock]; written `Save`, line 4 of main.haro"
+    "DOOR_NOT_NEEDED -- `Save` uses filesystem, and main.haro needs [clock]; written `Save`",
+    "  4:"
    ],
    "exit": 1
   },
@@ -1167,6 +1258,26 @@
    "exit": 1
   },
   {
+   "id": "N17",
+   "what": "the Main of a file that says no profile",
+   "files": {
+    "main.haro": "profile proof needs [clock]\nload \"lib.haro\"\nprint \"main\"\n",
+    "lib.haro": "func Main\n\tprint Len(ExeFolder())\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (DOOR_NOT_NEEDED -- main.haro needs [clock], and `Main` needs environment: ExeFolder, line 2 of lib.haro; written `Main`, line 1 of lib.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "main\n"
+   ]
+  },
+  {
    "id": "C01",
    "what": "an Eval",
    "files": {
@@ -1249,7 +1360,7 @@
     ]
    ],
    "has": [
-    "Haro refused this statement (NOT_CLOSED -- `Go` is in the proof profile, and StzEngineNone is of a loaded library, which Haro does not read; written `StzEngineNone`, line 5 of main.haro)"
+    "Haro refused this statement (NOT_CLOSED -- `Go` is in the proof profile, and no file of the program declares `StzEngineNone`; written `StzEngineNone`, line 5 of main.haro)"
    ],
    "exit": 1
   },
@@ -1464,6 +1575,40 @@
    ]
   },
   {
+   "id": "C17",
+   "what": "nor is what reads an attribute, where an object may be asked for its own way",
+   "files": {
+    "main.haro": "profile proof\nload \"lib.haro\"\nprint Go(new Thing)\n\nfunc Go(poThing)\n\treturn poThing.iSize\nend\nclass Thing\n\tiSize = 1\nend\n",
+    "lib.haro": "func Give(poAny)\n\tAddMethod(poAny, \"GetISize\", \"Other\")\n\treturn poAny.GetISize()\nend\nfunc Other\n\treturn 2\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (NOT_CLOSED -- `Go` is in the proof profile, and AddMethod, line 2 of lib.haro, may give an object its own way to hold `iSize`; written `iSize`, line 6 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
+   "id": "C18",
+   "what": "nor what answers an operator",
+   "files": {
+    "main.haro": "profile proof\nload \"lib.haro\"\nprint Go(new Money)\n\nfunc Go(poMoney)\n\treturn poMoney + 1\nend\nclass Money\n\tiCents = 2\n\tdef operator(ptSign, pxWith)\n\t\treturn iCents + pxWith\n\tend\nend\n",
+    "lib.haro": "func Give(poThing)\n\tAddMethod(poThing, \"Size\", \"Other\")\nend\nfunc Other\n\treturn 9\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "Haro refused this statement (NOT_CLOSED -- `Go` is in the proof profile, and AddMethod, line 2 of lib.haro, may give an object another `operator`; written `+`, line 6 of main.haro)"
+   ],
+   "exit": 1
+  },
+  {
    "id": "D01",
    "what": "the program's own text",
    "files": {
@@ -1536,7 +1681,7 @@
    "id": "D04",
    "what": "in a parameter, an attribute, and what a function answers",
    "files": {
-    "main.haro": "profile proof needs [filesystem]\nload \"doors.haro\"\n$sDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"x\"'\nprint First(Note(\"one.txt\"))\noShelf = new Shelf\noShelf.hAt = Note(\"one.txt\")\nprint oShelf.First()\nprint Read(Note(\"one.txt\"))\n\nfunc Note(ptName) of place\n\treturn $sDoors.Place(\"notes\", ptName)\nend\nfunc First(phNote) uses [filesystem]\n\treturn Read(phNote)\nend\nclass Shelf\n\thAt = none maybe\n\tdef First uses [filesystem]\n\t\treturn Read(this.hAt)\n\tend\nend\n",
+    "main.haro": "profile proof needs [filesystem]\nload \"doors.haro\"\n$sDoors = doors'DEFINE ROOT notes AS (AT \"notes\", ALLOWS [read, write, list, remove]) RATIONALE \"x\"'\nprint First(Note(\"one.txt\"))\noShelf = new Shelf\noShelf.hAt = Note(\"one.txt\")\nprint oShelf.First()\nprint Read(Note(\"one.txt\"))\n\nfunc Note(ptName) of place\n\treturn $sDoors.Place(\"notes\", ptName)\nend\nfunc First(phNote) uses [filesystem]\n\treturn Read(phNote)\nend\nclass Shelf\n\thAt = none maybe\n\tdef First uses [filesystem]\n\t\treturn Read(hAt else Raise(\"no note\"))\n\tend\nend\n",
     "notes/one.txt": "the first note"
    },
    "runs": [
@@ -1916,6 +2061,25 @@
    "on": "native"
   },
   {
+   "id": "D23",
+   "what": "and not that of a root that is ANYWHERE",
+   "files": {
+    "main.haro": "profile proof needs [process]\nload \"doors.haro\"\nload \"lib.haro\"\n$sDoors = doors'DEFINE COMMAND me AS (ITSELF yes, TAKES [word]) RATIONALE \"this haro\"'\nhCall = $sDoors.Invocation(\"me\", [\"version\"])\ntry\n\tprint hCall.RunReading(Any(\"one.txt\")).iCode\ncatch e\n\tprint e.Code() + \": \" + e.Message()\nend\nprint \"after\"\n",
+    "one.txt": "a",
+    "lib.haro": "load \"doors.haro\"\n$sAny = doors'DEFINE ROOT given AS (ANYWHERE yes) RATIONALE \"x\"'\nfunc Any(ptName) of place\n\treturn $sAny.Place(\"given\", ptName)\nend\n"
+   },
+   "runs": [
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "ROOT_ANYWHERE: Error (ROOT_ANYWHERE) : in the proof profile a root is a folder, and the root `given` is ANYWHERE\nafter\n"
+   ],
+   "exit": 0,
+   "on": "native"
+  },
+  {
    "id": "S01",
    "what": "a run with a stand-in",
    "files": {
@@ -2232,6 +2396,63 @@
    "on": "native"
   },
   {
+   "id": "K09",
+   "what": "a library in the profile speaks for its own statements, and not for those of the files it loads, in a program that is not in it",
+   "files": {
+    "main.haro": "load \"lib.haro\"\nprint \"main\"\n",
+    "lib.haro": "profile proof needs [clock]\nload \"more.haro\"\n$iAt = Clock()\n",
+    "more.haro": "$tHere = CurrentDir()\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "main\n"
+   ],
+   "exit": 0,
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
+   "id": "K10",
+   "what": "a statement of the program is refused: the statements of the library do not run either",
+   "files": {
+    "main.haro": "profile proof\nload \"lib.haro\"\nprint Clock()\n",
+    "lib.haro": "print \"library\"\n"
+   },
+   "runs": [
+    [
+     "prefix",
+     "lib.haro"
+    ],
+    [
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "path: kept library",
+    "Haro refused this statement (DOOR_NOT_NEEDED -- main.haro says no `needs`, which is none in the proof profile, and Clock needs clock; written `Clock`, line 3 of main.haro)"
+   ],
+   "exit": 1,
+   "lacks": [
+    "library\n\n",
+    "\nlibrary\n"
+   ],
+   "env": {
+    "HARO_PATH": "1"
+   },
+   "on": "native"
+  },
+  {
    "id": "G01",
    "what": "the refusals, each at the run's line and in its words",
    "files": {
@@ -2292,6 +2513,26 @@
     "0 error, 1 warn"
    ],
    "exit": 0
+  },
+  {
+   "id": "G08",
+   "what": "nor where a statement is not compiled: what it would open is not known",
+   "files": {
+    "main.haro": "profile proof needs [clock, network]\nprint Clock()\nsee \"a\"\n"
+   },
+   "runs": [
+    [
+     "check",
+     "main.haro"
+    ]
+   ],
+   "has": [
+    "1 error, 0 warn"
+   ],
+   "exit": 1,
+   "lacks": [
+    "door-unused"
+   ]
   },
   {
    "id": "G04",

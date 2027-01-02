@@ -1,5 +1,6 @@
 //! What the files that join a running program bring to its machine. The compiler's thread makes an `Addition`, which holds nothing of the
 //! compiler; the program's thread puts it at the end of each table, and can cut the last one off again.
+use crate::order::InOrder;
 use super::program::{Ask, Function, Method, NO_FN, Program, UNCHECKED, constant};
 use super::reflect::Added;
 use super::words::vector;
@@ -127,7 +128,7 @@ impl Addition {
             changed.push(Changed { class, own: own(usize::from(class)), below, slots, attributes: Program::attributes(c, x), asks: Program::asks(c, x), prologue });
         }
         let mut order: Vec<u16> = (before.classes as u16..c.classes.len() as u16).collect();
-        order.sort_by_key(|&k| c.lineage(k).take(c.classes.len()).count());
+        order.in_order(|&k| c.lineage(k).take(c.classes.len()).count());
         let mut classes = vec![];
         for k in order {
             let x = &c.classes[usize::from(k)];
@@ -325,7 +326,7 @@ impl Machine {
         }
         self.dispatch.resize(self.dispatch.len() + more, 0);
         let mut made: Vec<_> = a.classes.into_iter().map(|(k, c)| (k, self.new_class(k, c, first))).collect();
-        made.sort_by_key(|c| c.0);
+        made.in_order(|c| c.0);
         self.classes.extend(made.into_iter().map(|c| c.1));
         self.attach(old_names);
         self.judged = super::object::judged_classes(&self.classes);

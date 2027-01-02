@@ -184,6 +184,11 @@ impl Machine {
             let said = "Error (RUN_INPUT) : a run reads its standard input from a place -- <doors>.Place(root, text); given ";
             return self.fail(words![said, type_article(input)]);
         }
+        // the line that asked it stands in the program: Haro's own judge starts the command for it
+        let file = self.line_of_program(self.calls).0;
+        if self.proof.get(usize::from(file)) == Some(&true) {
+            self.judged_place("RunReading", input)?;
+        }
         let path = self.place_door(input, "read")?;
         if self.roots.is_some() {
             self.reaches(self.calls, "RunReading", 0, input);

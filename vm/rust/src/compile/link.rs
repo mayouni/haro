@@ -174,6 +174,12 @@ impl<'t> Compiler<'t> {
         self.emit(Op::call, 0, frame, mask, entry)
     }
 
+    /// the program's `Main`, which runs after its statements
+    pub(super) fn main_function(&self) -> Option<usize> {
+        let is_main = |f: &super::Func| f.owner.is_none() && !f.is_main && f.lambda_at.is_none() && f.emitted && f.name.eq_ignore_ascii_case(b"main");
+        self.funcs.iter().position(is_main)
+    }
+
     /// the call of a program's `Main`, which takes nothing
     pub(super) fn enter_main(&mut self, main: usize) {
         let (node, params) = (self.funcs[main].node, self.funcs[main].params.len());
@@ -205,10 +211,10 @@ impl<'t> Compiler<'t> {
             self.funcs[f].tramp = self.enter(f);
             self.emit(Op::halt, 0, 0, 0, 0);
         }
-        let is_main = |f: &super::Func| f.owner.is_none() && !f.is_main && f.lambda_at.is_none() && f.emitted && f.name.eq_ignore_ascii_case(b"main");
-        let main = self.funcs.iter().position(is_main);
-        // a program that could not be read stops before the library runs
-        let library = self.funcs[..self.base.funcs].iter().position(|f| f.is_main).filter(|_| self.file_fault.is_none());
+        let main = self.main_function();
+        // a program that could not be read stops before the library runs, and so does one whose own statements are refused whole
+        let refused = self.main_fn.is_some_and(|m| self.funcs[m as usize].promise & super::promise::REFUSED != 0) && !planted("library-first");
+        let library = self.funcs[..self.base.funcs].iter().position(|f| f.is_main).filter(|_| self.file_fault.is_none() && !refused);
         let entry = (main.is_some() || library.is_some()).then(|| self.here());
         if entry.is_some() {
             for top in library.into_iter().chain(self.main_fn.map(|f| f as usize)) {

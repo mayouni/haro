@@ -1,5 +1,6 @@
 //! One function's code: its entry, what its parameters are asked, its statements, and what follows from them. And a function with more names
 //! than the window has registers: names that never live together are given one register between them.
+use crate::order::InOrder;
 use super::reread::Reread;
 use super::spell::{EntryFault, basename};
 use super::{Compiler, Da, Fixup, MAXREG, PROLOGUE, R, Refusal, Regs, SHARE_PROV, SHARE_TEMPS, SeqRec, Stop, Trapped};
@@ -394,7 +395,7 @@ impl<'t> Compiler<'t> {
         self.refusals.truncate(refusals);
 
         let (mut stretches, own) = self.stretches(at, np, &seqs);
-        stretches.sort_by_key(|s| (s.from, s.local));
+        stretches.in_order(|s| (s.from, s.local));
         let mut ends: Vec<u32> = vec![];
         let regs: Vec<usize> = stretches.iter().map(|s| {
             let free = ends.iter().position(|&e| e <= s.from).unwrap_or(ends.len());

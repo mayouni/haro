@@ -152,7 +152,7 @@ Each takes the next free number when it starts.
 - **The check and the use.** Between a judge and an open a link can move. Section 3.5 is the answer; it is the VM's work on each
   platform and is measured when it is built.
 - **A declaration nobody reads.** `AT anywhere` can be written everywhere. It is still one line that says what a program does, and
-  the proof profile refuses it.
+  the proof profile refuses it (built as v0.113, D159).
 - **NOT MEASURED**: what a judged read costs beside a plain one; how many of stzlib's 81 writes and 68 reads take outside text.
 
 ## 6. What this document does not decide
@@ -169,7 +169,7 @@ was recommended and is now ruled after each --
   doors: roots, peers, commands. Outside text reaches a door no other way. **Ruled: yes.**
 - **(b) The program's own literals.** They stay allowed at a door in an ordinary program -- only outside text is refused -- and
   the strict form, where a literal too goes through the declaration, is the proof profile's. Or strict for every program.
-  **Ruled: literals stay allowed in an ordinary program; the strict form is the proof profile's.**
+  **Ruled: literals stay allowed in an ordinary program; the strict form is the proof profile's** (built as v0.113, D159).
 - **(c) `AT anywhere`.** A program may declare a root with no folder, read only, so a tool that reads any file a person names says
   so in one line. Or every root is a folder. **Ruled: it may.**
 - **(d) No shell.** A command is a declared program with judged arguments; in `.haro` code a command line built as text is refused

@@ -26,6 +26,7 @@ pub mod memory;
 pub mod number;
 pub mod numlit;
 pub mod op;
+pub mod order;
 pub mod page;
 pub mod parse;
 pub mod plan;

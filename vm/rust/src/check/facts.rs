@@ -1,8 +1,10 @@
 //! `haro check --facts`: what a check knows of a program, in JSON for a recorder: its files, each function with its lines, what was found in it,
 //! what makes it impure, what it calls, and whether it compiled. `vm/src/facts.zig` describes the format.
+use crate::order::InOrder;
 use super::types::impure;
 use super::{Finding, Lines};
 use crate::compile::Compiler;
+use crate::compile::load::Profile;
 use crate::compile::promise::REFUSED;
 use crate::graph::{made, written_in};
 use crate::plant::planted;
@@ -80,7 +82,7 @@ fn functions(c: &Compiler, lines: &[Lines]) -> Vec<Held> {
         let rows = (lines[file].row(from), lines[file].row(to.saturating_sub(1)));
         all.push(Held { func, file, from, to, rows });
     }
-    all.sort_by_key(|h| (h.file, h.from));
+    all.in_order(|h| (h.file, h.from));
     all
 }
 
@@ -111,7 +113,9 @@ pub fn write(c: &Compiler, found: &[Finding], not_checked: &[NotChecked]) -> Vec
     let files = c.files.iter().zip(on_top).map(|(f, top)| {
         let surface = if f.haro { "haro" } else { "ring" };
         let head = words!["{\"path\": ", &quoted(f.path.as_bytes())[..], ", \"sha256\": \"", &sha256::hex(f.written)[..], "\", \"surface\": \"", surface];
-        words![&head[..], "\", \"top_findings\": ", &list(top.into_iter().map(finding))[..], "}"]
+        let needs = |p: Profile| words!["\", \"profile\": \"proof\", \"needs\": ", &list(promise::names(p.doors).map(|n| quoted(n.as_bytes())))[..]];
+        let profile = f.profile.filter(|_| !planted("fact-profile")).map_or(b"\"".to_vec(), needs);
+        words![&head[..], &profile[..], ", \"top_findings\": ", &list(top.into_iter().map(finding))[..], "}"]
     });
     let not = not_checked.iter().map(|n| {
         let rules = list(n.rules.iter().map(|r| quoted(r.as_bytes())));

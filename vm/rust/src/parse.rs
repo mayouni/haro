@@ -5,6 +5,7 @@
 //! What it cannot read it refuses by name, at its line: the first form that goes wrong, in Haro's words, with what was written. Reading stops
 //! there, since nothing after a form that was not read can be read for certain, and nothing of the program runs.
 use crate::kind::{F, K};
+use crate::order::InOrder;
 use crate::plan::{self, Choices, Fault, Marks, Plan, Who, find, find_close, name_byte};
 use crate::plant::planted;
 use crate::tree::{Data, Point, Said, Tree};
@@ -500,7 +501,7 @@ impl<'s> Parser<'s> {
             let code = (from..to).find(|&x| !matches!(self.src[x as usize], b' ' | b'\t')).unwrap_or(to);
             acts.push((code, Act::Skip(to)));
         }
-        acts.sort_by_key(|a| a.0);
+        acts.in_order(|a| a.0);
         self.acts = acts;
         self.heads = pl.heads;
     }
@@ -1716,7 +1717,7 @@ impl<'s> Parser<'s> {
             }
         }
         // the comments are in the order of the text, and so are those of one node
-        placed.sort_by_key(|p| p.0);
+        placed.in_order(|p| p.0);
         for group in placed.chunk_by(|a, b| a.0 == b.0) {
             let mut merged = Vec::with_capacity(self.kids_of(group[0].0).len() + group.len());
             let mut next = group.iter().map(|p| p.1).peekable();
