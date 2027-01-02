@@ -1,0 +1,516 @@
+{
+ "rung": "v0.115",
+ "id": "HARO-NUMBERTEXT-01, HARO-NUMBERSIGN-01, HARO-FLAGWORD-01",
+ "written": "before any code of the rung, but those that SPIKE.md names",
+ "cases": [
+  {
+   "id": "N01",
+   "what": "the number a rule forbids, as the rule writes it and in other digits",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 7) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 07) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 007) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 7.0) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 07.00) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number?, label: text?, other: number?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT seven AS (\n  ON account, WHEN \"size = 7\",\n  MESSAGE \"ACCOUNT {name} meets seven {other}\", CODE \"SEVEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused SEVEN\nrefused SEVEN\nrefused SEVEN\nrefused SEVEN\nrefused SEVEN\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N02",
+   "what": "and no other number",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 70) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 0.7) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 7.01) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE -7) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 17) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"7\") RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number?, label: text?, other: number?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT seven AS (\n  ON account, WHEN \"size = 7\",\n  MESSAGE \"ACCOUNT {name} meets seven {other}\", CODE \"SEVEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nadmitted\nadmitted\nadmitted\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N03",
+   "what": "!= is the other way round",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 7) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 07) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 7.0) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 8) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 70) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE -7) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT not_seven AS (\n  ON account, WHEN \"size != 7\",\n  MESSAGE \"ACCOUNT {name} meets not_seven {other}\", CODE \"NOT_SEVEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nadmitted\nadmitted\nrefused NOT_SEVEN\nrefused NOT_SEVEN\nrefused NOT_SEVEN\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N04",
+   "what": "a list of numbers that a rule allows, as Minwel and Zaheer write one",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 3) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 03) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 29.0) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 30) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT allowed AS (\n  ON account, WHEN \"not (size = 3 or size = 4 or size = 29)\",\n  MESSAGE \"ACCOUNT {name} meets allowed {other}\", CODE \"ALLOWED\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nadmitted\nadmitted\nrefused ALLOWED\nrefused ALLOWED\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N05",
+   "what": "nothing and nothing with a sign are one number",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (BALANCE 0) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE 00) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE -0) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE 1) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE -1) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE money AS (\n  MIN -1000, MAX 1000, MESSAGE \"out of money\", CODE \"MONEY_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [balance: money]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT zero AS (\n  ON account, WHEN \"balance = 0\",\n  MESSAGE \"ACCOUNT {name} meets zero {other}\", CODE \"ZERO\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused ZERO\nrefused ZERO\nrefused ZERO\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N06",
+   "what": "a number with a point, that a rule writes between quotes",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (PAY 2.5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PAY 2.50) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PAY 02.5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PAY 2.05) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PAY 2) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE rate AS (\n  MIN 0.5, MAX 9.5, MESSAGE \"out of rate\", CODE \"RATE_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [pay: rate]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT half AS (\n  ON account, WHEN \"pay = '2.5'\",\n  MESSAGE \"ACCOUNT {name} meets half {other}\", CODE \"HALF\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused HALF\nrefused HALF\nrefused HALF\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N07",
+   "what": "two seats of one declaration",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 5, OTHER 5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5, OTHER 05) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5.0, OTHER 5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5, OTHER -5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5, OTHER 50) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number, other: number]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT same AS (\n  ON account, WHEN \"size = self.other\",\n  MESSAGE \"ACCOUNT {name} meets same {other}\", CODE \"SAME\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused SAME\nrefused SAME\nrefused SAME\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N08",
+   "what": "a seat of another declaration",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT b AS (SIZE 5) RATIONALE \"x\" DEFINE ACCOUNT a AS (SIZE 05, TO b) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT b AS (SIZE 6) RATIONALE \"x\" DEFINE ACCOUNT a AS (SIZE 05, TO b) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number, to: account?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT same AS (\n  ON account, WHEN \"to present and to.size = this.size\",\n  MESSAGE \"ACCOUNT {name} meets same {other}\", CODE \"SAME\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused SAME\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N09",
+   "what": "a number and a text that reads as one: what was written as a number is compared as one",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 5, LABEL \"5\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5, LABEL \"05\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5, LABEL \"five\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5, LABEL \"\") RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number, label: text]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT same AS (\n  ON account, WHEN \"label = self.size\",\n  MESSAGE \"ACCOUNT {name} meets same {other}\", CODE \"SAME\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused SAME\nrefused SAME\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N10",
+   "what": "two texts are two texts, digits or not: a postcode 05 is not 5",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (POST \"5\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (POST \"05\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (POST \"5.0\") RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [post: text]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT five AS (\n  ON account, WHEN \"post = 5\",\n  MESSAGE \"ACCOUNT {name} meets five {other}\", CODE \"FIVE\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused FIVE\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N11",
+   "what": "a word is a word",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (ROLE n5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (ROLE n05) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE MENU role AS (\n  WORDS [clerk, n05, n5], MESSAGE \"unknown role\", CODE \"ROLE_UNKNOWN\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [role: role]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT five AS (\n  ON account, WHEN \"role = n5\",\n  MESSAGE \"ACCOUNT {name} meets five {other}\", CODE \"FIVE\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused FIVE\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N12",
+   "what": "a number longer than any that a program holds",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 0000000000000000000000000000000000000000000000000000000000007) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 7000000000000000000000000000000000000000000000000000000000000) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 7.000000000000000000000000000000000000000000000000000000000000) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 7.0000000000000000000000000000000000000000000000000000000000001) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number?, label: text?, other: number?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT seven AS (\n  ON account, WHEN \"size = 7\",\n  MESSAGE \"ACCOUNT {name} meets seven {other}\", CODE \"SEVEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused SEVEN\nadmitted\nrefused SEVEN\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "N13",
+   "what": "in a question put to other declarations",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SIZE 5) RATIONALE \"x\" DEFINE ACCOUNT b AS (SIZE 05) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SIZE 5) RATIONALE \"x\" DEFINE ACCOUNT b AS (SIZE 50) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: number]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT twice AS (\n  ON account, WHEN \"earlier account where size = this.size\",\n  MESSAGE \"ACCOUNT {name} meets twice {other}\", CODE \"TWICE\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused TWICE\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "U01",
+   "what": "one port in two writings is one port",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (PORT 80) RATIONALE \"x\" DEFINE ACCOUNT b AS (PORT 80) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PORT 80) RATIONALE \"x\" DEFINE ACCOUNT b AS (PORT 080) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PORT 80.0) RATIONALE \"x\" DEFINE ACCOUNT b AS (PORT 80) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PORT 80) RATIONALE \"x\" DEFINE ACCOUNT b AS (PORT 81) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (PORT 80) RATIONALE \"x\" DEFINE ACCOUNT b AS (PORT 8) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [port: number?, label: text?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT port_taken AS (\n  ON account, WHEN \"not port unique\",\n  MESSAGE \"ACCOUNT {name} meets port_taken {other}\", CODE \"PORT_TAKEN\"\n) RATIONALE \"x\"\nDEFINE CONSTRAINT label_taken AS (\n  ON account, WHEN \"not label unique\",\n  MESSAGE \"ACCOUNT {name} meets label_taken {other}\", CODE \"LABEL_TAKEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused PORT_TAKEN\nrefused PORT_TAKEN\nrefused PORT_TAKEN\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "U02",
+   "what": "the refusal names the one that has it",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (PORT 80) RATIONALE \"x\" DEFINE ACCOUNT b AS (PORT 080) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [port: number?, label: text?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT port_taken AS (\n  ON account, WHEN \"not port unique\",\n  MESSAGE \"ACCOUNT {name} meets port_taken {other}\", CODE \"PORT_TAKEN\"\n) RATIONALE \"x\"\nDEFINE CONSTRAINT label_taken AS (\n  ON account, WHEN \"not label unique\",\n  MESSAGE \"ACCOUNT {name} meets label_taken {other}\", CODE \"LABEL_TAKEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "Error (PORT_TAKEN) : ACCOUNT b meets port_taken a\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "U03",
+   "what": "two texts are two texts",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (LABEL \"80\") RATIONALE \"x\" DEFINE ACCOUNT b AS (LABEL \"080\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"80\") RATIONALE \"x\" DEFINE ACCOUNT b AS (LABEL \"80\") RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [port: number?, label: text?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT port_taken AS (\n  ON account, WHEN \"not port unique\",\n  MESSAGE \"ACCOUNT {name} meets port_taken {other}\", CODE \"PORT_TAKEN\"\n) RATIONALE \"x\"\nDEFINE CONSTRAINT label_taken AS (\n  ON account, WHEN \"not label unique\",\n  MESSAGE \"ACCOUNT {name} meets label_taken {other}\", CODE \"LABEL_TAKEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nrefused LABEL_TAKEN\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S01",
+   "what": "a balance under nothing",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (BALANCE -5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE -1000) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE -05) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE 5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE 0) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE -0) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE money AS (\n  MIN -1000, MAX 1000, MESSAGE \"out of money\", CODE \"MONEY_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [balance: money]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT overdrawn AS (\n  ON account, WHEN \"balance < 0\",\n  MESSAGE \"ACCOUNT {name} meets overdrawn {other}\", CODE \"OVERDRAWN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused OVERDRAWN\nrefused OVERDRAWN\nrefused OVERDRAWN\nadmitted\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S02",
+   "what": "a part of one, under nothing",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (BALANCE -0.5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE 0.5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE -0.0) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE money AS (\n  MIN -9.5, MAX 9.5, MESSAGE \"out of money\", CODE \"MONEY_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [balance: money]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT overdrawn AS (\n  ON account, WHEN \"balance < 0\",\n  MESSAGE \"ACCOUNT {name} meets overdrawn {other}\", CODE \"OVERDRAWN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused OVERDRAWN\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S03",
+   "what": "and it is not over what is above it",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (BALANCE 5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE -5) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (BALANCE 2) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE money AS (\n  MIN -1000, MAX 1000, MESSAGE \"out of money\", CODE \"MONEY_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [balance: money]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT rich AS (\n  ON account, WHEN \"balance > 3\",\n  MESSAGE \"ACCOUNT {name} meets rich {other}\", CODE \"RICH\"\n) RATIONALE \"x\"\nDEFINE CONSTRAINT poor AS (\n  ON account, WHEN \"not balance > 0\",\n  MESSAGE \"ACCOUNT {name} meets poor {other}\", CODE \"POOR\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused RICH\nrefused POOR\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "S04",
+   "what": "what is no number is neither over nor under",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (LABEL \"-\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"- 5\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"--5\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"5-\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"word\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"-5\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"5\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (LABEL \"15\") RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [label: text]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT small AS (\n  ON account, WHEN \"label < 10 or label > 20\",\n  MESSAGE \"ACCOUNT {name} meets small {other}\", CODE \"SMALL\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nadmitted\nadmitted\nadmitted\nadmitted\nrefused SMALL\nrefused SMALL\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "F01",
+   "what": "yes and no, and nothing at all",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (FROZEN yes) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (FROZEN no) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (OWNER \"o\") RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [owner: text?, frozen: flag?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT is_frozen AS (\n  ON account, WHEN \"frozen = yes\",\n  MESSAGE \"ACCOUNT {name} meets is_frozen {other}\", CODE \"IS_FROZEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused IS_FROZEN\nadmitted\nadmitted\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "F02",
+   "what": "every other word is refused, so none passes a rule on yes",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (FROZEN true) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (FROZEN perhaps) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (FROZEN on) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (FROZEN y) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (FROZEN frozen) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [owner: text?, frozen: flag?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT is_frozen AS (\n  ON account, WHEN \"frozen = yes\",\n  MESSAGE \"ACCOUNT {name} meets is_frozen {other}\", CODE \"IS_FROZEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "refused FLAG\nrefused FLAG\nrefused FLAG\nrefused FLAG\nrefused FLAG\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "F03",
+   "what": "the refusal says the seat, the declaration, the two words and the one that was written",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT rent AS (FROZEN true) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint e.Message()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [owner: text?, frozen: flag?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT is_frozen AS (\n  ON account, WHEN \"frozen = yes\",\n  MESSAGE \"ACCOUNT {name} meets is_frozen {other}\", CODE \"IS_FROZEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "Error (FLAG) : FROZEN of ACCOUNT rent is yes or no, not 'true'\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "F04",
+   "what": "a flag in a list of pairs",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SET [heat: yes, light: no]) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SET [heat: yes, light: off]) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE FORM switch AS (SEATS [name: name, on: flag]) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [set: [switch]]\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nrefused FLAG\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "F05",
+   "what": "a flag among the shapes of a UNION",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SET yes) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SET \"why\") RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SET maybe) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE UNION answer AS (OF [flag, text], MESSAGE \"a flag or a text\", CODE \"ANSWER\") RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [set: answer]\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nadmitted\nrefused FLAG\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "F06",
+   "what": "a MENU that is named flag is that MENU",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nAsk('DEFINE ACCOUNT a AS (SET up) RATIONALE \"x\"')\nAsk('DEFINE ACCOUNT a AS (SET yes) RATIONALE \"x\"')\nfunc Ask(ptText)\n\ttry\n\t\tHaroLang(\"acc\").Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE MENU flag AS (\n  WORDS [up, down], MESSAGE \"unknown flag\", CODE \"FLAG_UNKNOWN\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [set: flag]\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "admitted\nrefused FLAG_UNKNOWN\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "Q01",
+   "what": "no account whose flag is neither yes nor no",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nprint HaroLang(\"acc\").Never(\"account where frozen present and frozen != yes and frozen != no\")\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [owner: text?, frozen: flag?]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT is_frozen AS (\n  ON account, WHEN \"frozen = yes\",\n  MESSAGE \"ACCOUNT {name} meets is_frozen {other}\", CODE \"IS_FROZEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "true\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "Q02",
+   "what": "no account of the number that is forbidden, in any writing",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nprint HaroLang(\"acc\").Never(\"account where size > 6 and size < 8\")\nprint HaroLang(\"acc\").Never(\"account where size > 7 and size < 9\")\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE whole AS (\n  MIN 0, MAX 100, MESSAGE \"out of whole\", CODE \"WHOLE_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [size: whole]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT seven AS (\n  ON account, WHEN \"size = 7\",\n  MESSAGE \"ACCOUNT {name} meets seven {other}\", CODE \"SEVEN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "true\nfalse\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "Q03",
+   "what": "an account under nothing, where no rule forbids one",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nsIt = HaroLang(\"acc\").Example(\"account where balance < 0\") else Raise(\"none\")\nprint sIt.Text()\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE money AS (\n  MIN -1000, MAX 1000, MESSAGE \"out of money\", CODE \"MONEY_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [balance: money]\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "BALANCE -"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "Q04",
+   "what": "and a rule on what is under nothing is not a dead one",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nfor rOne in HaroLang(\"acc\").Findings()\n\tprint rOne.tCode + \" \" + rOne.tName\nend\nprint \"that is all\"\nprint HaroLang(\"acc\").Never(\"account where balance < 0\")\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE RANGE money AS (\n  MIN -1000, MAX 1000, MESSAGE \"out of money\", CODE \"MONEY_RANGE\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [balance: money]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT overdrawn AS (\n  ON account, WHEN \"balance < 0\",\n  MESSAGE \"ACCOUNT {name} meets overdrawn {other}\", CODE \"OVERDRAWN\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "that is all\ntrue\n"
+   ],
+   "lacks": [
+    "RULE_"
+   ],
+   "exit": 0
+  },
+  {
+   "id": "Q05",
+   "what": "a rule on a word that no flag is can do nothing",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"acc.haro\"\nfor rOne in HaroLang(\"acc\").Findings()\n\tprint rOne.tCode + \" \" + rOne.tName\nend\n",
+    "acc.haro": "DEFINE LANGUAGE acc AS (\n  VERSION \"1.0\", GRAMMAR \"1.0\", COURT \"cases.txt\", EXTENSION \".acc\"\n) RATIONALE \"x\"\nDEFINE DECLARATION account AS (\n  VERB \"ACCOUNT\", SEATS [frozen: flag]\n) RATIONALE \"x\"\nDEFINE CONSTRAINT is_true AS (\n  ON account, WHEN \"frozen = true\",\n  MESSAGE \"ACCOUNT {name} meets is_true {other}\", CODE \"IS_TRUE\"\n) RATIONALE \"x\"\n"
+   },
+   "has": [
+    "RULE_NEVER_SPEAKS is_true\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "D01",
+   "what": "a root that is not anywhere, and names no folder, stands nowhere",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"doors.haro\"\nTry('DEFINE ROOT data AS (ANYWHERE yes) RATIONALE \"x\"')\nTry('DEFINE ROOT data AS (ANYWHERE no) RATIONALE \"x\"')\nTry('DEFINE ROOT data AS (ANYWHERE true) RATIONALE \"x\"')\nfunc Try(ptText)\n\ttry\n\t\tdoors.Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "admitted\nrefused ROOT_NOWHERE\nrefused FLAG\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "D02",
+   "what": "a root that is not anywhere, in a folder, is a root in a folder",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"doors.haro\"\nTry('DEFINE ROOT data AS (AT \"data\", ANYWHERE no, ALLOWS [read, write]) RATIONALE \"x\"')\nTry('DEFINE ROOT data AS (AT \"data\", ANYWHERE yes) RATIONALE \"x\"')\nfunc Try(ptText)\n\ttry\n\t\tdoors.Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "admitted\nrefused ROOT_TWICE\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  },
+  {
+   "id": "D03",
+   "what": "a command that is not this haro runs what it names",
+   "kind": "run",
+   "files": {
+    "cases.txt": "x\n",
+    "main.haro": "load \"doors.haro\"\nTry('DEFINE COMMAND c AS (ITSELF yes) RATIONALE \"x\"')\nTry('DEFINE COMMAND c AS (ITSELF no) RATIONALE \"x\"')\nTry('DEFINE COMMAND c AS (ITSELF no, RUNS \"git\") RATIONALE \"x\"')\nTry('DEFINE COMMAND c AS (ITSELF yes, RUNS \"git\") RATIONALE \"x\"')\nfunc Try(ptText)\n\ttry\n\t\tdoors.Judge(ptText)\n\t\tprint \"admitted\"\n\tcatch e\n\t\tprint \"refused \" + e.Code()\n\tend\nend\n"
+   },
+   "has": [
+    "admitted\nrefused COMMAND_NOTHING\nadmitted\nrefused COMMAND_TWICE\n"
+   ],
+   "lacks": [],
+   "exit": 0
+  }
+ ]
+}
